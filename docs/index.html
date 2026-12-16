@@ -220,6 +220,24 @@ canvas {
   padding: 0.24rem 0.75rem;
   border-radius: 0 0 0.5rem 0.5rem;
 }
+.formTell {
+  white-space: nowrap;
+  color: #ffe080;
+}
+.formNotice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7em;
+  margin: .45em auto;
+  font-size: .92em;
+  text-align: left;
+}
+.formNotice .beast {
+  width: 3.4em;
+  height: 3.4em;
+  flex: none;
+}
 .r .attributes {
   margin-left: auto;
   margin-right: 0.55rem;
@@ -4389,6 +4407,44 @@ button:disabled {
     right: 63%;
   }
 }
+
+.regionInfo .branchStep {
+  margin-top: 0.8em;
+  padding: 0.55em 0.6em;
+  max-width: none;
+  background: #ffecb9;
+  border-radius: 0.6em;
+  font-weight: 700;
+  color: #66401d;
+  text-wrap: balance;
+}
+.regionNode.branchNode.locked .routeBadge {
+  width: min(29%, 5dvh);
+  right: 19%;
+  top: 16%;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .regionNode.branchNode.locked .routeBadge {
+    width: 17%;
+    right: 65%;
+    top: 8%;
+  }
+  #modal:has(.branchStep) {
+    width: min(90vw, 36rem);
+  }
+  #modal .scroll:has(.branchStep) {
+    padding: 2rem;
+  }
+  .regionInfo:has(.branchStep) {
+    font-size: max(12px, 1rem);
+  }
+  .regionInfo:has(.branchStep) img {
+    width: min(5em, 15dvh);
+  }
+  .regionInfo:has(.branchStep) h2 {
+    margin: 0 0 0.15em;
+  }
+}
 </style>
     <style>.questBoard header .errandEntry {
   margin-left: auto;
@@ -5356,7 +5412,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="f89d02803352f0de886e.js"></script><script>
+    <script src="2317b006952f8e4d8ec1.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -5392,7 +5448,7 @@ function landscape(index) {
 function actor(x, y, id, t, hurt) {
   let im = sprites.actors[id];
   if (!im.naturalWidth) return;
-  let size = id === 12 ? 58 : 49,
+  let size = id === 12 || evolutions.some(f => f.sprite === id) ? 58 : 49,
     h = size + Math.sin(t / 295) * 1.3;
   ctx.save();
   ctx.fillStyle = "#16203466";
@@ -7019,7 +7075,8 @@ function heads(a, d) {
       s.def +
       "</span>" +
       (s.fire ? "<span>火伤 " + s.fire + "</span>" : "") +
-      (s.res ? "<span>火抗 " + s.res + "%</span>" : "");
+      (s.res ? "<span>火抗 " + s.res + "%</span>" : "") +
+      formTell(s.form);
   });
   root.querySelector(".stage").innerHTML =
     "<small>" +
@@ -8417,6 +8474,9 @@ function zoneDetails() {
       "</p><h3>" +
       z[3] +
       "</h3>" +
+      (enemyStats.form
+        ? "<p>" + enemyStats.form.story + formEffect(enemyStats.form) + "</p>"
+        : "") +
       (!duel && newcomers[g.trip.mob]
         ? "<p>" + newcomers[g.trip.mob].notes.join("") + "</p>"
         : "") +
@@ -9077,8 +9137,9 @@ const newcomers = {
     ],
   },
 };
-function monsterSprite(id) {
-  return newcomers[id]?.sprite ?? id + 1;
+function monsterSprite(id, area) {
+  const form = area == null ? null : evolvedForm(id, area);
+  return form?.sprite ?? newcomers[id]?.sprite ?? id + 1;
 }
 const monsters = [
   "草帽菇",
@@ -9225,8 +9286,9 @@ function isGate(p) {
   return !!g.trip.gate && dist(p, g.trip.gate) === 0;
 }
 function encounterName(id, boss, area = g.trip.area) {
-  if (boss && biomes[area].id === "desert") return "沙丘王";
-  return boss && area === 2 ? "霜甲王" : monsters[id];
+  if (!boss) return evolvedForm(id, area)?.name ?? monsters[id];
+  if (biomes[area].id === "desert") return "沙丘王";
+  return area === 2 ? "霜甲王" : monsters[id];
 }
 // The reserved encounter and the seeded rare roll share one rank rule.
 function isElite(p) {
@@ -9287,16 +9349,22 @@ function roleBase(level, bodyId = g.bodyId) {
     def: 1,
   };
 }
+// Scale after prototype traits so fixed shields and armor keep their identity.
+const lateRouteBonus = {
+  4: { hpPct: 4, shieldPct: 4, atkPct: 4, armor: 3 },
+  5: { hpPct: 8, shieldPct: 8, atkPct: 8, armor: 6 },
+};
 function tripEnemy(s) {
   const { area: a, step, boss, mob } = g.trip,
     elite = currentElite();
-  const tier = regionRoutes[biomes[a].id].stage - 1;
+  const route = regionRoutes[biomes[a].id],
+    tier = route.stage - 1;
   const stage = tier * 7 + (boss ? 6 : step - 1),
     scale = 1 + 0.075 * stage;
   const hp = Math.round(
     (63 + 24 * stage + 1.15 * stage * stage) * (boss ? 1.43 : elite ? 1.25 : 1),
   );
-  return {
+  const enemy = {
     ...s,
     hp,
     atk: Math.floor((15 + stage * 2.1) * (boss ? 1.13 : elite ? 1.1 : 1)),
@@ -9318,6 +9386,15 @@ function tripEnemy(s) {
     fireLevel: mob === 11 ? 2 : 0,
     ...newcomers[mob]?.traits,
   };
+  const bonus = !route.side && lateRouteBonus[route.stage];
+  if (bonus) {
+    const baseHp = enemy.hp;
+    enemy.hp += Math.round((baseHp * bonus.hpPct) / 100);
+    enemy.shield += Math.round((baseHp * bonus.shieldPct) / 100);
+    enemy.atk += Math.round((enemy.atk * bonus.atkPct) / 100);
+    enemy.armor += bonus.armor;
+  }
+  return applyEvolution(enemy);
 }
 // meta.pool tracks the permanent catalogue. Each shop draws a subset of it.
 function shopRegions(k) {
@@ -9536,8 +9613,12 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   g.trip.boosts = [];
   const t = g.trip,
     m = g.meta,
-    bonus = currentElite() ? eliteDrops.get(t.mob) : null,
     drop = rollDrop(t, rollPercent(t.pos, 7) / 100),
+    bonus = currentElite()
+      ? eliteDrops.get(t.mob)
+      : firstSignature(t) && drop !== loot[t.mob]
+        ? loot[t.mob]
+        : null,
     added = discoverOrgans([
       drop,
       ...(bonus != null ? [bonus] : []),
@@ -9604,9 +9685,11 @@ function prizeScreen(summary = "<h2>胜利</h2>", added = []) {
       "</p>" +
       masteryProgress(t) +
       (p.bonus != null
-        ? '<p class="gain">精英掉落 · 价值 ' +
-          organs[p.bonus].price +
-          " 金</p>" +
+        ? (currentElite()
+            ? '<p class="gain">精英掉落 · 价值 ' +
+              organs[p.bonus].price +
+              " 金</p>"
+            : '<p class="gain">首胜赠礼</p>') +
           inspect(p.bonus, null) +
           '<p class="extraDrop">另获 ' +
           icon(p.drop) +
@@ -9726,6 +9809,77 @@ function storyGoal() {
 
 </script>
     <script>
+// A regional form replaces an encounter, keeping its original loot and kill counter.
+const evolutions = [
+  {
+    region: "plain",
+    unlock: 1,
+    base: 1,
+    name: "逐风狐",
+    sprite: 50,
+    hp: 6,
+    atk: 2,
+    every: 3,
+    pounce: 8,
+    story: "橘尾狐追着风铃跑，蓬松的尾巴分成了两束。",
+  },
+  {
+    region: "plain",
+    unlock: 2,
+    base: 0,
+    name: "铃铠菇",
+    sprite: 51,
+    hp: 4,
+    atk: 1,
+    every: 2,
+    guard: 8,
+    story: "草帽菇捡起了散落的风铃，把它们缝进了菌盖。",
+  },
+];
+function evolvedForm(id, area, meta = g.meta) {
+  return evolutions.find(
+    (form) =>
+      form.base === id &&
+      form.region === biomes[area]?.id &&
+      meta.mainQuest.index >= form.unlock,
+  );
+}
+function formEffect(form) {
+  return form.pounce
+    ? "每 " + form.every + " 回合猛扑，攻击 +" + form.pounce + "。"
+    : "每 " + form.every + " 回合开始时获得 " + form.guard + " 点护盾。";
+}
+function formNotice(form) {
+  if (!form) return "";
+  const region = biomes.find((b) => b.id === form.region);
+  return `<div class="formNotice">${creature(form.sprite)}<div><strong>${region.name} · ${monsters[form.base]} → ${form.name}</strong><br>${formEffect(form)}</div></div>`;
+}
+function applyEvolution(stats) {
+  const { mob, area, boss } = g.trip;
+  const form = !boss && evolvedForm(mob, area);
+  if (form) {
+    stats.form = form;
+    stats.atk += form.atk;
+    stats.hp += form.hp;
+  }
+  return stats;
+}
+function formTell(form) {
+  if (!form) return "";
+  const move = form.pounce ? "猛扑 +" + form.pounce : "护盾 +" + form.guard;
+  const until = run
+    ? (form.every - (round % form.every)) % form.every
+    : form.every;
+  const when = !run
+    ? "每" + form.every + "回合"
+    : until
+      ? until + "回合后"
+      : "本回合";
+  return '<span class="formTell">' + when + " · " + move + "</span>";
+}
+
+</script>
+    <script>
 // The permanent record contains only PvE victory counts. Every copy of an
 // organ derives its base stats from those counts, before cell multipliers.
 const masterySteps = masteryConfig.steps;
@@ -9762,9 +9916,22 @@ function dropChoices(id, count = killCount(id)) {
 }
 // The encounter preview and the settlement must see the same pre-win pool.
 function encounterDrops(t) {
-  if (!t.boss && biomes[t.area].signature === t.mob && !killCount(t.mob))
-    return [{ k: loot[t.mob], chance: 1 }];
-  return dropChoices(t.mob);
+  const choices = dropChoices(t.mob);
+  if (!t.boss && biomes[t.area].id === "plain" && !bossCleared("plain")) {
+    // The first fang came from the starter bag. Later, compare only the
+    // last settlement so moving or selling organs cannot reroll this fight.
+    const previous = g.prize?.drop ?? starterOrgans[0];
+    const [a, b] = choices;
+    const base = a.chance + b.chance;
+    if (a.k === previous || b.k === previous) {
+      a.chance = base * (a.k === previous ? 0.1 : 0.9);
+      b.chance = base * (b.k === previous ? 0.1 : 0.9);
+    }
+  }
+  return choices;
+}
+function firstSignature(t) {
+  return !t.boss && biomes[t.area].signature === t.mob && !killCount(t.mob);
 }
 function rollDrop(t, roll) {
   const choices = encounterDrops(t);
@@ -9776,6 +9943,17 @@ function rollDrop(t, roll) {
   return choices.at(-1).k;
 }
 function dropSummary(t) {
+  if (firstSignature(t)) {
+    const [main, other] = encounterDrops(t);
+    return (
+      "首胜必得 " +
+      organs[main.k].name +
+      " · 另有 " +
+      Math.round(other.chance * 100) +
+      "% 获得" +
+      organs[other.k].name
+    );
+  }
   return encounterDrops(t)
     .map(
       ({ k, chance }) =>
@@ -10490,7 +10668,7 @@ function regionStatus(id) {
       return g.phase !== "regions" && t.path.at(-1) === id
         ? "current"
         : "cleared";
-    if (!sideOpen(id, g.meta)) return "hidden";
+    if (!sideOpen(id, g.meta)) return sidePreview(id) ? "locked" : "hidden";
     if (
       t.path.some(
         (key) =>
@@ -10522,7 +10700,9 @@ function chooseRegion(id) {
   const route = regionRoutes[id];
   const hint =
     status === "locked"
-      ? "<h3>解锁条件</h3><p>" + route.condition + "</p>"
+      ? route.side
+        ? sideUnlockHint(id)
+        : "<h3>解锁条件</h3><p>" + route.condition + "</p>"
       : "<p>" +
         region.description.join("") +
         "</p>" +
@@ -10859,7 +11039,7 @@ function claimQuest(index) {
       : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已解锁${scope ? " · " + scope + "有机会出售" : ""}</small></div></div>`;
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
- <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${errandNotice(index + 1)}
+ <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${errandNotice(index + 1)}
  <p>${currentQuest() ? "已接取 · " + currentQuest().name + "<br>" + (questRouteHint(currentQuest()) || questGoal(currentQuest())) : "全部主线任务已完成"}</p>
  <div class="line"><button class="go" onclick="closeBox()">收好啦</button></div></section>`,
     true,
@@ -10875,6 +11055,10 @@ const errandLines = {
     unlock: 1,
     speaker: "桃桃",
     regions: ["well", "grove"],
+    leads: [
+      "桃桃：泉水里，有只小蛙的肚皮亮得像星星！",
+      "桃桃：那点光游进菌林了，像一盏会呼吸的灯。",
+    ],
     targets: [18, 23],
     rewards: [27, 30],
     titles: ["泉底的小星星", "鲸背上的灯"],
@@ -10891,6 +11075,10 @@ const errandLines = {
     unlock: 2,
     speaker: "咕噜",
     regions: ["works", "rift"],
+    leads: [
+      "咕噜：工坊的汽笛哑了，地上只有一串小爪印。",
+      "咕噜：听，矿坑深处有辆小车在敲轨道！",
+    ],
     targets: [20, 25],
     rewards: [31, 34],
     titles: ["漏气的汽笛", "矿车回家了"],
@@ -10913,6 +11101,35 @@ function sideOpen(id, meta = g.meta) {
     const i = line.regions.indexOf(id);
     return i >= 0 && meta.errands[key].stage > i;
   });
+}
+// Preview the next island without granting entry or advancing the commission.
+function sidePreview(id, meta = g.meta) {
+  for (const [key, line] of Object.entries(errandLines)) {
+    const i = line.regions.indexOf(id);
+    if (i < 0) continue;
+    const state = meta.errands[key];
+    if (i === 0 ? killCount(9, meta) === 0 : state.stage < 1) return null;
+    return { line, state, i };
+  }
+  return null;
+}
+function sideUnlockHint(id) {
+  const { line, state, i } = sidePreview(id);
+  const meta = g.meta;
+  const pending = mainQuests
+    .slice(meta.mainQuest.index, line.unlock)
+    .map((q) => "「" + q.name + "」")
+    .join("、");
+  const title = "「" + line.titles[0] + "」";
+  const step =
+    i === 1
+      ? (state.body ? "回家交付" : "完成并回家交付") + title
+      : (pending ? "回家交付主线" + pending + "<br>" : "") +
+        "任务板 → 支线 → " +
+        line.label +
+        "，接取" +
+        title;
+  return `<p>${line.leads[i]}</p><p class="branchStep">${step}</p>`;
 }
 function sideSource(k) {
   for (const line of Object.values(errandLines)) {
@@ -11504,6 +11721,7 @@ const siteNotes = {
   rest: ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 20 点护盾。"],
 };
 function monsterInfo(id, chief) {
+  const form = !chief && evolvedForm(id, g.trip.area);
   const frostKing = chief && g.trip.area === 2;
   const notes = frostKing
     ? ["冰甲带有反伤。", "攻击会积累寒气，还会狂怒。"]
@@ -11515,8 +11733,8 @@ function monsterInfo(id, chief) {
   return {
     name:
       (chief ? "首领 · " : elite ? "精英 · " : "") + encounterName(id, chief),
-    art: creature(monsterSprite(id)),
-    notes: [...notes, '掉落 · ' + dropSummary(g.trip)],
+    art: creature(monsterSprite(id, g.trip.area)),
+    notes: [...(form ? [form.story, formEffect(form)] : notes), '掉落 · ' + dropSummary(g.trip)],
     special: k,
   };
 }
@@ -11866,6 +12084,12 @@ function filterEnemies() {
     ];
     row.hidden =
       !monsters[id].includes(query) &&
+      !evolutions.some(
+        (f) =>
+          f.base === id &&
+          f.unlock <= g.meta.mainQuest.index &&
+          f.name.includes(query),
+      ) &&
       !enemyHabitat(id, false).includes(query) &&
       !items.some((k) => organs[k]?.name.includes(query));
     if (!row.hidden) found = true;
@@ -11931,7 +12155,8 @@ function enemyProgress(id, count) {
   return `<div class="bookTiers">${tiers}</div>`;
 }
 function enemyDrops(id, count) {
-  const pool = dropChoices(id, count)
+  const currentBattle = g.phase === "prep" && g.trip.mob === id;
+  const pool = (currentBattle ? encounterDrops(g.trip) : dropChoices(id, count))
     .map(
       ({ k, chance }) =>
         `<span>${icon(k)}${organs[k].name} <b>${Number((chance * 100).toFixed(2))}%</b></span>`,
@@ -11940,7 +12165,7 @@ function enemyDrops(id, count) {
   const guarantee = biomes.some((b) => b.signature === id)
     ? `<small>首胜保底 · ${organs[loot[id]].name}${count ? "（已领取）" : ""}</small>`
     : "";
-  return `<div class="bookPoolTitle"><b>常规掉落</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
+  return `<div class="bookPoolTitle"><b>${currentBattle ? "本战抽取" : "基础掉率"}</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
 }
 function enemyEntry({ id, name, count }) {
   const item = loot[id],
@@ -11968,6 +12193,7 @@ function enemyEntry({ id, name, count }) {
     <div class="bookSource">${enemyDrops(id, count)}
     ${elite == null ? "" : `<div class="bookDrop"><b>精英追加</b>${icon(elite)}${organs[elite].name}</div>`}
     ${discoveries}
+    ${formNotice(evolutions.find((f) => f.base === id && f.unlock <= g.meta.mainQuest.index))}
     <div><b>出没</b>　${enemyHabitat(id)}</div>
     ${others.length ? "<div>与" + others.join("、") + "的器官加成可叠加</div>" : ""}</div>
   </details>`;
@@ -12032,8 +12258,13 @@ function beginTurn(a, d, env) {
   }
   statusDamage(a);
   statusDamage(d);
-  reviveIfNeeded(a, 'before');
+  reviveIfNeeded(a, "before");
   if (!a.life || !d.life) return false;
+  if (d.form?.guard && round % d.form.every === 0) {
+    d.shield += d.form.guard;
+    d.shieldMax = Math.max(d.shieldMax, d.shield);
+    eventLog("start", d.name + " · 铃铠　护盾 +" + d.form.guard);
+  }
   restoreLife(a, a.heal, "start");
   restoreLife(d, d.heal, "start");
   charge(a, d, "mana", "turn");
@@ -12067,8 +12298,11 @@ function chill(rand = Math.random) {
 function attackTurn(a, d, rand = Math.random) {
   const bonus = a.rage && a.life * 2 <= a.hp ? a.rage : 0;
   if (bonus) eventLog("windup", a.name + " 狂怒 · 攻击 +" + bonus);
+  const pounce =
+    a.form?.pounce && round % a.form.every === 0 ? a.form.pounce : 0;
+  if (pounce) eventLog("windup", a.name + " · 猛扑　攻击 +" + pounce);
   const lifeBefore = d.life;
-  const h = hit({ ...a, atk: a.atk + bonus }, d, rand());
+  const h = hit({ ...a, atk: a.atk + bonus + pounce }, d, rand());
   const msg =
     a.name +
     (h.crit ? "暴击 " : "攻击 ") +
@@ -12754,7 +12988,7 @@ function anim(t) {
       i
         ? duel
           ? duel.companion.sprite
-          : monsterSprite(g.trip.mob)
+          : monsterSprite(g.trip.mob, g.trip.area)
         : player().sprite,
       t + i * 421,
       hit,
