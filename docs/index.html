@@ -8076,13 +8076,14 @@ function commit(from, to) {
   render();
   if (next) flashChanges(old, prepared);
   if (change)
-    $("siteNotice").textContent =
+    showReceipt(
       (change > 0 ? "已出售 " : "已购入 ") +
       organs[from.k].name +
       "　" +
       (change > 0 ? "+" : "") +
       change +
-      " 金" + (next.windNotice ?? "");
+      " 金" + (next.windNotice ?? ""),
+    );
 }
 function selectOrMove(to) {
   if (run || (to.pos != null && !bodyOf().live[to.pos])) return;
@@ -11065,7 +11066,7 @@ function buyOffer(id) {
   save();
   render();
   soundscape.play("buy");
-  $("siteNotice").textContent = "已购入 " + name + "　−" + price + " 金";
+  showReceipt("已购入 " + name + "　−" + price + " 金");
 }
 $("bubble").addEventListener("click", (e) => {
   const button = e.target.closest("[data-buy-offer]");
@@ -11143,6 +11144,18 @@ function tradeQuote(from, to) {
   }
   return quote;
 }
+// A touch release also fires pointerleave. Keep the receipt visible through
+// that idle redraw, but let a new selection or a change of site replace it.
+let shopReceiptTimer;
+function showReceipt(text) {
+  const notice = $("siteNotice");
+  clearTimeout(shopReceiptTimer);
+  notice.textContent = text;
+  shopReceiptTimer = setTimeout(() => {
+    if (notice.textContent === text) notice.textContent = "";
+    shopReceiptTimer = null;
+  }, 1600);
+}
 function tradeHint(source, preview) {
   let text = "";
   if (source?.k != null) {
@@ -11168,6 +11181,9 @@ function tradeHint(source, preview) {
     source?.stock == null && source?.k != null
       ? "出售 +" + organs[source.k].resale + " 金"
       : "拖入出售";
+  if (!source && shopReceiptTimer) return;
+  clearTimeout(shopReceiptTimer);
+  shopReceiptTimer = null;
   $("siteNotice").textContent = text;
 }
 function tradeTarget(node, from) {
