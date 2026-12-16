@@ -5453,6 +5453,118 @@ button:disabled {
   }
 }
 </style>
+    <style>.challengeSetup,
+.challengeSetup label,
+#challengeCarry {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.challengeSetup {
+  justify-content: space-between;
+  border-block: 1px dashed #af753a;
+  margin: 0.6em 0 0;
+  min-height: 3.25em;
+  padding: 0.25em 0.45em;
+  color: #713815;
+}
+.challengeSetup label {
+  cursor: pointer;
+  flex: 1;
+  min-height: 2.6em;
+}
+.challengeSetup label:has(:disabled) {
+  cursor: default;
+  color: #846546;
+}
+.challengeSetup:has(:checked) {
+  color: #9e2f12;
+  background: #fa814821;
+}
+.challengeSetup small {
+  font-size: 0.88em;
+  font-weight: 700;
+}
+.challengeSetup:not(:has(:checked)) #challengeCarry {
+  display: none;
+}
+.challengeSetup:has(#challengeCarry):has(:checked) .challengePrize {
+  display: none;
+}
+#challengeSwitch {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: inherit;
+  background: #735437;
+  box-shadow:
+    inset 0 0.19em #452912,
+    0 0.1em #ffefb7;
+  font-size: 1em;
+  width: 2.8em;
+  height: 1.45em;
+  padding: 0.16em;
+  margin: 0;
+  border-radius: 0.85em;
+  border: 0.12em solid #4c2810;
+}
+#challengeSwitch::before {
+  display: block;
+  content: "";
+  width: 0.92em;
+  height: 0.92em;
+  background: #ffe99b;
+  box-shadow:
+    inset 0 -0.21em #dc8e39,
+    inset 0 0.14em #fff5d9;
+  border-radius: 50%;
+}
+#challengeSwitch:checked {
+  background: #e0471b;
+  box-shadow:
+    inset 0 0.19em #ae2814,
+    0 0.1em #ffefb7;
+}
+#challengeSwitch:checked::before {
+  transform: translateX(1.3em);
+}
+#challengeCarry {
+  border: 0.12em solid #a76222;
+  border-radius: 0.45em;
+  padding: 0.28em 0.6em;
+  background: #ffdc77;
+  color: #62290b;
+  font-size: 0.95em;
+}
+#challengeCarry canvas {
+  width: 1.7em;
+  height: 1.7em;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .homestead .camp .line {
+    margin-top: 0.36em;
+  }
+  .homestead .camp .card {
+    margin-block: 0.3em;
+    padding-block: 0.3em;
+  }
+  .homestead .camp .formChoice {
+    padding-block: 0.18em;
+  }
+}
+@media (max-width: 590px) {
+  .challengeSetup label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    text-align: left;
+    gap: 0 0.45em;
+  }
+  #challengeSwitch {
+    grid-row: span 2;
+  }
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -5544,7 +5656,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="0c39b41093cab6109949.js"></script><script>
+    <script src="3b8886b403d5334bec55.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -5678,12 +5790,22 @@ const fmt = (value, k) =>
 const linkLabels = { atk: "攻击", fire: "火焰伤害", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 const eliteDrops = new Map();
+const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
   if (!o.name?.trim() || !Array.isArray(o.tags) || !o.tags.length)
     throw Error("Missing name or tags for organ " + id);
   if (!Number.isInteger(o.price) || o.price < 2)
     throw Error("Invalid price on " + o.name);
   o.resale = Math.floor(o.price / 2);
+  if (o.challengeBoss) {
+    if (
+      challengeDrops.has(o.challengeBoss) ||
+      o.shopRegions?.length !== 0 ||
+      o.eliteOf != null
+    )
+      throw Error("Invalid challenge reward " + o.name);
+    challengeDrops.set(o.challengeBoss, id);
+  }
   o.eliteSources = [].concat(o.eliteOf ?? []);
   for (const mob of o.eliteSources) {
     if (eliteDrops.has(mob)) throw Error("Duplicate elite drop " + mob);
@@ -6049,13 +6171,13 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   const enabled = pos == null || cells[pos][1] > 0;
   if (!enabled) return;
   if (matchTag) lightTags(matchTag, pos, board);
-  if (organs[k]?.needs != null) {
-    const core = organs[k].needs;
+  if (organs[k]?.needsCore) {
+    const engine = organs[k].engine;
     board.forEach((v, i) => {
-      if (v === core) light(grid[i], "tagGlow");
+      if (isEngineCore(v, engine)) light(grid[i], "tagGlow");
     });
-    for (const el of $("list").querySelectorAll('[data-k="' + core + '"]'))
-      light(el, "tagGlow");
+    for (const el of $("list").querySelectorAll("[data-k]"))
+      if (isEngineCore(+el.dataset.k, engine)) light(el, "tagGlow");
   }
   const spore = k === 11 && pos != null ? sporeTarget(board, pos, shape) : -1;
   // Keep range and tag hints visible, but only light working circuits.
@@ -6400,6 +6522,9 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
 // Layout-derived contributions are rebuilt every round. Meters belong to the
 // combatant, outside calc(), so temporary terrain cannot refill or erase them.
 const { circuits, chargeCap } = organConfig;
+function isEngineCore(k, engine) {
+  return !!organs[k]?.core && organs[k].engine === engine;
+}
 function engineLink(b, cells, i, j, shape = bodyOf()) {
   const o = organs[b[i]];
   if (
@@ -6410,7 +6535,7 @@ function engineLink(b, cells, i, j, shape = bodyOf()) {
     !covers(b[i], i, j, shape)
   )
     return false;
-  return o.needs != null ? b[j] === o.needs : hasTag(b[j], o.tag);
+  return o.needsCore ? isEngineCore(b[j], o.engine) : hasTag(b[j], o.tag);
 }
 function engineStats(b, cells, shape) {
   const totals = {};
@@ -6441,7 +6566,7 @@ function engineStats(b, cells, shape) {
           0,
         )
       : 1;
-    const factor = (o.needs != null ? Math.min(1, hits) : hits) * m;
+    const factor = (o.needsCore ? Math.min(1, hits) : hits) * m;
     const part = (e.parts[i] = { hits });
     for (const stat of ["turn", "strike", "react", "blast", "guard", "mend"]) {
       if (o[stat]) e[stat] += part[stat] = o[stat] * factor;
@@ -6455,10 +6580,7 @@ function engineNote(o, i, s) {
   const e = s.engines[o.engine],
     part = e.parts[i],
     rule = circuits[o.engine];
-  if (!e.active)
-    return e.present
-      ? "核心暂停"
-      : "缺少" + (o.engine === "mana" ? "泉星心" : "汽缸心");
+  if (!e.active) return e.present ? "核心暂停" : "缺少" + rule.name + "核心";
   if (o.core)
     return (
       (o.engine === "mana"
@@ -6466,7 +6588,7 @@ function engineNote(o, i, s) {
         : "铸盾 · 护盾 +" + rule.guard) +
       (run ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
     );
-  if (o.needs != null && !part.hits) return "未连接" + organs[o.needs].name;
+  if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
   if (o.tag)
     return o.tag + " × " + part.hits + " · 雷电伤害 +" + fmt(part.blast);
   return part.mend
@@ -7220,6 +7342,7 @@ function heads(a, d) {
   });
   root.querySelector(".stage").innerHTML =
     "<small>" +
+    (!duel && g.trip.challenge ? "挑战 · " : "") +
     (run ? "第 " + round + " 回合" : duel ? "分身切磋" : stageText()) +
     "</small>" +
     zone()[0];
@@ -7410,7 +7533,9 @@ function drawRim(shape) {
     <script>
 // Descriptions use ordinary text. Match longer names before their short forms.
 const glossary = {
-  魔力: "每场从 0 开始，满 6 点释放星落。多颗泉星心共用一条，每回合最多释放一次，余量最多保留 6 点。",
+  魔力核心: "泉星心、月泉鹿心。可积攒魔力，释放星落。",
+  蒸压核心: "汽缸心、熔炉熊心。可积攒蒸压，触发铸盾。",
+  魔力: "每场从 0 开始，满 6 点释放星落。多颗魔力核心共用一条，每回合最多释放一次，余量最多保留 6 点。",
   星落:
     "造成 " +
     circuits.mana.blast +
@@ -7419,7 +7544,7 @@ const glossary = {
   铸盾:
     "立即获得 " +
     circuits.steam.guard +
-    " 点护盾，可与已有护盾叠加。多颗汽缸心共用一条蒸压。",
+    " 点护盾，可与已有护盾叠加。多颗蒸压核心共用一条蒸压。",
   着火: "火焰器官效果翻倍，其他器官失效。",
   寒冷: "冰霜器官效果翻倍，其他器官效果减半。",
   通电: "格内器官效果 ×1.5。多次通电不叠加。",
@@ -8718,6 +8843,7 @@ function bossRules(z, s) {
 }
 
 function foeSheet(z, s) {
+  const reward = duel ? null : challengeReward(g.trip);
   const moves = duel
     ? ""
     : (s.form ? "<p>" + s.form.story + "</p>" : "") +
@@ -8728,6 +8854,7 @@ function foeSheet(z, s) {
       "</p>" +
       '<p class="battleDrops">掉落 · ' +
       dropSummary(g.trip) +
+      (reward == null ? "" : "<br>挑战必得 · " + organs[reward].name) +
       (currentElite()
         ? "<br>精英追加 · " + organs[eliteDrops.get(g.trip.mob)].name
         : "") +
@@ -9124,7 +9251,10 @@ const newcomers = {
     sprite: 18,
     drop: 16,
     traits: { armor: 25, reflect: 2, fire: 4 },
-    notes: ["烧红的鳞片层层叠起。", "攻击附带火伤，厚甲护身，受击时反伤 2 点。"],
+    notes: [
+      "烧红的鳞片层层叠起。",
+      "攻击附带火伤，厚甲护身，受击时反伤 2 点。",
+    ],
   },
   15: {
     name: "焰翎隼",
@@ -9398,14 +9528,20 @@ const newcomers = {
     sprite: 54,
     drop: 2,
     traits: { venom: 4, armor: 23 },
-    notes: ["螯尖的灯火指向沼泽深处的灯塔。", "厚甲护身，穿盾后施加 4 层毒素。"],
+    notes: [
+      "螯尖的灯火指向沼泽深处的灯塔。",
+      "厚甲护身，穿盾后施加 4 层毒素。",
+    ],
   },
   47: {
     name: "星泡豚",
     sprite: 55,
     drop: 18,
     traits: { reflect: 5, ice: 7 },
-    notes: ["受惊时，它会把自己鼓成一颗星星。", "攻击附带冰霜伤害，受击损失生命时反伤 5 点。"],
+    notes: [
+      "受惊时，它会把自己鼓成一颗星星。",
+      "攻击附带冰霜伤害，受击损失生命时反伤 5 点。",
+    ],
   },
   48: {
     name: "珊瑚虾",
@@ -9426,14 +9562,20 @@ const newcomers = {
     sprite: 58,
     drop: 2,
     traits: { regenShield: 5, thunder: 4 },
-    notes: ["每一枚齿轮都会咔哒咔哒地转。", "附带雷电伤害，每回合结束获得 5 点护盾。"],
+    notes: [
+      "每一枚齿轮都会咔哒咔哒地转。",
+      "附带雷电伤害，每回合结束获得 5 点护盾。",
+    ],
   },
   51: {
     name: "孢伞蛙",
     sprite: 59,
     drop: 13,
     traits: { venom: 3, heal: 4 },
-    notes: ["伞盖上的露珠一跳一跳地发光。", "穿盾施加 3 层毒素，每回合开始时恢复 4 点生命。"],
+    notes: [
+      "伞盖上的露珠一跳一跳地发光。",
+      "穿盾施加 3 层毒素，每回合开始时恢复 4 点生命。",
+    ],
   },
   52: {
     name: "晶簇蝠",
@@ -9524,7 +9666,12 @@ function profile() {
     clears: 0,
   };
 }
-function startExpedition(meta = profile(), bodyId = meta.selected) {
+function startExpedition(
+  meta = profile(),
+  bodyId = meta.selected,
+  challenge = false,
+  heirloom = null,
+) {
   if (!availableForms(meta).some((form) => form.id === bodyId)) return;
   meta.selected = bodyId;
   g = fresh(bodyId, meta.bodies[bodyId].sizeTier);
@@ -9544,6 +9691,11 @@ function startExpedition(meta = profile(), bodyId = meta.selected) {
     boosts: [],
     blessed: [],
   };
+  if (challenge && bossCleared("snow", meta)) {
+    g.trip.challenge = true;
+    if (organs[heirloom]?.challengeBoss && meta.pool.includes(heirloom))
+      g.bag.push(heirloom);
+  }
   g.frost = Array(g.board.length).fill(0);
   g.cash = 2;
   page = 0;
@@ -9580,7 +9732,10 @@ function enterBiome(area) {
     ([key, line]) => line.regions[g.meta.errands[key].stage - 1] === b.id,
   );
   g.trip.loan = null;
-  if (trial && !g.board.includes(b.core) && !g.bag.includes(b.core)) {
+  if (
+    trial &&
+    ![...g.board, ...g.bag].some((k) => isEngineCore(k, organs[b.core].engine))
+  ) {
     storeOrgan(b.core);
     g.trip.loan = b.core;
   }
@@ -9642,7 +9797,9 @@ function stageText() {
   const t = g.trip;
   const route = regionRoutes[biomes[t.area].id];
   return (
-    (route.side ? "支线" : "区域 " + route.stage + " / " + t.limit) +
+    (route.side
+      ? "支线"
+      : (t.challenge ? "" : "区域 ") + route.stage + " / " + t.limit) +
     " · " +
     (t.boss ? "首领" : t.step + " / 6")
   );
@@ -9700,7 +9857,13 @@ function tripEnemy(s) {
     enemy.atk += Math.round((enemy.atk * bonus.atkPct) / 100);
     enemy.armor += bonus.armor;
   }
-  return applyEvolution(enemy);
+  applyEvolution(enemy);
+  // Double the finished panel once. Elemental damage and skill bonuses stay fixed.
+  if (g.trip.challenge) {
+    enemy.hp *= 2;
+    enemy.atk *= 2;
+  }
+  return enemy;
 }
 // meta.pool tracks the permanent catalogue. Each shop draws a subset of it.
 function shopRegions(k) {
@@ -9920,11 +10083,13 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   const t = g.trip,
     m = g.meta,
     drop = rollDrop(t, rollPercent(t.pos, 7) / 100),
-    bonus = currentElite()
-      ? eliteDrops.get(t.mob)
-      : firstSignature(t) && drop !== loot[t.mob]
-        ? loot[t.mob]
-        : null,
+    bonus =
+      challengeReward(t) ??
+      (currentElite()
+        ? eliteDrops.get(t.mob)
+        : firstSignature(t) && drop !== loot[t.mob]
+          ? loot[t.mob]
+          : null),
     added = discoverOrgans([
       drop,
       ...(bonus != null ? [bonus] : []),
@@ -9945,8 +10110,10 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   earnSeeds(gained);
   g.cash += t.boss ? 4 : 2;
   // The local elite on the second eastern tile is always a valid route clue.
-  const clue = !t.boss && biomes[t.area].rare === t.mob
-    ? ["snow", "swamp"].indexOf(areaId) : -1;
+  const clue =
+    !t.boss && biomes[t.area].rare === t.mob
+      ? ["snow", "swamp"].indexOf(areaId)
+      : -1;
   if (clue >= 0) t.quests[clue] = true;
   storeOrgan(drop);
   if (bonus != null) storeOrgan(bonus);
@@ -9967,7 +10134,7 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   };
   g.phase = "prize";
   save();
-  prizeScreen(summary, added);
+  prizeScreen(summary, added, firstClear && areaId === "snow");
 }
 // The first-kill reward persists through a reload until it is acknowledged.
 function chapterEndingDue() {
@@ -9980,7 +10147,11 @@ function chapterEndingDue() {
   );
 }
 // Only the initial settlement receives notices. Reloading the reward page never replays them.
-function prizeScreen(summary = "<h2>胜利</h2>", added = []) {
+function prizeScreen(
+  summary = "<h2>胜利</h2>",
+  added = [],
+  unlockChallenge = false,
+) {
   const t = g.trip,
     p = g.prize,
     joined = p.form && companions.find((person) => person.boss === t.mob);
@@ -9991,13 +10162,18 @@ function prizeScreen(summary = "<h2>胜利</h2>", added = []) {
       "　星芽 +" +
       p.gained +
       "</p>" +
+      (unlockChallenge
+        ? '<p class="gain discovery">挑战难度已解锁<small>回到家园后，可在出发前开启。</small></p>'
+        : "") +
       masteryProgress(t) +
       (p.bonus != null
-        ? (currentElite()
-            ? '<p class="gain">精英掉落 · 价值 ' +
-              organs[p.bonus].price +
-              " 金</p>"
-            : '<p class="gain">首胜赠礼</p>') +
+        ? (organs[p.bonus].challengeBoss
+            ? '<p class="gain discovery">挑战限定 · 首领战利品</p>'
+            : currentElite()
+              ? '<p class="gain">精英掉落 · 价值 ' +
+                organs[p.bonus].price +
+                " 金</p>"
+              : '<p class="gain">首胜赠礼</p>') +
           inspect(p.bonus, null) +
           '<p class="extraDrop">另获 ' +
           icon(p.drop) +
@@ -10533,9 +10709,13 @@ function giftOptions() {
       ];
       break;
     case "shrine": {
-      const carried = [...g.board, ...g.bag].filter((k) => k != null);
+      const carried = [...g.board, ...g.bag].filter(
+        (k) => k != null && !organs[k].challengeBoss,
+      );
       e.options = [
-        organ(carried[roll % carried.length], "复制 · 1 金币", 1),
+        ...(carried.length
+          ? [organ(carried[roll % carried.length], "复制 · 1 金币", 1)]
+          : []),
         seeds(1),
       ];
       break;
@@ -10554,7 +10734,9 @@ function giftOptions() {
       break;
     default:
       // Locally stocked specialties only enter the bag through a regional shop.
-      const gifts = g.meta.pool.filter((k) => !specialtyItems.has(k));
+      const gifts = g.meta.pool.filter(
+        (k) => !specialtyItems.has(k) && !organs[k].challengeBoss,
+      );
       e.options = [
         organ(gifts[roll % gifts.length], "收下器官"),
         e.id === "spirit" ? seeds(2) : gold(3),
@@ -11104,7 +11286,7 @@ function openRegions() {
   }
   displayWorld(
     `<section class="routeSheet">
-    <header><b>第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 区</b><h2>远征路线</h2>
+    <header><b>${t.challenge ? "挑战 · " : ""}第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 区</b><h2>远征路线</h2>
       <span class="routeTools"><button onclick="$('full').click()">全屏</button></span></header>
     <div class="routeCanvas">
       <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>
@@ -11920,6 +12102,80 @@ function mapTile(p, justCleared) {
 
 </script>
     <script>
+// Each region owns a reward, even when two bosses share one kill counter.
+function challengeReward(t) {
+  const b = biomes[t.area];
+  return t.challenge && t.boss && b.boss === t.mob
+    ? challengeDrops.get(b.id)
+    : null;
+}
+function challengeSource(region) {
+  const area = biomes.findIndex((b) => b.id === region);
+  return "挑战限定 · " + encounterName(biomes[area].boss, true, area);
+}
+function challengeItems(mob) {
+  return biomes
+    .filter((b) => b.boss === mob)
+    .map((b) => challengeDrops.get(b.id));
+}
+function carriedLabel(k) {
+  return k == null ? "选择携带 ›" : icon(k) + organs[k].name + " ›";
+}
+// Home redraws for upgrades and party changes. Keep the pending choice only
+// while this camp is open. An expedition takes its own copy at departure.
+function challengeSetup() {
+  const open = bossCleared("snow");
+  const enabled = open && $("challengeSwitch")?.checked;
+  const previous = $("challengeCarry")?.dataset.item;
+  const item = previous ? Number(previous) : null;
+  const owned = open && g.meta.pool.some((k) => organs[k].challengeBoss);
+  const hint = open ? "敌人生命、攻击 ×2" : "通关永冻雪山解锁";
+  const reward = owned
+    ? `<button id="challengeCarry" data-item="${item ?? ""}" onclick="chooseChallengeItem()">${carriedLabel(item)}</button>`
+    : "";
+  return `<div class="challengeSetup">
+    <label>
+      <input type="checkbox" role="switch" id="challengeSwitch" aria-label="挑战难度"
+        aria-describedby="challengeHint" ${open ? "" : "disabled"} ${enabled ? "checked" : ""}>
+      <span>挑战难度</span>
+      <small id="challengeHint">${hint}</small>
+    </label>
+    ${open ? '<small class="challengePrize">首领必掉限定器官</small>' + reward : ""}
+  </div>`;
+}
+function chooseChallengeItem() {
+  if (g.phase !== "home" || !$("challengeSwitch")?.checked) return;
+  const current = $("challengeCarry").dataset.item;
+  const choices = [...challengeDrops.values()].filter((k) =>
+    g.meta.pool.includes(k),
+  );
+  show(
+    "<h2>携带一件限定器官</h2>" +
+      choices
+        .map((k) =>
+          card(
+            k,
+            "setChallengeItem(" + k + ")",
+            String(k) === current ? "已选" : "携带",
+          ),
+        )
+        .join("") +
+      '<div class="line"><button onclick="setChallengeItem(null)">不携带</button></div>',
+  );
+}
+function setChallengeItem(k) {
+  if (g.phase !== "home" || !$("challengeSwitch")?.checked) return;
+  if (k != null && (!organs[k]?.challengeBoss || !g.meta.pool.includes(k)))
+    return;
+  const button = $("challengeCarry");
+  button.dataset.item = k ?? "";
+  button.innerHTML = carriedLabel(k);
+  drawIcons(button);
+  closeBox();
+}
+
+</script>
+    <script>
 const world = $("world");
 let chosen = null;
 sprites.actors.forEach((im, i) =>
@@ -12043,7 +12299,7 @@ function monsterInfo(id, chief) {
       (chief ? "首领 · " : elite ? "精英 · " : "") + encounterName(id, chief),
     art: creature(monsterSprite(id, g.trip.area)),
     notes: [...(form ? [form.story, formEffect(form)] : notes), '掉落 · ' + dropSummary(g.trip)],
-    special: k,
+    special: challengeReward(g.trip) ?? k,
   };
 }
 function showDestination({ name, art, notes, special = null }, footer) {
@@ -12087,7 +12343,7 @@ function openMap(preview = false, justCleared = false) {
     ? '<span class="campShield">护盾 +' + t.restShield + "</span>"
     : "";
   displayWorld(
-    `<div class="mapTitle"><b>${regionRoutes[z.id].side ? "支线" : "区域 " + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
+    `<div class="mapTitle"><b>${t.challenge ? "挑战 " : ""}${regionRoutes[z.id].side ? "支线" : (t.challenge ? "" : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
     <div class="hexView"><div class="hexes">${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
@@ -12159,6 +12415,7 @@ function selectTile(p) {
           art: siteIcon(symbol),
           notes: kind === "event" ? eventAt(p).notes : siteNotes[kind],
         };
+  if (chief && g.trip.challenge) info.special = challengeDrops.get(biomes[g.trip.area].id);
   const act = chief
     ? "挑战首领"
     : seen
@@ -12201,6 +12458,7 @@ function organCatalogueContent() {
         ];
       });
       if (o.eliteSources.length) sources.push("精英 · " + o.eliteSources.map((id) => monsters[id]).join("、"));
+      if (o.challengeBoss) sources.push(challengeSource(o.challengeBoss));
       const commission = huntSource(i);
       if (commission) sources.push(commission);
       if (sideSource(i)) sources.push(sideSource(i));
@@ -12285,6 +12543,7 @@ function home() {
  <div class="formChoices">${choices}</div>
  <h3>伙伴成长 · ${selected.name}<b>星芽 ${body.seeds}</b></h3>
  ${train("power", "攻击", base.atk, base.atk + 2)}${train("vital", "生命", base.hp, base.hp + 12)}${train("sizeTier", "扩容", size(body.sizeTier), nextSize)}
+ ${challengeSetup()}
  <div class="line"><button onclick="catalogue()">图鉴</button>${m.best ? '<button onclick="openDuel()">分身竞技场</button>' : ""}<button class="depart" onclick="departHome()">开始冒险</button></div></section></div>`,
     0,
   );
@@ -12301,7 +12560,10 @@ function selectForm(id) {
   home();
 }
 function departHome() {
-  if (g.phase === "home") startExpedition(g.meta);
+  if (g.phase !== "home") return;
+  const challenge = $("challengeSwitch")?.checked;
+  const relic = $("challengeCarry")?.dataset.item;
+  startExpedition(g.meta, g.meta.selected, challenge, relic ? Number(relic) : null);
 }
 function openDuel() {
   g.snapshot = g.meta.best.slice();
@@ -12388,6 +12650,7 @@ function filterEnemies() {
       loot[id],
       ...masteryReward(id).drops,
       eliteDrops.get(id),
+      ...challengeItems(id),
       ...(extraDiscoveries[id] ?? []),
     ];
     row.hidden =
@@ -12500,6 +12763,9 @@ function enemyEntry({ id, name, count }) {
     </summary>
     <div class="bookSource">${enemyDrops(id, count)}
     ${elite == null ? "" : `<div class="bookDrop"><b>精英追加</b>${icon(elite)}${organs[elite].name}</div>`}
+    ${challengeItems(id).map((k) =>
+      `<div class="bookDrop"><b>${challengeSource(organs[k].challengeBoss)}</b>${icon(k)}${organs[k].name}</div>`,
+    ).join("")}
     ${discoveries}
     ${formNotice(evolutions.find((f) => f.base === id && f.unlock <= g.meta.mainQuest.index))}
     <div><b>出没</b>　${enemyHabitat(id)}</div>
