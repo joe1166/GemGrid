@@ -3484,6 +3484,128 @@ button:disabled {
     max-height: 32rem;
   }
 }
+
+.springVisit {
+  position: absolute;
+  inset: auto 1.5vw 1.5dvh;
+  height: 49dvh;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 1vw;
+}
+.springBody {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #205660, #10233e);
+  border: 2px solid #cea568;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 1rem #0a142c;
+}
+.springGrid {
+  --unit: min(96cqw / var(--cols), 94cqh / var(--rows), 5rem);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--unit));
+  grid-auto-rows: var(--unit);
+}
+.springCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--slot) center/contain no-repeat;
+  border-radius: 20%;
+}
+.springCell canvas {
+  width: 74%;
+}
+.springCell:disabled {
+  cursor: default;
+  background-color: #162438;
+}
+.springCell:disabled canvas {
+  opacity: 0.4;
+}
+.springCell b,
+.springCell[aria-pressed="true"]::after {
+  position: absolute;
+  color: #ffdf74;
+  text-shadow: 0 1px 3px #281611;
+  font-size: calc(var(--unit) * 0.5);
+}
+.springCell[aria-pressed="true"] {
+  background-color: #68f6ff;
+  box-shadow: 0 0 0.7em #7fefff;
+  outline: 2px solid #ffee81;
+  outline-offset: -2px;
+}
+.springCell[aria-pressed="true"]::after {
+  content: "★";
+  top: -12%;
+  right: -3%;
+}
+.springOffer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25dvh;
+  padding: 1.4rem 1.8rem;
+  font-size: max(12px, 1.05rem);
+  text-align: center;
+}
+.springOffer p,
+.springOffer div {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.springOffer p {
+  text-align: left;
+}
+.springOffer .siteIcon {
+  flex: none;
+  width: 2.4em;
+}
+.springOffer strong {
+  color: #11645d;
+  font-size: 1.1em;
+}
+#springHint {
+  font-weight: bold;
+  color: #81431e;
+}
+.springOffer button {
+  min-height: 32px;
+  padding: 0.55em 0.8em;
+  font-size: 1em;
+  min-width: 0;
+}
+.springOffer button:disabled {
+  opacity: 0.6;
+  filter: grayscale(1);
+  cursor: default;
+}
+@media (orientation: landscape) and (max-height: 415px) {
+  .springOffer { padding: .85rem 1.5rem; gap: .55dvh; }
+  .springOffer p { line-height: 1.18; }
+  .springOffer .siteIcon { width: 2em; }
+  .springOffer button { min-height: 30px; padding: .35em .7em; }
+}
+.springSeeds {
+  background: var(--goldbtn) center/100% 100% no-repeat;
+  width: 10em;
+}
+@media (orientation: portrait) {
+  .springVisit {
+    position: static;
+    width: 96vw;
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+  .springBody {
+    height: 54vw;
+  }
+}
 </style>
     <style>/* The art stays inside a narrow range of aspect ratios to keep both ends of a shot readable. */
 #prologue {
@@ -4633,6 +4755,18 @@ button:disabled {
   font-size: 0.92em;
   white-space: nowrap;
 }
+.dropOdds {
+  display: inline-block;
+  white-space: nowrap;
+}
+.catalogSources {
+  text-align: left;
+  line-height: 1.45;
+  font-size: .93em;
+}
+.catalogSources b {
+  color: #835120;
+}
 </style>
     <style>#modal:has(.bookTabs) {
   width: min(max(38rem, 475px), 95vw);
@@ -4681,7 +4815,7 @@ button:disabled {
 }
 #enemyBook summary {
   display: grid;
-  grid-template-columns: 3.6em 6.5em 2.7em 1fr 1em;
+  grid-template-columns: 5.8em 1fr 0.8em;
   align-items: center;
   gap: 0.55em;
   padding: 0.55em 0.2em;
@@ -4696,16 +4830,19 @@ button:disabled {
 #enemyBook details[open] summary::after {
   content: "▴";
 }
-#enemyBook .beast,
-#enemyBook canvas {
-  width: 100%;
+#enemyBook .beast {
+  width: 3.8em;
+  margin: auto;
+}
+.bookCount {
+  text-align: center;
 }
 .bookCount small {
   display: block;
   color: #774222;
 }
 .bookTrack {
-  margin-top: 0.2em;
+  margin: 0.2em auto 0;
   width: 90%;
   height: 0.5em;
   background: #d3aa6b;
@@ -4719,28 +4856,43 @@ button:disabled {
   height: 100%;
   background: #60922d;
 }
-.bookTrack::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 var(--mark);
-  border-left: 2px solid #fff4bc;
+.bookTarget,
+.bookPoolTitle,
+.bookPool span {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
 }
-.bookBonus {
-  font-size: 0.93em;
+.bookTarget canvas,
+.bookPool canvas {
+  width: 1.8em;
 }
 .bookTiers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35em;
+  display: grid;
+  gap: 0.2em;
   margin-top: 0.3em;
 }
 .bookTier {
-  font-size: max(10.5px, 0.94em);
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: max(11px, 0.91em);
   padding: 0.14em 0.48em;
   border-radius: 0.35em;
   background: #ffedbf;
   color: #74451e;
   white-space: nowrap;
+}
+.bookTier strong {
+  width: 2.9em;
+}
+.bookTier small {
+  margin-left: auto;
+  font-size: 0.94em;
+}
+.bookTier.next {
+  background: #ffdc81;
+  box-shadow: inset 0.22em 0 #b66b1c;
 }
 .bookTier.earned,
 #modal .bookTier.earned b {
@@ -4751,13 +4903,49 @@ button:disabled {
   padding: 0.35em 1em 0.7em;
   font-size: 0.92em;
 }
+.bookPoolTitle {
+  justify-content: space-between;
+}
+.bookPoolTitle small {
+  font-size: 1em;
+}
+.bookPool {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28em;
+  margin: 0.35em 0;
+}
+.bookPool span {
+  background: #fff2c9;
+  padding: 0.2em 0.45em;
+  border-radius: 0.35em;
+}
+.bookPool b {
+  margin-left: auto;
+}
 @media (max-width: 560px) {
   #modal .scroll:has(.bookTabs) {
     padding-inline: 1.4rem;
   }
   #enemyBook summary {
-    grid-template-columns: 2.6em 5em 2em 1fr 0.7em;
+    grid-template-columns: 5em 1fr 0.7em;
     gap: 0.3em;
+  }
+}
+@media (max-width: 445px) {
+  .bookTier {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 0.3em;
+  }
+  .bookTier small {
+    grid-area: 1 / 3;
+  }
+  .bookTier b + span {
+    grid-column: 2 / 4;
+  }
+  .bookSource {
+    padding-inline: 0.3em;
   }
 }
 #organSearch,
@@ -4902,7 +5090,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="bc33a6952ca8a1af1a42.js"></script><script>
+    <script src="eceabee4ea4a83a65f5c.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -5199,10 +5387,6 @@ function geometry(rows) {
     left = [],
     right = [],
     edge = [];
-  const centerX = Math.floor(width / 2),
-    centerY = Math.floor(rows.length / 2);
-  let star = -1,
-    best = Infinity;
   live.forEach((active, i) => {
     if (!active) return;
     const x = i % width,
@@ -5218,11 +5402,6 @@ function geometry(rows) {
       x === width - 1 ||
       !live[i - 1] ||
       !live[i + 1];
-    const distance = (x - centerX) ** 2 + (y - centerY) ** 2;
-    if (distance < best) {
-      best = distance;
-      star = i;
-    }
   });
   const shape = {
     rows,
@@ -5234,7 +5413,6 @@ function geometry(rows) {
     bottom,
     left,
     right,
-    star,
   };
   Object.freeze(rows);
   shapeCache.set(rows, shape);
@@ -5990,7 +6168,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 11;
+const SAVE_VERSION = 12;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -6023,7 +6201,7 @@ function loadSave() {
     !Object.values(state.meta.kills).every(
       (n) => Number.isSafeInteger(n) && n >= 0,
     ) ||
-    !state.trip ||
+    !Array.isArray(state.trip?.blessed) ||
     ![
       "regions",
       "map",
@@ -6133,7 +6311,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
       t += "电";
       m *= 1.5;
     }
-    if (l >= 2 && i === shape.star) {
+    if (!duel && g.trip.blessed.includes(i)) {
       t += "★";
       m *= 1.5;
     }
@@ -6535,7 +6713,7 @@ const glossary = {
   着火: "火焰器官效果翻倍，其他器官失效。",
   寒冷: "冰霜器官效果翻倍，其他器官效果减半。",
   通电: "格内器官效果 ×1.5。多次通电不叠加。",
-  强化格: "格内器官效果 ×1.5。",
+  强化格: "星落之泉的祝福。本轮远征中，格内器官效果 ×1.5。",
   泉眼: "格内器官效果翻倍。",
   水压: "格内器官效果减半。",
   污染: "格内器官失效，可用净化肾清除。",
@@ -7600,6 +7778,9 @@ function zoneDetails() {
       (!duel && newcomers[g.trip.mob]
         ? "<p>" + newcomers[g.trip.mob].notes.join("") + "</p>"
         : "") +
+      (duel
+        ? ""
+        : `<p class="battleDrops">掉落 · ${dropSummary(g.trip)}${currentElite() ? "<br>精英追加 · " + organs[eliteDrops.get(g.trip.mob)].name : ""}</p>`) +
       circuitDetails(enemyStats) +
       Object.keys(attributes)
         .filter((k) => enemyStats[k])
@@ -7655,7 +7836,9 @@ function flashChanges(before, after) {
 // Optional overlays. No game state or input depends on this module.
 (() => {
   const key = "gulu-hints-v2";
-  let prefs = JSON.parse(localStorage.getItem(key) || '{"on":true,"seen":[]}');
+  const prefs = JSON.parse(
+    localStorage.getItem(key) || '{"on":true,"seen":[]}',
+  );
   const hint = document.createElement("aside");
   hint.id = "coach";
   hint.hidden = true;
@@ -7663,18 +7846,31 @@ function flashChanges(before, after) {
   document.body.append(hint);
   let currentHint = null;
   function choose() {
+    const bag = (k) => '.pocket[data-k="' + k + '"]';
+    const board = (k) => '.cell[data-k="' + k + '"]';
     const equipped = g.board.some((k) => k != null);
-    if (!g.lv)
-      return equipped
-        ? ["battle", "#foot .go", "准备好了，开始战斗！"]
-        : ["fang", ".pocket[data-k]", "把器官拖进左侧体内"];
-    if (g.lv === 1) {
-      if (g.bag.includes(5))
-        return ["line", '.pocket[data-k="5"]', "把触须和狼牙放在同一行"];
+    const rules = [
+      !equipped && ["fang", ".pocket[data-k]", "把器官拖进左侧体内"],
+      equipped && ["battle", "#foot .go", "准备好了，开始战斗！"],
+      (g.board.includes(0) || g.bag.includes(0)) && [
+        "line",
+        bag(5) + "," + board(5),
+        "把蜂后触须和赤狼牙放在同一行",
+      ],
+      prepared.cells.some(([t]) => t.includes("火")) && [
+        "fire",
+        bag(3) + "," + board(3),
+        "着火的格子能让火龙肺更强",
+      ],
+      zone()[2] && ["zone", "#heads .stage", "点这里查看环境"],
+    ];
+    for (const rule of rules) {
+      if (!rule) continue;
+      const [id, selector, text] = rule;
+      if (prefs.seen.includes(id) && currentHint?.id !== id) continue;
+      const target = document.querySelector(selector);
+      if (target?.getClientRects().length) return { id, target, text };
     }
-    if (g.lv === 2 && g.bag.includes(3))
-      return ["fire", '.pocket[data-k="3"]', "试试把火龙肺放在着火的格子里"];
-    if (g.lv === 3) return ["zone", ".stage", "点这里查看环境"];
     return null;
   }
   function hide() {
@@ -7686,9 +7882,10 @@ function flashChanges(before, after) {
     localStorage.setItem(key, JSON.stringify(prefs));
   }
   function update() {
-    hide();
     if (
       !prefs.on ||
+      !g ||
+      duel ||
       !world.hidden ||
       run ||
       sel ||
@@ -7697,17 +7894,21 @@ function flashChanges(before, after) {
       $("modal").open ||
       !$("bubble").hidden
     )
-      return;
+      return hide();
     const rule = choose();
-    if (!rule || prefs.seen.includes(rule[0])) return;
-    const [id, selector, text] = rule,
-      target = document.querySelector(selector);
-    if (!target) return;
+    if (!rule) return hide();
+    const { id, target, text } = rule;
+    if (currentHint?.target !== target) hide();
     currentHint = { target, id };
     target.classList.add("coached");
     hint.querySelector("span").textContent = text;
     linkTerms(hint);
     hint.hidden = false;
+    // A visible tip counts even if the player acts on it without closing it.
+    if (!prefs.seen.includes(id)) {
+      prefs.seen.push(id);
+      save();
+    }
     const r = target.getBoundingClientRect(),
       mid = r.left + r.width / 2;
     const x = Math.max(
@@ -7727,13 +7928,7 @@ function flashChanges(before, after) {
     hint.style.top = y + "px";
     hint.style.setProperty("--arrow", mid - x + "px");
   }
-  hint.querySelector("button").onclick = () => {
-    if (currentHint) {
-      prefs.seen.push(currentHint.id);
-      save();
-      hide();
-    }
-  };
+  hint.querySelector("button").onclick = hide;
   function menu() {
     const slot = $("guideOptions");
     if (!slot) return;
@@ -7744,14 +7939,15 @@ function flashChanges(before, after) {
     label();
     toggle.onclick = () => {
       prefs.on = !prefs.on;
-      if (prefs.on) prefs.seen = [];
       save();
       label();
       update();
     };
     slot.replaceChildren(toggle);
   }
-  document.addEventListener("layoutchange", update);
+  // Victory and defeat render the board before opening their dialog in the same task.
+  // Delay selection until that dialog is in place so it cannot consume an unseen tip.
+  document.addEventListener("layoutchange", () => queueMicrotask(update));
   document.addEventListener("dialogopen", () => {
     hide();
     menu();
@@ -7948,7 +8144,7 @@ const biomes = [
     description: ["矿车的铜铃在裂隙深处回荡。", "部分格子发生异变。"],
   },
 ];
-// New encounters have their own artwork, permanent drop and combat traits.
+// New encounters define their artwork, primary growth organ and combat traits.
 const newcomers = {
   12: {
     name: "芽角鹿",
@@ -8320,6 +8516,7 @@ function startExpedition(meta = profile(), bodyId = meta.selected) {
     wins: 0,
     quests: [],
     restShield: 0,
+    blessed: [],
   };
   g.frost = Array(g.board.length).fill(0);
   g.cash = 2;
@@ -8514,6 +8711,7 @@ const siteChances = [
   { id: "shrine", chance: 1, minRadius: 3, limit: 1 },
   { id: "chest", chance: 1, minRadius: 3, limit: 1 },
   { id: "rest", chance: springChance - initialSpringChance },
+  { id: "blessing", chance: 2, limit: 1 },
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
@@ -8668,22 +8866,13 @@ function discoveryNotes(ids) {
       "</p>",
   ).join("");
 }
-function primaryChance(t) {
-  const b = biomes[t.area];
-  return !t.boss && t.mob === b.signature && killCount(t.mob) > 0
-    ? rareDropChance(loot[t.mob])
-    : 1;
-}
 function expeditionWin(summary, grown = [], triggers = {}) {
   if (g.phase !== "prep") return;
   g.trip.restShield = 0;
   const t = g.trip,
     m = g.meta,
     bonus = currentElite() ? eliteDrops.get(t.mob) : null,
-    drop =
-      rollPercent(t.pos, 7) / 100 < primaryChance(t)
-        ? loot[t.mob]
-        : biomes[t.area].fallback,
+    drop = rollDrop(t, rollPercent(t.pos, 7) / 100),
     added = discoverOrgans([
       drop,
       ...(bonus != null ? [bonus] : []),
@@ -8822,6 +9011,7 @@ function finishTrip(clear = false) {
     g.snapshot = m.best.slice();
   }
   m.runs++;
+  g.trip.blessed = [];
   g.phase = "home";
   g.trip.complete = clear;
   save();
@@ -8883,6 +9073,54 @@ function killCount(id, meta = g.meta) {
 function masteryTier(count) {
   return masterySteps.filter((n) => n <= count).length;
 }
+// Base odds for the four workshop/forest encounters still follow their prices.
+const signatureFoes = new Set(
+  biomes.flatMap((b) => (b.signature == null ? [] : [b.signature])),
+);
+function dropChoices(id, count = killCount(id)) {
+  const main = loot[id],
+    { drops } = masteryReward(id);
+  const weights = masteryConfig.weights.slice(
+    0,
+    2 + Number(count >= masterySteps[1]) + Number(count >= masterySteps[2]),
+  );
+  if (signatureFoes.has(id)) {
+    const total = weights[0] + weights[1];
+    weights[0] = Math.round(total * rareDropChance(main));
+    weights[1] = total - weights[0];
+  }
+  const sum = weights.reduce((n, w) => n + w, 0);
+  return [main, ...drops]
+    .slice(0, weights.length)
+    .map((k, i) => ({ k, chance: weights[i] / sum }));
+}
+// The encounter preview and the settlement must see the same pre-win pool.
+function encounterDrops(t) {
+  if (!t.boss && biomes[t.area].signature === t.mob && !killCount(t.mob))
+    return [{ k: loot[t.mob], chance: 1 }];
+  return dropChoices(t.mob);
+}
+function rollDrop(t, roll) {
+  const choices = encounterDrops(t);
+  let edge = 0;
+  for (const { k, chance } of choices) {
+    edge += chance;
+    if (roll < edge) return k;
+  }
+  return choices.at(-1).k;
+}
+function dropSummary(t) {
+  return encounterDrops(t)
+    .map(
+      ({ k, chance }) =>
+        '<span class="dropOdds">' +
+        organs[k].name +
+        " " +
+        Number((chance * 100).toFixed(2)) +
+        "%</span>",
+    )
+    .join(" · ");
+}
 function hasMastery(k) {
   return masterySources[k].some(({ id }) => killCount(id) >= masterySteps[0]);
 }
@@ -8891,7 +9129,7 @@ function organBase(k) {
   if (duel || !masterySources[k].length) return base;
   let result = base;
   for (const { id, stat, values } of masterySources[k]) {
-    const tier = masteryTier(killCount(id));
+    const tier = Math.min(values.length, masteryTier(killCount(id)));
     if (!tier) continue;
     if (result === base) result = { ...base };
     result[stat] = (result[stat] ?? 0) + values[tier - 1];
@@ -8903,26 +9141,38 @@ function masteryProgress(t) {
     count = killCount(id),
     k = loot[id];
   if (!count || count > masterySteps.at(-1)) return "";
-  const { stat, values } = masteryReward(id);
+  const { stat, values, drops } = masteryReward(id);
   const name = encounterName(id, t.boss, t.area),
     step = masterySteps.indexOf(count);
   if (step < 0) {
-    const next = masteryTier(count);
-    const goal = masterySteps[next];
-    const hint =
-      "再击败 " +
-      (goal - count) +
-      " 次 · " +
-      organs[k].name +
-      " · " +
-      attributes[stat] +
-      " +" +
-      fmt(values[next] - (values[next - 1] ?? 0), stat);
+    const next = masteryTier(count),
+      goal = masterySteps[next];
+    const rewards = [];
+    if (next < values.length)
+      rewards.push(
+        organs[k].name +
+          " " +
+          attributes[stat] +
+          " +" +
+          fmt(values[next] - (values[next - 1] ?? 0), stat),
+      );
+    if (next > 0) rewards.push("新增掉落 · " + organs[drops[next]].name);
+    const hint = "再击败 " + (goal - count) + " 次 · " + rewards.join("，");
     return `<div class="huntTrack" data-tip="${hint}" tabindex="0"><span>图鉴 · ${name}</span><progress max="${goal}" value="${count}"></progress><b>${count} / ${goal}</b></div>`;
   }
+  const title = `<small>${name} · 击败 ${count} 次</small>`;
+  const extra = step > 0 ? drops[step] : null;
+  const unlocked =
+    extra == null
+      ? ""
+      : `<div class="masteryPrize">${icon(extra)}<div>${step < values.length ? "" : title}<strong>新增掉落 · ${organs[extra].name}</strong><small>今后击败${name}有机会获得</small></div></div>`;
+  if (step >= values.length) return unlocked;
   const now = organBase(k)[stat],
     before = now - values[step] + (values[step - 1] ?? 0);
-  return `<div class="masteryPrize">${icon(k)}<div><small>${name} · 击败 ${count} 次</small><strong>${organs[k].name}永久强化</strong></div><span>${attributes[stat]}<b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`;
+  return (
+    `<div class="masteryPrize">${icon(k)}<div>${title}<strong>${organs[k].name}永久强化</strong></div><span>${attributes[stat]}<b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>` +
+    unlocked
+  );
 }
 
 </script>
@@ -8946,6 +9196,7 @@ const atlasNames = [
   "slate",
   "cherry",
   "sun",
+  "blessing",
 ];
 atlasNames.forEach(
   (key, i) =>
@@ -8965,6 +9216,14 @@ function siteIcon(kind) {
   );
 }
 const encounters = {
+  blessing: {
+    rare: true,
+    name: "星落之泉",
+    notes: [
+      "泉底的小星星游到了你的倒影上。",
+      "选一格，本轮格内器官效果 ×1.5，或带走 2 星芽。",
+    ],
+  },
   satchel: {
     name: "旅人的行囊",
     notes: ["一只鼓鼓的行囊挂在树梢。", "带走一个器官，或取走零用钱。"],
@@ -9002,7 +9261,7 @@ const siteScenes = {
   rest: sprites.sites[2],
 };
 const eventScenes = Object.fromEntries(
-  ["satchel", "spirit", "forge", "shrine"].map((id, i) => [
+  ["satchel", "spirit", "forge", "shrine", "blessing"].map((id, i) => [
     id,
     sprites.encounters[i],
   ]),
@@ -9037,6 +9296,7 @@ function showSite() {
   render();
 }
 function eventChoices(e) {
+  if (e.id === "blessing") return blessingChoices(e);
   const cards = e.options
     .map((o, i) => {
       const locked = o.cost > g.cash,
@@ -9104,6 +9364,9 @@ function giftOptions() {
     seeds: count,
   });
   switch (e.id) {
+    case "blessing":
+      e.options = [{ blessing: true }, seeds(2)];
+      break;
     case "forge":
       e.options = [
         {
@@ -9147,12 +9410,72 @@ function giftOptions() {
   }
   return e;
 }
+// The highlighted cell belongs to the current screen only. No reward before confirmation.
+function blessingCells() {
+  const shape = bodyOf();
+  const cells = calc(g.board, shape.width, zone()[2], 1, g.lv).cells;
+  return shape.live.map(
+    (live, i) =>
+      live && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0,
+  );
+}
+function blessingChoices(e) {
+  const { width, rows, live } = bodyOf(),
+    allowed = blessingCells();
+  const slots = live
+    .map((on, i) => {
+      if (!on) return "<span></span>";
+      const k = g.board[i],
+        star = g.trip.blessed.includes(i);
+      const name = k == null ? "空格" : organs[k].name;
+      const status = star
+        ? "已强化"
+        : frostAt(i) >= 3
+          ? "冻结"
+          : allowed[i]
+            ? ""
+            : "失效";
+      const label = `${Math.floor(i / width) + 1}行${(i % width) + 1}列 · ${name}`;
+      return `<button class="springCell" data-cell="${i}" aria-label="${label} ${status}" aria-pressed="false" ${allowed[i] ? "" : "disabled"} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${status ? `<b>${star ? "★" : status === "冻结" ? "冰" : "×"}</b>` : ""}</button>`;
+    })
+    .join("");
+  return `<section class="springVisit">
+    <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
+    <div class="paper springOffer">
+      <p>${siteIcon(e.id)}${e.notes[0]}</p>
+      <strong>本轮格内器官效果 ×1.5</strong>
+      <span id="springHint" aria-live="polite">${allowed.some(Boolean) ? "点选一格，可选空格" : "没有可强化的格子"}</span>
+      <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认强化</button>
+      <button id="springReset" disabled onclick="selectBlessing(null)">取消</button></div>
+      <button class="springSeeds" onclick="takeGift(1)">改领 ${e.options[1].seeds} 星芽</button>
+    </div></section>`;
+}
+function selectedBlessing() {
+  return $("siteChoices").querySelector('.springCell[aria-pressed="true"]');
+}
+function selectBlessing(cell) {
+  if (g.phase !== "event" || cell?.disabled) return;
+  const prev = selectedBlessing();
+  if (prev) prev.setAttribute("aria-pressed", "false");
+  if (cell === prev) cell = null;
+  if (cell) cell.setAttribute("aria-pressed", "true");
+  $("springHint").textContent = cell
+    ? cell.getAttribute("aria-label")
+    : "点选一格，可选空格";
+  $("springReset").disabled = $("springConfirm").disabled = !cell;
+}
 function takeGift(choice) {
   if (g.phase !== "event" || ![0, 1].includes(choice)) return;
   const e = giftOptions(),
     item = e.options[choice],
     cost = item.cost ?? 0;
-  if (cost > g.cash) return;
+  if (cost > g.cash || drag || g.trip.visited.includes(g.trip.pos.join(",")))
+    return;
+  if (item.blessing) {
+    const index = Number(selectedBlessing()?.dataset.cell);
+    if (!Number.isInteger(index) || !blessingCells()[index]) return;
+    g.trip.blessed.push(index);
+  }
   soundscape.play("reward");
   g.cash -= cost;
   if (item.id != null) storeOrgan(item.id);
@@ -9780,7 +10103,7 @@ function claimQuest(index) {
   soundscape.play("reward");
   const changes = q.arrivals
     ? `<h3>${biomes.find((b) => b.id === (q.habitat ?? q.region)).name}出现了新敌人</h3>
- <div class="questFaces">${q.arrivals.map((id) => `<div class="questTarget">${creature(monsterSprite(id))}<strong>${monsters[id]}</strong><small>掉落 · ${organs[loot[id]].name}</small></div>`).join("")}</div>`
+ <div class="questFaces">${q.arrivals.map((id) => `<div class="questTarget">${creature(monsterSprite(id))}<strong>${monsters[id]}</strong><small>可能掉落 · ${organs[loot[id]].name}</small></div>`).join("")}</div>`
     : "";
   const scope = q.organ == null ? "" : shopScope(q.organ);
   const organ =
@@ -10441,22 +10764,13 @@ function monsterInfo(id, chief) {
       ? ["风沙磨亮了它的岩甲。", "小心反伤与狂怒。"]
       : (newcomers[id]?.notes ?? monsterNotes[id]);
   const elite = currentElite();
-  const k = elite ? eliteDrops.get(id) : loot[id];
+  const k = elite ? eliteDrops.get(id) : null;
   return {
     name:
       (chief ? "首领 · " : elite ? "精英 · " : "") + encounterName(id, chief),
     art: creature(monsterSprite(id)),
-    notes:
-      primaryChance(g.trip) < 1
-        ? [
-            ...notes,
-            organs[k].name +
-              " · " +
-              Math.round(primaryChance(g.trip) * 100) +
-              "%",
-          ]
-        : notes,
-    special: starterOrgans.includes(k) ? null : k,
+    notes: [...notes, '掉落 · ' + dropSummary(g.trip)],
+    special: k,
   };
 }
 function showDestination({ name, art, notes, special = null }, footer) {
@@ -10620,9 +10934,30 @@ function organCatalogueContent() {
       if (i === 13) sources.push("孢子囊生长");
       const reward = mainQuests.find((q) => q.organ === i);
       if (reward) sources.push("主线 · " + reward.name);
+      const more = new Map([
+        [0, []],
+        [masterySteps[1], []],
+        [masterySteps[2], []],
+      ]);
+      for (const [id, name] of monsters.entries()) {
+        const slot = masteryReward(id).drops.indexOf(i);
+        if (slot === -1) continue;
+        const threshold = slot === 0 ? 0 : masterySteps[slot];
+        more.get(killCount(id) >= threshold ? 0 : threshold).push(name);
+      }
+      const additional = [...more]
+        .filter(([, names]) => names.length)
+        .map(
+          ([goal, names]) =>
+            `<p class="catalogSources"><b>${goal ? "击败 " + goal + " 次后" : "其他掉落"}</b>　${names.join("、")}</p>`,
+        )
+        .join("");
       const row = `<div class="catalog">${icon(i)}<div>${itemTitle(o)}<small>${known && hasMastery(i) ? '<span class="growthMark">✦ 已强化　</span>' : ""}${sources.join("、") || "初始"}</small></div><b class="push">${known ? (shopScope(i) ? shopScope(i) + "<br>" + o.price + " 金" : "商店不售") : "未发现"}</b></div>`;
-      return known
-        ? `<details data-organ="${i}"><summary>${row}</summary><div class="catalogPrice">${rarityName(i)} · 回收 ${o.resale} 金</div>${itemDescription(i)}</details>`
+      const body = known
+        ? `<div class="catalogPrice">${rarityName(i)} · 回收 ${o.resale} 金</div>${itemDescription(i)}`
+        : "";
+      return body || additional
+        ? `<details data-organ="${i}"><summary>${row}</summary>${body}${additional}</details>`
         : `<div data-organ="${i}">${row}</div>`;
     })
     .join("");
@@ -10741,7 +11076,7 @@ function catalogue(tab = "organs") {
     </div>
     <section id="organBook">${organCatalogueContent()}</section>
     <section id="enemyBook" hidden>
-      <div class="bookHint"><input type="search" id="enemySearch" placeholder="敌人、地区或器官" aria-label="搜索敌人、地区或器官">普通与精英合计 · 全队永久强化</div>
+      <div class="bookHint"><input type="search" id="enemySearch" placeholder="敌人、地区或器官" aria-label="搜索敌人、地区或器官">普通与精英合计 · 全队共享</div>
       ${enemies.map(enemyEntry).join("")}
       <p hidden id="emptyEnemies">没有符合条件的敌人</p>
     </section>`);
@@ -10778,6 +11113,7 @@ function filterEnemies() {
     const id = +row.dataset.mob;
     const items = [
       loot[id],
+      ...masteryReward(id).drops,
       eliteDrops.get(id),
       ...(extraDiscoveries[id] ?? []),
     ];
@@ -10827,10 +11163,42 @@ function enemyHabitat(id, conditions = true) {
   }
   return places.join("、");
 }
+function enemyProgress(id, count) {
+  const { stat, values, drops } = masteryReward(id);
+  const next = masterySteps.find((step) => count < step);
+  const tiers = masterySteps
+    .map((step, i) => {
+      const earned = count >= step;
+      const bonus =
+        i < values.length
+          ? `<b>${i ? "累计" : "强化"} +${fmt(values[i], stat)}</b>`
+          : "";
+      const unlock =
+        i > 0 ? `<span>新增掉落 · ${organs[drops[i]].name}</span>` : "";
+      return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
+      <strong>${step} 次</strong>${bonus}${unlock}
+      <small>${earned ? "已达成" : "差 " + (step - count) + " 次"}</small>
+    </div>`;
+    })
+    .join("");
+  return `<div class="bookTiers">${tiers}</div>`;
+}
+function enemyDrops(id, count) {
+  const pool = dropChoices(id, count)
+    .map(
+      ({ k, chance }) =>
+        `<span>${icon(k)}${organs[k].name} <b>${Number((chance * 100).toFixed(2))}%</b></span>`,
+    )
+    .join("");
+  const guarantee = biomes.some((b) => b.signature === id)
+    ? `<small>首胜保底 · ${organs[loot[id]].name}${count ? "（已领取）" : ""}</small>`
+    : "";
+  return `<div class="bookPoolTitle"><b>常规掉落</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
+}
 function enemyEntry({ id, name, count }) {
   const item = loot[id],
-    { stat, values } = masteryReward(id);
-  const [first, last] = masterySteps;
+    { stat } = masteryReward(id);
+  const goal = masterySteps.find((step) => count < step) ?? masterySteps.at(-1);
   const others = monsters.filter((_, i) => i !== id && loot[i] === item);
   const elite = eliteDrops.get(id);
   const discoveries = (extraDiscoveries[id] ?? [])
@@ -10839,29 +11207,22 @@ function enemyEntry({ id, name, count }) {
         `<div class="bookDrop"><b>${newcomers[id]?.supply === k ? "首胜供货" : "首胜收录"}</b>${icon(k)}${organs[k].name} · ${shopScope(k)}</div>`,
     )
     .join("");
-  const rewards = masterySteps
-    .map(
-      (step, i) =>
-        `<span class="bookTier${count >= step ? " earned" : ""}">${step} 次${i ? "累计" : ""}  <b>+${fmt(values[i], stat)}</b></span>`,
-    )
-    .join("");
   return `<details data-mob="${id}">
     <summary>
-      ${creature(monsterSprite(id))}
-      <div class="bookCount"><strong>${name}</strong>
+      <div class="bookCount">${creature(monsterSprite(id))}<strong>${name}</strong>
         <small>${count ? "击败 " + count + " 次" : "未击败"}</small>
-        <div class="bookTrack" aria-hidden="true" style="--mark:${(100 * first) / last}%"><i style="width:${100 * Math.min(1, count / last)}%"></i></div>
+        <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
       </div>
-      ${icon(item)}
       <div class="bookBonus">
-        <div><strong>${organs[item].name}</strong> · ${itemStats[stat]}</div>
-        <div class="bookTiers">${rewards}</div>
+        <div class="bookTarget">${icon(item)}<strong>${organs[item].name}</strong> · ${itemStats[stat]}</div>
+        ${enemyProgress(id, count)}
       </div>
     </summary>
-    <div class="bookSource"><b>出没</b>　${enemyHabitat(id)}
+    <div class="bookSource">${enemyDrops(id, count)}
     ${elite == null ? "" : `<div class="bookDrop"><b>精英追加</b>${icon(elite)}${organs[elite].name}</div>`}
     ${discoveries}
-    ${others.length ? "<br>与" + others.join("、") + "的器官加成可叠加" : ""}</div>
+    <div><b>出没</b>　${enemyHabitat(id)}</div>
+    ${others.length ? "<div>与" + others.join("、") + "的器官加成可叠加</div>" : ""}</div>
   </details>`;
 }
 
@@ -11817,9 +12178,10 @@ function guide() {
       (g.lv
         ? "<p>升级时生命 +10、攻击 +2，最高 8 级。物理伤害先扣防御，再算护甲和暴击。元素分别结算，护盾先吸收。60 回合未胜算失败。</p><p>留意毒素、燃烧与寒气。可在战前解冻。</p>"
         : "") +
-      (g.lv >= 2
-        ? "<p>★ 表示强化格，停表示失效。点击格子查看地形与器官，指向或轻触下划线词语查看说明。</p>"
+      (g.trip.blessed.length && !duel
+        ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
         : "") +
+      "<p>点击格子查看地形与器官，轻触下划线词语查看说明。</p>" +
       (g.lv >= 3
         ? "<p>冰晶腺能阻止同行格子着火。离开区域后，地形效果消失。</p>"
         : "") +
