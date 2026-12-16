@@ -4677,6 +4677,13 @@ button:disabled {
   --charge: #ffdb66;
   --deep: #c75a1f;
 }
+.winding {
+  --charge: #f3a771;
+  --deep: #b0383c;
+}
+.chargeBar.winding::after {
+  --segments: 3;
+}
 .chargeBar div {
   position: absolute;
   inset: 0 auto 0 0;
@@ -4691,8 +4698,8 @@ button:disabled {
   z-index: -1;
   background: repeating-linear-gradient(
     to right,
-    transparent 0 calc(100% / 6 - 1px),
-    #26103273 calc(100% / 6 - 1px) calc(100% / 6)
+    transparent 0 calc(100% / var(--segments, 6) - 1px),
+    #26103273 calc(100% / var(--segments, 6) - 1px) calc(100% / var(--segments, 6))
   );
 }
 .chargeBar.dormant {
@@ -5656,7 +5663,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="89990032a0306ef1d2c7.js"></script><script>
+    <script src="b282d02f96f602889bc0.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6522,6 +6529,21 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
 // Layout-derived contributions are rebuilt every round. Meters belong to the
 // combatant, outside calc(), so temporary terrain cannot refill or erase them.
 const { circuits, chargeCap } = organConfig;
+// Winding is a pending battle boost, not a consumable or a permanent stat.
+const windToken = "winding";
+const windCap = 3;
+const isWindHeart = (k) => organs[k]?.windAttack != null;
+function windLevel(boosts = g.trip.boosts ?? []) {
+  return duel || g.phase === "home"
+    ? 0
+    : Math.min(windCap, boosts.filter((id) => id === windToken).length);
+}
+function windBonus(organ, level, multiplier) {
+  return {
+    atk: level * organ.windAttack * multiplier,
+    shield: level === windCap ? organ.windShield * multiplier : 0,
+  };
+}
 function isEngineCore(k, engine) {
   return !!organs[k]?.core && organs[k].engine === engine;
 }
@@ -6590,7 +6612,9 @@ function engineNote(o, i, s) {
     );
   if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
   if (o.tag)
-    return o.tag + " × " + part.hits + " · 雷电伤害 +" + fmt(part.blast);
+    return o.tag + " × " + part.hits + (o.guard
+      ? " · 护盾 +" + fmt(part.guard)
+      : " · 雷电伤害 +" + fmt(part.blast));
   return part.mend
     ? "恢复生命 +" + fmt(part.mend)
     : part.guard
@@ -6659,6 +6683,22 @@ function charge(s, target, type, phase) {
 }
 function renderCharges(head, s, enemySide) {
   const row = head.querySelector(".charges");
+  let wind = row.querySelector(".winding");
+  if (enemySide || duel || !s.winding) wind?.remove();
+  else {
+    if (!wind) {
+      wind = document.createElement("div");
+      wind.className = "chargeBar winding";
+      wind.setAttribute("role", "meter");
+      wind.setAttribute("aria-label", "动能");
+      wind.innerHTML = "<div></div><b></b>";
+      row.append(wind);
+    }
+    wind.classList.toggle("dormant", !s.winding.active);
+    wind.dataset.tip = glossary.动能;
+    updateMeter(wind, s.winding.level, windCap);
+    wind.lastElementChild.prepend("动能 ");
+  }
   for (const [key, rule] of Object.entries(circuits)) {
     const e = s.engines[key],
       pool = s.meters?.[key];
@@ -6825,7 +6865,7 @@ function drawOffers(previous = [], rand = Math.random) {
   return [first, second];
 }
 function activeSupplies() {
-  return !duel && g.phase === "prep" ? g.trip.boosts : [];
+  return !duel && g.phase === "prep" ? g.trip.boosts.filter((id) => id !== windToken) : [];
 }
 function reviveIfNeeded(s, phase) {
   if (
@@ -7029,7 +7069,7 @@ const zone = () =>
 function mutationActive(turn) {
   return Math.floor((turn - 1) / 2) % 2 === 0;
 }
-function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
+function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), winding = windLevel()) {
   const frozen = (i) => b.length && !duel && frostAt(i) >= 3;
   let base = b.map((v, i) => {
     if (!shape.live[i] || frozen(i)) return null;
@@ -7141,6 +7181,11 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
         layoutBonus(b, cells, i, shape).stats,
       ))
         s[key] += bonus;
+    if (isWindHeart(k)) {
+      const bonus = windBonus(organ, winding, m);
+      s.atk += bonus.atk;
+      s.shield += bonus.shield;
+    }
     if (organ.onCrit) s.extra += organ.onCrit * m;
     if (organ.hpRatio) titan += organ.hpRatio * m;
     if (sources) {
@@ -7162,6 +7207,11 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
     }
   s.atk += s.hp * titan;
   for (let k in s) if (k !== "cells") s[k] = Math.floor(s[k]);
+  if (!duel && b.some(isWindHeart))
+    s.winding = {
+      level: winding,
+      active: b.some((k, i) => isWindHeart(k) && cells[i][1] > 0),
+    };
   s.engines = engineStats(b, cells, shape);
   return s;
 }
@@ -7533,6 +7583,7 @@ function drawRim(shape) {
     <script>
 // Descriptions use ordinary text. Match longer names before their short forms.
 const glossary = {
+  动能: "持有发条心时，每卖一件器官积攒 1 点，最多 3 点。多颗心共用进度。装备获胜后清空，放在背包里可以留到下场。",
   魔力核心: "泉星心、月泉鹿心。可积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心。可积攒蒸压，触发铸盾。",
   魔力: "每场从 0 开始，满 6 点释放星落。多颗魔力核心共用一条，每回合最多释放一次，余量最多保留 6 点。",
@@ -7837,6 +7888,15 @@ function effectNotes(k, pos, stats, m) {
   const o = organs[k],
     notes = {},
     board = run ? tmp : g.board;
+  if (isWindHeart(k) && !duel && g.phase !== "home") {
+    const level = windLevel();
+    notes.wind = "动能 " + level + "/" + windCap;
+    if (pos != null && m && level) {
+      const bonus = windBonus(o, level, m);
+      notes.windBonus = "攻击 +" + fmt(bonus.atk) +
+        (bonus.shield ? " · 初始护盾 +" + fmt(bonus.shield) : "");
+    }
+  }
   if (pos == null || !m) return notes;
   if (o.layout) notes.layout = layoutBonus(board, stats.cells, pos).note;
   if (o.engine) notes.engine = engineNote(o, pos, stats);
@@ -8001,6 +8061,7 @@ function commit(from, to) {
   const change = next?.cash != null ? next.cash - g.cash : 0;
   if (next) {
     if (change) {
+      if (next.boosts) g.trip.boosts = next.boosts;
       g.cash = next.cash;
       g.shop = next.stock;
       if (next.focus != null) page = Math.floor(next.focus / perPage);
@@ -8021,7 +8082,7 @@ function commit(from, to) {
       "　" +
       (change > 0 ? "+" : "") +
       change +
-      " 金";
+      " 金" + (next.windNotice ?? "");
 }
 function selectOrMove(to) {
   if (run || (to.pos != null && !bodyOf().live[to.pos])) return;
@@ -8136,7 +8197,7 @@ function preview(from, el) {
     showLinks(from);
     return;
   }
-  let stats = calc(result.board, g.n, zone()[2], 1, g.lv);
+  let stats = calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts));
   let blocked = to.pos != null && !stats.cells[to.pos][1];
   el.classList.add("target");
   if (blocked) el.classList.add("bad");
@@ -9198,7 +9259,7 @@ const biomes = [
     foes: [20, 50, 20, 50, 20, 50],
     rare: 50,
     signature: 20,
-    fallback: 1,
+    fallback: 98,
     core: 31,
     description: ["汽笛一响，齿轮又转动起来。", "体内第 2 列通电。"],
   },
@@ -9225,7 +9286,7 @@ const biomes = [
     foes: [24, 52, 24, 52, 24, 52],
     rare: 52,
     signature: 24,
-    fallback: 0,
+    fallback: 99,
     core: 31,
     description: ["矿车的铜铃在裂隙深处回荡。", "部分格子发生异变。"],
   },
@@ -9298,6 +9359,8 @@ const newcomers = {
     name: "铜轮鼠",
     sprite: 26,
     drop: 32,
+    supply: 100,
+    giftOnDiscovery: true,
     traits: { armor: 16, thunder: 5 },
     notes: ["齿轮窝里藏着失踪的螺帽。", "铜甲护身，攻击附带雷电伤害。"],
   },
@@ -9326,6 +9389,7 @@ const newcomers = {
     name: "磁牙鼹",
     sprite: 30,
     drop: 33,
+    supply: 101,
     traits: { armor: 20, thunder: 8 },
     notes: ["铁屑在它的牙尖噼啪作响。", "厚甲护身，攻击附带雷电伤害。"],
   },
@@ -9561,6 +9625,7 @@ const newcomers = {
     name: "铜壳虫",
     sprite: 58,
     drop: 2,
+    supply: 102,
     traits: { regenShield: 5, thunder: 4 },
     notes: [
       "每一枚齿轮都会咔哒咔哒地转。",
@@ -9611,7 +9676,7 @@ for (const [id, foe] of Object.entries(newcomers)) {
   if (foe.supply != null) extraDiscoveries[id] = [foe.supply];
 }
 const specialtyItems = new Set(
-  Object.values(newcomers).flatMap((m) => (m.supply == null ? [] : [m.supply])),
+  Object.values(newcomers).flatMap((m) => (m.supply == null || m.giftOnDiscovery ? [] : [m.supply])),
 );
 // Sand and snow share the rock-beast sprite and kill counter, but not access.
 const arrivalsByBoss = Object.fromEntries(
@@ -10079,7 +10144,10 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   if (g.phase !== "prep") return;
   delete g.checkpoint;
   g.trip.restShield = 0;
-  g.trip.boosts = [];
+  // Unused winding stays in the bag. Equipping the heart spends it on victory.
+  g.trip.boosts = g.board.some(isWindHeart)
+    ? []
+    : g.trip.boosts.filter((id) => id === windToken);
   const t = g.trip,
     m = g.meta,
     drop = rollDrop(t, rollPercent(t.pos, 7) / 100),
@@ -10117,6 +10185,11 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   if (clue >= 0) t.quests[clue] = true;
   storeOrgan(drop);
   if (bonus != null) storeOrgan(bonus);
+  const source = newcomers[t.mob];
+  const gift = source?.giftOnDiscovery && added.includes(source.supply)
+    ? source.supply
+    : null;
+  if (gift != null) storeOrgan(gift);
   g.prize = {
     bonus,
     advanced,
@@ -10134,7 +10207,7 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   };
   g.phase = "prize";
   save();
-  prizeScreen(summary, added, firstClear && areaId === "snow");
+  prizeScreen(summary, added, firstClear && areaId === "snow", gift);
 }
 // The first-kill reward persists through a reload until it is acknowledged.
 function chapterEndingDue() {
@@ -10151,6 +10224,7 @@ function prizeScreen(
   summary = "<h2>胜利</h2>",
   added = [],
   unlockChallenge = false,
+  gift = null,
 ) {
   const t = g.trip,
     p = g.prize,
@@ -10180,6 +10254,10 @@ function prizeScreen(
           organs[p.drop].name +
           "</p>"
         : inspect(p.drop, null)) +
+      (gift != null
+        ? '<p class="gain">工坊赠礼 · ' + icon(gift) + organs[gift].name +
+          '<small>带着它出售器官，就能给发条上劲。</small></p>'
+        : "") +
       discoveryNotes(added) +
       (p.arrivals.length
         ? '<p class="gain discovery">新委托 · ' +
@@ -11051,7 +11129,19 @@ function tradeQuote(from, to) {
     while (bag.length && bag.at(-1) == null) bag.pop();
     cash += resalePrice;
   } else return null;
-  return { board, bag, stock, cash, focus };
+  const quote = { board, bag, stock, cash, focus };
+  if (to.sell != null) {
+    const held = board.some(isWindHeart) || bag.some(isWindHeart);
+    const level = windLevel();
+    if (held && level < windCap) {
+      quote.boosts = [...g.trip.boosts, windToken];
+      quote.windNotice = " · 动能 " + (level + 1) + "/" + windCap;
+    } else if (!held && level) {
+      quote.boosts = g.trip.boosts.filter((id) => id !== windToken);
+      quote.windNotice = " · 动能清空";
+    } else if (held) quote.windNotice = " · 动能已满";
+  }
+  return quote;
 }
 function tradeHint(source, preview) {
   let text = "";
@@ -11072,7 +11162,7 @@ function tradeHint(source, preview) {
               purchasePrice +
               " 金";
     else if (preview?.trade?.cash > g.cash)
-      text = name + "　出售 +" + resalePrice + " 金";
+      text = name + "　出售 +" + resalePrice + " 金" + (preview.trade.windNotice ?? "");
   }
   $("sellSlot").textContent =
     source?.stock == null && source?.k != null
@@ -12453,7 +12543,7 @@ function organCatalogueContent() {
         if (!extraDiscoveries[id]?.includes(i)) return [];
         return [
           newcomers[id]?.supply === i
-            ? "首胜" + name + " · " + shopScope(i)
+            ? "击败" + name + (newcomers[id].giftOnDiscovery ? "首次收录赠送" : "解锁") + " · " + shopScope(i)
             : name,
         ];
       });
@@ -12475,6 +12565,10 @@ function organCatalogueContent() {
         if (slot === -1) continue;
         const threshold = slot === 0 ? 0 : masterySteps[slot];
         more.get(killCount(id) >= threshold ? 0 : threshold).push(name);
+      }
+      if (!sources.length && !starterOrgans.includes(i)) {
+        sources.push(more.get(0).join("、") || "敌人图鉴奖励");
+        more.delete(0);
       }
       const additional = [...more]
         .filter(([, names]) => names.length)
@@ -12747,7 +12841,7 @@ function enemyEntry({ id, name, count }) {
   const discoveries = (extraDiscoveries[id] ?? [])
     .map(
       (k) =>
-        `<div class="bookDrop"><b>${newcomers[id]?.supply === k ? "首胜供货" : "首胜收录"}</b>${icon(k)}${organs[k].name} · ${shopScope(k)}</div>`,
+        `<div class="bookDrop"><b>${newcomers[id]?.giftOnDiscovery ? "首次收录赠送" : newcomers[id]?.supply === k ? "首胜供货" : "首胜收录"}</b>${icon(k)}${organs[k].name} · ${shopScope(k)}</div>`,
     )
     .join("");
   return `<details data-mob="${id}">
