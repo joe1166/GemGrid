@@ -1361,10 +1361,29 @@ dialog b.loss {
   border-radius: 0.42rem;
   animation: invite 1.2s ease-in-out infinite alternate;
 }
-.stage.coached,
-#foot .coached {
+.stage.coached {
   outline: none;
   animation: guideLight 1s infinite alternate;
+}
+/* Keep the touch target still while the first-battle guide is visible. */
+#foot .coached {
+  animation: none;
+  outline: none;
+  box-shadow: 0 0 .7rem #ffd452;
+  border-radius: .75rem;
+}
+#foot #startBattle:active {
+  translate: none;
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #game[data-site=""] #desk {
+    padding-right: max(3vw, env(safe-area-inset-right, 0px));
+    padding-left: max(3vw, env(safe-area-inset-left, 0px));
+  }
+  #game[data-site=""] .right {
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - 1.7dvh));
+    grid-template-rows: minmax(0, 1fr) max(44px, 9.8dvh);
+  }
 }
 @keyframes guideLight {
   to {
@@ -7157,7 +7176,7 @@ function render() {
     "</button>";
   const foot = $("foot");
   // Don't replace controls during a held press as the combat log refreshes.
-  const mode = [run, paused, fast, g.board.some((k) => k != null)].join("/");
+  const mode = [run, paused, fast].join("/");
   if (foot.dataset.mode !== mode) {
     foot.dataset.mode = mode;
     foot.innerHTML = run
@@ -7167,10 +7186,9 @@ function render() {
         pace +
         '<button onclick="fast=99;paused=false">跳过</button>'
       : pace +
-        '<button class="go" ' +
-        (g.board.some((k) => k != null) ? "" : "disabled") +
-        ' onclick="fight()">开始战斗</button>';
+        '<button type="button" class="go" id="startBattle">开始战斗</button>';
   }
+  if (!run) $("startBattle").disabled = !g.board.some((k) => k != null);
   drawIcons(document);
   document.dispatchEvent(new Event("layoutchange"));
 }
@@ -12832,6 +12850,51 @@ function showDefeat() {
     }
   };
   $("returnHome").onclick = () => (opponent ? backHome() : finishTrip());
+}
+// Touch targets stay bound to the element where the gesture began. Require
+// release on the same button, and suppress the synthetic click on the new HUD.
+$("foot").addEventListener(
+  "touchend",
+  (event) => {
+    const start = event.target.closest("#startBattle");
+    if (!start || start.disabled || !event.cancelable) return;
+    event.preventDefault();
+    if (event.touches.length || event.changedTouches.length !== 1) return;
+    const { clientX, clientY } = event.changedTouches[0];
+    if (
+      document.elementFromPoint(clientX, clientY)?.closest("#startBattle") ===
+      start
+    )
+      startBattleFromFooter();
+  },
+  { passive: false },
+);
+$("foot").addEventListener("click", (event) => {
+  if (event.target.closest("#startBattle")) startBattleFromFooter();
+});
+async function startBattleFromFooter() {
+  if (
+    run ||
+    duel ||
+    g.phase !== "prep" ||
+    !world.hidden ||
+    $("modal").open ||
+    !g.board.some((k) => k != null)
+  )
+    return;
+  try {
+    await fight();
+  } catch (error) {
+    console.error("战斗中断", error);
+    // The saved prep state is unchanged until settlement. Never roll back a prize.
+    if (g.phase !== "prep") return;
+    run = paused = false;
+    sel = null;
+    const saved = loadSave();
+    if (saved?.phase === "prep") g = saved;
+    render();
+    flashNotice("战斗中断，请重试", "drop");
+  }
 }
 async function fight() {
   if (run || (!duel && g.phase !== "prep")) return;
