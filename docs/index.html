@@ -5321,6 +5321,138 @@ button:disabled {
   }
 }
 </style>
+    <style>.hp.r .name {
+  position: relative;
+  left: 100%;
+  transform: translateX(-100%);
+  width: max-content;
+  white-space: nowrap;
+  gap: 0.44em;
+  margin-left: 0;
+  background: linear-gradient(
+    -90deg,
+    #2c1713e8 20%,
+    #2c17139c 86%,
+    transparent
+  );
+  padding-inline: 1.1em 0.35em;
+}
+.r .name :is(small, .foeMove):empty {
+  display: none;
+}
+.foeMove {
+  font-size: 0.87em;
+  color: #fff3c3;
+  font-weight: 700;
+  border-right: 1px solid #ffdf9199;
+  padding-right: 0.6em;
+}
+#foeInfo,
+#bossGuide {
+  pointer-events: auto;
+  background: #562e22;
+  border: 0.11em solid #ffd77a;
+  color: #fff1bb;
+  box-shadow:
+    0 0 0 0.1em #422316,
+    inset 0 0.12em #99613b;
+  text-shadow: 0 1px #351509;
+  position: relative;
+}
+#foeInfo {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  font:
+    bold 1em/1 Georgia,
+    serif;
+}
+#foeInfo::after,
+#bossGuide::after {
+  position: absolute;
+  content: "";
+  inset: -0.48em;
+}
+#bossGuide {
+  position: absolute;
+  left: 50%;
+  top: 14.6dvh;
+  transform: translateX(-50%);
+  font-size: 1rem;
+  line-height: 1.35;
+  padding: 0.22em 1em;
+  border-radius: 0.45em;
+}
+#bossGuide:hover,
+#foeInfo:hover {
+  background: #864629;
+}
+.foeTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+}
+.foeTitle .beast {
+  width: 2.4em;
+  height: 2.4em;
+}
+.bossRule,
+.moveText {
+  background: #a4622015;
+  border-radius: 0.45rem;
+  text-align: left;
+  padding: 0.55em 0.8em;
+  margin-bottom: 0.45em;
+}
+.bossRule b {
+  display: block;
+}
+.foeStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25em 1.35em;
+  font-weight: 700;
+}
+.foeStats div {
+  text-align: left;
+  border-bottom: 1px dashed #97521660;
+}
+.foeStats b {
+  float: right;
+}
+@media (pointer: coarse) {
+  #foeInfo::after {
+    inset: -0.7em;
+  }
+}
+@media (max-aspect-ratio: 3/2) {
+  #bossGuide {
+    top: 12dvh;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  .hp.r .name {
+    font-size: min(1.18em, 1.9vw);
+    gap: 0.3em;
+  }
+  .hp.r .attributes {
+    gap: 0.65em;
+    font-size: min(0.88em, 1.55vw);
+    white-space: nowrap;
+  }
+}
+@media (orientation: portrait) {
+  #bossGuide {
+    top: 13vw;
+    font-size: 2vw;
+  }
+  .hp.r .name {
+    font-size: 1em;
+    gap: 0.3em;
+  }
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -5412,7 +5544,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="2317b006952f8e4d8ec1.js"></script><script>
+    <script src="0c39b41093cab6109949.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -5552,10 +5684,10 @@ for (const [id, o] of organs.entries()) {
   if (!Number.isInteger(o.price) || o.price < 2)
     throw Error("Invalid price on " + o.name);
   o.resale = Math.floor(o.price / 2);
-  if (o.eliteOf != null) {
-    if (eliteDrops.has(o.eliteOf))
-      throw Error("Duplicate elite drop " + o.eliteOf);
-    eliteDrops.set(o.eliteOf, id);
+  o.eliteSources = [].concat(o.eliteOf ?? []);
+  for (const mob of o.eliteSources) {
+    if (eliteDrops.has(mob)) throw Error("Duplicate elite drop " + mob);
+    eliteDrops.set(mob, id);
   }
   const groups = o.tags.map((t) => tagGroup[t]);
   if (
@@ -6660,25 +6792,26 @@ function onSupplyRead(id) {
 
 </script>
     <script>
+const lavaInterval = 3;
 const zones = [
   ["嫩芽草甸", 0, "", "草帽菇", "无特殊环境。"],
   ["蜜糖林地", 0, "", "橘尾狐", "触须与狼牙同行。商店可补充器官。"],
   ["熔火浅滩", 2, "fire", "火帽菇", "每列最下方的格子着火。"],
   ["极寒山麓", 1, "snow", "雪耳兔", "外圈格子受到寒冷影响。"],
   ["剧毒沼泽", 3, "toxic", "毒雾团", "紫色格子受到污染。"],
-  ["雷鸣工坊", 7, "bolt", "雷光猫", "第 2 列通电。"],
-  ["星辉泉谷", 6, "spring", "泉水灵", "部分格子涌出泉眼。"],
+  ["雷鸣工坊", 7, "bolt", "铜轮鼠", "第 2 列通电。"],
+  ["星辉泉谷", 6, "spring", "月露蛙", "部分格子涌出泉眼。"],
   ["琥珀沙丘", 4, "sand", "沙丘王", "每列最上方的格子干缩。"],
   ["深海裂隙", 5, "deep", "深海王", "每行两端的格子受到水压影响。"],
   [
     "孢光菌林",
     8,
     "fungus",
-    "蘑菇王",
+    "孢灯蝠",
     "战斗中每两回合，空格长出一朵临时小蘑菇。",
   ],
-  ["异变矿坑", 9, "mutant", "异变王", "部分格子发生异变。"],
-  ["沸腾火山", 2, "boss", "熔岩王", "底部格子着火，每 3 回合向上蔓延一行。"],
+  ["异变矿坑", 9, "mutant", "磁牙鼹", "部分格子发生异变。"],
+  ["沸腾火山", 2, "boss", "熔岩王", `每列最下方的格子着火，每 ${lavaInterval} 回合向上蔓延一格。`],
 ];
 
 const speedKey = "gulu-speed";
@@ -6811,7 +6944,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
         !cold &&
         (heat ||
           (env === "fire" && y === shape.bottom[x]) ||
-          (env === "boss" && y >= shape.bottom[x] - Math.floor(r / 3)))
+          (env === "boss" && y >= shape.bottom[x] - Math.floor(r / lavaInterval)))
       ) {
         t = "火";
         m = hasTag(k, elementTags.火) ? 2 : 0;
@@ -7033,37 +7166,44 @@ function heads(a, d) {
             '</div><div class="charges"></div><div class="attributes"></div></div>',
         )
         .join("") +
-      '<button class="stage" title="关卡情报" onclick="zoneDetails()"></button>';
+      '<button class="stage" aria-label="关卡情报" onclick="zoneDetails()"></button>' +
+      '<button id="bossGuide" hidden onclick="battleInfo(\'boss\')">机制说明</button>';
+    root.children[1].querySelector(".name").innerHTML =
+      '<button id="foeInfo" aria-label="怪物详情" onclick="battleInfo(\'enemy\')">i</button>' +
+      '<span class="foeName"></span><small></small><span class="foeMove"></span>';
   }
+  $("bossGuide").hidden = !!duel || !g.trip.boss;
+  $("foeInfo").hidden = !!duel;
+  const name = root.children[1].querySelector(".name");
+  name.querySelector(".foeName").textContent = zone()[3];
+  name.querySelector("small").textContent = duel
+    ? ""
+    : g.trip.boss
+      ? "首领"
+      : currentElite()
+        ? "精英"
+        : "";
+  name.querySelector(".foeMove").textContent = duel ? "" : moveSummary(d);
   [a, d].forEach((s, i) => {
     const head = root.children[i],
       shield = head.querySelector(".shieldBar");
-    head.querySelector(".name").innerHTML =
-      (i ? zone()[3] : player().name) +
-      " <small>" +
-      (i
-        ? duel
-          ? ""
-          : g.trip.boss
-            ? "首领"
-            : currentElite()
-              ? "精英"
-              : ""
-        : "Lv." + (g.lv + 1)) +
-      "</small>" +
-      (i
-        ? ""
-        : activeSupplies()
-            .filter((id) => id !== "feather" || !s.revived)
-            .map(
-              (id) =>
-                '<img class="activeSupply" src="' +
-                sprites.supplies[supplies[id].sprite].src +
-                '" alt="' +
-                supplies[id].name +
-                '">',
-            )
-            .join(""));
+    if (!i)
+      head.querySelector(".name").innerHTML =
+        player().name +
+        " <small>Lv." +
+        (g.lv + 1) +
+        "</small>" +
+        activeSupplies()
+          .filter((id) => id !== "feather" || !s.revived)
+          .map(
+            (id) =>
+              '<img class="activeSupply" src="' +
+              sprites.supplies[supplies[id].sprite].src +
+              '" alt="' +
+              supplies[id].name +
+              '">',
+          )
+          .join("");
     updateMeter(head.querySelector(".lifeBar"), s.life ?? s.hp, s.hp);
     renderCharges(head, s, !!i);
     shield.hidden = s.shield <= 0;
@@ -8458,52 +8598,7 @@ function summaryStats(a, old) {
     .join("");
 }
 function zoneDetails() {
-  if (drag) return;
-  const enemyStats = run ? foe : enemy(),
-    z = zone();
-  const env =
-    (z[2] ? z[4] : "无特殊环境") +
-    (enemyStats.frostHit ? " · 每次命中使随机器官格累积 1 层寒气。" : "");
-  const playing = run && !paused;
-  if (playing) pauseFight();
-  show(
-    "<h2>" +
-      z[0] +
-      "</h2><p>" +
-      env +
-      "</p><h3>" +
-      z[3] +
-      "</h3>" +
-      (enemyStats.form
-        ? "<p>" + enemyStats.form.story + formEffect(enemyStats.form) + "</p>"
-        : "") +
-      (!duel && newcomers[g.trip.mob]
-        ? "<p>" + newcomers[g.trip.mob].notes.join("") + "</p>"
-        : "") +
-      (duel
-        ? ""
-        : `<p class="battleDrops">掉落 · ${dropSummary(g.trip)}${currentElite() ? "<br>精英追加 · " + organs[eliteDrops.get(g.trip.mob)].name : ""}</p>`) +
-      circuitDetails(enemyStats) +
-      Object.keys(attributes)
-        .filter((k) => enemyStats[k])
-        .map(
-          (k) =>
-            '<div class="parts"><div>' +
-            attributes[k] +
-            "<b>" +
-            fmt(enemyStats[k], k) +
-            "</b></div></div>",
-        )
-        .join(""),
-  );
-  if (playing)
-    $("modal").addEventListener(
-      "close",
-      () => {
-        if (run && paused) pauseFight();
-      },
-      { once: true },
-    );
+  battleInfo("zone");
 }
 window.addEventListener("resize", () => {
   if (!$("bubble").hidden)
@@ -8531,6 +8626,154 @@ function flashChanges(before, after) {
       d > 0 ? "rise" : "drop",
     );
   }
+}
+
+</script>
+    <script>
+// Short cues and full explanations use the same encounter stats, including forms.
+function foeMoves(s) {
+  const moves = [];
+  const add = (label, detail) => moves.push([label, detail]);
+  if (s.form) add(s.form.pounce ? "蓄力猛扑" : "铃铠护身", formEffect(s.form));
+  if (s.frostHit)
+    add(
+      "命中积寒",
+      "命中后随机一个器官格累积 1 层寒气，护盾挡下伤害也会累积。",
+    );
+  if (s.venom) add("穿盾施毒", "攻击扣除生命时，施加 " + s.venom + " 层毒素。");
+  if (s.fireLevel && s.fire)
+    add("穿盾点燃", "攻击附带火焰伤害，扣除生命时施加燃烧。");
+  else if (s.fire) add("附加火伤", "每次攻击附带 " + s.fire + " 点火焰伤害。");
+  if (s.thunder) add("附加雷伤", "每次攻击附带 " + s.thunder + " 点雷电伤害。");
+  if (s.ice) add("附加冰伤", "每次攻击附带 " + s.ice + " 点冰霜伤害。");
+  if (s.reflect) add("反伤", "受击损失生命时，反伤 " + s.reflect + " 点。");
+  if (s.drain) add("吸血", "攻击造成生命损失时，吸血 " + s.drain + "%。");
+  if (s.heal) add("回合恢复", "每回合开始时恢复 " + s.heal + " 点生命。");
+  if (s.regenShield)
+    add("回合叠盾", "每回合结束获得 " + s.regenShield + " 点护盾。");
+  if (s.rage)
+    add("半血狂怒", "出手时生命不高于一半，狂怒使本次攻击 +" + s.rage + "。");
+  const traits = newcomers[g.trip.mob]?.traits;
+  if (traits?.shield)
+    add("开场护盾", "开战时带有 " + (s.baseShield ?? s.shield) + " 点护盾。");
+  if (traits?.armor || g.trip.mob === 7 || g.trip.mob === 8)
+    add("厚甲", "物理护甲 " + s.armor + "，可用元素伤害应对。");
+  if (traits?.crit) add("暴击", "出手时有 " + s.crit + "% 的暴击率。");
+  if (!moves.length)
+    add(
+      g.trip.mob === 1 ? "物理扑咬" : "物理冲撞",
+      "每回合出手一次，造成物理伤害。",
+    );
+  return moves;
+}
+function moveSummary(s) {
+  const cues = foeMoves(s).map(([label]) => label);
+  // Mention both status effects before repeating a damage type.
+  if (s.frostHit && s.ice && cues.length > 2)
+    cues.splice(cues.indexOf("附加冰伤"), 1);
+  return cues.slice(0, 2).join(" · ");
+}
+
+function bossRules(z, s) {
+  const rule = (title, text) =>
+    '<div class="bossRule"><b>' + title + "</b>" + text + "</div>";
+  const env = z[2];
+  const names = {
+    boss: "熔岩上涨",
+    snow: "山巅寒流",
+    toxic: "毒雾",
+    sand: "流沙",
+    deep: "深海水压",
+    spring: "泉眼",
+    bolt: "工坊电流",
+    fungus: "孢子萌发",
+    mutant: "矿晶异变",
+  };
+  let field = "";
+  if (env) {
+    let text = z[4];
+    if (env === "boss") {
+      const shape = bodyOf();
+      const height = Math.max(
+        ...shape.bottom.flatMap((v, i) => v - shape.top[i] + 1),
+      );
+      const next =
+        (Math.floor((run ? round : 1) / lavaInterval) + 1) * lavaInterval;
+      text +=
+        next / lavaInterval < height
+          ? "下次上涨在第 " + next + " 回合开始时。"
+          : "熔岩已涨到顶。";
+    }
+    if (env === "mutant")
+      text += mutationActive(run ? round : 1) ? "当前效果翻倍。" : "当前失效。";
+    field = rule(names[env], text);
+  }
+  return (
+    field +
+    rule("开战护盾", "开场拥有 " + (s.baseShield ?? s.shield) + " 点护盾。") +
+    foeMoves(s)
+      .map(([title, text]) => rule(title, text))
+      .join("")
+  );
+}
+
+function foeSheet(z, s) {
+  const moves = duel
+    ? ""
+    : (s.form ? "<p>" + s.form.story + "</p>" : "") +
+      '<p class="moveText">' +
+      foeMoves(s)
+        .map(([, text]) => text)
+        .join("") +
+      "</p>" +
+      '<p class="battleDrops">掉落 · ' +
+      dropSummary(g.trip) +
+      (currentElite()
+        ? "<br>精英追加 · " + organs[eliteDrops.get(g.trip.mob)].name
+        : "") +
+      "</p>";
+  return (
+    moves +
+    circuitDetails(s) +
+    '<div class="foeStats">' +
+    Object.keys(attributes)
+      .filter((k) => s[k])
+      .map((k) => "<div>" + attributes[k] + "<b>" + fmt(s[k], k) + "</b></div>")
+      .join("") +
+    "</div>"
+  );
+}
+
+// Closing an info panel restores the previous pace, including a manual pause.
+function battleInfo(kind) {
+  if (drag || $("modal").open || (kind === "boss" && (duel || !g.trip.boss)))
+    return;
+  const playing = run && !paused;
+  if (playing) pauseFight();
+  const s = run ? foe : enemy(),
+    z = zone();
+  const portrait = duel
+    ? duel.companion.sprite
+    : monsterSprite(g.trip.mob, g.trip.area);
+  show(
+    (kind === "zone"
+      ? "<h2>" + z[0] + "</h2><p>" + (z[2] ? z[4] : "无特殊环境") + "</p>"
+      : "") +
+      '<h2 class="foeTitle">' +
+      creature(portrait) +
+      z[3] +
+      (kind === "boss" ? " · 机制说明" : "") +
+      "</h2>" +
+      (kind === "boss" ? bossRules(z, s) : foeSheet(z, s)),
+  );
+  if (playing)
+    $("modal").addEventListener(
+      "close",
+      () => {
+        if (run && paused) pauseFight();
+      },
+      { once: true },
+    );
 }
 
 </script>
@@ -8577,7 +8820,7 @@ function flashChanges(before, after) {
         bag(3) + "," + board(3),
         "着火的格子能让火龙肺更强",
       ],
-      zone()[2] && ["zone", "#heads .stage", "点这里查看环境"],
+      zone()[2] && !g.trip.boss && ["zone", "#heads .stage", "点这里查看环境"],
     ];
     for (const rule of rules) {
       if (!rule) continue;
@@ -8765,8 +9008,8 @@ const biomes = [
     name: "赤焰火山",
     zone: 2,
     boss: 11,
-    foes: [2, 5, 2, 1, 2, 5],
-    rare: 7,
+    foes: [2, 44, 2, 44, 2, 44],
+    rare: 44,
     description: ["岩浆沿着石缝缓缓流下。", "体内最底层的格子会着火。"],
   },
   {
@@ -8774,7 +9017,7 @@ const biomes = [
     name: "永冻雪山",
     zone: 3,
     boss: 7,
-    foes: [3, 1, 3, 5, 3, 6],
+    foes: [3, 6, 3, 6, 3, 6],
     rare: 6,
     description: ["山风吹过，体表覆上薄冰。", "外圈格子受到寒冷影响。"],
   },
@@ -8783,8 +9026,8 @@ const biomes = [
     name: "幽光沼泽",
     zone: 4,
     boss: 10,
-    foes: [4, 6, 4, 5, 4, 0],
-    rare: 5,
+    foes: [4, 46, 4, 46, 4, 46],
+    rare: 46,
     description: ["紫色雾气在水面打转。", "净化肾可以清除污染。"],
   },
   {
@@ -8792,8 +9035,8 @@ const biomes = [
     name: "星落深海",
     zone: 8,
     boss: 8,
-    foes: [6, 4, 3, 5, 6, 4],
-    rare: 3,
+    foes: [47, 48, 47, 48, 47, 48],
+    rare: 48,
     description: ["点点星光沉入了海底。", "两侧的器官受到水压影响。"],
   },
   {
@@ -8801,7 +9044,7 @@ const biomes = [
     name: "琥珀沙丘",
     zone: 7,
     boss: 7,
-    foes: [1, 0, 5, 1, 5, 0],
+    foes: [45, 7, 45, 7, 45, 7],
     rare: 7,
     description: ["晚风卷起一层金色的沙浪。", "每列最上方的格子会干缩。"],
   },
@@ -8810,8 +9053,8 @@ const biomes = [
     name: "星辉泉谷",
     zone: 6,
     boss: 19,
-    foes: [18, 6, 18, 1, 18, 6],
-    rare: 6,
+    foes: [18, 49, 18, 49, 18, 49],
+    rare: 49,
     signature: 18,
     fallback: 0,
     core: 27,
@@ -8825,8 +9068,8 @@ const biomes = [
     name: "雷鸣工坊",
     zone: 5,
     boss: 21,
-    foes: [20, 5, 20, 0, 20, 5],
-    rare: 5,
+    foes: [20, 50, 20, 50, 20, 50],
+    rare: 50,
     signature: 20,
     fallback: 1,
     core: 31,
@@ -8837,8 +9080,8 @@ const biomes = [
     name: "孢光菌林",
     zone: 9,
     boss: 23,
-    foes: [22, 0, 22, 4, 22, 3],
-    rare: 3,
+    foes: [22, 51, 22, 51, 22, 51],
+    rare: 51,
     signature: 22,
     fallback: 1,
     core: 27,
@@ -8852,8 +9095,8 @@ const biomes = [
     name: "异变矿坑",
     zone: 10,
     boss: 25,
-    foes: [24, 7, 24, 1, 24, 5],
-    rare: 7,
+    foes: [24, 52, 24, 52, 24, 52],
+    rare: 52,
     signature: 24,
     fallback: 0,
     core: 31,
@@ -8880,8 +9123,8 @@ const newcomers = {
     name: "炭背蜥",
     sprite: 18,
     drop: 16,
-    traits: { armor: 25, reflect: 2 },
-    notes: ["烧红的鳞片层层叠起。", "厚甲抵挡物理伤害，受击时反伤 2 点。"],
+    traits: { armor: 25, reflect: 2, fire: 4 },
+    notes: ["烧红的鳞片层层叠起。", "攻击附带火伤，厚甲护身，受击时反伤 2 点。"],
   },
   15: {
     name: "焰翎隼",
@@ -9136,6 +9379,69 @@ const newcomers = {
       "自带 30 点护盾，每回合恢复 7 点生命。",
     ],
   },
+  44: {
+    name: "火尾狸",
+    sprite: 52,
+    drop: 17,
+    traits: { fire: 5, fireLevel: 1 },
+    notes: ["一甩尾巴就会抖落一串火星。", "攻击附带火焰伤害，穿盾后点燃。"],
+  },
+  45: {
+    name: "沙团鼠",
+    sprite: 53,
+    drop: 46,
+    traits: { crit: 15 },
+    notes: ["它把沙粒藏进了鼓鼓的腮帮子。", "从沙中突袭，暴击率 15%。"],
+  },
+  46: {
+    name: "泥灯蟹",
+    sprite: 54,
+    drop: 2,
+    traits: { venom: 4, armor: 23 },
+    notes: ["螯尖的灯火指向沼泽深处的灯塔。", "厚甲护身，穿盾后施加 4 层毒素。"],
+  },
+  47: {
+    name: "星泡豚",
+    sprite: 55,
+    drop: 18,
+    traits: { reflect: 5, ice: 7 },
+    notes: ["受惊时，它会把自己鼓成一颗星星。", "攻击附带冰霜伤害，受击损失生命时反伤 5 点。"],
+  },
+  48: {
+    name: "珊瑚虾",
+    sprite: 56,
+    drop: 51,
+    traits: { thunder: 9, drain: 6 },
+    notes: ["一对细须在珊瑚间收集电光。", "附带雷电伤害，吸血 6%。"],
+  },
+  49: {
+    name: "月泉螺",
+    sprite: 57,
+    drop: 7,
+    traits: { heal: 4, armor: 18 },
+    notes: ["螺壳里藏着一弯泉水。", "甲壳护身，每回合开始时恢复 4 点生命。"],
+  },
+  50: {
+    name: "铜壳虫",
+    sprite: 58,
+    drop: 2,
+    traits: { regenShield: 5, thunder: 4 },
+    notes: ["每一枚齿轮都会咔哒咔哒地转。", "附带雷电伤害，每回合结束获得 5 点护盾。"],
+  },
+  51: {
+    name: "孢伞蛙",
+    sprite: 59,
+    drop: 13,
+    traits: { venom: 3, heal: 4 },
+    notes: ["伞盖上的露珠一跳一跳地发光。", "穿盾施加 3 层毒素，每回合开始时恢复 4 点生命。"],
+  },
+  52: {
+    name: "晶簇蝠",
+    sprite: 60,
+    drop: 15,
+    traits: { crit: 16, drain: 8 },
+    notes: ["它用水晶的回声辨认矿道。", "暴击率 16%，吸血 8%。"],
+  },
 };
 function monsterSprite(id, area) {
   const form = area == null ? null : evolvedForm(id, area);
@@ -9266,7 +9572,7 @@ function enterBiome(area) {
     boss: false,
     elite: false,
     gate: null,
-    mob: b.foes[seed % 6],
+    mob: b.foes[seed % b.foes.length],
   });
   g.z = b.zone;
   // Active commissions provide one usable core even on a direct trip to their second island.
@@ -9638,8 +9944,10 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   let gained = t.boss ? 4 : 1;
   earnSeeds(gained);
   g.cash += t.boss ? 4 : 2;
-  if (t.area === 2 && t.mob === 6 && !t.boss) t.quests[0] = true;
-  if (t.area === 3 && t.mob === 5 && !t.boss) t.quests[1] = true;
+  // The local elite on the second eastern tile is always a valid route clue.
+  const clue = !t.boss && biomes[t.area].rare === t.mob
+    ? ["snow", "swamp"].indexOf(areaId) : -1;
+  if (clue >= 0) t.quests[clue] = true;
   storeOrgan(drop);
   if (bonus != null) storeOrgan(bonus);
   g.prize = {
@@ -9655,7 +9963,7 @@ function expeditionWin(summary, grown = [], triggers = {}) {
     drop,
     novel: added.includes(drop),
     gained,
-    story: (t.area === 2 && t.mob === 6) || (t.area === 3 && t.mob === 5),
+    story: clue >= 0,
   };
   g.phase = "prize";
   save();
@@ -9803,7 +10111,7 @@ function storyGoal() {
   if (t.limit === 4)
     return t.quests[1]
       ? "点亮灯塔 · 击败异变王"
-      : "沼泽击败雷光猫，再战胜异变王";
+      : "沼泽击败泥灯蟹，再战胜异变王";
   return "击败深海王，带回星核";
 }
 
@@ -10635,7 +10943,7 @@ const regionRoutes = {
     visible: (meta) => meta.depth >= 4,
     unlocked: (meta) => meta.depth >= 5,
     condition:
-      "在同一轮远征中，先在幽光沼泽击败雷光猫，再击败异变王。下次远征开放。",
+      "在同一轮远征中，先在幽光沼泽击败泥灯蟹，再击败异变王。下次远征开放。",
   },
   well: { stage: 2, from: ["plain"], side: true, lane: -1 },
   works: { stage: 2, from: ["plain"], side: true, lane: 1 },
@@ -10956,7 +11264,7 @@ function questRouteHint(q) {
   if ((q.region === "swamp" || q.region === "sea") && g.meta.depth < 4)
     return "同轮在雪山先胜泉水灵再胜霜甲王，下轮开沼泽";
   if (q.region === "sea" && g.meta.depth < 5)
-    return "同轮在沼泽先胜雷光猫再胜异变王，下轮开深海";
+    return "同轮在沼泽先胜泥灯蟹再胜异变王，下轮开深海";
   return "";
 }
 function questSummary() {
@@ -11892,7 +12200,7 @@ function organCatalogueContent() {
             : name,
         ];
       });
-      if (o.eliteOf != null) sources.push("精英 · " + monsters[o.eliteOf]);
+      if (o.eliteSources.length) sources.push("精英 · " + o.eliteSources.map((id) => monsters[id]).join("、"));
       const commission = huntSource(i);
       if (commission) sources.push(commission);
       if (sideSource(i)) sources.push(sideSource(i));
@@ -13152,7 +13460,7 @@ async function fight() {
   foe = d;
   a.baseShield = a.shield;
   a.shieldMax = a.shield;
-  d.shieldMax = d.shield;
+  d.shieldMax = d.baseShield = d.shield;
   a.name = player().name;
   d.name = zone()[3];
   eventLog("enter", a.name + " 对阵 " + d.name);
