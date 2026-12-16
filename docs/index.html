@@ -1759,8 +1759,7 @@ dialog b.loss {
 }
 .worldTop,
 .worldTop span,
-.drop,
-.catalog {
+.drop {
   display: flex;
   align-items: center;
   gap: 0.5em;
@@ -1769,8 +1768,7 @@ dialog b.loss {
   justify-content: space-between;
 }
 .worldTop canvas,
-.drop canvas,
-.catalog canvas {
+.drop canvas {
   width: 2rem;
 }
 .journey b,
@@ -1808,13 +1806,6 @@ dialog b.loss {
 .camp {
   grid-area: 1/1/3/3;
   width: min(94%, 34rem);
-}
-.catalog {
-  border-bottom: 1px dashed #af753a;
-  padding: 0.25em 0.4em;
-}
-.catalog small {
-  display: block;
 }
 button:disabled {
   opacity: 0.7;
@@ -2631,32 +2622,6 @@ button:disabled {
   translate: -50% -0.45em;
   text-align: center;
 }
-.tagFilters {
-  display: flex;
-  gap: 0.45em;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #f5d593;
-  padding: 0.4em;
-  border-radius: 0.35em;
-}
-.tagFilters select {
-  flex: 1;
-  min-width: 0;
-  padding: 0.32em;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.87em;
-  font-weight: bold;
-  background: #fff0bd;
-  border: 1px solid #b47d37;
-  border-radius: 0.32em;
-  cursor: pointer;
-}
-.catalogueList {
-  font-size: 0.9em;
-}
 .extraDrop {
   display: flex;
   align-items: center;
@@ -2665,48 +2630,6 @@ button:disabled {
 .extraDrop canvas {
   width: 1.7em;
   height: 1.7em;
-}
-.catalogPrice {
-  font-size: 0.94em;
-  text-align: right;
-  color: #795026;
-  padding: 0 0.4em;
-}
-.catalogueList .catalog {
-  padding: 0.58em 0.14em;
-  gap: 0.62em;
-}
-.catalogueList summary {
-  cursor: pointer;
-  list-style: none;
-}
-.catalogueList summary:hover,
-.catalogueList details[open] {
-  background: #ffecaf8a;
-}
-.catalogueList details[open] {
-  padding-bottom: 0.7em;
-}
-.catalogueList .catalog .push {
-  max-width: 7em;
-  font-size: 0.92em;
-  text-align: right;
-  flex-shrink: 0;
-}
-.catalogueList summary .push:after {
-  content: " ▾";
-}
-.catalogueList details[open] .push:after {
-  content: " ▴";
-}
-.catalogueList .tag {
-  font-size: 0.73rem;
-}
-#modal:has(.catalogueList) {
-  width: min(38rem, 95vw);
-}
-#modal .catalogueList .entryGroup {
-  margin: 0.45em 0.6em 0;
 }
 @media (orientation: portrait) {
   .homestead {
@@ -4871,48 +4794,66 @@ button:disabled {
 #bubble .baseGrowth {
   color: #99ebbd;
 }
-.catalog .growthMark {
-  color: #40700f;
-  font-weight: bold;
-  font-size: 0.92em;
-  white-space: nowrap;
-}
 .dropOdds {
   display: inline-block;
   white-space: nowrap;
 }
-.catalogSources {
-  text-align: left;
-  line-height: 1.45;
-  font-size: .93em;
-}
-.catalogSources b {
-  color: #835120;
-}
 </style>
-    <style>#modal:has(.bookTabs) {
-  width: min(max(38rem, 475px), 95vw);
-  padding-block: 2.4rem;
+    <style>/* One spread. Only the index and the reading pane scroll. */
+#modal:has(.fieldBook) {
+  width: min(94vw, 173dvh, 73rem);
+  max-width: 98vw;
+  height: 91dvh;
+  padding: 0;
 }
-#modal .scroll:has(.bookTabs) {
-  height: calc(91dvh - 4.8rem);
-  padding-block: 0;
-  font-size: max(12px, 1rem);
-  scroll-padding-top: 6.5em;
+#modal .scroll:has(.fieldBook) {
+  height: 100%;
+  overflow: hidden;
+  padding: 2.25rem 2.6rem 2.5rem;
+  font-size: clamp(12px, 1.04rem, 24px);
+  line-height: 1.45;
+}
+.fieldBook {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 1.8em minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  color: #542e1c;
+  font-variant-numeric: tabular-nums;
+}
+#modal .cornerClose {
+  position: absolute;
+  z-index: 2;
+  top: 1.45rem;
+  right: 1.6rem;
+  width: max(34px, 1.65em);
+  height: max(34px, 1.65em);
+  padding: 0 0 .1em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0, #ef8951, #b74224 62%, #7b2318);
+  border: .09em solid #6d3016;
+  box-shadow: inset 0 0 0 .09em #ffcf68, 0 .08em #672e18, 0 .14em .18em #65371260;
+  color: #fff3ba;
+  text-shadow: 0 .07em #7e2315;
+  font-size: 1.6em;
+  line-height: 1;
+}
+.bookIndex {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: .5em;
+  padding-right: .35em;
 }
 .bookTabs {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
-  gap: 0.5em;
-  background: #f5d593;
-  padding: 0.35em;
-  border-radius: 0.5em;
+  gap: .35em;
 }
 #modal .bookTabs button {
   flex: 1;
-  padding: 0.72em 0;
+  padding: 0 0.45em;
+  height: 3.6em;
   white-space: nowrap;
 }
 #modal .bookTabs button[aria-pressed="true"] {
@@ -4921,204 +4862,247 @@ button:disabled {
   text-shadow: 0 1px #efffb2;
 }
 .bookTabs small {
-  margin-left: 0.3em;
-  font-variant-numeric: tabular-nums;
+  margin-left: .25em;
+  font-size: .83em;
 }
-#organBook .tagFilters {
-  top: 3.3em;
+.bookSpine {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  background: linear-gradient(90deg, transparent, #ae682939 39%, #80431e88 49%, #fff0bd 56%, transparent 90%);
 }
-#enemyBook details {
-  font-size: max(12px, 0.94em);
-  border-top: 1px dashed #b47739;
+.bookSpine i {
+  height: .48em;
+  border: 1px solid #8d431b;
+  border-radius: 1em;
+  background: linear-gradient(#b96e20, #fff3a2 34%, #f4ad38 62%, #ab510c);
+  box-shadow: 0 .11em .08em #612b1780;
 }
-#enemyBook details[open],
-#enemyBook summary:hover {
-  background: #ffecaf8a;
+.bookGrid, #bookDetail {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ab612e #ac672523;
+  touch-action: pan-y;
 }
-#enemyBook summary {
+.bookGrid:not([hidden]) {
   display: grid;
-  grid-template-columns: 5.8em 1fr 0.8em;
+  align-content: start;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  padding: .36em .5em .45em .38em;
+  gap: .46em;
+}
+#modal .bookTile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 12%;
+  background: #7b3b21 var(--slot) center/100% 100% no-repeat;
+  box-shadow: 0 .12em .14em #71371670;
+  touch-action: pan-y;
+}
+.bookTile canvas, .bookTile .beast {
+  width: 76%;
+  filter: drop-shadow(0 .15em .05em #441a17b5);
+}
+.bookTile.undiscovered {
+  background-blend-mode: luminosity;
+}
+.bookTile.undiscovered :is(canvas,.beast) {
+  filter: saturate(.35) brightness(.75) sepia(.23);
+  opacity: .85;
+}
+.bookLock, .bookStar {
+  position: absolute;
+  right: 1%;
+  bottom: 2%;
+  pointer-events: none;
+}
+.bookLock {
+  width: 31%;
+  aspect-ratio: 1;
+  background: var(--book-lock) center/contain no-repeat;
+}
+.bookStar {
+  font-size: 1.3em;
+  color: #feff83;
+  text-shadow: 0 1px 2px #381604;
+}
+#modal .bookTile[aria-pressed="true"] {
+  background-color: #8fc341;
+  background-blend-mode: luminosity;
+  outline: .17em solid #41601e;
+  box-shadow: 0 0 0 .28em #fff49e;
+}
+#modal .bookTile[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 8%;
+  border: .15em solid #eaff8b;
+  box-shadow: inset 0 0 .45em #ffea70;
+}
+#modal .bookTile:focus-visible, #modal button:is([data-loot],[data-source-mob]):focus-visible {
+  outline: .18em solid #175877;
+}
+#bookDetail {
+  padding: .6em .9em .5em 1.1em;
+  align-self: stretch;
+  overflow-wrap: anywhere;
+}
+.bookHero {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.38fr);
+  gap: 1em;
   align-items: center;
-  gap: 0.55em;
-  padding: 0.55em 0.2em;
-  list-style: none;
-  cursor: pointer;
-  line-height: 1.4;
+  padding: .55em 1.7em .9em 0;
+  border-bottom: 2px solid #b875353d;
 }
-#enemyBook summary::after {
-  content: "▾";
-  color: #a44617;
+.bookPortrait {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #fff3b8c7, #e7a74a54 65%, transparent 69%);
+  position: relative;
 }
-#enemyBook details[open] summary::after {
-  content: "▴";
+.bookPortrait:before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: .13em solid #a064304f;
+  outline: 1px dashed #ad652e7a;
+  outline-offset: .17em;
+  border-radius: 50%;
 }
-#enemyBook .beast {
-  width: 3.8em;
-  margin: auto;
+.bookPortrait > * {
+  width: 84%;
+  filter: drop-shadow(0 .22em .12em #732f194d);
 }
-.bookCount {
-  text-align: center;
-}
-.bookCount small {
+.bookHero .itemTitle { gap: .29em; }
+.bookHero .itemTitle strong, .bookHero > div > strong {
   display: block;
-  color: #774222;
+  width: 100%;
+  color: #582715;
+  font-size: 1.38em;
+  line-height: 1.25;
+  margin: .12em 0;
+}
+.bookHero .tag { font-size: .84em; }
+.bookHero small, .bookSource small {
+  font-size: .88em;
+  font-weight: bold;
+  color: #834819;
+}
+.bookPrice, .bookTarget, .bookPoolTitle, .bookDrop, #modal button:is([data-loot],[data-source-mob]) {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+}
+.bookPrice {
+  margin-top: .55em;
+  font-size: .9em;
+  font-weight: bold;
+  color: #8d4917;
+}
+.bookPrice canvas { width: 1.4em; }
+#bookDetail .entryLabel {
+  margin: .75em 0 .3em;
+  font-size: .92em;
+  font-weight: 800;
+}
+#bookDetail .entry { padding: .1em .25em; }
+#bookDetail .effectResult {
+  display: block;
+  color: #416b28;
+  font-size: .9em;
+}
+.bookSource p { margin: .3em 0; }
+.sourceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35em;
+  margin: .32em 0;
+}
+.sourceRow .beast { width: 2em; }
+.sourceRow b { margin-right: .25em; }
+.bookRegion, .bookSource {
+  font-size: .93em;
 }
 .bookTrack {
-  margin: 0.2em auto 0;
-  width: 90%;
-  height: 0.5em;
+  margin: .22em 0 .45em;
+  height: .46em;
   background: #d3aa6b;
   border-radius: 1em;
   overflow: hidden;
-  position: relative;
   box-shadow: inset 0 1px 2px #6d351d88;
 }
-.bookTrack i {
-  display: block;
-  height: 100%;
-  background: #60922d;
+.bookTrack i { height: 100%; background: #689536; }
+.bookTarget, .bookPoolTitle { margin-top: .65em; font-weight: bold; }
+.bookPoolTitle { justify-content: space-between; flex-wrap: wrap; }
+.bookDrop { flex-wrap: wrap; margin: .38em 0; }
+#modal button:is([data-loot],[data-source-mob]) {
+  background: #fff3ce9e;
+  border-radius: .4em;
+  box-shadow: inset 0 0 0 1px #98541b40;
+  text-align: left;
+  padding: .26em .46em;
+  text-shadow: none;
+  color: #673618;
 }
-.bookTarget,
-.bookPoolTitle,
-.bookPool span {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-}
-.bookTarget canvas,
-.bookPool canvas {
-  width: 1.8em;
-}
-.bookTiers {
+#modal button:is([data-loot],[data-source-mob]):hover { background: #fff3c5; }
+.bookPool {
   display: grid;
-  gap: 0.2em;
-  margin-top: 0.3em;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .3em;
+  margin: .35em 0 .55em;
 }
+.bookPool b { margin-left: auto; }
+#bookDetail button canvas { width: 1.8em; flex: none; }
+.bookTiers { display: grid; gap: .26em; margin: .35em 0; }
 .bookTier {
   display: flex;
   align-items: center;
-  gap: 0.55em;
-  font-size: max(11px, 0.91em);
-  padding: 0.14em 0.48em;
-  border-radius: 0.35em;
+  gap: .52em;
+  font-size: .9em;
+  padding: .32em .45em;
+  border-radius: .35em;
   background: #ffedbf;
   color: #74451e;
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
-.bookTier strong {
-  width: 2.9em;
+.bookTier small { margin-left: auto; font-size: .94em; }
+.bookTier.next { background: #ffdc81; box-shadow: inset .22em 0 #b66b1c; }
+.bookTier.earned, #modal .bookTier.earned b { background: #d4e797; color: #33501b; }
+@media (max-height: 520px), (max-width: 760px) {
+  #modal .scroll:has(.fieldBook) { padding: 1.85rem 2.2rem 2rem; }
+  #modal .bookTabs button { height: 3.15em; }
+  #bookDetail { padding: .15em .4em .35em .7em; }
+  .bookHero { gap: .65em; padding: .4em 1.85em .55em 0; }
+  .bookGrid:not([hidden]) { gap: .38em; }
+  .bookTiers { gap: .18em; }
+  .bookTier { padding-block: .24em; }
+  .bookTier { font-size: max(11px,.9em); }
 }
-.bookTier small {
-  margin-left: auto;
-  font-size: 0.94em;
+@media (max-width: 680px) {
+  .bookGrid:not([hidden]) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .bookPool { grid-template-columns: 1fr; }
+  .bookTabs small { font-size: .8em; }
+  #modal .bookTabs button { padding: 0; font-size: .95em; }
 }
-.bookTier.next {
-  background: #ffdc81;
-  box-shadow: inset 0.22em 0 #b66b1c;
-}
-.bookTier.earned,
-#modal .bookTier.earned b {
-  background: #d4e797;
-  color: #33501b;
-}
-.bookSource {
-  padding: 0.35em 1em 0.7em;
-  font-size: 0.92em;
-}
-.bookPoolTitle {
-  justify-content: space-between;
-}
-.bookPoolTitle small {
-  font-size: 1em;
-}
-.bookPool {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.28em;
-  margin: 0.35em 0;
-}
-.bookPool span {
-  background: #fff2c9;
-  padding: 0.2em 0.45em;
-  border-radius: 0.35em;
-}
-.bookPool b {
-  margin-left: auto;
-}
-@media (max-width: 560px) {
-  #modal .scroll:has(.bookTabs) {
-    padding-inline: 1.4rem;
-  }
-  #enemyBook summary {
-    grid-template-columns: 5em 1fr 0.7em;
-    gap: 0.3em;
-  }
-}
-@media (max-width: 445px) {
-  .bookTier {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 0 0.3em;
-  }
-  .bookTier small {
-    grid-area: 1 / 3;
-  }
-  .bookTier b + span {
-    grid-column: 2 / 4;
-  }
-  .bookSource {
-    padding-inline: 0.3em;
-  }
-}
-#organSearch,
-#enemySearch {
-  flex: 1.15;
-  min-width: 0;
-  padding: 0.34em 0.45em;
-  border: 1px solid #b47d37;
-  border-radius: 0.35em;
-  background: #fff6d7;
-  font: inherit;
-  color: var(--ink);
-  user-select: text;
-}
-#organSearch {
-  font-size: 0.87em;
-}
-#enemyBook .bookHint {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  padding: 0.45em;
-  background: #f5d593;
-  position: sticky;
-  top: 3.3em;
-  color: #784421;
-  z-index: 1;
-  border-radius: 0.35em;
-}
-.bookDrop {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  margin-top: 0.4em;
-}
-#enemyBook .bookDrop canvas {
-  width: 2em;
-}
-@media (max-width: 420px) {
-  #organBook .tagFilters {
-    flex-wrap: wrap;
-  }
-  #organSearch {
-    flex-basis: 100%;
-  }
-  #enemyBook .bookHint {
-    flex-direction: column;
-  }
-  #enemySearch {
-    width: 100%;
-  }
+@media (orientation: portrait) {
+  .fieldBook { grid-template-columns: 1fr; grid-template-rows: 48% 1.1em minmax(0,1fr); }
+  .bookTabs { margin-right: 2.8em; }
+  .bookSpine { background: linear-gradient(transparent,#9456264d,transparent); }
+  .bookSpine i { display: none; }
+  .bookHero { grid-template-columns: 6em 1fr; }
+  #bookDetail { padding-inline: .42em; }
 }
 </style>
     <style>.name .activeSupply {
@@ -5415,18 +5399,64 @@ button:disabled {
 .bossRule b {
   display: block;
 }
+#modal:has(#infoClose) .foeTitle {
+  padding-inline: 1.2em;
+  flex-wrap: wrap;
+}
+#modal:has(#infoClose) .scroll { padding-block: 2.55rem; }
+#modal #viewEnemyBook {
+  padding: .8em 1.15em;
+  font-size: .68em;
+  white-space: nowrap;
+}
+#modal:has(.foeContext) { width: min(38rem, 94vw); }
+#modal:has(.foeContext) .foeTitle { margin-bottom: .1em; }
+.foeContext, .foeVitals { text-align: center; }
+.foeContext { font-size: .92em; color: #87401a; }
+.foeVitals { font-weight: 800; margin: .22em 0; }
+.foeCaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: .8em;
+}
+.foeCaption small { color: #814726; }
 .foeStats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25em 1.35em;
-  font-weight: 700;
+  gap: .22em 1.1em;
+  margin: .35em 0 .65em;
 }
 .foeStats div {
-  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   border-bottom: 1px dashed #97521660;
 }
-.foeStats b {
-  float: right;
+.foeStats strong {
+  color: #923911;
+  margin-left: auto;
+  padding-left: .35em;
+}
+.foeStats small { color: #487310; white-space: nowrap; }
+#modal .foeStats small b { color: inherit; }
+.bookTraits {
+  font-weight: 700;
+  color: #923911;
+  font-size: .92em;
+}
+.bookForms { display: flex; gap: .3em; margin-top: .6em; }
+#modal .bookForms button {
+  flex: 1;
+  font-size: .9em;
+  padding: .76em .25em;
+}
+#modal .bookForms button[aria-pressed="true"] {
+  background-image: var(--green);
+}
+@media (max-width: 480px) {
+  .foeStats { gap: .2em .5em; }
+  #modal:has(.foeContext) .foeStats { grid-template-columns: 1fr; }
 }
 @media (pointer: coarse) {
   #foeInfo::after {
@@ -6945,8 +6975,8 @@ function finishMiruGift(action) {
     sel = null;
     page = supplyPage("rewind");
     document.dispatchEvent(new Event("mirugift"));
-    render();
   }
+  render();
 }
 function onSupplyRead(id) {
   if (id === "rewind") document.dispatchEvent(new Event("hourglassread"));
@@ -7242,16 +7272,16 @@ function hit(a, d, rand) {
   d.life = Math.max(0, d.life - hurt + block);
   return { crit, hurt, elem, block };
 }
-function show(html, lock = false) {
+function show(html, lock = false, corner = null) {
   cancelDrag();
   $("bubble").hidden = true;
   let d = $("modal");
-  d.innerHTML =
-    html +
-    (lock
-      ? ""
-      : '<div class="line"><button class="push" onclick="closeBox()">返回</button></div>');
-  d.innerHTML = '<div class="scroll">' + d.innerHTML + "</div>";
+  const back = lock || corner ? "" :
+    '<div class="line"><button class="push" onclick="closeBox()">返回</button></div>';
+  const close = corner
+    ? `<button id="${corner}" class="cornerClose" aria-label="${corner === "bookClose" ? "关闭图鉴" : "关闭情报"}" onclick="closeBox()">×</button>`
+    : "";
+  d.innerHTML = close + '<div class="scroll">' + html + back + "</div>";
   d.oncancel = (e) => {
     if (lock) e.preventDefault();
   };
@@ -7323,7 +7353,11 @@ function updateMeter(el, amount, maximum) {
   el.setAttribute("aria-valuemax", maximum);
   el.setAttribute("aria-valuenow", amount);
 }
+let stageOpponent = 1;
 function heads(a, d) {
+  stageOpponent = duel ? duel.companion.sprite : monsterSprite(g.trip.mob, g.trip.area);
+  // A reloaded prize uses the health totals from before drops and mastery gains.
+  const savedBars = g.phase === "prize" ? g.prize?.bars : null;
   const root = $("heads");
   if (!root.firstElementChild) {
     root.innerHTML =
@@ -7376,10 +7410,11 @@ function heads(a, d) {
               '">',
           )
           .join("");
-    updateMeter(head.querySelector(".lifeBar"), s.life ?? s.hp, s.hp);
+    const bars = savedBars?.[i] ?? s;
+    updateMeter(head.querySelector(".lifeBar"), bars.life ?? bars.hp, bars.hp);
     renderCharges(head, s, !!i);
-    shield.hidden = s.shield <= 0;
-    if (!shield.hidden) updateMeter(shield, s.shield, s.shieldMax ?? s.shield);
+    shield.hidden = bars.shield <= 0;
+    if (!shield.hidden) updateMeter(shield, bars.shield, bars.shieldMax ?? bars.shield);
     head.querySelector(".attributes").innerHTML =
       "<span>攻 " +
       s.atk +
@@ -8818,7 +8853,7 @@ function flashChanges(before, after) {
 </script>
     <script>
 // Short cues and full explanations use the same encounter stats, including forms.
-function foeMoves(s) {
+function foeMoves(s, id = g.trip.mob) {
   const moves = [];
   const add = (label, detail) => moves.push([label, detail]);
   if (s.form) add(s.form.pounce ? "蓄力猛扑" : "铃铠护身", formEffect(s.form));
@@ -8840,15 +8875,15 @@ function foeMoves(s) {
     add("回合叠盾", "每回合结束获得 " + s.regenShield + " 点护盾。");
   if (s.rage)
     add("半血狂怒", "出手时生命不高于一半，狂怒使本次攻击 +" + s.rage + "。");
-  const traits = newcomers[g.trip.mob]?.traits;
+  const traits = newcomers[id]?.traits;
   if (traits?.shield)
     add("开场护盾", "开战时带有 " + (s.baseShield ?? s.shield) + " 点护盾。");
-  if (traits?.armor || g.trip.mob === 7 || g.trip.mob === 8)
+  if (traits?.armor || id === 7 || id === 8)
     add("厚甲", "物理护甲 " + s.armor + "，可用元素伤害应对。");
   if (traits?.crit) add("暴击", "出手时有 " + s.crit + "% 的暴击率。");
   if (!moves.length)
     add(
-      g.trip.mob === 1 ? "物理扑咬" : "物理冲撞",
+      id === 1 ? "物理扑咬" : "物理冲撞",
       "每回合出手一次，造成物理伤害。",
     );
   return moves;
@@ -8904,33 +8939,45 @@ function bossRules(z, s) {
   );
 }
 
+function foeStatGrid(s, base = null) {
+  const labels = { ...attributes, hp: "生命上限", shield: "初始护盾" };
+  const rows = Object.keys(labels)
+    .filter((k) => s[k] || ["hp", "atk", "def"].includes(k))
+    .map((k) => {
+      const delta = base ? s[k] - (base[k] ?? 0) : 0;
+      const extra = delta ? `<small>（${diff(delta, k)}）</small>` : "";
+      return `<div data-stat="${k}">${labels[k]}<strong>${fmt(s[k], k)}</strong>${extra}</div>`;
+    });
+  return '<div class="foeStats">' + rows.join("") + '</div>';
+}
+
 function foeSheet(z, s) {
-  const reward = duel ? null : challengeReward(g.trip);
-  const moves = duel
-    ? ""
-    : (s.form ? "<p>" + s.form.story + "</p>" : "") +
-      '<p class="moveText">' +
-      foeMoves(s)
-        .map(([, text]) => text)
-        .join("") +
-      "</p>" +
-      '<p class="battleDrops">掉落 · ' +
-      dropSummary(g.trip) +
-      (reward == null ? "" : "<br>挑战必得 · " + organs[reward].name) +
-      (currentElite()
-        ? "<br>精英追加 · " + organs[eliteDrops.get(g.trip.mob)].name
-        : "") +
-      "</p>";
-  return (
-    moves +
-    circuitDetails(s) +
-    '<div class="foeStats">' +
-    Object.keys(attributes)
-      .filter((k) => s[k])
-      .map((k) => "<div>" + attributes[k] + "<b>" + fmt(s[k], k) + "</b></div>")
-      .join("") +
-    "</div>"
-  );
+  if (duel) return circuitDetails(s) + foeStatGrid(s);
+  const t = g.trip, base = monsterStats(t.mob, t.area, t.boss);
+  const reward = challengeReward(t);
+  const { bonus, pounce } = attackBonuses(s, run ? round : 1);
+  const panel = { ...s, shield: s.baseShield ?? s.shield, atk: s.atk + bonus + pounce };
+  const context = [
+    z[0], t.boss ? "首领" : "第 " + t.step + " 步",
+    currentElite() && "精英", s.form && "进化", t.challenge && "挑战",
+    bonus && "狂怒", pounce && "猛扑",
+  ].filter(Boolean).join(" · ");
+  const vitals = [
+    "生命 " + (s.life ?? s.hp) + "/" + s.hp,
+    (s.shieldMax || s.shield) && "护盾 " + s.shield + "/" + (s.shieldMax ?? s.shield),
+    s.poison && "中毒 " + s.poison,
+    s.burn && "燃烧 " + s.burn,
+  ].filter(Boolean).join("　");
+  return `<div class="foeContext">${context}</div>
+    <div class="foeVitals">${vitals}</div>
+    <div class="foeCaption"><strong>本场属性</strong><small>括号内为相对基础值的变化</small></div>
+    ${foeStatGrid(panel, base)}
+    ${s.form ? "<p>" + s.form.story + "</p>" : ""}
+    <p class="moveText">${foeMoves(s).map(([, text]) => text).join("")}</p>
+    <p class="battleDrops">掉落 · ${dropSummary(t)}
+      ${reward == null ? "" : "<br>挑战必得 · " + organs[reward].name}
+      ${currentElite() ? "<br>精英追加 · " + organs[eliteDrops.get(t.mob)].name : ""}
+    </p>`;
 }
 
 // Closing an info panel restores the previous pace, including a manual pause.
@@ -8952,8 +8999,11 @@ function battleInfo(kind) {
       creature(portrait) +
       z[3] +
       (kind === "boss" ? " · 机制说明" : "") +
+      (duel ? "" : '<button id="viewEnemyBook" onclick="catalogue(\'enemies\',g.trip.mob)">查看图鉴</button>') +
       "</h2>" +
       (kind === "boss" ? bossRules(z, s) : foeSheet(z, s)),
+    false,
+    "infoClose",
   );
   if (playing)
     $("modal").addEventListener(
@@ -9883,18 +9933,14 @@ const lateRouteBonus = {
   4: { hpPct: 4, shieldPct: 4, atkPct: 4, armor: 3 },
   5: { hpPct: 8, shieldPct: 8, atkPct: 8, armor: 6 },
 };
-function tripEnemy(s) {
-  const { area: a, step, boss, mob } = g.trip,
-    elite = currentElite();
-  const route = regionRoutes[biomes[a].id],
-    tier = route.stage - 1;
-  const stage = tier * 7 + (boss ? 6 : step - 1),
-    scale = 1 + 0.075 * stage;
+// The compendium reads the same prototype at zero progression. Boss traits
+// and native resistances belong to the form, not to the expedition bonus.
+function monsterStats(mob, a, boss, stage = 0, tier = 0, elite = false) {
+  const scale = 1 + 0.075 * stage;
   const hp = Math.round(
     (63 + 24 * stage + 1.15 * stage * stage) * (boss ? 1.43 : elite ? 1.25 : 1),
   );
-  const enemy = {
-    ...s,
+  return {
     hp,
     atk: Math.floor((15 + stage * 2.1) * (boss ? 1.13 : elite ? 1.1 : 1)),
     def: Math.floor(stage * 0.85),
@@ -9914,6 +9960,17 @@ function tripEnemy(s) {
     heal: mob === 6 ? 4 + tier : 0,
     fireLevel: mob === 11 ? 2 : 0,
     ...newcomers[mob]?.traits,
+  };
+}
+
+function tripEnemy(s) {
+  const { area, step, boss, mob } = g.trip;
+  const route = regionRoutes[biomes[area].id],
+    tier = route.stage - 1;
+  const stage = tier * 7 + (boss ? 6 : step - 1);
+  const enemy = {
+    ...s,
+    ...monsterStats(mob, area, boss, stage, tier, currentElite()),
   };
   const bonus = !route.side && lateRouteBonus[route.stage];
   if (bonus) {
@@ -10141,7 +10198,7 @@ function discoveryNotes(ids) {
       "</p>",
   ).join("");
 }
-function expeditionWin(summary, grown = [], triggers = {}) {
+function expeditionWin(summary, grown = [], triggers = {}, bars) {
   if (g.phase !== "prep") return;
   delete g.checkpoint;
   g.trip.restShield = 0;
@@ -10192,6 +10249,7 @@ function expeditionWin(summary, grown = [], triggers = {}) {
     : null;
   if (gift != null) storeOrgan(gift);
   g.prize = {
+    bars,
     bonus,
     advanced,
     errand: recordSideVictory(t, triggers),
@@ -12544,78 +12602,6 @@ function selectTile(p) {
       : "<small>距离 " + dist(g.trip.pos, p) + " 步</small>",
   );
 }
-function organCatalogueContent() {
-  const filters = Object.entries(tagGroups)
-    .map(
-      ([group, tags]) =>
-        `<select aria-label="${group}" onchange="filterCatalogue()"><option value="">全部${group}</option>${tags.map((t) => "<option>" + t + "</option>").join("")}</select>`,
-    )
-    .join("");
-  const rows = organs
-    .map((o, i) => {
-      const known = g.meta.pool.includes(i);
-      const sources = monsters.flatMap((name, id) => {
-        if (loot[id] === i) return [name];
-        if (!extraDiscoveries[id]?.includes(i)) return [];
-        return [
-          newcomers[id]?.supply === i
-            ? "击败" + name + (newcomers[id].giftOnDiscovery ? "首次收录赠送" : "解锁") + " · " + shopScope(i)
-            : name,
-        ];
-      });
-      if (o.eliteSources.length) sources.push("精英 · " + o.eliteSources.map((id) => monsters[id]).join("、"));
-      if (o.challengeBoss) sources.push(challengeSource(o.challengeBoss));
-      const commission = huntSource(i);
-      if (commission) sources.push(commission);
-      if (sideSource(i)) sources.push(sideSource(i));
-      if (i === 13) sources.push("孢子囊生长");
-      const reward = mainQuests.find((q) => q.organ === i);
-      if (reward) sources.push("主线 · " + reward.name);
-      const more = new Map([
-        [0, []],
-        [masterySteps[1], []],
-        [masterySteps[2], []],
-      ]);
-      for (const [id, name] of monsters.entries()) {
-        const slot = masteryReward(id).drops.indexOf(i);
-        if (slot === -1) continue;
-        const threshold = slot === 0 ? 0 : masterySteps[slot];
-        more.get(killCount(id) >= threshold ? 0 : threshold).push(name);
-      }
-      if (!sources.length && !starterOrgans.includes(i)) {
-        sources.push(more.get(0).join("、") || "敌人图鉴奖励");
-        more.delete(0);
-      }
-      const additional = [...more]
-        .filter(([, names]) => names.length)
-        .map(
-          ([goal, names]) =>
-            `<p class="catalogSources"><b>${goal ? "击败 " + goal + " 次后" : "其他掉落"}</b>　${names.join("、")}</p>`,
-        )
-        .join("");
-      const row = `<div class="catalog">${icon(i)}<div>${itemTitle(o)}<small>${known && hasMastery(i) ? '<span class="growthMark">✦ 已强化　</span>' : ""}${sources.join("、") || "初始"}</small></div><b class="push">${known ? (shopScope(i) ? shopScope(i) + "<br>" + o.price + " 金" : "商店不售") : "未发现"}</b></div>`;
-      const body = known
-        ? `<div class="catalogPrice">${rarityName(i)} · 回收 ${o.resale} 金</div>${itemDescription(i)}`
-        : "";
-      return body || additional
-        ? `<details data-organ="${i}"><summary>${row}</summary>${body}${additional}</details>`
-        : `<div data-organ="${i}">${row}</div>`;
-    })
-    .join("");
-  return `<div class="tagFilters">${filters}</div><div class="catalogueList">${rows}</div><p hidden id="emptyCatalogue">没有符合条件的器官</p>`;
-}
-function filterCatalogue() {
-  const tags = Array.from(
-    document.querySelectorAll(".tagFilters select"),
-    (select) => select.value,
-  ).filter(Boolean);
-  let count = 0;
-  for (const row of document.querySelectorAll(".catalogueList [data-organ]")) {
-    row.hidden = !tags.every((tag) => hasTag(+row.dataset.organ, tag));
-    if (!row.hidden) count++;
-  }
-  $("emptyCatalogue").hidden = !!count;
-}
 function home() {
   const t = g.trip,
     m = g.meta,
@@ -12706,114 +12692,166 @@ function backHome() {
 
 </script>
     <script>
-function catalogue(tab = "organs") {
-  const enemies = monsters.map((name, id) => ({
-    name,
-    id,
-    count: killCount(id),
-  }));
-  const seen = enemies.filter((e) => e.count > 0).length;
-  enemies.sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
-  show(`
-    <div class="bookTabs" role="group" aria-label="图鉴分类">
-      <button id="organTab" aria-controls="organBook" onclick="selectBook('organs')">器官图鉴 <small>${g.meta.pool.length}/${organs.length}</small></button>
-      <button id="enemyTab" aria-controls="enemyBook" onclick="selectBook('enemies')">敌人图鉴 <small>${seen}/${monsters.length}</small></button>
-    </div>
-    <section id="organBook">${organCatalogueContent()}</section>
-    <section id="enemyBook" hidden>
-      <div class="bookHint"><input type="search" id="enemySearch" placeholder="敌人、地区或器官" aria-label="搜索敌人、地区或器官">普通与精英合计 · 全队共享</div>
-      ${enemies.map(enemyEntry).join("")}
-      <p hidden id="emptyEnemies">没有符合条件的敌人</p>
-    </section>`);
-  const filters = $("organBook").querySelector(".tagFilters");
-  filters.insertAdjacentHTML(
-    "afterbegin",
-    '<input type="search" id="organSearch" placeholder="器官名" aria-label="搜索器官名">',
-  );
-  $("organSearch").oninput = () => {
-    filterCatalogue();
-    narrowOrgans();
+// Only draw the selected entry. Each tab keeps its own position until close.
+function catalogue(tab = "organs", entry = null) {
+  const found = new Set(g.meta.pool);
+  const entries = (enemy) => {
+    const rows = enemy
+      ? monsters.map((name, id) => ({ id, name, known: killCount(id) > 0 }))
+      : organs.map(({ name }, id) => ({ id, name, known: found.has(id) }));
+    rows.sort((a, b) => Number(b.known) - Number(a.known));
+    return rows.map(({ id, name, known }, index) => {
+      const mark = known && !enemy && hasMastery(id);
+      return `<button class="bookTile${known ? "" : " undiscovered"}"
+        data-${enemy ? "mob" : "organ"}="${id}"
+        aria-label="${name}${known ? "" : enemy ? "，未击败" : "，未发现"}"
+        tabindex="${index ? -1 : 0}" aria-pressed="${!index}">
+        ${enemy ? creature(monsterSprite(id)) : icon(id)}
+        ${!known ? '<i class="bookLock"></i>' : mark ? '<span class="bookStar">✦</span>' : ""}
+      </button>`;
+    }).join("");
   };
-  // The selects run filterCatalogue first. Intersect those results with the name.
-  filters.addEventListener("change", (e) => {
-    if (e.target.matches("select")) narrowOrgans();
+  const seen = monsters.filter((_, id) => killCount(id) > 0).length;
+  show(`<div class="fieldBook" role="group" aria-label="旅团图鉴">
+    <div class="bookIndex">
+      <div class="bookTabs" role="group" aria-label="图鉴分类">
+        <button id="organTab" aria-controls="organBook" onclick="selectBook('organs')">器官图鉴 <small>${found.size}/${organs.length}</small></button>
+        <button id="enemyTab" aria-controls="enemyBook" onclick="selectBook('enemies')">敌人图鉴 <small>${seen}/${monsters.length}</small></button>
+      </div>
+      <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden>${entries(false)}</div>
+      <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden>${entries(true)}</div>
+    </div>
+    <div class="bookSpine" aria-hidden="true"><i></i><i></i><i></i></div>
+    <section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section>
+  </div>`, false, "bookClose");
+  const book = $("modal").querySelector(".fieldBook");
+  book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
+  book.addEventListener("click", (e) => {
+    const profile = e.target.closest("[data-profile]");
+    if (profile) {
+      const current = $("enemyBook").querySelector('[aria-pressed="true"]');
+      readEntry(current, false, +profile.dataset.profile);
+      return;
+    }
+    const tile = e.target.closest(".bookTile");
+    if (tile) readEntry(tile);
+    const drop = e.target.closest("[data-loot]");
+    if (drop) selectBook("organs", drop.dataset.loot);
+    const source = e.target.closest("[data-source-mob]");
+    if (source) selectBook("enemies", source.dataset.sourceMob);
   });
-  $("enemySearch").oninput = filterEnemies;
-  selectBook(tab);
+  book.addEventListener("keydown", (e) => {
+    const tile = e.target.closest(".bookTile");
+    if (!tile) return;
+    const grid = tile.parentElement;
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const step = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns}[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = grid.children[Array.from(grid.children).indexOf(tile) + step];
+    if (next) {
+      next.focus({ preventScroll: true });
+      readEntry(next, true);
+    }
+  });
+  selectBook(tab, entry);
 }
-function narrowOrgans() {
-  const query = $("organSearch").value.trim();
-  let found = false;
-  for (const row of $("organBook").querySelectorAll("[data-organ]")) {
-    if (!organs[row.dataset.organ].name.includes(query)) row.hidden = true;
-    if (!row.hidden) found = true;
-  }
-  $("emptyCatalogue").hidden = found;
-  $("modal").querySelector(".scroll").scrollTop = 0;
-}
-function filterEnemies() {
-  const query = $("enemySearch").value.trim();
-  let found = false;
-  for (const row of $("enemyBook").querySelectorAll("[data-mob]")) {
-    const id = +row.dataset.mob;
-    const items = [
-      loot[id],
-      ...masteryReward(id).drops,
-      eliteDrops.get(id),
-      ...challengeItems(id),
-      ...(extraDiscoveries[id] ?? []),
-    ];
-    row.hidden =
-      !monsters[id].includes(query) &&
-      !evolutions.some(
-        (f) =>
-          f.base === id &&
-          f.unlock <= g.meta.mainQuest.index &&
-          f.name.includes(query),
-      ) &&
-      !enemyHabitat(id, false).includes(query) &&
-      !items.some((k) => organs[k]?.name.includes(query));
-    if (!row.hidden) found = true;
-  }
-  $("emptyEnemies").hidden = found;
-  $("modal").querySelector(".scroll").scrollTop = 0;
-}
-function selectBook(tab) {
+function selectBook(tab, entryId = null) {
   const enemies = tab === "enemies";
   $("organTab").setAttribute("aria-pressed", String(!enemies));
   $("enemyTab").setAttribute("aria-pressed", String(enemies));
   $("organBook").hidden = enemies;
   $("enemyBook").hidden = !enemies;
-  $("modal").querySelector(".scroll").scrollTop = 0;
+  const grid = enemies ? $("enemyBook") : $("organBook");
+  const tile = grid.querySelector(entryId == null
+    ? '[aria-pressed="true"]'
+    : `[data-${enemies ? "mob" : "organ"}="${entryId}"]`);
+  readEntry(tile, true);
+  if (entryId != null) tile.focus({ preventScroll: true });
 }
-function enemyHabitat(id, conditions = true) {
-  const places = [];
-  for (const [area, b] of biomes.entries()) {
-    const roaming = b.foes.includes(id) || b.rare === id;
-    if (newcomers[id]?.afterBoss === b.id) {
-      const boss = encounterName(b.boss, true, area);
-      const condition = regionalFoes(b.id).includes(id)
-        ? "已出没"
-        : bossCleared(b.id)
-          ? "下轮起出没"
-          : "首次击败" + boss + "后的下一轮起";
-      places.push(conditions ? b.name + "（" + condition + "）" : b.name);
-    } else if (b.boss === id) {
-      const alias = encounterName(id, true, area);
-      places.push(
-        b.name +
-          (roaming ? "及其首领" : "首领") +
-          (alias === monsters[id] ? "" : "「" + alias + "」"),
-      );
-    } else if (roaming) places.push(b.name);
-    for (const q of mainQuests) {
-      if ((q.habitat ?? q.region) === b.id && q.arrivals?.includes(id))
-        places.push(
-          conditions ? b.name + "（交付「" + q.name + "」后）" : b.name,
-        );
-    }
+function readEntry(tile, reveal = false, profile = null) {
+  const old = tile.parentElement.querySelector('[aria-pressed="true"]');
+  old.setAttribute("aria-pressed", "false");
+  old.tabIndex = -1;
+  tile.setAttribute("aria-pressed", "true");
+  tile.tabIndex = 0;
+  if (reveal) tile.scrollIntoView({ block: "nearest" });
+  const detail = $("bookDetail");
+  hideTerm();
+  detail.innerHTML = tile.dataset.mob == null
+    ? organEntry(+tile.dataset.organ)
+    : enemyEntry(+tile.dataset.mob, profile);
+  detail.scrollTop = 0;
+  linkTerms(detail);
+  drawIcons(detail);
+}
+function portrait(art, text) {
+  return `<div class="bookHero"><div class="bookPortrait">${art}</div><div>${text}</div></div>`;
+}
+function sourceMonster(id, name = monsters[id]) {
+  return `<button data-source-mob="${id}">${creature(monsterSprite(id))}${name}</button>`;
+}
+function organEntry(id) {
+  const o = organs[id], known = g.meta.pool.includes(id);
+  const sources = [];
+  if (starterOrgans.includes(id)) sources.push("初始收录");
+  if (o.eliteSources.length)
+    sources.push("精英 " + o.eliteSources.map((m) => sourceMonster(m)).join(""));
+  if (o.challengeBoss) {
+    const area = biomes.findIndex((b) => b.id === o.challengeBoss);
+    const boss = biomes[area].boss;
+    sources.push("挑战限定 " + sourceMonster(boss, encounterName(boss, true, area)));
   }
-  return places.join("、");
+  for (const source of [huntSource(id), sideSource(id)]) if (source) sources.push(source);
+  if (id === 13) sources.push("孢子囊生长");
+  const quest = mainQuests.find((q) => q.organ === id);
+  if (quest) sources.push("主线 · " + quest.name);
+  const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
+  for (const mob of monsters.keys()) {
+    if (extraDiscoveries[mob]?.includes(id))
+      sources.push((newcomers[mob]?.giftOnDiscovery ? "首次收录赠送 " : "首胜收录 ") + sourceMonster(mob));
+    const slot = masteryReward(mob).drops.indexOf(id);
+    if (loot[mob] !== id && slot === -1) continue;
+    const goal = slot > 0 ? masterySteps[slot] : 0;
+    drops.get(killCount(mob) >= goal ? 0 : goal).push(mob);
+  }
+  const rows = [...drops].filter(([, ids]) => ids.length)
+    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map((mob) => sourceMonster(mob)).join("")}</div>`)
+    .join("");
+  const status = !known ? "未发现" : hasMastery(id) ? "✦ 已强化" : "已收录";
+  const scope = shopScope(id);
+  const price = known ? `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>` : "";
+  return portrait(icon(id), `<small>${rarityName(id)} · ${status}</small>${itemTitle(o)}${price}`) +
+    (known ? itemDescription(id) : "") +
+    `<div class="bookSource"><span class="entryLabel">获取途径</span>
+      ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
+      <p>${scope || "商店不售"}</p>${rows}
+    </div>`;
+}
+// A shared kill counter can correspond to several encounters, e.g. the
+// roaming rock beast and the bosses of the desert and the mountain.
+function enemyProfiles(id) {
+  const profiles = [];
+  for (const [area, b] of biomes.entries()) {
+    const quest = mainQuests.find((q) =>
+      (q.habitat ?? q.region) === b.id && q.arrivals?.includes(id));
+    const later = newcomers[id]?.afterBoss === b.id;
+    if (b.foes.includes(id) || b.rare === id || quest || later) {
+      let place = b.name;
+      if (later) {
+        const condition = regionalFoes(b.id).includes(id)
+          ? "已出没"
+          : bossCleared(b.id)
+            ? "下轮起出没"
+            : "首次击败" + encounterName(b.boss, true, area) + "后的下一轮起";
+        place += "（" + condition + "）";
+      } else if (quest) place += "（交付「" + quest.name + "」后）";
+      profiles.push({ area, boss: false, place, name: monsters[id] });
+    }
+    if (b.boss === id)
+      profiles.push({ area, boss: true, place: b.name + " · 首领", name: encounterName(id, true, area) });
+  }
+  return profiles;
 }
 function enemyProgress(id, count) {
   const { stat, values, drops } = masteryReward(id);
@@ -12836,51 +12874,57 @@ function enemyProgress(id, count) {
   return `<div class="bookTiers">${tiers}</div>`;
 }
 function enemyDrops(id, count) {
-  const currentBattle = g.phase === "prep" && g.trip.mob === id;
-  const pool = (currentBattle ? encounterDrops(g.trip) : dropChoices(id, count))
+  const pool = dropChoices(id, count)
     .map(
       ({ k, chance }) =>
-        `<span>${icon(k)}${organs[k].name} <b>${Number((chance * 100).toFixed(2))}%</b></span>`,
+        `<button data-loot="${k}">${icon(k)}${organs[k].name} <b>${Number((chance * 100).toFixed(2))}%</b></button>`,
     )
     .join("");
   const guarantee = biomes.some((b) => b.signature === id)
     ? `<small>首胜保底 · ${organs[loot[id]].name}${count ? "（已领取）" : ""}</small>`
     : "";
-  return `<div class="bookPoolTitle"><b>${currentBattle ? "本战抽取" : "基础掉率"}</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
+  return `<div class="bookPoolTitle"><b>当前掉率</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
 }
-function enemyEntry({ id, name, count }) {
-  const item = loot[id],
-    { stat } = masteryReward(id);
+function enemyEntry(id, selected = null) {
+  const count = killCount(id), profiles = enemyProfiles(id);
+  const inBattle = g.phase === "prep" && g.trip.mob === id;
+  const active = selected ?? (inBattle
+    ? Math.max(0, profiles.findIndex((p) => p.area === g.trip.area && p.boss === !!g.trip.boss))
+    : 0);
+  const { area, boss, name, place } = profiles[active];
+  const base = monsterStats(id, area, boss);
+  const variants = profiles.length < 2 ? "" :
+    '<div class="bookForms">' + profiles.map((p, i) =>
+      `<button data-profile="${i}" aria-pressed="${active === i}">${p.name}</button>`
+    ).join("") + '</div>';
+  const item = loot[id], { stat } = masteryReward(id);
   const goal = masterySteps.find((step) => count < step) ?? masterySteps.at(-1);
   const others = monsters.filter((_, i) => i !== id && loot[i] === item);
   const elite = eliteDrops.get(id);
-  const discoveries = (extraDiscoveries[id] ?? [])
-    .map(
-      (k) =>
-        `<div class="bookDrop"><b>${newcomers[id]?.giftOnDiscovery ? "首次收录赠送" : newcomers[id]?.supply === k ? "首胜供货" : "首胜收录"}</b>${icon(k)}${organs[k].name} · ${shopScope(k)}</div>`,
-    )
-    .join("");
-  return `<details data-mob="${id}">
-    <summary>
-      <div class="bookCount">${creature(monsterSprite(id))}<strong>${name}</strong>
-        <small>${count ? "击败 " + count + " 次" : "未击败"}</small>
-        <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
-      </div>
-      <div class="bookBonus">
-        <div class="bookTarget">${icon(item)}<strong>${organs[item].name}</strong> · ${itemStats[stat]}</div>
-        ${enemyProgress(id, count)}
-      </div>
-    </summary>
-    <div class="bookSource">${enemyDrops(id, count)}
-    ${elite == null ? "" : `<div class="bookDrop"><b>精英追加</b>${icon(elite)}${organs[elite].name}</div>`}
-    ${challengeItems(id).map((k) =>
-      `<div class="bookDrop"><b>${challengeSource(organs[k].challengeBoss)}</b>${icon(k)}${organs[k].name}</div>`,
-    ).join("")}
-    ${discoveries}
+  const special = (k, title, suffix = "") =>
+    `<div class="bookDrop"><b>${title}</b><button data-loot="${k}">${icon(k)}${organs[k].name}</button>${suffix}</div>`;
+  const discoveries = (extraDiscoveries[id] ?? []).map((k) =>
+    special(k, newcomers[id]?.giftOnDiscovery ? "首次收录赠送" :
+      newcomers[id]?.supply === k ? "首胜供货" : "首胜收录", shopScope(k)),
+  ).join("");
+  const hero = portrait(creature(monsterSprite(id)),
+    `<strong>${name}</strong><small>${count ? "击败 " + count + " 次" : "未击败"}</small>
+    <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
+    <div class="bookRegion">${place}</div>`);
+  return `${hero}${variants}
+    <span class="entryLabel">基础属性</span>
+    ${foeStatGrid(base)}
+    <p class="bookTraits">${foeMoves(base, id).map(([label]) => label).join(" · ")}</p>
     ${formNotice(evolutions.find((f) => f.base === id && f.unlock <= g.meta.mainQuest.index))}
-    <div><b>出没</b>　${enemyHabitat(id)}</div>
-    ${others.length ? "<div>与" + others.join("、") + "的器官加成可叠加</div>" : ""}</div>
-  </details>`;
+    <div class="bookTarget"><button data-loot="${item}">${icon(item)}${organs[item].name}</button> · ${itemStats[stat]}</div>
+    ${enemyProgress(id, count)}
+    <div class="bookSource">${enemyDrops(id, count)}
+      ${elite == null ? "" : special(elite, "精英追加")}
+      ${challengeItems(id).map((k) => special(k, challengeSource(organs[k].challengeBoss))).join("")}
+      ${discoveries}
+      ${others.length ? "<p>与" + others.join("、") + "的器官加成可叠加</p>" : ""}
+      <small>普通与精英合计 · 全队共享</small>
+    </div>`;
 }
 
 </script>
@@ -12979,11 +13023,14 @@ function chill(rand = Math.random) {
       (g.frost[i] === 3 ? " · 下回合冻结" : ""),
   );
 }
+function attackBonuses(a, turn) {
+  const bonus = a.rage && a.life > 0 && a.life * 2 <= a.hp ? a.rage : 0;
+  const pounce = a.form?.pounce && turn % a.form.every === 0 ? a.form.pounce : 0;
+  return { bonus, pounce };
+}
 function attackTurn(a, d, rand = Math.random) {
-  const bonus = a.rage && a.life * 2 <= a.hp ? a.rage : 0;
+  const { bonus, pounce } = attackBonuses(a, round);
   if (bonus) eventLog("windup", a.name + " 狂怒 · 攻击 +" + bonus);
-  const pounce =
-    a.form?.pounce && round % a.form.every === 0 ? a.form.pounce : 0;
   if (pounce) eventLog("windup", a.name + " · 猛扑　攻击 +" + pounce);
   const lifeBefore = d.life;
   const h = hit({ ...a, atk: a.atk + bonus + pounce }, d, rand());
@@ -13669,11 +13716,7 @@ function anim(t) {
     actor(
       (i ? 312 : 108) + (i ? -1 : 1) * (atk ? 20 : hit ? -6 : 0),
       104,
-      i
-        ? duel
-          ? duel.companion.sprite
-          : monsterSprite(g.trip.mob, g.trip.area)
-        : player().sprite,
+      i ? stageOpponent : player().sprite,
       t + i * 421,
       hit,
     );
@@ -13765,7 +13808,7 @@ function showDefeat() {
     if (opponent) {
       duel = opponent;
       fight();
-    }
+    } else render();
   };
   $("returnHome").onclick = () => (opponent ? backHome() : finishTrip());
 }
@@ -13870,17 +13913,20 @@ async function fight() {
     if (!d.life || !a.life) break;
     endTurn(a, d);
   }
-  run = false;
+  // Paint the final turn (including turn-limit effects) before restoring prep.
+  // The result dialog keeps this frame until the next screen or a retry.
+  round = Math.min(round, 60);
   sel = null;
-  fast = readSpeed();
   $("report").textContent = "";
+  render();
+  run = false;
+  fast = readSpeed();
   const won = !d.life && a.life > 0;
   if (!won && beforeFight) {
     g = beforeFight;
     save();
   }
   soundscape.play(won ? "victory" : "defeat");
-  render();
   if (!won) return showDefeat();
   const summary =
     "<h2>" +
@@ -13898,7 +13944,6 @@ async function fight() {
     g.wins++;
     duel = null;
     save();
-    render();
     return show(
       summary + '<button class="go" onclick="arena()">返回竞技场</button>',
       true,
@@ -13914,7 +13959,10 @@ async function fight() {
       }
     }
   });
-  return expeditionWin(summary, grown, a.triggers);
+  const bars = [a, d].map(({ life, hp, shield, shieldMax }) => ({
+    life, hp, shield, shieldMax,
+  }));
+  return expeditionWin(summary, grown, a.triggers, bars);
 }
 function guide() {
   show(
