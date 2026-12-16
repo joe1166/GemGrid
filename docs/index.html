@@ -3175,12 +3175,12 @@ button:disabled {
 }
 #wares {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   width: 100%;
   gap: 0.3em;
-  max-width: 24rem;
+  max-width: 34rem;
 }
-.ware,
+:is(.ware, .supplyWare),
 .emptyWare {
   display: flex;
   align-items: center;
@@ -3193,7 +3193,7 @@ button:disabled {
   touch-action: none;
   position: relative;
 }
-.ware i,
+:is(.ware, .supplyWare) i,
 .emptyWare i {
   background: var(--slot) center/contain no-repeat;
   width: min(100%, 12.5dvh);
@@ -3201,12 +3201,34 @@ button:disabled {
   display: grid;
   place-items: center;
 }
-.ware i canvas {
+.supplyWare i img {
+  width: 78%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12%;
+  background: radial-gradient(#428c88, #17444b);
+  box-shadow: inset 0 0 0 1px #87e6c2;
+  image-rendering: pixelated;
+}
+.supplyWare.rareSupply i img {
+  background: radial-gradient(#7757bd, #243574);
+  box-shadow: inset 0 0 0 1px #ffda7a;
+}
+.supplyWare.origin img {
+  opacity: 0.25;
+}
+#ghost img {
+  width: 100%;
+}
+#list.offerTarget {
+  filter: drop-shadow(0 0 0.45rem #b1ff7a);
+}
+:is(.ware, .supplyWare) i canvas {
   width: 70%;
   height: auto;
   filter: drop-shadow(0 2px 1px #381804);
 }
-.ware b,
+:is(.ware, .supplyWare) b,
 #sellSlot {
   display: flex;
   align-items: center;
@@ -3214,20 +3236,20 @@ button:disabled {
   gap: 0.23em;
   color: #ffde85;
 }
-.ware b canvas,
+:is(.ware, .supplyWare) b canvas,
 #sellSlot canvas {
   width: 1.25em;
   height: auto;
 }
-.ware b.short {
+:is(.ware, .supplyWare) b.short {
   color: #ffac92;
 }
-.ware.sel {
+:is(.ware, .supplyWare).sel {
   outline: 0;
   box-shadow: none;
 }
-.ware.sel i,
-.ware:hover i {
+:is(.ware, .supplyWare).sel i,
+:is(.ware, .supplyWare):hover i {
   filter: brightness(1.22) drop-shadow(0 0 0.4em #ffcb59);
 }
 .emptyWare {
@@ -3427,12 +3449,12 @@ button:disabled {
   #stockArea {
     gap: 0.16rem;
   }
-  .ware,
+  :is(.ware, .supplyWare),
   .emptyWare {
     font-size: 0.94rem;
     line-height: 1.16;
   }
-  .ware i,
+  :is(.ware, .supplyWare) i,
   .emptyWare i {
     width: min(100%, 11.6dvh);
   }
@@ -3470,9 +3492,9 @@ button:disabled {
     gap: 4vw;
   }
   #wares {
-    max-width: 80%;
+    max-width: 100%;
   }
-  .ware i,
+  :is(.ware, .supplyWare) i,
   .emptyWare i {
     width: 15vw;
   }
@@ -3594,10 +3616,20 @@ button:disabled {
   cursor: default;
 }
 @media (orientation: landscape) and (max-height: 415px) {
-  .springOffer { padding: .85rem 1.5rem; gap: .55dvh; }
-  .springOffer p { line-height: 1.18; }
-  .springOffer .siteIcon { width: 2em; }
-  .springOffer button { min-height: 30px; padding: .35em .7em; }
+  .springOffer {
+    padding: 0.85rem 1.5rem;
+    gap: 0.55dvh;
+  }
+  .springOffer p {
+    line-height: 1.18;
+  }
+  .springOffer .siteIcon {
+    width: 2em;
+  }
+  .springOffer button {
+    min-height: 30px;
+    padding: 0.35em 0.7em;
+  }
 }
 .springSeeds {
   background: var(--goldbtn) center/100% 100% no-repeat;
@@ -5007,7 +5039,14 @@ button:disabled {
   }
 }
 </style>
-    <style>.supplySlot {
+    <style>.name .activeSupply {
+  width: 1.35em;
+  height: 1.35em;
+  margin-left: 0.12em;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 2px #321c27);
+}
+.supplySlot {
   display: grid;
   place-items: center;
   position: relative;
@@ -5023,6 +5062,31 @@ button:disabled {
   border-radius: 10%;
   background: radial-gradient(#428c88, #17444b);
   box-shadow: inset 0 0 0 2cqmin #87e6c2;
+}
+.supplySlot.rareSupply::before {
+  background: linear-gradient(145deg, #5a9af5, #4a3699 55%, #862bb6);
+  box-shadow:
+    inset 0 0 0 3cqmin #ffd671,
+    inset 0 0 12cqmin #302065;
+}
+.supplySlot.rareSupply::after {
+  content: "";
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 24%;
+  aspect-ratio: 1;
+  background: #fff6ab;
+  clip-path: polygon(
+    50% 0,
+    63% 36%,
+    100% 50%,
+    63% 64%,
+    50% 100%,
+    37% 64%,
+    0 50%,
+    37% 36%
+  );
 }
 .supplySlot img {
   width: 72%;
@@ -5052,6 +5116,7 @@ button:disabled {
   height: 2.1em;
   image-rendering: pixelated;
 }
+.supplyCard [data-close-offer],
 .supplyCard [data-close-supply] {
   margin-left: auto;
   width: 1.8em;
@@ -5272,7 +5337,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="efc13040ec282294df4d.js"></script><script>
+    <script src="f89d02803352f0de886e.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6323,6 +6388,203 @@ function renderCharges(head, s, enemySide) {
 
 </script>
     <script>
+const supplies = {
+  rewind: {
+    sprite: 0,
+    name: "回溯沙漏",
+    price: 6,
+    rare: true,
+    weight: 1,
+    get description() {
+      return g.phase === "prep" && g.trip.boss
+        ? "退回首领前的地图。普通步数已用完，只能再次挑战首领。"
+        : "退回进入这场战斗前的地图，恢复当时的步数、布局和背包。";
+    },
+  },
+  ward: {
+    sprite: 1,
+    name: "琥珀铃",
+    price: 1,
+    weight: 6,
+    bonus: 20,
+    get description() {
+      return "这场战斗的初始护盾 +" + this.bonus + "。重试时仍然有效。";
+    },
+  },
+  ember: {
+    sprite: 2,
+    name: "暖绒果",
+    price: 1,
+    weight: 3,
+    description: "清除体内所有格子积累的寒气，解除冻结。",
+  },
+  honey: {
+    name: "赤荆蜜",
+    sprite: 3,
+    price: 2,
+    weight: 5,
+    stat: "atk",
+    bonus: 6,
+    get description() {
+      return "本场攻击 +" + this.bonus + "。每场限用一次。";
+    },
+  },
+  mint: {
+    name: "星薄荷",
+    sprite: 4,
+    price: 2,
+    weight: 4,
+    stat: "crit",
+    bonus: 20,
+    get description() {
+      return "本场暴击率 +" + this.bonus + "%。每场限用一次。";
+    },
+  },
+  volt: {
+    name: "鸣雷果",
+    sprite: 5,
+    price: 3,
+    weight: 3,
+    stat: "thunder",
+    bonus: 8,
+    get description() {
+      return "本场每次攻击额外造成 " + this.bonus + " 点雷伤。每场限用一次。";
+    },
+  },
+  feather: {
+    name: "返生羽",
+    sprite: 6,
+    price: 5,
+    rare: true,
+    weight: 1,
+    percent: 30,
+    get description() {
+      return (
+        "本场首次受到致命伤时，恢复最大生命的 " +
+        this.percent +
+        "%。每场限用一次。"
+      );
+    },
+  },
+};
+
+function supplyPool() {
+  return Object.keys(supplies).filter(
+    (id) => id !== "rewind" || g.meta.miruGift,
+  );
+}
+function drawSupply(pool, roll) {
+  let n = roll * pool.reduce((sum, id) => sum + supplies[id].weight, 0);
+  for (const id of pool) {
+    n -= supplies[id].weight;
+    if (n < 0) return id;
+  }
+  return pool.at(-1);
+}
+function drawOffers(previous = [], rand = Math.random) {
+  const pool = supplyPool();
+  const first = drawSupply(
+    pool.filter((id) => !previous.includes(id)),
+    rand(),
+  );
+  const second = drawSupply(
+    pool.filter(
+      (id) => id !== first && !(supplies[first].rare && supplies[id].rare),
+    ),
+    rand(),
+  );
+  return [first, second];
+}
+function activeSupplies() {
+  return !duel && g.phase === "prep" ? g.trip.boosts : [];
+}
+function reviveIfNeeded(s, phase) {
+  if (
+    s.life > 0 ||
+    s !== current ||
+    s.revived ||
+    !activeSupplies().includes("feather")
+  )
+    return;
+  s.revived = true;
+  s.life = Math.ceil((s.hp * supplies.feather.percent) / 100);
+  eventLog(phase, s.name + " · 返生羽　生命 +" + s.life);
+  soundscape.play("spring");
+}
+
+// Only one map step is reversible. Never roll back discoveries, kills or Miru's gift.
+function rememberStep() {
+  const { meta, checkpoint, ...state } = g;
+  g.checkpoint = structuredClone({ state, supplies: meta.supplies });
+}
+function supplyBlock(id) {
+  if (!Object.hasOwn(supplies, id) || !g.meta.supplies[id]) return "已用完";
+  if (duel || run || g.phase !== "prep") return "远征备战时可用";
+  if (id === "rewind" && !g.checkpoint) return "没有可回溯的脚印";
+  if (g.trip.boosts.includes(id)) return "本场已使用";
+  if (id === "mint" && prepared.crit >= 100) return "暴击率已满";
+  if (id === "ember" && !g.frost.some(Boolean)) return "体内没有寒气";
+  return "";
+}
+function useSupply(id) {
+  if (drag || !world.hidden || $("modal").open || supplyBlock(id)) return;
+  lastTap = sel = null;
+  g.meta.supplies[id]--;
+  soundscape.play(id === "ember" ? "thaw" : "reward");
+  if (id === "rewind") {
+    const { state, supplies: held } = g.checkpoint;
+    // Refund prep items along with the effects we undo. Spend the live hourglass,
+    // which may have arrived only after this step was taken.
+    const meta = g.meta;
+    meta.supplies = { ...held, rewind: meta.supplies.rewind };
+    g = { ...state, meta };
+    page = 0;
+    clearPreview();
+    $("changes").replaceChildren();
+    return resumeMap();
+  }
+  if (id === "ward") g.trip.restShield += supplies.ward.bonus;
+  else if (id === "ember") g.frost.fill(0);
+  else g.trip.boosts.push(id);
+  save();
+  render();
+  const { name, stat, bonus } = supplies[id];
+  const notice = stat
+    ? attributes[stat] + " +" + bonus + (stat === "crit" ? "%" : "")
+    : id === "ward"
+      ? "护盾 +" + bonus
+      : id === "ember"
+        ? "寒气已清除"
+        : name + "已生效";
+  flashNotice(notice, "rise");
+}
+
+function offerMiruGift() {
+  if (g.phase !== "prep" || g.meta.miruGift) return false;
+  g.meta.miruGift = true;
+  g.meta.supplies.rewind++;
+  save();
+  renderBag();
+  showMiruGift();
+  return true;
+}
+function finishMiruGift(action) {
+  if (!$("modal").open || !$("modal").querySelector(".miruGift")) return;
+  closeBox();
+  if (action === "home") return finishTrip();
+  if (action === "bag") {
+    sel = null;
+    page = supplyPage("rewind");
+    document.dispatchEvent(new Event("mirugift"));
+    render();
+  }
+}
+function onSupplyRead(id) {
+  if (id === "rewind") document.dispatchEvent(new Event("hourglassread"));
+}
+
+</script>
+    <script>
 const zones = [
   ["嫩芽草甸", 0, "", "草帽菇", "无特殊环境。"],
   ["蜜糖林地", 0, "", "橘尾狐", "触须与狼牙同行。商店可补充器官。"],
@@ -6350,7 +6612,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 13;
+const SAVE_VERSION = 14;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -6360,6 +6622,7 @@ const key = "gulu-v1",
     bag: [0],
     cash: 0,
     shop: [],
+    offers: [],
     phase: "prep",
     wins: 0,
   });
@@ -6377,7 +6640,9 @@ function loadSave() {
     !Array.isArray(state.meta?.mainQuest?.defeated) ||
     !state.meta.hunts ||
     !state.meta.firstClears ||
-    !["rewind", "ward", "ember"].every((id) => {
+    !Array.isArray(state.trip?.boosts) ||
+    !Array.isArray(state.offers) ||
+    !Object.keys(supplies).every((id) => {
       const n = state.meta.supplies?.[id];
       return Number.isSafeInteger(n) && n >= 0;
     }) ||
@@ -6560,6 +6825,11 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf()) {
       if (row.k === 8)
         row.atk =
           (row.atk ?? 0) + s.hp * organs[row.k].hpRatio * cells[row.i][1];
+  if (b.length)
+    for (const id of activeSupplies()) {
+      const { stat, bonus } = supplies[id];
+      if (stat) s[stat] += bonus;
+    }
   s.atk += s.hp * titan;
   for (let k in s) if (k !== "cells") s[k] = Math.floor(s[k]);
   s.engines = engineStats(b, cells, shape);
@@ -6705,7 +6975,20 @@ function heads(a, d) {
               ? "精英"
               : ""
         : "Lv." + (g.lv + 1)) +
-      "</small>";
+      "</small>" +
+      (i
+        ? ""
+        : activeSupplies()
+            .filter((id) => id !== "feather" || !s.revived)
+            .map(
+              (id) =>
+                '<img class="activeSupply" src="' +
+                sprites.supplies[supplies[id].sprite].src +
+                '" alt="' +
+                supplies[id].name +
+                '">',
+            )
+            .join(""));
     updateMeter(head.querySelector(".lifeBar"), s.life ?? s.hp, s.hp);
     renderCharges(head, s, !!i);
     shield.hidden = s.shield <= 0;
@@ -6735,20 +7018,31 @@ function slot(k, i, body, cell = ["", 1]) {
   return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
 }
 function bagSupplies() {
-  return Object.keys(supplies).filter((id) => g.meta.supplies[id] > 0);
+  return Object.keys(supplies).flatMap((id) => {
+    const count = g.meta.supplies[id] ?? 0;
+    const length = supplies[id].rare ? count : Math.min(1, count);
+    return Array.from({ length }, (_, copy) => ({ id, copy }));
+  });
 }
-function supplyPage(id) {
-  const ids = bagSupplies();
-  return ids.includes(id)
-    ? Math.floor((g.bag.length + ids.length - 1) / perPage)
-    : -1;
+// Right-align the whole group across page boundaries, keeping organ indices intact.
+function supplyStart(slots) {
+  return (
+    Math.ceil((g.bag.length + slots.length) / perPage) * perPage - slots.length
+  );
 }
-function supplySlot(id) {
-  const { sprite, name } = supplies[id],
-    quantity = g.meta.supplies[id];
-  const selected = sel?.supply === id;
-  return `<button class="supplySlot${selected ? " sel" : ""}" data-supply="${id}" aria-label="${name} × ${quantity}" aria-expanded="${selected}" aria-controls="bubble">
-    <img draggable="false" alt="" src="${sprites.supplies[sprite].src}"><span>×${quantity}</span>
+function supplyPage(id, copy = 0, slots = bagSupplies()) {
+  const index = slots.findIndex((s) => s.id === id && s.copy === copy);
+  return index < 0 ? -1 : Math.floor((supplyStart(slots) + index) / perPage);
+}
+function supplySlot({ id, copy }) {
+  const { sprite, name, rare } = supplies[id];
+  const quantity = g.meta.supplies[id];
+  const selected = sel?.supply === id && (sel.copy ?? 0) === copy;
+  const label = rare
+    ? `${name}，高级道具，第 ${copy + 1} 件`
+    : `${name} × ${quantity}`;
+  return `<button class="supplySlot${rare ? " rareSupply" : ""}${selected ? " sel" : ""}" data-supply="${id}" data-copy="${copy}" aria-label="${label}" aria-expanded="${selected}" aria-controls="bubble">
+    <img draggable="false" alt="" src="${sprites.supplies[sprite].src}">${rare ? "" : "<span>×" + quantity + "</span>"}
   </button>`;
 }
 function renderBag() {
@@ -6770,16 +7064,16 @@ function renderBag() {
     linkTerms($("list"));
     return;
   }
-  // Supplies occupy the tail of the last page without changing organ indices.
-  const ids = bagSupplies(),
-    size = g.bag.length + ids.length;
-  const firstSupply = Math.ceil(size / perPage) * perPage - ids.length;
+  const slots = bagSupplies(),
+    size = g.bag.length + slots.length;
+  const firstSupply = supplyStart(slots);
   const placing = [sel, drag?.from].some(
     (s) => s?.stock != null || (s?.pos != null && s.k != null),
   );
   const count = Math.max(1, Math.ceil((size + (placing ? 1 : 0)) / perPage));
   page = Math.max(0, Math.min(count - 1, page));
-  if (sel?.supply && supplyPage(sel.supply) !== page) sel = null;
+  if (sel?.supply && supplyPage(sel.supply, sel.copy, slots) !== page)
+    sel = null;
   if (count > 1)
     $("pager").innerHTML =
       `<button data-page="-1" ${page ? "" : "disabled"}>◀</button>${page + 1} / ${count}<button data-page="1" ${page + 1 < count ? "" : "disabled"}>▶</button>`;
@@ -6787,8 +7081,8 @@ function renderBag() {
     '<div class="matrix">' +
     Array.from({ length: perPage }, (_, j) => {
       let i = j + page * perPage;
-      const id = ids[i - firstSupply];
-      if (id) return supplySlot(id);
+      const supply = slots[i - firstSupply];
+      if (supply) return supplySlot(supply);
       return slot(g.bag[i], i, false);
     }).join("") +
     "</div>";
@@ -7391,6 +7685,12 @@ function commit(from, to) {
 }
 function selectOrMove(to) {
   if (run || (to.pos != null && !bodyOf().live[to.pos])) return;
+  if (to.offer) {
+    sel = sel?.offer === to.offer ? null : to;
+    render();
+    return;
+  }
+  if (sel?.offer) sel = null;
   if (to.stock != null && sel?.stock !== to.stock) sel = null;
   if (sel?.k != null) return commit(sel, to);
   if (to.sell != null) return;
@@ -7464,6 +7764,7 @@ let drag = null,
   hovered = null;
 const desk = $("desk");
 function address(el) {
+  if (el.dataset.offer) return { offer: el.dataset.offer };
   return {
     [el.dataset.area]: Number(el.dataset.index),
     k: el.hasAttribute("data-k") ? Number(el.dataset.k) : null,
@@ -7555,6 +7856,7 @@ function cancelDrag() {
   }
   desk.querySelector(".origin")?.classList.remove("origin");
   $("ghost").hidden = true;
+  $("list").classList.remove("offerTarget");
   el.classList.remove("origin");
   document.body.classList.remove("dragging");
   if (desk.hasPointerCapture(id)) desk.releasePointerCapture(id);
@@ -7574,7 +7876,7 @@ function inspectSlot(el) {
   )
     return;
   hovered = el;
-  const source = el ? address(el) : null;
+  const source = el && !el.dataset.offer ? address(el) : null;
   info(source);
   showLinks(source);
 }
@@ -7598,7 +7900,7 @@ desk.addEventListener("pointerdown", (e) => {
 desk.addEventListener("pointermove", (e) => {
   if (run || !e.isPrimary) return;
   if (!drag) {
-    if (e.pointerType === "touch" || sel?.supply) return;
+    if (e.pointerType === "touch" || sel?.supply || sel?.offer != null) return;
     let el = targetAt(e.target);
     clearTimeout(inspectTimer);
     if (sel) preview(sel, el);
@@ -7620,7 +7922,7 @@ desk.addEventListener("pointermove", (e) => {
   let { el, from } = drag;
   if (!drag.moving) {
     if (
-      from.k == null ||
+      (from.k == null && !from.offer) ||
       Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5
     )
       return;
@@ -7633,7 +7935,11 @@ desk.addEventListener("pointermove", (e) => {
       renderBag();
       drawIcons($("list"));
     }
-    ghost.innerHTML = icon(from.k);
+    ghost.innerHTML = from.offer
+      ? '<img alt="" src="' +
+        sprites.supplies[supplies[from.offer].sprite].src +
+        '">'
+      : icon(from.k);
     drawIcons(ghost);
     ghost.hidden = false;
     info(from);
@@ -7642,6 +7948,17 @@ desk.addEventListener("pointermove", (e) => {
   $("ghost").style.transform =
     "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-55%)";
   const node = document.elementFromPoint(e.clientX, e.clientY);
+  if (from.offer) {
+    const overBag = node?.closest("#list");
+    const short = g.cash < supplies[from.offer].price;
+    $("list").classList.toggle("offerTarget", !!overBag && !short);
+    $("siteNotice").textContent = short
+      ? "金币不足"
+      : overBag
+        ? "购买 −" + supplies[from.offer].price + " 金"
+        : "";
+    return;
+  }
   hoverDragControl(node);
   preview(
     from,
@@ -7652,6 +7969,12 @@ desk.addEventListener("pointerup", (e) => {
   if (e.pointerId !== drag?.id) return;
   const { el, from, moving, previous } = drag;
   const node = document.elementFromPoint(e.clientX, e.clientY);
+  if (from.offer) {
+    cancelDrag();
+    if (moving && node?.closest("#list")) buyOffer(from.offer);
+    else if (!moving && targetAt(node) === el) selectOrMove(from);
+    return;
+  }
   // Never let a supply fall through to the shop's empty-bag purchase target.
   if (node?.closest("[data-supply]")) return cancelDrag();
   const to = tradeTarget(node, moving ? from : null);
@@ -7716,19 +8039,22 @@ $("bubble").addEventListener("click", (e) => {
   useSupply(id);
 });
 desk.addEventListener("click", (e) => {
-  const id = e.target.closest("[data-supply]")?.dataset.supply;
-  if (id) {
+  const button = e.target.closest("[data-supply]");
+  if (button) {
+    const id = button.dataset.supply,
+      copy = Number(button.dataset.copy);
     if (
       drag ||
       run ||
       $("modal").open ||
       !world.hidden ||
-      supplyPage(id) !== page
+      supplyPage(id, copy) !== page
     )
       return;
-    if (sel?.supply === id) return closeSupplyCard();
+    if (sel?.supply === id && (sel.copy ?? 0) === copy)
+      return closeSupplyCard();
     lastTap = null;
-    sel = { supply: id };
+    sel = { supply: id, copy };
     render();
     onSupplyRead(id);
     return;
@@ -7752,7 +8078,8 @@ desk.addEventListener("contextmenu", (e) => {
   let el = targetAt(e.target);
   if (el) {
     e.preventDefault();
-    if (!drag && el.dataset.area === "stock")
+    if (!drag && el.dataset.offer) buyOffer(el.dataset.offer);
+    else if (!drag && el.dataset.area === "stock")
       buy(+el.dataset.index, +el.dataset.k);
     else if (!drag) take(address(el));
   }
@@ -7884,10 +8211,13 @@ function showStack(el, panels) {
 }
 function showBubble(source) {
   if (!source || drag || $("modal").open) return showStack(null, []);
+  if (source.offer != null) return showOffer(source.offer);
   if (source.supply) {
     const id = source.supply;
-    const el = $("list").querySelector('[data-supply="' + id + '"]');
-    if (!el || sel?.supply !== id || run) return showStack(null, []);
+    const el = $("list").querySelector(
+      `[data-supply="${id}"][data-copy="${source.copy ?? 0}"].sel`,
+    );
+    if (!el || run) return showStack(null, []);
     const { name, description, sprite } = supplies[id],
       reason = supplyBlock(id);
     return showStack(el, [
@@ -7960,6 +8290,17 @@ function showStats(openKey = "") {
         (key === "shield" && !duel && g.trip.restShield
           ? "<div>旅途护盾<b>" + diff(g.trip.restShield, key) + "</b></div>"
           : "") +
+        activeSupplies()
+          .filter((id) => supplies[id].stat === key)
+          .map(
+            (id) =>
+              "<div>" +
+              supplies[id].name +
+              "<b>" +
+              diff(supplies[id].bonus, key) +
+              "</b></div>",
+          )
+          .join("") +
         lines +
         "</div></details>"
       );
@@ -7972,6 +8313,13 @@ function showStats(openKey = "") {
       "　Lv." +
       (g.lv + 1) +
       "</h2>" +
+      (activeSupplies().includes("feather")
+        ? '<p class="circuitDetails">返生羽　' +
+          (run && current.revived
+            ? "本场已触发"
+            : supplies.feather.description) +
+          "</p>"
+        : "") +
       circuitDetails(totals) +
       '<div class="attribute header"><span>属性</span><span>总值</span><span>加成</span></div>' +
       list +
@@ -8782,7 +9130,7 @@ function profile() {
     depth: 3,
     runs: 0,
     kills: {},
-    supplies: { rewind: 0, ward: 0, ember: 0 },
+    supplies: Object.fromEntries(Object.keys(supplies).map((id) => [id, 0])),
     miruGift: false,
     firstClears: {},
     hunts: newHunts(),
@@ -8808,6 +9156,7 @@ function startExpedition(meta = profile(), bodyId = meta.selected) {
     wins: 0,
     quests: [],
     restShield: 0,
+    boosts: [],
     blessed: [],
   };
   g.frost = Array(g.board.length).fill(0);
@@ -8970,8 +9319,9 @@ function shopScope(k) {
 }
 function rollShop(pool = shopPool(), previous = []) {
   const stock = drawStock(pool, previous);
-  if (!stock) return false;
-  g.shop = stock;
+  // A small catalogue can run out of new organs. The two supply slots still rotate.
+  g.offers = drawOffers(g.offers);
+  if (stock) g.shop = stock;
   return true;
 }
 function siteRoll([x, y], stream = 0) {
@@ -9128,6 +9478,7 @@ function leaveSite() {
   $("changes").replaceChildren();
   g.trip.visited.push(g.trip.pos.join(","));
   g.shop = [];
+  g.offers = [];
   resumeMap(true);
 }
 function earnSeeds(amount) {
@@ -9164,6 +9515,7 @@ function expeditionWin(summary, grown = [], triggers = {}) {
   if (g.phase !== "prep") return;
   delete g.checkpoint;
   g.trip.restShield = 0;
+  g.trip.boosts = [];
   const t = g.trip,
     m = g.meta,
     bonus = currentElite() ? eliteDrops.get(t.mob) : null,
@@ -9704,10 +10056,7 @@ function giftOptions() {
         e.id === "spirit" ? seeds(2) : gold(3),
       ];
       if (e.id === "satchel") {
-        const pool = g.meta.miruGift
-          ? ["ward", "ember", "rewind"]
-          : ["ward", "ember"];
-        const supply = pool[siteRoll(p, 9) % pool.length];
+        const supply = drawSupply(supplyPool(), siteRoll(p, 9) / 2 ** 32);
         const { sprite, name, description } = supplies[supply];
         e.options.push({
           supply,
@@ -9829,7 +10178,7 @@ function selectShopTab(tab) {
     info(drag.from);
     showLinks(drag.from);
   } else {
-    if (!fitting && sel?.pos != null) sel = null;
+    if ((!fitting && sel?.pos != null) || sel?.offer) sel = null;
     render();
   }
 }
@@ -9855,7 +10204,11 @@ const refreshCost = 2;
 const refreshButton = $("refreshShop");
 refreshButton.textContent = "刷新 " + refreshCost + " 金";
 function canRefreshShop(pool) {
-  return g.cash >= refreshCost && pool.some((id) => !g.shop.includes(id));
+  return (
+    g.cash >= refreshCost &&
+    (pool.some((id) => !g.shop.includes(id)) ||
+      supplyPool().some((id) => !g.offers.includes(id)))
+  );
 }
 refreshButton.onclick = () => {
   if (g.phase !== "shop" || fitting || drag) return;
@@ -9871,36 +10224,99 @@ refreshButton.onclick = () => {
 function renderShelf() {
   syncShopTabs();
   refreshButton.disabled = !canRefreshShop(shopPool());
-  $("wares").innerHTML = Array.from({ length: 3 }, (_, i) => {
-    const k = g.shop[i];
-    if (k == null)
-      return '<div class="emptyWare"><i></i><span>售罄</span></div>';
-    const purchasePrice = organs[k].price;
-    return (
-      '<button class="ware ' +
-      (sel?.stock === i ? "sel" : "") +
-      '" data-area="stock" data-index="' +
-      i +
-      '" data-k="' +
-      k +
-      '" aria-label="' +
-      organs[k].name +
-      "，购买 " +
-      purchasePrice +
-      ' 金"><i>' +
-      icon(k) +
-      "</i><span>" +
-      organs[k].name +
-      '</span><b class="' +
-      (g.cash < purchasePrice ? "short" : "") +
-      '">' +
-      icon("coin") +
-      purchasePrice +
-      "</b></button>"
-    );
-  }).join("");
+  $("wares").innerHTML =
+    Array.from({ length: 3 }, (_, i) => {
+      const k = g.shop[i];
+      if (k == null)
+        return '<div class="emptyWare"><i></i><span>售罄</span></div>';
+      const purchasePrice = organs[k].price;
+      return (
+        '<button class="ware ' +
+        (sel?.stock === i ? "sel" : "") +
+        '" data-area="stock" data-index="' +
+        i +
+        '" data-k="' +
+        k +
+        '" aria-label="' +
+        organs[k].name +
+        "，购买 " +
+        purchasePrice +
+        ' 金"><i>' +
+        icon(k) +
+        "</i><span>" +
+        organs[k].name +
+        '</span><b class="' +
+        (g.cash < purchasePrice ? "short" : "") +
+        '">' +
+        icon("coin") +
+        purchasePrice +
+        "</b></button>"
+      );
+    }).join("") + g.offers.map(offerSlot).join("");
   $("sellSlot").textContent = "拖入出售";
 }
+function offerSlot(id) {
+  if (!id) return '<div class="emptyWare"><i></i><span>售罄</span></div>';
+  const { name, price, sprite, rare } = supplies[id];
+  return `<button class="supplyWare${sel?.offer === id ? " sel" : ""}${rare ? " rareSupply" : ""}" data-offer="${id}" data-area="offer" aria-label="${name}，购买 ${price} 金">
+    <i><img draggable="false" alt="" src="${sprites.supplies[sprite].src}"></i><span>${name}</span>
+    <b class="${g.cash < price ? "short" : ""}">${icon("coin")}${price}</b></button>`;
+}
+function showOffer(id) {
+  const el = $("wares").querySelector('[data-offer="' + id + '"]');
+  if (!el || fitting || g.phase !== "shop") return showStack(null, []);
+  const { name, price, sprite, description, rare } = supplies[id];
+  const short = g.cash < price;
+  return showStack(el, [
+    `<div class="supplyCard">
+    <div class="itemName"><img alt="" src="${sprites.supplies[sprite].src}">${name}
+    <button data-close-offer aria-label="收起">×</button></div>
+    <p>${description}</p>
+    <div class="supplyAction"><small>${rare ? "高级道具" : "道具"}</small>
+    <button data-buy-offer="${id}" ${short ? "disabled" : ""}>${short ? "金币不足" : "购买 · " + price + " 金"}</button></div></div>`,
+  ]);
+}
+function buyOffer(id) {
+  if (
+    g.phase !== "shop" ||
+    fitting ||
+    drag ||
+    run ||
+    $("modal").open ||
+    !world.hidden
+  )
+    return;
+  const index = g.offers.indexOf(id);
+  if (index < 0 || !supplies[id]) return;
+  const { name, price, rare } = supplies[id];
+  if (g.cash < price) {
+    $("siteNotice").textContent = "金币不足";
+    return;
+  }
+  g.cash -= price;
+  g.offers[index] = null;
+  const quantity = ++g.meta.supplies[id];
+  page = supplyPage(id, rare ? quantity - 1 : 0);
+  sel = lastTap = null;
+  save();
+  render();
+  soundscape.play("buy");
+  $("siteNotice").textContent = "已购入 " + name + "　−" + price + " 金";
+}
+$("bubble").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-buy-offer]");
+  if (
+    button &&
+    e.detail <= 1 &&
+    !$("bubble").hidden &&
+    sel?.offer === button.dataset.buyOffer
+  )
+    buyOffer(sel.offer);
+  else if (e.target.closest("[data-close-offer]") && sel?.offer) {
+    sel = null;
+    render();
+  }
+});
 function freePocket(bag) {
   const index = bag.findIndex((k) => k == null);
   return index < 0 ? bag.length : index;
@@ -9979,6 +10395,7 @@ function tradeHint(source, preview) {
   $("siteNotice").textContent = text;
 }
 function tradeTarget(node, from) {
+  if (node?.closest("[data-offer]")) return targetAt(node);
   if (g.phase === "shop" && from?.k != null) {
     if (from.stock == null && node?.closest("#stockArea")) return $("sellSlot");
     if (from.stock != null && node?.closest("#list") && !targetAt(node))
@@ -11597,11 +12014,13 @@ function beginTurn(a, d, env) {
   }
   statusDamage(a);
   statusDamage(d);
+  reviveIfNeeded(a, 'before');
   if (!a.life || !d.life) return false;
   restoreLife(a, a.heal, "start");
   restoreLife(d, d.heal, "start");
   charge(a, d, "mana", "turn");
   charge(d, a, "mana", "turn");
+  reviveIfNeeded(a, "start");
   return a.life > 0 && d.life > 0;
 }
 function chill(rand = Math.random) {
@@ -11656,9 +12075,13 @@ function attackTurn(a, d, rand = Math.random) {
     a.life -= value;
     eventLog("react", d.name + " 反伤 " + value);
   }
+  reviveIfNeeded(d, "react");
+  reviveIfNeeded(a, "react");
   if (a.drain && dealt) restoreLife(a, (dealt * a.drain) / 100, "after");
   charge(a, d, "steam", "strike");
   charge(d, a, "steam", "react");
+  reviveIfNeeded(a, "react");
+  reviveIfNeeded(d, "react");
   return { h, msg };
 }
 function endTurn(a, d) {
@@ -12247,90 +12670,6 @@ const soundscape = (() => {
   }
   return { story, afterLine, scene, play, mount };
 })();
-
-</script>
-    <script>
-const supplies = {
-  rewind: {
-    sprite: 0,
-    name: "回溯沙漏",
-    get description() {
-      return g.phase === "prep" && g.trip.boss
-        ? "退回首领前的地图。普通步数已用完，只能再次挑战首领。"
-        : "退回进入这场战斗前的地图，恢复当时的步数、布局和背包。";
-    },
-  },
-  ward: {
-    sprite: 1,
-    name: "琥珀铃",
-    description: "这场战斗的初始护盾 +20。重试时仍然有效。",
-  },
-  ember: {
-    sprite: 2,
-    name: "暖绒果",
-    description: "清除体内所有格子积累的寒气，解除冻结。",
-  },
-};
-
-// Only one map step is reversible. Never roll back discoveries, kills or Miru's gift.
-function rememberStep() {
-  const { meta, checkpoint, ...state } = g;
-  g.checkpoint = structuredClone({ state, supplies: meta.supplies });
-}
-function supplyBlock(id) {
-  if (!Object.hasOwn(supplies, id) || !g.meta.supplies[id]) return "已用完";
-  if (duel || run || g.phase !== "prep") return "远征备战时可用";
-  if (id === "rewind" && !g.checkpoint) return "没有可回溯的脚印";
-  if (id === "ember" && !g.frost.some(Boolean)) return "体内没有寒气";
-  return "";
-}
-function useSupply(id) {
-  if (drag || !world.hidden || $("modal").open || supplyBlock(id)) return;
-  lastTap = sel = null;
-  g.meta.supplies[id]--;
-  soundscape.play(id === "ember" ? "thaw" : "reward");
-  if (id === "rewind") {
-    const { state, supplies: held } = g.checkpoint;
-    // Refund prep items along with the effects we undo. Spend the live hourglass,
-    // which may have arrived only after this step was taken.
-    const meta = g.meta;
-    meta.supplies = { ...held, rewind: meta.supplies.rewind };
-    g = { ...state, meta };
-    page = 0;
-    clearPreview();
-    $("changes").replaceChildren();
-    return resumeMap();
-  }
-  if (id === "ward") g.trip.restShield += 20;
-  if (id === "ember") g.frost.fill(0);
-  save();
-  render();
-  flashNotice(id === "ward" ? "护盾 +20" : "寒气已清除", "rise");
-}
-
-function offerMiruGift() {
-  if (g.phase !== "prep" || g.meta.miruGift) return false;
-  g.meta.miruGift = true;
-  g.meta.supplies.rewind++;
-  save();
-  renderBag();
-  showMiruGift();
-  return true;
-}
-function finishMiruGift(action) {
-  if (!$("modal").open || !$("modal").querySelector(".miruGift")) return;
-  closeBox();
-  if (action === "home") return finishTrip();
-  if (action === "bag") {
-    sel = null;
-    page = supplyPage("rewind");
-    document.dispatchEvent(new Event("mirugift"));
-    render();
-  }
-}
-function onSupplyRead(id) {
-  if (id === "rewind") document.dispatchEvent(new Event("hourglassread"));
-}
 
 </script>
     <script>
