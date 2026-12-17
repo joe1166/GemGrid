@@ -11650,6 +11650,17 @@ function showStack(el, panels, bubble = $("bubble")) {
   const w = bubble.offsetWidth,
     h = bubble.offsetHeight;
   const clamp = (n, max) => Math.max(5, Math.min(n, max - 5));
+  // Keep the whole column of drop buttons reachable while the book scrolls.
+  const pane = el.closest("#bookDetail, .bookGrid");
+  if (pane && bubble.classList.contains("bookHint")) {
+    const edge = pane.getBoundingClientRect();
+    const side = pane.id === "bookDetail" ? edge.left - w : edge.right;
+    if (side >= 5 && side + w <= innerWidth - 5) {
+      bubble.style.left = side + "px";
+      bubble.style.top = clamp(r.top + (r.height - h) / 2, innerHeight - h) + "px";
+      return;
+    }
+  }
   // Pinned cards clear the whole grid so they never intercept placement clicks.
   // Hover cards meet the source edge, allowing the pointer to cross into them.
   const surface = el.closest("#grid, #list, #wares") || el;
@@ -11668,6 +11679,19 @@ function showStack(el, panels, bubble = $("bubble")) {
   bubble.style.left = x + "px";
   bubble.style.top = clamp(y, innerHeight - h) + "px";
 }
+function showOrganHint(el, source, bubble = $("bubble")) {
+  if (!hints.visible || !el) return showStack(null, [], bubble);
+  const panels = cellPanels(source.pos);
+  if (source.k != null) panels.push(inspect(source.k, source.pos, prepared, source));
+  showStack(el, panels, bubble);
+}
+function dismissModalHint() {
+  $("prizeBubble")?.dismiss?.();
+}
+window.addEventListener("blur", dismissModalHint);
+$("modal").addEventListener("close", () => {
+  if (!$("modal").open) dismissModalHint();
+});
 function supplyPreview(id) {
   const { name, sprite, description, rare } = supplies[id];
   return `<div class="supplyCard">
@@ -11705,9 +11729,7 @@ function showBubble(source) {
         ? '.cell[data-index="' + source.pos + '"]'
         : '.pocket[data-index="' + source.bag + '"]',
   );
-  const panels = cellPanels(source.pos);
-  if (source.k != null) panels.push(inspect(source.k, source.pos, prepared, source));
-  showStack(el, panels);
+  showOrganHint(el, source);
 }
 function showStats(openKey = "") {
   if (drag) return;
@@ -16977,46 +16999,69 @@ function catalogue(tab = "organs", entry = null) {
 function bindBookHints(book) {
   const bubble = book.querySelector(".bookHint");
   const selector = "[data-loot], .bookTile[data-organ]";
-  let active, timer, panelTop;
+  let active, timer, point, frame;
+  function itemAt(node) {
+    if (!node || !book.contains(node)) return null;
+    // Each reward line describes one organ. Only its button navigates.
+    return node.closest(selector) ||
+      node.closest(".bookTier > div > span")?.querySelector("[data-loot]");
+  }
   function dismiss() {
     clearTimeout(timer);
+    cancelAnimationFrame(frame);
     active = null;
     showStack(null, [], bubble);
   }
-  function preview(button) {
+  function preview(button, reposition = false) {
     clearTimeout(timer);
-    if (!button || !hints.visible || !$("modal").open) return dismiss();
+    if (!button || !hints.visible || !$("modal").open || !book.isConnected)
+      return dismiss();
+    if (active === button && !bubble.hidden && !reposition) return;
     active = button;
-    panelTop = button.closest(".bookGrid, #bookDetail").scrollTop;
-    showStack(button, [inspect(Number(button.dataset.loot ?? button.dataset.organ), null)], bubble);
+    showOrganHint(button, { k: Number(button.dataset.loot ?? button.dataset.organ) }, bubble);
   }
   function leave(e) {
     if (!active || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
-        active.contains(e.relatedTarget)) return;
+        itemAt(e.relatedTarget) === active) return;
     clearTimeout(timer);
     timer = setTimeout(dismiss, 150);
   }
-  book.onpointerover = e => {
-    const button = e.target.closest(selector);
-    if (button && button !== active && e.pointerType !== "touch" && !readingTerms(bubble))
-      preview(button);
-    else if (button && button === active) clearTimeout(timer);
-  };
+  function track(e) {
+    if (e.pointerType === "touch") {
+      point = null;
+      return;
+    }
+    point = [e.clientX, e.clientY];
+    const button = itemAt(e.target);
+    if (button && !readingTerms(bubble)) preview(button);
+  }
+  function refresh() {
+    const node = point && document.elementFromPoint(...point);
+    if (hints.visible && (bubble.contains(node) || readingTerms(bubble))) return;
+    const focus = document.activeElement;
+    preview(itemAt(node || (focus?.matches(":focus-visible") ? focus : null)), true);
+  }
+  book.onpointerover = book.onpointermove = track;
   book.onpointerout = leave;
+  book.onpointerleave = () => { point = null; };
   book.onfocusin = e => {
-    if (e.target.matches(selector) && e.target.matches(":focus-visible")) preview(e.target);
+    if (e.target.matches(selector) && e.target.matches(":focus-visible")) {
+      point = null;
+      preview(e.target);
+    }
   };
   book.onfocusout = leave;
   bubble.dismiss = dismiss;
-  bubble.refreshHint = () => preview(book.querySelector("[data-loot]:hover, .bookTile[data-organ]:hover"));
+  bubble.refreshHint = refresh;
   bubble.onpointerenter = () => clearTimeout(timer);
   bubble.addEventListener("termsclosed", () => {
-    if (!active?.matches(":hover")) dismiss();
+    if (active && !active.matches(":hover")) refresh();
   });
+  book.addEventListener("wheel", e => { point = [e.clientX, e.clientY]; }, { passive: true });
   for (const panel of book.querySelectorAll(".bookGrid, #bookDetail")) {
-    // Scrolling a button into view can deliver its scroll event after hover.
     panel.onscroll = () => {
-      if (active && (!panel.contains(active) || panel.scrollTop !== panelTop)) dismiss();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(refresh);
     };
   }
 }
@@ -18322,14 +18367,19 @@ function bindPrizeLoot() {
     pinned = false;
     showStack(null, [], bubble);
   }
-  function preview(button, pin) {
-    if (!hints.visible) return;
+  function preview(button, pin, reposition = false) {
+    if (!hints.visible || !$("modal").open) return dismiss();
     if (hints.temporary) pin = false;
+    clearTimeout(leaveTimer);
+    if (active === button && !bubble.hidden && !reposition) {
+      pinned = pin;
+      return;
+    }
     dismiss();
     active = button;
     pinned = pin;
     button.setAttribute("aria-expanded", "true");
-    showStack(button, [inspect(+button.dataset.reward, null)], bubble);
+    showOrganHint(button, { k: +button.dataset.reward }, bubble);
   }
   function leave(e) {
     if (pinned || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
@@ -18339,7 +18389,7 @@ function bindPrizeLoot() {
     leaveTimer = setTimeout(dismiss, 180);
   }
   for (const button of row.querySelectorAll("button")) {
-    button.onpointerenter = e => {
+    button.onpointerenter = button.onpointermove = e => {
       if (e.pointerType !== "touch" && !pinned && !readingTerms(bubble)) preview(button, false);
     };
     button.onpointerleave = leave;
@@ -18353,7 +18403,7 @@ function bindPrizeLoot() {
     };
   }
   bubble.refreshHint = () => {
-    const button = row.querySelector("[data-reward]:hover");
+    const button = row.querySelector("[data-reward]:hover, [data-reward]:focus-visible");
     if (!hints.visible) dismiss();
     else if (button && !pinned) preview(button, false);
   };
@@ -18366,7 +18416,12 @@ function bindPrizeLoot() {
   row.closest(".prizePage").addEventListener("pointerdown", e => {
     if (!bubble.contains(e.target) && !e.target.closest("[data-reward]")) dismiss();
   });
-  row.closest(".prizeBody").onscroll = dismiss;
+  row.closest(".prizeBody").onscroll = () => {
+    if (!active) return;
+    const button = row.querySelector("[data-reward]:hover");
+    if (!button || pinned) return dismiss();
+    preview(button, false, true);
+  };
   $("modal").oncancel = e => { e.preventDefault(); dismiss(); };
 }
 
