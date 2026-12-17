@@ -4200,41 +4200,90 @@ button:disabled {
     }
   }
 }
-#mixer {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  border: none;
-  width: min(92vw, max(222px, 17rem));
-  padding: 2rem 2.1rem;
-  font-size: max(13px, 1rem);
-  font-weight: bold;
-  filter: drop-shadow(0 5px 5px #31140761);
-  overflow: visible;
+#settings {
+  width: min(29rem, 91vw);
+  padding: 2.25rem 2.65rem 2.65rem;
+  filter: drop-shadow(0 .45rem .6rem #30121655);
 }
-#mixer label {
+#settings h2 { margin: 0 0 .7em; }
+#settings .settingsTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .42rem;
+  margin-bottom: .85rem;
+}
+#settings .settingsTabs button {
+  padding: .82em .5em;
+  font-size: .96rem;
+}
+#settings .settingsTabs [aria-selected="true"] {
+  background: var(--green);
+  color: #233c12;
+  text-shadow: 0 1px #eeff99;
+}
+#settings [role="tabpanel"] {
+  position: relative;
+  min-height: 12rem;
+  padding: .7rem 1.1rem;
+  border: 1px solid #ac6c3573;
+  border-radius: .6rem;
+  background: linear-gradient(#ffedc375, #fff1c745), #b7782715;
+  box-shadow: inset 0 .12rem .35rem #8b4c2326, 0 1px #fff3bf;
+}
+#settings label, #settings .bindingRow {
   display: flex;
   justify-content: space-between;
-  gap: 0.8em;
+  gap: .8em;
   align-items: center;
-  min-height: 2.08em;
+  min-height: 2.55em;
+  font-weight: 800;
 }
-#mixer input {
-  accent-color: #568233;
+#settings label, #settings input { cursor: pointer; }
+#settings input {
   margin: 0;
-  cursor: pointer;
+  accent-color: #57862b;
 }
-#mixer input[type="range"] {
-  width: 70%;
+#settings input[type="range"] { min-width: 0; flex: 1; }
+#settings input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+#settings output {
+  width: 3em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #74431f;
+  font-size: .93rem;
 }
-#mixer input[type="checkbox"] {
-  width: 1.2em;
-  height: 1.2em;
-}
-#mixer label:last-child {
-  margin-top: 0.32em;
+#settings #mixer label:last-child { border-top: 1px dashed #96532980; }
+#settings p {
+  margin: .4em 0;
+  padding-top: .85em;
   border-top: 1px dashed #96532980;
+  color: #865329;
+  font-size: .88rem;
+  line-height: 1.65;
 }
+#settings #bindHint {
+  padding: .4em .65em;
+  min-width: 6.8em;
+  background: #69401f;
+  color: #fff1bf;
+  border: 2px solid #a3622b;
+  border-radius: .5em;
+  box-shadow: inset 0 0 0 1px #f3c46c, 0 2px #63331b;
+  text-shadow: 0 1px #3d1a0d;
+}
+#settings #bindHint[aria-pressed="true"] {
+  background: #40622b;
+  outline: 2px solid #effd91;
+}
+#settings #resetHint {
+  position: absolute;
+  right: .85rem;
+  bottom: .7rem;
+  font-size: .85rem;
+  padding: .82em 1.35em;
+}
+#settings button:focus-visible { outline: 2px solid #773f20; outline-offset: 2px; }
+#sound svg, #world #sound svg { stroke-width: 2.1; }
 #world #sound {
   display: grid;
   place-items: center;
@@ -4249,7 +4298,6 @@ button:disabled {
 #world #sound svg {
   width: 62%;
   stroke: currentColor;
-  stroke-width: 2.7;
   fill: none;
 }
 #world .storyTools #sound {
@@ -4882,7 +4930,7 @@ button:disabled {
   color: #542e1c;
   font-variant-numeric: tabular-nums;
 }
-#modal .cornerClose {
+:is(#modal, #settings) .cornerClose {
   position: absolute;
   z-index: 2;
   top: 1.45rem;
@@ -5242,7 +5290,6 @@ button:disabled {
   height: 2.1em;
   image-rendering: pixelated;
 }
-.supplyCard [data-close-offer],
 .supplyCard [data-close-supply] {
   margin-left: auto;
   width: 1.8em;
@@ -6040,10 +6087,10 @@ button:disabled {
           <button aria-label="冒险手册" title="冒险手册" onclick="guide()">
             <canvas width="128" height="128" data-i="guide"></canvas>
           </button>
-          <button id="sound" aria-label="声音设置" popovertarget="mixer">
-            <svg viewBox="0 0 24 24">
-              <path d="M2 9h4l6-5v16l-6-5H2Z" />
-              <path id="waves" d="M16 8v8m4-11v14" />
+          <button id="sound" aria-label="设置" aria-haspopup="dialog" aria-controls="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">
+              <path d="M10 2h4l.6 2.7 2.1.9L19 4.2 21.8 7l-1.4 2.3.9 2.1L23 12v2l-2.1.7-.9 1.9 1.1 2-2.8 2.8-2.2-1.3-1.9.8L14 23h-4l-.6-2.4-2.1-.9L5 21l-2.8-2.8L3.6 16l-.9-2.1L1 13v-2l2.3-.9.9-2L3 6l2.8-2.8L8 4.6l1.5-.5Z" transform="translate(1.2 1) scale(.9)" />
+              <circle cx="12" cy="12" r="3.4" />
             </svg>
           </button>
           <button id="full" aria-label="切换全屏" title="进入全屏">
@@ -6103,15 +6150,33 @@ button:disabled {
         </section>
       </div>
     </main>
-    <section id="mixer" popover class="paper" aria-label="声音设置">
-      <label>音乐<input type="range" id="musicLevel" value="37"></label>
-      <label>音效<input type="range" id="sfxLevel" value="65"></label>
-      <label>配音<input type="range" id="voiceLevel" value="90"></label>
-      <label>静音<input type="checkbox" id="silent"></label>
-    </section>
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
+    <dialog id="settings" class="paper" aria-labelledby="settingsTitle">
+      <button type="button" id="settingsClose" class="cornerClose" aria-label="关闭设置">×</button>
+      <h2 id="settingsTitle">设置</h2>
+      <div class="settingsTabs" role="tablist" aria-label="设置分类">
+        <button role="tab" id="gameTab" aria-controls="gamePrefs" aria-selected="true">游戏</button>
+        <button role="tab" id="controlTab" aria-controls="controlPrefs" aria-selected="false" tabindex="-1">控制</button>
+        <button role="tab" id="volumeTab" aria-controls="mixer" aria-selected="false" tabindex="-1">音量</button>
+      </div>
+      <section id="gamePrefs" role="tabpanel" aria-labelledby="gameTab">
+        <label>始终显示提示框<input type="checkbox" id="alwaysHints" checked></label>
+        <p id="hintHelp"></p>
+      </section>
+      <section id="controlPrefs" role="tabpanel" aria-labelledby="controlTab" hidden>
+        <div class="bindingRow">按住显示提示框<button id="bindHint" aria-pressed="false"></button></div>
+        <p id="bindingNote" role="status"></p>
+        <button id="resetHint">恢复默认</button>
+      </section>
+      <section id="mixer" role="tabpanel" aria-labelledby="volumeTab" hidden>
+        <label>音乐<input type="range" id="musicLevel" value="37"><output for="musicLevel"></output></label>
+        <label>音效<input type="range" id="sfxLevel" value="65"><output for="sfxLevel"></output></label>
+        <label>配音<input type="range" id="voiceLevel" value="90"><output for="voiceLevel"></output></label>
+        <label>静音<input type="checkbox" id="silent"></label>
+      </section>
+    </dialog>
     <script src="00b0d76b0354aa5886ce.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
@@ -7970,7 +8035,7 @@ function render() {
   if (world.hidden) soundscape.scene();
   drawPortrait(player());
   // Rebuilding the grid clears :hover until the browser's next frame.
-  const inspectedPos = run && !sel && hovered?.dataset.area === "pos"
+  const inspectedPos = run && (!sel || hints.temporary) && hovered?.dataset.area === "pos"
     ? hovered.dataset.index : null;
   clearPreview();
   let n = g.n,
@@ -8016,7 +8081,7 @@ function render() {
   if (g.phase === "shop") renderShelf();
   showLinks(sel);
   if (inspectedPos != null) hovered = $("grid").children[inspectedPos];
-  info(hovered ? address(hovered) : sel);
+  info(hovered ? address(hovered) : run && hints.temporary ? null : sel);
   const pace =
     '<button id="pace" title="战斗速度" onclick="speed()">×' +
     fast +
@@ -8055,6 +8120,129 @@ function drawRim(shape) {
     .join("");
   $("grid").append(rim);
 }
+
+</script>
+    <script>
+// Preferences belong to this browser, independent of the current adventure.
+const hints = (() => {
+  const dialog = $("settings"), tabs = [...dialog.querySelectorAll('[role="tab"]')];
+  const toggle = $("alwaysHints"), bind = $("bindHint"), reset = $("resetHint");
+  const store = "starbud-hints-v1", defaultKey = "AltLeft";
+  const names = {
+    AltLeft: "左 Alt", AltRight: "右 Alt", ShiftLeft: "左 Shift", ShiftRight: "右 Shift",
+    ControlLeft: "左 Ctrl", ControlRight: "右 Ctrl", Space: "空格",
+    ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
+    Backquote: "`", Minus: "−", Equal: "=", BracketLeft: "[", BracketRight: "]",
+    Backslash: "\\", Semicolon: "；", Quote: "’", Comma: "，", Period: "。", Slash: "/",
+  };
+  function keyName(code) {
+    if (Object.hasOwn(names, code)) return names[code];
+    if (/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(code))
+      return code.replace(/^(Key|Digit)/, "").replace("Numpad", "小键盘 ");
+    return "";
+  }
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(store)); } catch {}
+  let code = keyName(saved?.key) ? saved.key : defaultKey;
+  let held = false, listening = false, touch = false, resume = false;
+  toggle.checked = saved?.always !== false;
+  function refreshBinding() {
+    bind.textContent = listening ? "请按键…" : keyName(code);
+    bind.setAttribute("aria-pressed", listening);
+    $("bindingNote").textContent = listening ? "按 Esc 取消" : "点击按键可重新绑定";
+    $("hintHelp").textContent = toggle.checked
+      ? "鼠标悬停时显示物品、地格和词条说明。"
+      : "鼠标悬停时，按住 " + keyName(code) + " 查看说明。";
+    reset.disabled = code === defaultKey && !listening;
+  }
+  function savePrefs() {
+    try { localStorage.setItem(store, JSON.stringify({ always: toggle.checked, key: code })); } catch {}
+    listening = false;
+    refreshBinding();
+  }
+  function setHeld(value) {
+    if (held === value) return;
+    held = value;
+    document.dispatchEvent(new Event("hintschange"));
+  }
+  function selectTab(tab) {
+    listening = false;
+    refreshBinding();
+    for (const item of tabs) {
+      const active = item === tab;
+      item.setAttribute("aria-selected", active);
+      item.tabIndex = active ? 0 : -1;
+      $(item.getAttribute("aria-controls")).hidden = !active;
+    }
+    tab.focus({ preventScroll: true });
+  }
+  for (const tab of tabs) tab.onclick = () => selectTab(tab);
+  toggle.onchange = savePrefs;
+  bind.onclick = () => { listening = !listening; refreshBinding(); };
+  reset.onclick = () => { code = defaultKey; savePrefs(); bind.focus(); };
+  $("sound").onclick = () => {
+    if (dialog.open || drag || $("modal").open) return;
+    setHeld(false);
+    hideTerm();
+    resume = run && !paused;
+    if (resume) pauseFight();
+    showStack(null, []);
+    dialog.showModal();
+    selectTab(tabs[0]);
+  };
+  $("settingsClose").onclick = () => dialog.close();
+  dialog.onclose = () => {
+    listening = false;
+    if (resume && run && paused) pauseFight();
+    else if (world.hidden && !$("modal").open) showBubble(sel);
+    resume = false;
+  };
+  dialog.onkeydown = e => {
+    e.stopPropagation();
+    if (listening) {
+      if (e.key === "Tab") {
+        listening = false;
+        refreshBinding();
+        return;
+      }
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.key === "Escape") {
+        listening = false;
+        refreshBinding();
+      } else if (keyName(e.code)) {
+        code = e.code;
+        savePrefs();
+      } else $("bindingNote").textContent = "请按字母、数字、方向键或修饰键";
+    } else if (tabs.includes(e.target) && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
+      e.preventDefault();
+      const step = e.key === "ArrowRight" ? 1 : -1;
+      selectTab(tabs[(tabs.indexOf(e.target) + step + tabs.length) % tabs.length]);
+    }
+  };
+  // Re-evaluate what is under the pointer even if it has not moved since keydown.
+  function shortcut(e) {
+    if (dialog.open || toggle.checked || e.code !== code || e.isComposing) return;
+    if (e.type === "keydown" && (e.target.closest?.("input,textarea,select,[contenteditable]") ||
+        e.metaKey || (e.ctrlKey && e.key !== "Control") || (e.altKey && e.key !== "Alt"))) return;
+    if (e.type === "keyup" && !held) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    touch = false;
+    if (!e.repeat) setHeld(e.type === "keydown");
+  }
+  window.addEventListener("keydown", shortcut, true);
+  window.addEventListener("keyup", shortcut, true);
+  window.addEventListener("blur", () => setHeld(false));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setHeld(false); });
+  for (const type of ["pointerdown", "pointermove"])
+    document.addEventListener(type, e => { touch = e.pointerType === "touch"; }, true);
+  refreshBinding();
+  return {
+    get visible() { return toggle.checked || held || touch; },
+    get temporary() { return !toggle.checked && !touch; },
+  };
+})();
 
 </script>
     <script>
@@ -8175,7 +8363,7 @@ function hideTerm() {
   termTip.remove();
 }
 function explainTerm(el) {
-  if (!el || drag || termAnchor === el) return;
+  if (!hints.visible || !el || drag || termAnchor === el) return;
   hideTerm();
   termAnchor = el;
   const { term, tip } = el.dataset;
@@ -8208,6 +8396,10 @@ function explainTerm(el) {
   termTip.style.left = clamp(x, innerWidth - w) + "px";
   termTip.style.top = clamp(y, innerHeight - h) + "px";
 }
+document.addEventListener("hintschange", () => {
+  if (!hints.visible) hideTerm();
+  else explainTerm(document.querySelector(".term:hover,[data-tip]:hover"));
+});
 // A newly opened panel can send pointerover under a stationary cursor.
 document.addEventListener("pointermove", (e) => {
   if (e.pointerType !== "touch")
@@ -8645,6 +8837,7 @@ let drag = null,
 const desk = $("desk");
 function address(el) {
   if (el.dataset.offer) return { offer: el.dataset.offer };
+  if (el.dataset.supply) return { supply: el.dataset.supply, copy: +el.dataset.copy };
   return {
     [el.dataset.area]: Number(el.dataset.index),
     k: el.hasAttribute("data-k") ? Number(el.dataset.k) : null,
@@ -8756,7 +8949,7 @@ function inspectSlot(el) {
   )
     return;
   hovered = el;
-  const source = el && !el.dataset.offer ? address(el) : null;
+  const source = el ? address(el) : null;
   info(source);
   showLinks(source);
 }
@@ -8780,7 +8973,7 @@ desk.addEventListener("pointerdown", (e) => {
 desk.addEventListener("pointermove", (e) => {
   if (!e.isPrimary) return;
   if (run) {
-    if (sel || e.pointerType === "touch") return;
+    if ((sel && !hints.temporary) || e.pointerType === "touch") return;
     const cell = e.target.closest(".cell");
     if (cell === hovered) return;
     hovered = cell;
@@ -8789,9 +8982,12 @@ desk.addEventListener("pointermove", (e) => {
   }
   if (!drag) {
     if (e.pointerType === "touch" || sel?.supply || sel?.offer != null) return;
-    let el = targetAt(e.target);
+    const el = e.target.closest("[data-area],[data-supply]");
     clearTimeout(inspectTimer);
-    if (sel) preview(sel, el);
+    if (sel) {
+      preview(sel, el?.dataset.supply ? null : el);
+      if (hints.temporary && hints.visible) showBubble(el ? address(el) : null);
+    }
     else if (el !== hovered) {
       const bubble = $("bubble");
       const b = bubble.getBoundingClientRect();
@@ -8860,7 +9056,16 @@ desk.addEventListener("pointerup", (e) => {
   if (from.offer) {
     cancelDrag();
     if (moving && node?.closest("#list")) buyOffer(from.offer);
-    else if (!moving && targetAt(node) === el) selectOrMove(from);
+    else if (!moving && targetAt(node) === el) {
+      if (e.pointerType === "touch") selectOrMove(from);
+      else {
+        if (sel) {
+          sel = null;
+          render();
+        }
+        inspectSlot($("wares").querySelector('[data-offer="' + from.offer + '"]'));
+      }
+    }
     return;
   }
   // Never let a supply fall through to the shop's empty-bag purchase target.
@@ -8879,10 +9084,10 @@ function leaveInspection(e) {
   if (e.relatedTarget?.closest?.("#bubble")) return;
   if (run) {
     hovered = null;
-    if (!sel) showBubble(null);
+    if (!sel || hints.temporary) showBubble(null);
   } else if (!drag) {
     clearPreview();
-    info();
+    info(hints.temporary && !sel?.supply ? null : sel);
     showLinks(sel);
   }
 }
@@ -8895,6 +9100,13 @@ for (let type of ["pointercancel", "lostpointercapture"])
 window.addEventListener("blur", () => {
   lastTap = null;
   cancelDrag();
+});
+document.addEventListener("hintschange", () => {
+  if (!world.hidden || drag || $("modal").open || $("settings").open) return;
+  clearTimeout(inspectTimer);
+  const el = desk.querySelector(run ? ".cell:hover" : "[data-area]:hover,[data-supply]:hover");
+  if (!sel) hovered = el;
+  showBubble(sel?.supply ? sel : el ? address(el) : null);
 });
 function closeSupplyCard() {
   if (!sel?.supply) return;
@@ -8970,8 +9182,8 @@ desk.addEventListener("contextmenu", (e) => {
   let el = targetAt(e.target);
   if (el) {
     e.preventDefault();
-    if (!drag && el.dataset.offer) buyOffer(el.dataset.offer);
-    else if (!drag && el.dataset.area === "stock")
+    if (el.dataset.offer) return;
+    if (!drag && el.dataset.area === "stock")
       buy(+el.dataset.index, +el.dataset.k);
     else if (!drag) take(address(el));
   }
@@ -9100,15 +9312,24 @@ function showStack(el, panels, bubble = $("bubble")) {
   bubble.style.left = x + "px";
   bubble.style.top = clamp(y, innerHeight - h) + "px";
 }
+function supplyPreview(id) {
+  const { name, sprite, description, rare } = supplies[id];
+  return `<div class="supplyCard">
+    <div class="itemName"><img alt="" src="${sprites.supplies[sprite].src}">${name}
+      <small>${rare ? "高级道具" : "道具"}</small></div>
+    <p>${description}</p></div>`;
+}
 function showBubble(source) {
-  if (!source || drag || $("modal").open) return showStack(null, []);
+  if (!source || drag || $("modal").open || $("settings").open ||
+      (!hints.visible && !sel?.supply)) return showStack(null, []);
   if (source.offer != null) return showOffer(source.offer);
   if (source.supply) {
     const id = source.supply;
     const el = $("list").querySelector(
-      `[data-supply="${id}"][data-copy="${source.copy ?? 0}"].sel`,
+      `[data-supply="${id}"][data-copy="${source.copy ?? 0}"]`,
     );
     if (!el || run) return showStack(null, []);
+    if (!el.classList.contains("sel")) return showStack(el, [supplyPreview(id)]);
     const { name, description, sprite } = supplies[id],
       reason = supplyBlock(id);
     return showStack(el, [
@@ -11493,16 +11714,7 @@ function offerSlot(id) {
 function showOffer(id) {
   const el = $("wares").querySelector('[data-offer="' + id + '"]');
   if (!el || fitting || g.phase !== "shop") return showStack(null, []);
-  const { name, price, sprite, description, rare } = supplies[id];
-  const short = g.cash < price;
-  return showStack(el, [
-    `<div class="supplyCard">
-    <div class="itemName"><img alt="" src="${sprites.supplies[sprite].src}">${name}
-    <button data-close-offer aria-label="收起">×</button></div>
-    <p>${description}</p>
-    <div class="supplyAction"><small>${rare ? "高级道具" : "道具"}</small>
-    <button data-buy-offer="${id}" ${short ? "disabled" : ""}>${short ? "金币不足" : "购买 · " + price + " 金"}</button></div></div>`,
-  ]);
+  return showStack(el, [supplyPreview(id)]);
 }
 function buyOffer(id) {
   if (
@@ -11531,20 +11743,6 @@ function buyOffer(id) {
   soundscape.play("buy");
   showReceipt("已购入 " + name + "　−" + price + " 金");
 }
-$("bubble").addEventListener("click", (e) => {
-  const button = e.target.closest("[data-buy-offer]");
-  if (
-    button &&
-    e.detail <= 1 &&
-    !$("bubble").hidden &&
-    sel?.offer === button.dataset.buyOffer
-  )
-    buyOffer(sel.offer);
-  else if (e.target.closest("[data-close-offer]") && sel?.offer) {
-    sel = null;
-    render();
-  }
-});
 function freePocket(bag) {
   const index = bag.findIndex((k) => k == null);
   return index < 0 ? bag.length : index;
@@ -11621,6 +11819,7 @@ function showReceipt(text) {
 }
 function tradeHint(source, preview) {
   let text = "";
+  if (source?.offer && supplies[source.offer].price > g.cash) text = "金币不足";
   if (source?.k != null) {
     const {
       name,
@@ -14006,10 +14205,7 @@ const soundscape = (() => {
     p.linearRampToValueAtTime(value, now + seconds);
   }
   function levels() {
-    $("waves").setAttribute(
-      "d",
-      mute.checked ? "M16 9l6 6m0-6-6 6" : "M16 8v8m4-11v14",
-    );
+    for (const s of sliders) s.nextElementSibling.value = s.value + "%";
     if (!master) return;
     fade(master, mute.checked ? 0 : 0.84, 0.035);
     const duck = speaking && $("voiceLevel").valueAsNumber > 0;
@@ -14026,37 +14222,10 @@ const soundscape = (() => {
     levels();
     settings = { muted: mute.checked };
     for (const s of sliders) settings[s.id] = s.valueAsNumber;
-    localStorage.setItem(pref, JSON.stringify(settings));
+    try { localStorage.setItem(pref, JSON.stringify(settings)); } catch {}
   };
   $("sfxLevel").onchange = () => play("fit");
   mute.onchange = () => play("tap");
-  function position() {
-    const box = speaker.getBoundingClientRect();
-    const x = Math.max(
-      6,
-      Math.min(
-        innerWidth - panel.offsetWidth - 6,
-        box.right - panel.offsetWidth,
-      ),
-    );
-    const y =
-      box.bottom + 6 + panel.offsetHeight < innerHeight
-        ? box.bottom + 6
-        : box.top - panel.offsetHeight - 6;
-    panel.style.left = x + "px";
-    panel.style.top = Math.max(6, y) + "px";
-  }
-  panel.ontoggle = position;
-  window.addEventListener("resize", position);
-  document.addEventListener("dialogopen", () => panel.hidePopover?.());
-  document.addEventListener(
-    "keydown",
-    (e) => {
-      if (panel.matches(":popover-open")) e.stopImmediatePropagation();
-    },
-    true,
-  );
-
   // Browsers can suspend output until a real gesture. Never queue old clicks or dialogue.
   function unlock() {
     if (!ctx || document.hidden) return;
@@ -14239,7 +14408,7 @@ const soundscape = (() => {
   }
   function mount(host, before = null) {
     if (!host) return;
-    panel.hidePopover?.();
+    if ($("settings").open) $("settings").close();
     host.insertBefore(speaker, before);
   }
   return { story, afterLine, scene, play, mount };
@@ -14380,6 +14549,8 @@ function bindPrizeLoot() {
     showStack(null, [], bubble);
   }
   function preview(button, pin) {
+    if (!hints.visible) return;
+    if (hints.temporary) pin = false;
     dismiss();
     active = button;
     pinned = pin;
@@ -14404,6 +14575,11 @@ function bindPrizeLoot() {
       else preview(button, true);
     };
   }
+  bubble.refreshHint = () => {
+    const button = row.querySelector("[data-reward]:hover");
+    if (!hints.visible) dismiss();
+    else if (button && !pinned) preview(button, false);
+  };
   bubble.dismiss = dismiss;
   bubble.onpointerleave = leave;
   row.closest(".prizePage").addEventListener("pointerdown", e => {
@@ -14412,6 +14588,8 @@ function bindPrizeLoot() {
   row.closest(".prizeBody").onscroll = dismiss;
   $("modal").oncancel = e => { e.preventDefault(); dismiss(); };
 }
+
+document.addEventListener("hintschange", () => $("prizeBubble")?.refreshHint?.());
 
 function prizeNotice(art, content, kind = "") {
   return content ? `<div class="prizeNote ${kind}">${art}<div>${content}</div></div>` : "";
