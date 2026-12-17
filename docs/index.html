@@ -13,6 +13,20 @@
 :root {
   --ink: #522d1e;
   --cream: #ffefc1;
+  /* 222 px skin. Keep the caps and both leaf clusters proportional.
+     The rail overlaps the opaque parts of the caps to avoid subpixel seams. */
+  --goldbtn:
+    var(--gold-top) center top / auto 33.3333% no-repeat,
+    var(--gold-bottom) center bottom / auto 25.2252% no-repeat,
+    var(--gold-left) left center / auto 100% no-repeat,
+    var(--gold-right) right center / auto 100% no-repeat,
+    var(--gold-rail) center / calc(100% - 1.5em) 100% no-repeat;
+  --green:
+    var(--green-top) center top / auto 33.3333% no-repeat,
+    var(--green-bottom) center bottom / auto 25.2252% no-repeat,
+    var(--green-left) left center / auto 100% no-repeat,
+    var(--green-right) right center / auto 100% no-repeat,
+    var(--green-rail) center / calc(100% - 1.85em) 100% no-repeat;
   --gold: #ffcf64;
   --u: min(1vw, 1.84dvh);
   font-size: max(10px, calc(1.25 * var(--u)));
@@ -242,14 +256,19 @@ canvas {
   margin-left: auto;
   margin-right: 0.55rem;
 }
+.stage,
+.routeSheet header h2 {
+  height: var(--sign-height);
+  /* 137px end pieces retain the ropes and brass rivets at half the sign height. */
+  border-image: var(--sign) 0 137 fill / 0 calc(var(--sign-height) / 2) stretch;
+}
 .stage {
   position: absolute;
   left: 50%;
   top: -1.7dvh;
   transform: translateX(-50%);
   width: calc(20 * var(--u));
-  height: 15.7dvh;
-  background: var(--sign) center/100% 100% no-repeat;
+  --sign-height: 15.7dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -410,7 +429,7 @@ nav svg {
 .line button,
 dialog button:not(.card):not(.go),
 footer button:not(.go) {
-  background: var(--goldbtn) center/100% 100% no-repeat;
+  background: var(--goldbtn);
   color: #592a10;
   padding: 0.9em 1.35em;
   line-height: 1.2;
@@ -616,7 +635,7 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 0.48em;
-  background: var(--green) center/100% 100% no-repeat;
+  background: var(--green);
   width: min(73%, 35dvh);
   height: 100%;
   font-size: 1.15rem;
@@ -766,7 +785,7 @@ textarea {
     grid-template-rows: 43% 57%;
   }
   .stage {
-    height: 13dvh;
+    --sign-height: 13dvh;
   }
   .panel {
     padding-inline: 2vw;
@@ -784,7 +803,7 @@ textarea {
     grid-template-rows: 37vw auto;
   }
   .stage {
-    height: 13vw;
+    --sign-height: 13vw;
     top: -1vw;
     width: 22vw;
     font-size: 2.9vw;
@@ -1936,7 +1955,7 @@ button:disabled {
   grid-column: 1 / -1;
 }
 .camp .line button.depart {
-  background: var(--green) center/100% 100% no-repeat;
+  background: var(--green);
   color: #fffbe5;
   text-shadow: 0 0.1em #28562e;
   min-width: 9rem;
@@ -2319,9 +2338,8 @@ button:disabled {
   color: #fff4c4;
   text-shadow: 0 2px #58230b;
   font-size: 1.47em;
-  background: var(--sign) center / 100% 100% no-repeat;
+  --sign-height: 16dvh;
   width: min(25vw, 42dvh);
-  height: 16dvh;
   display: grid;
   place-items: center;
 }
@@ -2332,7 +2350,7 @@ button:disabled {
 }
 .routeSheet header button,
 .routeFoot button {
-  background: var(--goldbtn) center/100% 100% no-repeat;
+  background: var(--goldbtn);
   padding: 0.86em 1.45em;
   color: #50210b;
 }
@@ -2379,7 +2397,7 @@ button:disabled {
   position: relative;
   z-index: 1;
   margin-top: -0.68em;
-  background: var(--goldbtn) center/100% 100% no-repeat;
+  background: var(--goldbtn);
   padding: 0.86em 0.45em;
   width: 95%;
   color: #5f280d;
@@ -2389,7 +2407,7 @@ button:disabled {
 }
 .regionNode.ready strong,
 .regionNode.current strong {
-  background-image: var(--green);
+  background: var(--green);
   color: #214517;
 }
 .regionNode .island {
@@ -2464,7 +2482,7 @@ button:disabled {
   }
   .routeSheet header h2 {
     width: 32vw;
-    height: 13vw;
+    --sign-height: 13vw;
     font-size: 1.2em;
   }
   .routeSheet header b {
@@ -2578,7 +2596,7 @@ button:disabled {
 }
 .questBoard .go,
 .questReward .go {
-  background: var(--green) center/100% 100% no-repeat;
+  background: var(--green);
   height: 4.2rem;
   width: 13rem;
   margin: auto;
@@ -3090,7 +3108,7 @@ button:disabled {
   position: absolute;
   width: var(--tab-height);
   height: calc(var(--tab-width) * 1.23);
-  background: var(--goldbtn) center/100% 100% no-repeat;
+  background: var(--goldbtn);
   transform: rotate(-90deg);
   z-index: -1;
 }
@@ -3099,7 +3117,7 @@ button:disabled {
   text-shadow: 0 1px #f4ffb3;
 }
 #shopTabs button[aria-selected="true"]::before {
-  background-image: var(--green);
+  background: var(--green);
 }
 #shopTabs span {
   writing-mode: vertical-rl;
@@ -3250,7 +3268,7 @@ button:disabled {
 #refreshShop,
 #leaveShop,
 .siteButton {
-  background: var(--green) center/100% 100% no-repeat;
+  background: var(--green);
   color: #334815;
   text-shadow: 0 1px #f1ffad;
 }
@@ -3592,7 +3610,7 @@ button:disabled {
   }
 }
 .springSeeds {
-  background: var(--goldbtn) center/100% 100% no-repeat;
+  background: var(--goldbtn);
   width: 10em;
 }
 @media (orientation: portrait) {
@@ -4400,13 +4418,11 @@ button:disabled {
 .errandTabs button {
   padding: 5px 16px;
   font-size: 16px;
-  border-radius: 16px;
 }
-.errandTabs button[aria-pressed="true"] {
-  color: white;
-  background: var(--ink);
-  border-color: var(--ink);
-  box-shadow: none;
+#modal .errandTabs button[aria-pressed="true"] {
+  color: #264417;
+  background: var(--green);
+  text-shadow: 0 1px #efffb2;
 }
 .errandPanel .errandSpeech {
   position: relative;
@@ -4509,6 +4525,10 @@ button:disabled {
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   --ink: #356358;
+}
+#modal .errandTabs button,
+#modal :is(.errandPanel, .huntPanel) .line button {
+  min-height: 2.35em;
 }
 #modal .huntPanel .errandTabs button,
 #modal .huntPanel .line button,
@@ -4857,7 +4877,7 @@ button:disabled {
   white-space: nowrap;
 }
 #modal .bookTabs button[aria-pressed="true"] {
-  background-image: var(--green);
+  background: var(--green);
   color: #264417;
   text-shadow: 0 1px #efffb2;
 }
@@ -5200,7 +5220,7 @@ button:disabled {
   flex: none;
   color: #254413;
   text-shadow: 0 1px #e7ffad;
-  background: var(--green) center/100% 100% no-repeat;
+  background: var(--green);
   padding: 0.65em 1.35em;
 }
 .supplyAction button:disabled {
@@ -5284,11 +5304,11 @@ button:disabled {
 }
 .miruActions button {
   min-height: max(36px, 3em);
-  background: var(--goldbtn) center / 100% 100% no-repeat;
+  background: var(--goldbtn);
   color: #652f0f;
 }
 .miruActions button:first-child {
-  background-image: var(--green);
+  background: var(--green);
   color: #284514;
 }
 @media (orientation: landscape) and (max-height: 420px) {
@@ -5452,7 +5472,7 @@ button:disabled {
   padding: .76em .25em;
 }
 #modal .bookForms button[aria-pressed="true"] {
-  background-image: var(--green);
+  background: var(--green);
 }
 @media (max-width: 480px) {
   .foeStats { gap: .2em .5em; }
@@ -5693,7 +5713,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="b282d02f96f602889bc0.js"></script><script>
+    <script src="6c982a863ad9148de9d6.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -7317,8 +7337,8 @@ const skinNames = [
   "paper",
   "slot",
   "sign",
-  "green",
-  "goldbtn",
+  "greenImage",
+  "goldImage",
   "bag",
   "heart",
   "swords",
@@ -7327,6 +7347,12 @@ skinNames.forEach((name, i) =>
   document.documentElement.style.setProperty(
     "--" + name,
     'url("' + assetPaths.skin[i] + '")',
+  ),
+);
+buttonPartNames.forEach((part, i) =>
+  document.documentElement.style.setProperty(
+    "--" + part,
+    'url("' + assetPaths.buttonParts[i] + '")',
   ),
 );
 const perPage = 20;
