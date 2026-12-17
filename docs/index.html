@@ -1090,7 +1090,8 @@ dialog b.loss {
   gap: 10px;
 }
 .tipCard,
-#termTip {
+.termCard,
+#termTip.shortTip {
   flex: none;
   background: #3d2118fa;
   box-shadow:
@@ -1114,15 +1115,28 @@ dialog b.loss {
   pointer-events: auto;
 }
 .term:hover,
+.termOpen,
 .term:focus-visible {
   text-decoration-style: solid;
   background: #f6c84e42;
   border-radius: 0.18em;
 }
-#termTip {
+.termRail {
   position: fixed;
   z-index: 100;
-  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9fe3dd #172737;
+  max-width: calc(100vw - 4px);
+}
+.termRail.above { flex-direction: column-reverse; }
+.termCard, #termTip.shortTip {
+  padding-block: .54rem;
   width: min(16.5rem, 88vw);
   color: #ffefc7;
   font-size: 0.92rem;
@@ -1136,6 +1150,9 @@ dialog b.loss {
     0 5px 14px #16121077;
 }
 #termTip.shortTip {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
   width: max-content;
   max-width: 90vw;
   padding: 0.32rem 0.7rem;
@@ -1148,7 +1165,20 @@ dialog b.loss {
     0 0 0 3px #4b220f,
     0 4px 9px #26141066;
 }
-#termTip strong {
+.termCard.pinnedTerm {
+  box-shadow: 0 0 0 2px #ffdc76, 0 0 0 4px #462d1e, 0 5px 14px #16121077;
+}
+.termCard.pinnedTerm strong::after {
+  content: "";
+  float: right;
+  margin: .2em .1em 0;
+  width: .76em;
+  height: 1em;
+  transform: rotate(35deg);
+  background: #ffdc76;
+  clip-path: polygon(10% 0,90% 0,90% 13%,79% 13%,79% 40%,100% 56%,100% 64%,56% 64%,50% 100%,44% 64%,0 64%,0 56%,21% 40%,21% 13%,10% 13%);
+}
+.termCard strong {
   display: block;
   margin-bottom: 0.15rem;
   color: #9fe3dd;
@@ -8394,14 +8424,14 @@ const termPattern = new RegExp(
     .join("|"),
   "g",
 );
-function linkTerms(root) {
+function linkTerms(root, ancestors = null) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (
       !node.parentElement.closest(
-        ".term, .tag, .itemTitle, .entryLabel, .siteButton, [role=img], textarea, button:not(.gift, .itemCard), #termTip",
+        ".term, .tag, .itemTitle, .entryLabel, .siteButton, [role=img], textarea, button:not(.gift, .itemCard), .termCard, #termTip",
       )
     )
       nodes.push(node);
@@ -8410,12 +8440,13 @@ function linkTerms(root) {
     let last = 0;
     const parts = [];
     for (const match of node.data.matchAll(termPattern)) {
-      if (match[0] === "星落" && node.data.startsWith("星落深海", match.index))
+      if (match[0] === "星落" && /^星落(?:深海|之泉)/.test(node.data.slice(match.index)))
         continue;
-      const word = match[0],
-        span = document.createElement("span");
+      const word = match[0], term = termAliases[word] || word;
+      if (ancestors?.has(term)) continue;
+      const span = document.createElement("span");
       span.className = "term";
-      span.dataset.term = termAliases[word] || word;
+      span.dataset.term = term;
       span.textContent = word;
       span.tabIndex = 0;
       parts.push(node.data.slice(last, match.index), span);
@@ -8425,99 +8456,172 @@ function linkTerms(root) {
   }
 }
 
-const termTip = document.createElement("aside");
-termTip.id = "termTip";
-termTip.setAttribute("role", "tooltip");
+// Each layer keeps its own anchor. A click pins the path through that layer.
 let termAnchor = null;
-function hideTerm() {
-  termAnchor?.removeAttribute("aria-describedby");
-  termAnchor = null;
-  termTip.remove();
+const termLayers = [];
+let pinnedTerms = 0, termTimer;
+function readingTerms(bubble) {
+  return !!termAnchor && bubble.contains(termAnchor);
 }
-function explainTerm(el) {
-  if (!hints.visible || !el || drag || termAnchor === el) return;
-  hideTerm();
-  termAnchor = el;
-  const { term, tip } = el.dataset;
-  termTip.classList.toggle("shortTip", !!tip);
-  if (tip) {
-    termTip.textContent = tip;
-  } else {
-    el.setAttribute("aria-describedby", "termTip");
-    const title = document.createElement("strong");
-    title.textContent = term;
-    termTip.replaceChildren(title, glossary[term]);
+function trimTerms(depth) {
+  clearTimeout(termTimer);
+  while (termLayers.length > depth) {
+    const { anchor, card } = termLayers.pop(), rail = card.parentElement;
+    anchor.removeAttribute("aria-describedby");
+    anchor.classList.remove("termOpen");
+    card.remove();
+    if (rail?.classList.contains("termRail") && !rail.childElementCount) rail.remove();
   }
-  (el.closest("dialog") || document.body).append(termTip);
-  const r = el.getBoundingClientRect(),
-    stack = el
-      .closest(":is(#bubble, #prizeBubble), dialog, .worldPanel, .gift")
-      ?.getBoundingClientRect();
-  const w = termTip.offsetWidth,
-    h = termTip.offsetHeight;
-  const clamp = (v, max) => Math.max(9, Math.min(max - 9, v));
-  let x = (r.left + r.right - w) / 2,
-    y = r.top - h - 11;
-  if (stack && stack.right + w + 22 <= innerWidth) {
-    x = stack.right + 12;
-    y = r.top - 8;
-  } else if (stack && stack.left > w + 22) {
-    x = stack.left - w - 12;
-    y = r.top - 8;
-  } else if (y < 9) y = r.bottom + 11;
-  termTip.style.left = clamp(x, innerWidth - w) + "px";
-  termTip.style.top = clamp(y, innerHeight - h) + "px";
+  pinnedTerms = Math.min(depth, pinnedTerms);
+  termAnchor = termLayers[0]?.anchor ?? null;
+}
+function hideTerm() {
+  const owner = termAnchor?.closest("#bubble, #prizeBubble");
+  trimTerms(0);
+  // Release a hover-only item when the pointer has left both the item and its tips.
+  if (owner) queueMicrotask(() => {
+    if (!owner.hidden && !readingTerms(owner) && !owner.matches(":hover"))
+      owner.dispatchEvent(new Event("termsclosed"));
+  });
+}
+function leaveTerms() {
+  clearTimeout(termTimer);
+  termTimer = setTimeout(() => {
+    if (pinnedTerms) trimTerms(pinnedTerms);
+    else hideTerm();
+  }, 200);
+}
+function pinTerms(depth) {
+  pinnedTerms = depth;
+  for (const { card } of termLayers.slice(0, depth)) card.classList.add("pinnedTerm");
+}
+function placeTerm(card, anchor) {
+  const host = anchor.closest("dialog") || document.body;
+  host.append(card);
+  const r = termAnchor.getBoundingClientRect();
+  const margin = 8, gap = 11;
+  const width = card.offsetWidth, height = card.offsetHeight;
+  const left = Math.max(margin, Math.min((r.left + r.right - width) / 2,
+    innerWidth - width - margin));
+  const above = r.top - margin - gap, below = innerHeight - r.bottom - margin - gap;
+  if (termAnchor.dataset.tip) {
+    // Map labels and locked habitats are not interactive glossary entries.
+    card.style.left = left + "px";
+    card.style.top = Math.max(margin, Math.min(innerHeight - height - margin,
+      above >= height ? r.top - gap - height : r.bottom + gap)) + "px";
+    return;
+  }
+  // Keep the word uncovered. Fill upwards first, then continue below the word.
+  // Very long paths scroll inside the larger column instead of covering one another.
+  const columns = [above, below].map((space, i) => {
+    const rail = host.querySelector(i ? ".termRail.below" : ".termRail.above");
+    const used = rail ? rail.scrollHeight - 12 + gap : 0;
+    return { space, rail, room: space - used, up: !i };
+  });
+  const side = columns[1].rail && below >= height ? columns[1] :
+    columns.find(c => c.room >= height) || (above >= below ? columns[0] : columns[1]);
+  let rail = side.rail;
+  if (!rail) {
+    rail = document.createElement("div");
+    rail.className = "termRail " + (side.up ? "above" : "below");
+    rail.style.left = left - 6 + "px";
+    rail.style.maxHeight = side.space + 12 + "px";
+    rail.style[side.up ? "bottom" : "top"] =
+      (side.up ? innerHeight - r.top : r.bottom) + gap - 6 + "px";
+    host.append(rail);
+  }
+  rail.append(card);
+  rail.scrollTop = side.up ? -rail.scrollHeight : rail.scrollHeight;
+}
+function explainTerm(el, pin = false) {
+  if (!hints.visible || !el || drag || !el.isConnected) return;
+  const parent = el.closest(".termCard");
+  const depth = parent ? termLayers.findIndex(t => t.card === parent) + 1 : 0;
+  if (termLayers[depth]?.anchor === el) {
+    clearTimeout(termTimer);
+    if (pin) pinTerms(Math.max(depth + 1, pinnedTerms));
+    return;
+  }
+  if (depth < pinnedTerms && !pin) return;
+  if (depth) trimTerms(depth);
+  else {
+    hideTerm();
+    termAnchor = el;
+  }
+  const { term, tip } = el.dataset;
+  const card = document.createElement("aside");
+  card.id = depth ? "termTip-" + depth : "termTip";
+  card.className = tip ? "shortTip" : "termCard";
+  card.setAttribute("role", "tooltip");
+  el.setAttribute("aria-describedby", card.id);
+  if (tip) card.textContent = tip;
+  else {
+    const title = document.createElement("strong"), text = document.createElement("div");
+    title.textContent = term;
+    text.textContent = glossary[term];
+    const ancestors = new Set(termLayers.map(t => t.anchor.dataset.term));
+    ancestors.add(term);
+    linkTerms(text, ancestors);
+    card.append(title, text);
+    el.classList.add("termOpen");
+  }
+  placeTerm(card, el);
+  termLayers.push({ anchor: el, card });
+  if (pin) pinTerms(depth + 1);
 }
 document.addEventListener("hintschange", () => {
   if (!hints.visible) hideTerm();
   else explainTerm(document.querySelector(".term:hover,[data-tip]:hover"));
 });
-// A newly opened panel can send pointerover under a stationary cursor.
-document.addEventListener("pointermove", (e) => {
-  if (e.pointerType !== "touch")
-    explainTerm(e.target.closest(".term,[data-tip]"));
+// Only deliberate movement opens a hover tip, never a redraw under a still cursor.
+document.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  if (e.target.closest(".termRail")) clearTimeout(termTimer);
+  explainTerm(e.target.closest(".term,[data-tip]"));
 });
-document.addEventListener("pointerout", (e) => {
-  if (e.pointerType !== "touch" && e.target === termAnchor) hideTerm();
+document.addEventListener("pointerout", e => {
+  if (!termAnchor || e.pointerType === "touch") return;
+  if (termAnchor.dataset.tip) {
+    if (termAnchor.contains(e.target) && !termAnchor.contains(e.relatedTarget)) hideTerm();
+    return;
+  }
+  const inside = node => node === termAnchor || node?.closest?.(".termRail");
+  if (inside(e.target) && !inside(e.relatedTarget)) leaveTerms();
 });
-document.addEventListener("focusin", (e) =>
-  explainTerm(e.target.closest(".term,[data-tip]:focus-visible")),
-);
-document.addEventListener("focusout", (e) => {
-  if (e.target === termAnchor) hideTerm();
+document.addEventListener("focusin", e =>
+  explainTerm(e.target.closest(".term,[data-tip]:focus-visible")));
+document.addEventListener("focusout", e => {
+  if (termAnchor?.dataset.tip && e.target === termAnchor) hideTerm();
+  else if (e.target.matches(".term") && !e.relatedTarget?.closest?.(".termRail")) leaveTerms();
 });
-document.addEventListener(
-  "pointerdown",
-  (e) => {
-    if (e.target !== termAnchor || termAnchor?.hasAttribute("data-tip"))
-      hideTerm();
-  },
-  true,
-);
-document.addEventListener(
-  "click",
-  (e) => {
-    const term = e.target.closest(".term");
-    if (!term) return;
+document.addEventListener("pointerdown", e => {
+  if (!termAnchor) return;
+  if (e.target.closest(".termRail") || e.target === termAnchor && !termAnchor.dataset.tip)
+    clearTimeout(termTimer);
+  else hideTerm();
+}, true);
+document.addEventListener("click", e => {
+  const term = e.target.closest(".term");
+  if (!term) return;
+  e.preventDefault();
+  e.stopPropagation();
+  explainTerm(term, true);
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && termAnchor) {
+    if (!pinnedTerms && termAnchor.closest("#bubble, #prizeBubble")) return hideTerm();
     e.preventDefault();
-    e.stopPropagation();
-    explainTerm(term);
-  },
-  true,
-);
-document.addEventListener(
-  "keydown",
-  (e) => {
-    if (e.key === "Escape" && termAnchor) {
-      if (termAnchor.closest(":is(#bubble, #prizeBubble)")) return hideTerm();
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      hideTerm();
-    }
-  },
-  true,
-);
-document.addEventListener("scroll", hideTerm, true);
+    e.stopImmediatePropagation();
+    hideTerm();
+  } else if (e.target.matches?.(".term") && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    explainTerm(e.target, true);
+  }
+}, true);
+document.addEventListener("scroll", e => {
+  if (!e.target.closest?.(".termRail")) hideTerm();
+}, true);
 document.addEventListener("layoutchange", () => {
   if (termAnchor && !termAnchor.isConnected) hideTerm();
 });
@@ -9015,6 +9119,7 @@ function inspectSlot(el) {
     sel ||
     run ||
     drag ||
+    readingTerms($("bubble")) ||
     (el && !el.isConnected) ||
     !world.hidden ||
     $("modal").open
@@ -9043,7 +9148,7 @@ desk.addEventListener("pointerdown", (e) => {
   desk.setPointerCapture(e.pointerId);
 });
 desk.addEventListener("pointermove", (e) => {
-  if (!e.isPrimary) return;
+  if (!e.isPrimary || (!drag && readingTerms($("bubble")))) return;
   if (run) {
     if ((sel && !hints.temporary) || e.pointerType === "touch") return;
     const cell = e.target.closest(".cell");
@@ -9153,7 +9258,7 @@ desk.addEventListener("pointerup", (e) => {
 });
 function leaveInspection(e) {
   clearTimeout(inspectTimer);
-  if (e.relatedTarget?.closest?.("#bubble")) return;
+  if (e.relatedTarget?.closest?.("#bubble") || readingTerms($("bubble"))) return;
   if (run) {
     hovered = null;
     if (!sel || hints.temporary) showBubble(null);
@@ -9165,6 +9270,9 @@ function leaveInspection(e) {
 }
 desk.addEventListener("pointerleave", leaveInspection);
 $("bubble").addEventListener("pointerleave", leaveInspection);
+$("bubble").addEventListener("termsclosed", e => {
+  if (!sel && !hovered?.matches(":hover")) leaveInspection(e);
+});
 for (let type of ["pointercancel", "lostpointercapture"])
   desk.addEventListener(type, (e) => {
     if (e.pointerId === drag?.id) cancelDrag();
@@ -9190,7 +9298,7 @@ function closeSupplyCard() {
 }
 // Closing a card must not replace the button receiving the same pointer press.
 function dismissSupplyOutside(e) {
-  if (sel?.supply && !e.target.closest("[data-supply], #bubble"))
+  if (sel?.supply && !e.target.closest("[data-supply], #bubble, .termRail"))
     closeSupplyCard();
 }
 document.addEventListener("pointerdown", dismissSupplyOutside, true);
@@ -14631,8 +14739,9 @@ function prizeLoot(drop, bonus, gift) {
 function bindPrizeLoot() {
   const row = document.querySelector(".prizeSlots");
   const bubble = $("prizeBubble");
-  let active = null, pinned = false;
+  let active = null, pinned = false, leaveTimer;
   function dismiss() {
+    clearTimeout(leaveTimer);
     if (!active) return;
     active.setAttribute("aria-expanded", "false");
     active = null;
@@ -14649,12 +14758,15 @@ function bindPrizeLoot() {
     showStack(button, [inspect(+button.dataset.reward, null)], bubble);
   }
   function leave(e) {
-    if (!pinned && !bubble.contains(e.relatedTarget) && !active?.contains(e.relatedTarget))
-      dismiss();
+    if (pinned || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
+        active?.contains(e.relatedTarget)) return;
+    // A diagonal path to the tooltip can briefly cross the edge of the slot.
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(dismiss, 180);
   }
   for (const button of row.querySelectorAll("button")) {
     button.onpointerenter = e => {
-      if (e.pointerType !== "touch" && !pinned) preview(button, false);
+      if (e.pointerType !== "touch" && !pinned && !readingTerms(bubble)) preview(button, false);
     };
     button.onpointerleave = leave;
     button.onfocus = () => {
@@ -14672,7 +14784,11 @@ function bindPrizeLoot() {
     else if (button && !pinned) preview(button, false);
   };
   bubble.dismiss = dismiss;
+  bubble.onpointerenter = () => clearTimeout(leaveTimer);
   bubble.onpointerleave = leave;
+  bubble.addEventListener("termsclosed", () => {
+    if (!pinned && !active?.matches(":hover")) dismiss();
+  });
   row.closest(".prizePage").addEventListener("pointerdown", e => {
     if (!bubble.contains(e.target) && !e.target.closest("[data-reward]")) dismiss();
   });
