@@ -1069,7 +1069,7 @@ dialog b.loss {
   font-size: 0.85rem;
 }
 
-#bubble {
+:is(#bubble, #prizeBubble) {
   position: fixed;
   z-index: 10;
   width: min(21rem, 96vw);
@@ -1084,7 +1084,7 @@ dialog b.loss {
   font-weight: 600;
   font-size: 0.93rem;
 }
-#bubble:not([hidden]) {
+:is(#bubble, #prizeBubble):not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1164,7 +1164,7 @@ dialog b.loss {
   color: #a5ebdb;
   font-size: 0.92em;
 }
-#bubble small {
+:is(#bubble, #prizeBubble) small {
   color: #ffcb78;
   font-size: 0.85em;
 }
@@ -1179,13 +1179,13 @@ dialog b.loss {
   width: 2.4rem;
   height: 2.4rem;
 }
-#bubble p {
+:is(#bubble, #prizeBubble) p {
   margin: 0.28em 0;
 }
-#bubble .gain {
+:is(#bubble, #prizeBubble) .gain {
   color: #b1f477;
 }
-#bubble .loss {
+:is(#bubble, #prizeBubble) .loss {
   color: #ff947c;
 }
 .contribution span {
@@ -1611,7 +1611,7 @@ dialog b.loss {
   font-size: 0.76em;
 }
 @media (max-height: 520px) {
-  #bubble {
+  :is(#bubble, #prizeBubble) {
     font-size: 1rem;
     line-height: 1.28;
   }
@@ -1661,14 +1661,14 @@ dialog b.loss {
   z-index: -1;
   background: #e9a544;
 }
-#bubble .effectResult {
+:is(#bubble, #prizeBubble) .effectResult {
   display: block;
   margin-top: 0.09em;
   font-size: 0.89em;
   color: #91ebcb;
   line-height: 1.45;
 }
-#bubble > .effectResult {
+:is(#bubble, #prizeBubble) > .effectResult {
   margin: 0.36em 0 0 0.85em;
 }
 .effectText {
@@ -1678,10 +1678,10 @@ dialog b.loss {
   white-space: nowrap;
   color: #ffebbe;
 }
-#bubble .better {
+:is(#bubble, #prizeBubble) .better {
   color: #b9fc83;
 }
-#bubble .worse {
+:is(#bubble, #prizeBubble) .worse {
   color: #ff9d85;
 }
 .cellRule strong {
@@ -4777,10 +4777,26 @@ button:disabled {
   gap: 0.65em;
   align-items: center;
 }
-.huntTrack {
+#modal .huntTrack {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  text-shadow: none;
   color: #794821;
   font-size: 0.9em;
-  margin: 0.4em auto;
+  white-space: nowrap;
+}
+#modal .huntTrack .bookTile {
+  width: 2.6rem;
+  flex: none;
+}
+.huntTrack::after {
+  content: "›";
+  font-size: 1.3em;
+}
+.huntTrack:is(:hover, :focus-visible) .bookTile {
+  outline: 2px solid #e5a534;
 }
 .huntTrack progress {
   flex: 1;
@@ -4806,22 +4822,16 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 .masteryPrize {
-  background: linear-gradient(100deg, #ffed9f, #fff7d6);
-  border: 0.13em solid #b67629;
-  box-shadow: inset 0 0 0 0.16em #fff4c3;
-  border-radius: 0.7em;
-  padding: 0.45em 0.7em;
-  margin: 0.65em 0;
+  margin: 0;
+  border-top: 1px dashed #b6762980;
+  font-size: 0.9em;
   color: #7a3f18;
   line-height: 1.4;
 }
 .masteryPrize canvas {
-  width: 2.75em;
-  height: 2.75em;
-}
-.masteryPrize small,
-.masteryPrize b {
-  display: block;
+  width: 2.6rem;
+  height: 2rem;
+  object-fit: contain;
 }
 .masteryPrize span {
   margin-left: auto;
@@ -5832,6 +5842,184 @@ button:disabled {
 .readyBar .challengeSetup { padding:.3em 1.15em; margin:0; gap:1.2em; }
 .readyBar .challengeSetup label:has(:disabled) { color:#ffdf9b; }
 .readyBar .challengeSetup:has(:checked) { color:#fff3bd; background:#9d351a; }
+</style>
+    <style>/* The parchment frame stays still while a long list of discoveries scrolls. */
+#modal:has(.prizePage) { width: min(33rem, 94vw); }
+#modal .scroll:has(.prizePage) {
+  padding: 2.25rem 2.5rem 2rem;
+  overflow: visible;
+}
+.prizePage {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(91dvh - 4.25rem);
+  line-height: 1.36;
+  outline: none;
+}
+.prizePage h2 {
+  margin: 0 0 .5em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  font-size: 1.55rem;
+  color: #713713;
+  text-shadow: 0 .07em #fff3b9;
+}
+.prizePage h2::before, .prizePage h2::after {
+  content: "";
+  width: 3.8em;
+  height: .23em;
+  background: linear-gradient(90deg,transparent,#c17727);
+  mask: linear-gradient(black 0 34%,transparent 34% 70%,black 70%);
+}
+.prizePage h2::after { transform: scaleX(-1); }
+.prizeBody, .reportLines {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bd7334 transparent;
+}
+.prizeBody {
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: .42rem;
+  padding: .12rem .32rem .24rem;
+  margin-inline: -.32rem;
+}
+.prizeLoot { padding: 0 .1rem .24rem; }
+.prizeRewards {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: .42rem;
+  font-weight: 800;
+}
+.prizeRewards strong { margin-right: auto; font-size: 1.04rem; }
+.prizeRewards span {
+  display: inline-flex;
+  align-items: center;
+  gap: .18rem;
+  font-size: .96rem;
+  color: #91470c;
+}
+.prizeRewards span:last-child { color: #4d6717; }
+.prizeRewards canvas { width: 1.36em; height: 1.36em; }
+.prizeSlots { display: grid; grid-template-columns: repeat(6,1fr); gap: .35rem; }
+#modal .prizeSlots .pocket {
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  background: var(--slot) center/100% 100% no-repeat;
+  border-radius: 10%;
+  touch-action: pan-y;
+}
+#modal .prizeSlots button:is(:hover, :focus-visible, [aria-expanded=true]) {
+  outline: .12rem solid #ffe570;
+  outline-offset: -.16rem;
+  filter: brightness(1.15);
+}
+#modal .prizeSlots button canvas { filter: drop-shadow(0 .12rem .07rem #3010039c); }
+.prizeMastery, .prizePage .prizeNote {
+  border: 1px solid #b77737a1;
+  border-radius: .44rem;
+  background: linear-gradient(100deg,#fff2c9c9,#ffedc090);
+  box-shadow: inset 0 .1rem #fff7d6ab,0 .08rem #a75d2030;
+  padding: .39rem .65rem;
+}
+.prizeMastery {
+  padding: .32rem .6rem;
+  background: #d796492e;
+  box-shadow: inset 0 .08rem .2rem #9d591a28;
+}
+.prizeMastery:empty { display: none; }
+.prizeBody:has(.masteryPrize) { gap: .29rem; }
+.prizeBody:has(.masteryPrize) .prizeNote { padding-block: .24rem; }
+.prizeBody:has(.masteryPrize) .prizeRewards { margin-bottom: .24rem; }
+.prizeBody:has(.masteryPrize) .prizeLoot { padding-bottom: 0; }
+.prizeMastery:hover { background-color: #fff2c8a1; }
+.prizePage .prizeNote {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .7rem;
+  margin: 0;
+  font-size: .98rem;
+  color: #77411c;
+  font-weight: 800;
+}
+.prizeNote > :first-child {
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.prizePage .prizeNote.newCompanion > .beast { width: 3.5rem; height: 3.5rem; }
+.prizePage .newCompanion, .prizePage .found, .prizePage .mainGoal {
+  color: #3f651a;
+  background: linear-gradient(100deg,#eff2a5b8,#fff3ca94);
+  border-color: #949738a1;
+}
+.prizePage .mainGoal { font-size: .94rem; }
+.prizeNote p.discovery { color: inherit; line-height: inherit; margin: 0; }
+.prizeNote p + p.discovery { margin-top: .23em; }
+.prizeNote small {
+  display: block;
+  font-weight: 500;
+  font-size: .88rem;
+  line-height: 1.4;
+  color: #6a4326;
+  margin-top: .06rem;
+}
+#modal #viewReport {
+  background: none;
+  align-self: center;
+  padding: .56em 1em .32em;
+  font-size: .9rem;
+  color: #805026;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#modal #viewReport:hover { color: #46200c; }
+.prizeActions, .prizeConfirm .line { gap: 1.2rem; margin-top: .4rem; flex-wrap: nowrap; }
+#modal .prizeActions button, #modal .prizeConfirm button, #modal .prizeReport button {
+  padding: 0;
+  width: 9.3rem;
+  height: 3.45rem;
+  margin: 0;
+  font-size: 1.07rem;
+}
+#modal .prizeActions .go {
+  width: 11rem;
+  background: var(--green);
+  color: #29400a;
+  text-shadow: 0 .08em #edffb2;
+}
+.prizeActions .go:before { content: none; }
+#modal:has(.prizeReport) { width: min(37rem, 94vw); }
+#modal .scroll:has(.prizeReport) { padding-block: 2.45rem 2.1rem; }
+.prizeReport h2, .prizeConfirm h2 { margin-top: 0; }
+.reportTotals {
+  text-align: center;
+  font-weight: bold;
+  color: #743a1d;
+  margin-bottom: .6em;
+}
+.reportLines {
+  max-height: 53dvh;
+  background: #b47b3a19;
+  border: 1px solid #b5763b77;
+  border-radius: .5rem;
+  font-size: .9rem;
+  margin-bottom: .65rem;
+}
+.reportLines:focus { outline: none; }
+.reportLines > div { padding: .26em .85em; }
+.reportLines > div:nth-child(odd) { background: #fff4cd88; }
+#modal #prizeBubble .entryLabel { color: #ffcf78; }
+#modal #prizeBubble .entry strong { color: #c1ed93; }
+#modal #prizeBubble .baseGrowth { color: #99ebbd; }
 </style>
   </head>
   <body><style>
@@ -7995,7 +8183,7 @@ function explainTerm(el) {
   (el.closest("dialog") || document.body).append(termTip);
   const r = el.getBoundingClientRect(),
     stack = el
-      .closest("#bubble, dialog, .worldPanel, .gift")
+      .closest(":is(#bubble, #prizeBubble), dialog, .worldPanel, .gift")
       ?.getBoundingClientRect();
   const w = termTip.offsetWidth,
     h = termTip.offsetHeight;
@@ -8049,7 +8237,7 @@ document.addEventListener(
   "keydown",
   (e) => {
     if (e.key === "Escape" && termAnchor) {
-      if (termAnchor.closest("#bubble")) return hideTerm();
+      if (termAnchor.closest(":is(#bubble, #prizeBubble)")) return hideTerm();
       e.preventDefault();
       e.stopImmediatePropagation();
       hideTerm();
@@ -8850,8 +9038,7 @@ function diff(value, k) {
     : "";
 }
 // Any number of related cards can share an anchor. Only the stack scrolls.
-function showStack(el, panels) {
-  const bubble = $("bubble");
+function showStack(el, panels, bubble = $("bubble")) {
   const html = panels
     .filter(Boolean)
     .map((content) => '<section class="tipCard">' + content + "</section>")
@@ -10450,7 +10637,7 @@ function discoveryNotes(ids) {
       "</p>",
   ).join("");
 }
-function expeditionWin(summary, grown = [], triggers = {}, bars) {
+function expeditionWin(report, grown = [], triggers = {}, bars) {
   if (g.phase !== "prep") return;
   delete g.checkpoint;
   g.trip.restShield = 0;
@@ -10518,7 +10705,8 @@ function expeditionWin(summary, grown = [], triggers = {}, bars) {
   };
   g.phase = "prize";
   save();
-  prizeScreen(summary, added, firstClear && areaId === "snow", gift);
+  rememberPrize(report, gift);
+  prizeScreen(added, firstClear && areaId === "snow");
 }
 // The first-kill reward persists through a reload until it is acknowledged.
 function chapterEndingDue() {
@@ -10530,75 +10718,7 @@ function chapterEndingDue() {
     !!g.prize?.form
   );
 }
-// Only the initial settlement receives notices. Reloading the reward page never replays them.
-function prizeScreen(
-  summary = "<h2>胜利</h2>",
-  added = [],
-  unlockChallenge = false,
-  gift = null,
-) {
-  const t = g.trip,
-    p = g.prize,
-    joined = p.form && companions.find((person) => person.boss === t.mob);
-  show(
-    summary +
-      "<p>金币 +" +
-      (t.boss ? 4 : 2) +
-      "　星芽 +" +
-      p.gained +
-      "</p>" +
-      (unlockChallenge
-        ? '<p class="gain discovery">挑战难度已解锁<small>回到家园后，可在出发前开启。</small></p>'
-        : "") +
-      masteryProgress(t) +
-      (p.bonus != null
-        ? (organs[p.bonus].challengeBoss
-            ? '<p class="gain discovery">挑战限定 · 首领战利品</p>'
-            : currentElite()
-              ? '<p class="gain">精英掉落 · 价值 ' +
-                organs[p.bonus].price +
-                " 金</p>"
-              : '<p class="gain">首胜赠礼</p>') +
-          inspect(p.bonus, null) +
-          '<p class="extraDrop">另获 ' +
-          icon(p.drop) +
-          organs[p.drop].name +
-          "</p>"
-        : inspect(p.drop, null)) +
-      (gift != null
-        ? '<p class="gain">工坊赠礼 · ' + icon(gift) + organs[gift].name +
-          '<small>带着它出售器官，就能给发条上劲。</small></p>'
-        : "") +
-      discoveryNotes(added) +
-      (p.arrivals.length
-        ? '<p class="gain discovery">新委托 · ' +
-          biomes[t.area].name +
-          "<small>下次远征可遇到" +
-          p.arrivals.map((id) => monsters[id]).join("、") +
-          "</small></p>"
-        : "") +
-      (p.hunt ? '<p class="gain">' + p.hunt + "</p>" : "") +
-      (p.errand ? '<p class="gain">' + p.errand + "</p>" : "") +
-      (p.advanced ? '<p class="gain">主线 · ' + questSummary() + "</p>" : "") +
-      (joined
-        ? `<div class="newCompanion">${creature(joined.sprite)}<div><strong>${joined.name}加入旅团</strong><p>${joined.rescue}</p></div></div>`
-        : "") +
-      (p.story ? "<p>找到了线索！击败本区首领即可打开新路线。</p>" : "") +
-      '<div class="line"><button onclick="continueTrip()">' +
-      (t.boss
-        ? regionRoutes[biomes[t.area].id].side
-          ? "返回主路"
-          : regionRoutes[biomes[t.area].id].stage === t.limit
-            ? "返回家园"
-            : chapterEndingDue()
-              ? "继续剧情"
-              : "选择下一站"
-        : "继续探索") +
-      "</button></div>",
-    true,
-  );
-}
-function continueTrip() {
+function continueTrip(goHome = false) {
   if (g.phase !== "prize") return;
   const t = g.trip;
   closeBox();
@@ -10615,11 +10735,13 @@ function continueTrip() {
     if (t.area === 2 && t.quests[0]) g.meta.depth = Math.max(4, g.meta.depth);
     if (t.area === 3 && t.quests[1]) g.meta.depth = 5;
     if (t.cleared >= t.limit) return finishTrip(true);
+    if (goHome) return chapterEndingDue() ? firstChapterEnding(true) : finishTrip();
     g.phase = "regions";
     save();
     if (chapterEndingDue()) return firstChapterEnding();
     return openRegions();
   }
+  if (goHome) return finishTrip();
   resumeMap(true);
 }
 function finishTrip(clear = false) {
@@ -10866,42 +10988,41 @@ function organBase(k) {
   return result;
 }
 function masteryProgress(t) {
-  const id = t.mob,
-    count = killCount(id),
-    k = loot[id];
-  if (!count || count > masterySteps.at(-1)) return "";
+  const id = t.mob, count = killCount(id), k = loot[id];
+  if (!count) return "";
   const { stat, values, drops } = masteryReward(id);
-  const name = encounterName(id, t.boss, t.area),
-    step = masterySteps.indexOf(count);
-  if (step < 0) {
-    const next = masteryTier(count),
-      goal = masterySteps[next];
+  const name = encounterName(id, t.boss, t.area);
+  const next = masteryTier(count), step = masterySteps.indexOf(count);
+  const goal = masterySteps[next] ?? masterySteps.at(-1);
+  let hint = "图鉴奖励已全部达成";
+  if (next < masterySteps.length) {
     const rewards = [];
     if (next < values.length)
-      rewards.push(
-        organs[k].name +
-          " " +
-          attributes[stat] +
-          " +" +
-          fmt(values[next] - (values[next - 1] ?? 0), stat),
-      );
+      rewards.push(organs[k].name + " " + attributes[stat] + " +" +
+        fmt(values[next] - (values[next - 1] ?? 0), stat));
     if (next > 0) rewards.push("新增掉落 · " + organs[drops[next]].name);
-    const hint = "再击败 " + (goal - count) + " 次 · " + rewards.join("，");
-    return `<div class="huntTrack" data-tip="${hint}" tabindex="0"><span>图鉴 · ${name}</span><progress max="${goal}" value="${count}"></progress><b>${count} / ${goal}</b></div>`;
+    hint = "再击败 " + (goal - count) + " 次 · " + rewards.join("，");
   }
-  const title = `<small>${name} · 击败 ${count} 次</small>`;
-  const extra = step > 0 ? drops[step] : null;
-  const unlocked =
-    extra == null
-      ? ""
-      : `<div class="masteryPrize">${icon(extra)}<div>${step < values.length ? "" : title}<strong>新增掉落 · ${organs[extra].name}</strong><small>今后击败${name}有机会获得</small></div></div>`;
-  if (step >= values.length) return unlocked;
-  const now = organBase(k)[stat],
-    before = now - values[step] + (values[step - 1] ?? 0);
-  return (
-    `<div class="masteryPrize">${icon(k)}<div>${title}<strong>${organs[k].name}永久强化</strong></div><span>${attributes[stat]}<b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>` +
-    unlocked
-  );
+  const counter = count > goal ? count + " 次 · 已满" : count + " / " + goal;
+  const track = `<button class="huntTrack" data-tip="${hint}" onclick="openPrizeBook()" aria-label="查看${name}图鉴，击败 ${count} 次">
+    <span class="bookTile">${creature(monsterSprite(id, t.area))}</span>
+    <span>${name}</span>
+    <progress max="${goal}" value="${Math.min(count, goal)}"></progress>
+    <b>${counter}</b>
+  </button>`;
+  if (step < 0) return track;
+
+  const rewards = [];
+  if (step < values.length) {
+    const now = organBase(k)[stat],
+      before = now - values[step] + (values[step - 1] ?? 0);
+    rewards.push(`<div class="masteryPrize">${icon(k)}<strong>${organs[k].name}永久强化</strong><span>${attributes[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
+  }
+  if (step > 0) {
+    const extra = drops[step];
+    rewards.push(`<div class="masteryPrize">${icon(extra)}<strong>新增掉落 · ${organs[extra].name}</strong></div>`);
+  }
+  return track + rewards.join("");
 }
 
 </script>
@@ -13289,7 +13410,7 @@ function enemyProfiles(id) {
             : "首次击败" + encounterName(b.boss, true, area) + "后的下一轮起";
         place += "（" + condition + "）";
       } else if (quest) place += "（交付「" + quest.name + "」后）";
-      profiles.push({ area, boss: false, place, name: monsters[id] });
+      profiles.push({ area, boss: false, place, name: encounterName(id, false, area) });
     }
     if (b.boss === id)
       profiles.push({ area, boss: true, place: b.name + " · 首领", name: encounterName(id, true, area) });
@@ -13330,12 +13451,18 @@ function enemyDrops(id, count) {
 }
 function enemyEntry(id, selected = null) {
   const count = killCount(id), profiles = enemyProfiles(id);
-  const inBattle = g.phase === "prep" && g.trip.mob === id;
+  const inBattle = (g.phase === "prep" || g.phase === "prize") && g.trip.mob === id;
   const active = selected ?? (inBattle
     ? Math.max(0, profiles.findIndex((p) => p.area === g.trip.area && p.boss === !!g.trip.boss))
     : 0);
   const { area, boss, name, place } = profiles[active];
   const base = monsterStats(id, area, boss);
+  const form = !boss && evolvedForm(id, area);
+  if (form) {
+    base.form = form;
+    base.hp += form.hp;
+    base.atk += form.atk;
+  }
   const variants = profiles.length < 2 ? "" :
     '<div class="bookForms">' + profiles.map((p, i) =>
       `<button data-profile="${i}" aria-pressed="${active === i}">${p.name}</button>`
@@ -13350,7 +13477,7 @@ function enemyEntry(id, selected = null) {
     special(k, newcomers[id]?.giftOnDiscovery ? "首次收录赠送" :
       newcomers[id]?.supply === k ? "首胜供货" : "首胜收录", shopScope(k)),
   ).join("");
-  const hero = portrait(creature(monsterSprite(id)),
+  const hero = portrait(creature(monsterSprite(id, area)),
     `<strong>${name}</strong><small>${count ? "击败 " + count + " 次" : "未击败"}</small>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
     <div class="bookRegion">${place}</div>`);
@@ -13629,7 +13756,7 @@ function beginGame() {
   });
 }
 
-function firstChapterEnding() {
+function firstChapterEnding(goHome = false) {
   playStory({
     label: "第一章 · 断线",
     shots: [
@@ -13657,12 +13784,13 @@ function firstChapterEnding() {
         line: "快！在黑影开门前抢回星芽！",
       },
     ],
-    finish: openRegions,
+    action: goHome ? "回家" : "选择下一站",
+    finish: goHome ? () => finishTrip() : openRegions,
   });
 }
 
 // Both stories use one player. Only the opening starts the game loop.
-function playStory({ label, shots, opening = false, finish }) {
+function playStory({ label, shots, opening = false, action, finish }) {
   const art = sprites.opening;
   const pictures = opening ? art : sprites.chapterOne;
   const last = shots.length - 1;
@@ -13679,7 +13807,7 @@ function playStory({ label, shots, opening = false, finish }) {
    <button id="storyFull" aria-label="切换全屏"></button>
   </div>
   <div class="storySteps" aria-hidden="true">${"<i></i>".repeat(shots.length)}</div>
-  <div class="storyTitle" hidden><button id="${opening ? "startAdventure" : "continueStory"}" class="go">${opening ? "开始冒险" : "选择下一站"}</button></div>`;
+  <div class="storyTitle" hidden><button id="${opening ? "startAdventure" : "continueStory"}" class="go">${opening ? "开始冒险" : action}</button></div>`;
   $("game").hidden = true;
   world.hidden = false;
   world.replaceChildren(root);
@@ -14126,6 +14254,214 @@ function showMiruGift() {
 
 </script>
     <script>
+// Keep the last report for a same-tab reload, outside the progression save.
+// Discoveries and other one-time notices are only supplied by expeditionWin.
+let latestPrize;
+function prizeKey() {
+  const t = g.trip;
+  return [g.meta.runs, t.seed, t.area, t.wins, t.mob, g.prize.drop].join("/");
+}
+function rememberPrize(report, gift) {
+  latestPrize = { key: prizeKey(), report, gift };
+  try {
+    sessionStorage.setItem("gulu-last-victory", JSON.stringify(latestPrize));
+  } catch { /* A blocked session cache must never interrupt settlement. */ }
+}
+function prizePresentation() {
+  if (!latestPrize) {
+    try {
+      latestPrize = JSON.parse(sessionStorage.getItem("gulu-last-victory"));
+    } catch { /* The saved reward remains available. */ }
+  }
+  return latestPrize?.key === prizeKey() ? latestPrize : {};
+}
+
+// The book and the other detail panels use the game's existing modal. Hold
+// the original nodes so returning never settles a fight or replays notices.
+function prizeChild(open) {
+  const dialog = $("modal"), parent = dialog.querySelector(".scroll");
+  const scroll = parent.querySelector(".prizeBody");
+  const top = scroll.scrollTop, focus = document.activeElement;
+  const cancel = dialog.oncancel;
+  $("prizeBubble")?.dismiss();
+  open();
+  const back = () => {
+    hideTerm();
+    dialog.replaceChildren(parent);
+    dialog.oncancel = cancel;
+    scroll.scrollTop = top;
+    if (parent.contains(focus)) focus.focus({ preventScroll: true });
+    hideTerm();
+  };
+  dialog.oncancel = (e) => { e.preventDefault(); back(); };
+  dialog.querySelector(".cornerClose").onclick = back;
+  for (const button of dialog.querySelectorAll("[data-prize-back]"))
+    button.onclick = back;
+}
+function openPrizeBook() {
+  prizeChild(() => catalogue("enemies", g.trip.mob));
+}
+function prizeReport(report) {
+  if (!Array.isArray(report?.lines) || !report.lines.length) return;
+  $("viewReport").hidden = false;
+  $("viewReport").onclick = () => prizeChild(() => {
+    show(`<section class="prizeReport">
+      <h2>战斗记录</h2>
+      <div class="reportTotals"></div>
+      <div class="reportLines" tabindex="0"></div>
+      <div class="line"><button data-prize-back>返回</button></div>
+    </section>`, true, "reportClose");
+    const pane = document.querySelector(".reportLines");
+    document.querySelector(".reportTotals").textContent =
+      report.rounds + " 回合　剩余生命 " + report.life + " / " + report.hp;
+    for (const line of report.lines) {
+      const row = document.createElement("div");
+      row.textContent = line;
+      pane.append(row);
+    }
+    linkTerms(pane);
+    pane.focus({ preventScroll: true });
+  });
+}
+function confirmPrizeHome() {
+  prizeChild(() => {
+    show(`<section class="prizeConfirm">
+      <h2>回家交付任务？</h2>
+      <p>星芽、图鉴和任务进度会保留。本轮的器官、道具和金币将清空。</p>
+      <div class="line">
+        <button data-prize-back>取消</button>
+        <button id="confirmPrizeHome" onclick="continueTrip(true)">确认回家</button>
+      </div>
+    </section>`, true, "confirmClose");
+    document.querySelector("[data-prize-back]").focus({ preventScroll: true });
+  });
+}
+
+function prizeLoot(drop, bonus, gift) {
+  const items = [drop, bonus, gift].filter(k => k != null);
+  const slots = Array.from({ length: 6 }, (_, i) => {
+    const k = items[i];
+    return k == null
+      ? '<span class="pocket" aria-hidden="true"></span>'
+      : `<button class="pocket" data-reward="${k}" aria-label="${organs[k].name}"
+          aria-expanded="false">${icon(k)}</button>`;
+  });
+  return `<div class="prizeSlots">${slots.join("")}</div>`;
+}
+function bindPrizeLoot() {
+  const row = document.querySelector(".prizeSlots");
+  const bubble = $("prizeBubble");
+  let active = null, pinned = false;
+  function dismiss() {
+    if (!active) return;
+    active.setAttribute("aria-expanded", "false");
+    active = null;
+    pinned = false;
+    showStack(null, [], bubble);
+  }
+  function preview(button, pin) {
+    dismiss();
+    active = button;
+    pinned = pin;
+    button.setAttribute("aria-expanded", "true");
+    showStack(button, [inspect(+button.dataset.reward, null)], bubble);
+  }
+  function leave(e) {
+    if (!pinned && !bubble.contains(e.relatedTarget) && !active?.contains(e.relatedTarget))
+      dismiss();
+  }
+  for (const button of row.querySelectorAll("button")) {
+    button.onpointerenter = e => {
+      if (e.pointerType !== "touch" && !pinned) preview(button, false);
+    };
+    button.onpointerleave = leave;
+    button.onfocus = () => {
+      if (button.matches(":focus-visible") && !pinned) preview(button, false);
+    };
+    button.onblur = leave;
+    button.onclick = () => {
+      if (pinned && button === active) dismiss();
+      else preview(button, true);
+    };
+  }
+  bubble.dismiss = dismiss;
+  bubble.onpointerleave = leave;
+  row.closest(".prizePage").addEventListener("pointerdown", e => {
+    if (!bubble.contains(e.target) && !e.target.closest("[data-reward]")) dismiss();
+  });
+  row.closest(".prizeBody").onscroll = dismiss;
+  $("modal").oncancel = e => { e.preventDefault(); dismiss(); };
+}
+
+function prizeNotice(art, content, kind = "") {
+  return content ? `<div class="prizeNote ${kind}">${art}<div>${content}</div></div>` : "";
+}
+function prizeNotes(t, p, added, challenge, gift) {
+  const joined = p.form && companions.find(c => c.boss === t.mob);
+  const notes = [];
+  if (p.bonus != null) {
+    const label = organs[p.bonus].challengeBoss ? "挑战限定" :
+      currentElite() ? "精英掉落" : "首胜赠礼";
+    notes.push(prizeNotice(icon(p.bonus), label + " · " + organs[p.bonus].name));
+  }
+  if (gift != null)
+    notes.push(prizeNotice(icon(gift), "工坊赠礼 · " + organs[gift].name));
+  if (added.length) notes.push(prizeNotice(villageArt(5), discoveryNotes(added), "found"));
+  if (challenge) notes.push(prizeNotice(icon("guide"),
+    "挑战难度已解锁<small>回到家园后，可在出发前开启。</small>"));
+  if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
+    "新委托 · " + biomes[t.area].name + "<small>下次远征可遇到" +
+    p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
+  for (const text of [p.hunt, p.errand])
+    if (text) notes.push(prizeNotice(villageArt(4), text));
+  if (p.story) notes.push(prizeNotice(icon("guide"), "找到线索 · 击败本区首领即可打开新路线"));
+  if (joined) notes.push(prizeNotice(creature(joined.sprite),
+    joined.name + "加入旅团<small>" + joined.rescue + "</small>", "newCompanion"));
+  if (p.advanced) notes.unshift(prizeNotice(icon("board"), "主线 · " + questSummary(), "mainGoal"));
+  return notes.join("");
+}
+function victoryPanel(title, contents, buttons, report) {
+  show(`<section class="prizePage" tabindex="-1" autofocus>
+    <h2>${title}</h2>
+    <div class="prizeBody">${contents}</div>
+    <button id="viewReport" hidden>查看战斗记录</button>
+    <div class="line prizeActions">${buttons}</div>
+    <aside id="prizeBubble" hidden></aside>
+  </section>`, true);
+  prizeReport(report);
+}
+function arenaVictory(report) {
+  victoryPanel(report.name + "赢啦！", "",
+    '<button class="go" onclick="arena()">返回竞技场</button>', report);
+}
+function prizeScreen(added = [], unlockChallenge = false) {
+  const t = g.trip, p = g.prize;
+  const { report, gift: savedGift } = prizePresentation();
+  const gift = Number.isInteger(savedGift) && organs[savedGift] ? savedGift : null;
+  const route = regionRoutes[biomes[t.area].id];
+  const final = t.boss && !route.side && route.stage === t.limit;
+  const completed = p.advanced && !!g.meta.mainQuest.body;
+  const label = final ? "返回家园" : completed ? "继续冒险" :
+    !t.boss ? "继续探索" : route.side ? "返回主路" : chapterEndingDue() ? "继续剧情" : "选择下一站";
+  const home = completed && !final
+    ? '<button id="prizeHome" onclick="confirmPrizeHome()">回家</button>' : "";
+  const next = final && completed ? "confirmPrizeHome()" : "continueTrip()";
+  victoryPanel(player().name + "赢啦！",
+    `<div class="prizeLoot">
+      <div class="prizeRewards"><strong>掉落物</strong>
+        <span>${icon("coin")}金币 +${t.boss ? 4 : 2}</span>
+        <span>星芽 +${p.gained}</span>
+      </div>
+      ${prizeLoot(p.drop, p.bonus, gift)}
+    </div>
+    <div class="prizeMastery">${masteryProgress(t)}</div>
+    ${prizeNotes(t, p, added, unlockChallenge, gift)}`,
+    home + `<button id="prizeNext" class="go" onclick="${next}">${label}</button>`, report);
+  bindPrizeLoot();
+}
+
+</script>
+    <script>
 let shot = null;
 function anim(t) {
   if (!world.hidden) {
@@ -14371,26 +14707,12 @@ async function fight() {
   }
   soundscape.play(won ? "victory" : "defeat");
   if (!won) return showDefeat();
-  const summary =
-    "<h2>" +
-    a.name +
-    "赢啦！</h2><p>" +
-    Math.min(round, 60) +
-    " 回合 · 剩余生命 " +
-    a.life +
-    " / " +
-    a.hp +
-    "</p><details><summary>查看战斗记录</summary>" +
-    log.join("<br>") +
-    "</details>";
+  const report = { name: a.name, rounds: round, life: a.life, hp: a.hp, lines: log.slice() };
   if (duel) {
     g.wins++;
     duel = null;
     save();
-    return show(
-      summary + '<button class="go" onclick="arena()">返回竞技场</button>',
-      true,
-    );
+    return arenaVictory(report);
   }
   const grown = [];
   tmp.forEach((k, i) => {
@@ -14405,7 +14727,7 @@ async function fight() {
   const bars = [a, d].map(({ life, hp, shield, shieldMax }) => ({
     life, hp, shield, shieldMax,
   }));
-  return expeditionWin(summary, grown, a.triggers, bars);
+  return expeditionWin(report, grown, a.triggers, bars);
 }
 function guide() {
   show(
