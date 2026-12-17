@@ -5622,6 +5622,187 @@ button:disabled {
   }
 }
 </style>
+    <style>/* The village clearing spans the same layer as the route and local map. */
+#world:not([hidden]):has(.village, #staging) {
+  display: block;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+.village, #staging { width: 100%; height: 100%; position: relative; }
+.village img, #staging img, .villageHouse span, .wanderer span { pointer-events: none; }
+.villageHead, #staging > header, .resident, .villageTools, .villageBar, .readyBar, .villageReward {
+  display: flex; align-items: center; gap: .55rem;
+}
+.villageHead, #staging > header {
+  position: absolute; inset: 3vh 2.3vw auto; justify-content: space-between;
+  z-index: 3;
+}
+.villageTools button, .resident, .villageBack, .villageHouse span, .readyBar .challengeSetup {
+  background: linear-gradient(#773f20,#482216);
+  color: #ffefbc;
+  border: .12rem solid #ffd776;
+  border-radius: .5rem;
+  box-shadow: 0 0 0 .13rem #552819, inset 0 .1rem #af6531, 0 .22rem .08rem #351d1899;
+  text-shadow: 0 .1em #3b211a;
+}
+.villageTools button { width:2.35rem; height:2.35rem; display:grid; place-items:center; }
+.villageTools svg { width:62%; stroke:currentColor; stroke-width:3; fill:none; }
+.villageTools #sound { border:none; box-shadow:none; }
+.resident { padding:.22rem 1.25rem .22rem .6rem; font-size:1.05rem; }
+.resident .beast { width:2.55rem; }
+.resident span { margin-left:.25rem; border-left: 1px solid #e8a354; padding-left:1rem; color:#ffe37d; }
+.villageLane {
+  position:absolute; bottom:39%; left:26%; right:10%;
+  display:flex; align-items:flex-end; justify-content:space-around;
+}
+.villageHouse { position:relative; width:27%; transition:filter .18s; }
+.villageHouse:nth-child(2) { width:30%; margin-bottom:2.4vh; }
+.villageHouse img { width:100%; display:block; height:auto; filter: drop-shadow(0 .2rem .05rem #5f3c2470); }
+.villageHouse::before, .wanderer::before {
+  content:""; position:absolute; width:104%; height:11%; bottom:-4%; left:-2%;
+  border-radius:50%; background:radial-gradient(ellipse,#4c3c19a6 10%,#5a411461 50%,transparent 72%);
+}
+.villageHouse.unopened img { filter: saturate(.38) brightness(.8) drop-shadow(0 .18rem .1rem #39201755); }
+.villageHouse span {
+  position:absolute; left:50%; bottom:0; transform: translate(-50%,62%);
+  display:flex; align-items:center; gap:.36em; padding:.24em 1.1em;
+  font-size:1rem; white-space:nowrap; letter-spacing:.06em;
+}
+.unopened span { color:#f4e0b1; background:#584131; border-color:#c6a36c; }
+.villageHouse:hover span, .villageHouse:focus-visible span { color:#fff; border-color:#ffed84; }
+.houseLock { position:relative; width:.88em; height:.68em; border-radius:.13em; background:#ffdc79; margin:.32em 0 0; }
+.houseLock::before { content:""; position:absolute; left:15%; width:70%; height:86%; bottom:74%; box-sizing:border-box; border:.13em solid #ffdc79; border-bottom:0; border-radius:.4em .4em 0 0; }
+.village .questBoard {
+  position:absolute; left:1.5vw; top:14%; z-index:2;
+  width:22vw; max-height:59vh; padding:1.9rem 1.85rem 2rem;
+  line-height:1.4; font-size:.92rem; filter:drop-shadow(0 .2rem .1rem #341c1280);
+}
+.village .questBoard::before { border-width:2rem; }
+.village .questBoard header { gap:.4em; margin:0 0 .4rem; }
+.village .questBoard header canvas { width:2.2rem; }
+.village .questBoard h2 { font-size:1.25rem; }
+.village .questBoard .questTarget .beast { width:3.7rem; }
+.village .questBoard .questFaces { gap:.6rem; margin:.4em auto; }
+.village .questBoard .questFaces > .beast { width:3rem; }
+.village .questBoard h3 { margin-bottom:.25em; }
+.village .questBoard .questPay { font-size:.95em; gap:.28em; margin:.45em 0; padding:.3em 0; }
+.village .questBoard .go { width:10rem; height:3.25rem; }
+.village .questBoard .errandEntry { position:relative; font-size:.88rem; }
+.errandEntry .readyCount { top:-.65em; right:-.7em; }
+.playground { position:absolute; inset:0; pointer-events:none; }
+.wanderer { position:absolute; width:6.5vw; transform:translateX(-50%); pointer-events:auto; }
+.wanderer::before { background:radial-gradient(ellipse,#5a3518ad,transparent 70%); height:20%; bottom:-7%; }
+.wanderer .beast { position:relative; width:100%; transform-origin:50% 100%; filter:drop-shadow(0 .12em .06em #6e351c70); }
+.wanderer span {
+  position:absolute; bottom:102%; left:50%; transform:translateX(-50%);
+  background:#4a261ade; border-radius:.35em; white-space:nowrap;
+  color:#fff2c4; padding:.2em .6em; opacity:0; transition:opacity .18s;
+}
+.wanderer:is(:hover,:focus-visible) span { opacity:1; }
+.villageBar {
+  position:absolute; inset:auto 0 0; height:18%; justify-content:flex-start;
+  padding:1.1vh 3vw 0; gap:1.2rem;
+  background:linear-gradient(transparent,#20331066 50%,#1c2311ad);
+}
+.villageBar button:not(#prepareTrip) {
+  position:relative; background:none; color:#ffefbe;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.14rem;
+  font-size:1.03rem; min-width:4.35rem; padding:0; line-height:1.25;
+  text-shadow:0 .13em #33190f, .08em 0 #33190f, -.08em 0 #33190f, 0 -.08em #33190f;
+}
+.villageBar button:not(#prepareTrip) > :is(img,canvas,i) {
+  width:3.95rem; height:3.75rem; object-fit:contain;
+  filter:drop-shadow(0 .15rem .1rem #24100aa6);
+  transition:transform .15s;
+}
+.villageBar button:hover > :is(img,canvas,i) { transform:translateY(-.22em); }
+.arenaMark { background:var(--swords) center/contain no-repeat; }
+#prepareTrip, .readyBar .depart {
+  margin-left:auto; font-size:1.35rem; width:15rem; height:5.5rem;
+  letter-spacing:.08em; filter:drop-shadow(0 .2rem .12rem #35231a99);
+}
+#prepareTrip:hover, .readyBar .depart:hover { filter:brightness(1.1) drop-shadow(0 .15rem .1rem #35231a99); }
+#prepareTrip::before, .herbs .go::before, .villageMissions .go::before { display:none; }
+#prepareTrip img { width:2.25rem; }
+.readyCount {
+  position:absolute; right:-.1em; top:-.18em; padding:0 .32em;
+  display:grid; place-content:center; min-width:1.52em; height:1.52em;
+  border:.11em solid #fff4b7; background:linear-gradient(#ff5536,#cc1612);
+  box-shadow:0 .12em .1em #63201bbc; color:white!important;
+  border-radius:1em; font-size:.97em; text-shadow:0 .08em #940d10;
+}
+.villageMissions .card { position:relative; }
+.villageMissions .readyCount { right:-.65em; top:-.6em; }
+.villageMissions h3 { color:#924311; border-bottom:1px dashed #b5793e; padding-bottom:.25em; }
+.villageNotice, .villageMissions, .herbs { text-align:center; }
+.villageNotice > img, .villageNotice > .beast { width:7rem; margin:auto; }
+.villageNotice canvas { width:2.4rem; }
+.villageReward { flex-wrap:wrap; justify-content:center; margin:.45em auto; }
+.villageReward img { width:3.1em; }
+#modal:has(.training,.herbs) { width: min(90vw,40rem); }
+#modal .training { padding:0; width:100%; }
+#modal .formChoice { padding:.35em .15em; background:#ffefbe99; font-size:.92rem; text-shadow:none; }
+#modal .formChoice[aria-pressed="true"] { background:#e0f3a3; }
+#modal .villageMissions .go, #modal .herbs .go { height:3.45rem; font-size:1.05rem; width:12rem; }
+
+#staging {
+  display:grid; place-content:center; justify-items:center;
+  background:linear-gradient(#17213a6e,#3b301f70); backdrop-filter:blur(.28rem);
+}
+#staging > header { top:5vh; }
+#staging > header h2 {
+  position:absolute; left:50%; translate:-50%; font-size:1.85rem;
+  color:#fff3bc; letter-spacing:.12em; text-shadow:0 .14em #5a2917,0 0 .35em #341705;
+}
+.villageBack { padding:.42em 1em; }
+.prepSpread {
+  display:grid; grid-template-columns:1fr 1fr; gap:1.1rem;
+  width:min(94vw,72rem); margin-top:6vh;
+}
+.prepSpread .paper { position:relative; padding:2.6rem 2.55rem; text-align:center; }
+.prepSpread h2 { font-size:1.42em; color:#763014; margin:.2em 0 .55em; }
+.partyLead, .packSummary, .provisions, .packItem { display:flex; align-items:center; justify-content:center; }
+.partyLead { gap:1.4em; margin:1em auto 1.3em; }
+.partyLead .beast { width:7.6rem; filter:drop-shadow(0 .15em .1em #91643866); }
+.partyLead strong { font-size:1.42em; color:#87401d; }
+.partyLead p { margin:.45em 0; font-weight:700; }
+.partyLead button { background:var(--goldbtn); height:2.7em; padding-inline:1.2em; }
+.packSummary { border-block:1px dashed #ae6c34; gap:.5em; padding:.4em 0; color:#804521; }
+.packSummary img { width:2.4em; }
+.packSummary b, #modal .herbs b { color:#346031; }
+.packSummary b { margin-left:auto; }
+.provisions { gap:.4em; margin:1rem auto; }
+.provisions .packItem, #modal .packItem {
+  position:relative; flex:1; min-width:0; flex-direction:column; gap:.32em; font-size:.92em;
+  background:#ffe7aa; border:.15rem solid #c28b4f; border-radius:.45rem;
+  color:#6a3316; text-shadow:none; padding:.52em .06em;
+  box-shadow:0 .12rem #925127;
+}
+.packItem img { width:3rem; aspect-ratio:1; object-fit:contain; }
+.packItem.packLocked img { filter:saturate(.38); opacity:.65; }
+.packItem .houseLock { position:absolute; top:0; right:0; font-size:.84em; background:#602919; }
+.packItem .houseLock::before { border-color:#602919; }
+.provisions .packItem[aria-pressed="true"], #modal .packItem[aria-pressed="true"] {
+  background:#e1f4ad; border-color:#5a862d; color:#325016; box-shadow:0 .15rem #35541f, inset 0 0 0 .13em #ffffc9;
+}
+.packItem[aria-pressed="true"]::after {
+  content:"✓"; position:absolute; top:-.5em; right:-.35em; padding:0 .22em;
+  background:#467a18; color:white; border:2px solid #fff2a3; border-radius:50%;
+}
+.packItem.previewPack { outline:.15em solid #df9428; }
+.packDetail {
+  text-align:left; padding:.7em .85em; background:#c17c301f;
+  border-radius:.4em; font-size:.95rem; line-height:1.45; min-height:5.8em;
+}
+.packDetail p { color:#a33e15; margin:.1em 0 0; font-weight:700; }
+.readyBar { width:min(91vw,69rem); margin-top:1rem; }
+.readyBar .challengeSetup { padding:.3em 1.15em; margin:0; gap:1.2em; }
+.readyBar .challengeSetup label:has(:disabled) { color:#ffdf9b; }
+.readyBar .challengeSetup:has(:checked) { color:#fff3bd; background:#9d351a; }
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -5713,7 +5894,7 @@ button:disabled {
     <aside id="bubble" hidden></aside>
     <div id="ghost" hidden></div>
     <dialog id="modal" class="paper"></dialog>
-    <script src="6c982a863ad9148de9d6.js"></script><script>
+    <script src="e09b08af0de11ec86a62.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6821,6 +7002,7 @@ const supplies = {
     },
   },
   ward: {
+    packAt: 0,
     sprite: 1,
     name: "琥珀铃",
     price: 1,
@@ -6831,6 +7013,7 @@ const supplies = {
     },
   },
   ember: {
+    packAt: 2,
     sprite: 2,
     name: "暖绒果",
     price: 1,
@@ -6838,6 +7021,7 @@ const supplies = {
     description: "清除体内所有格子积累的寒气，解除冻结。",
   },
   honey: {
+    packAt: 2,
     name: "赤荆蜜",
     sprite: 3,
     price: 2,
@@ -6849,6 +7033,7 @@ const supplies = {
     },
   },
   mint: {
+    packAt: 3,
     name: "星薄荷",
     sprite: 4,
     price: 2,
@@ -6860,6 +7045,7 @@ const supplies = {
     },
   },
   volt: {
+    packAt: 4,
     name: "鸣雷果",
     sprite: 5,
     price: 3,
@@ -6887,6 +7073,11 @@ const supplies = {
   },
 };
 
+function supplyLoadout(stage = 0, choice = null) {
+  return Object.fromEntries(Object.entries(supplies).map(([id, item]) => [
+    id, id === choice && item.packAt <= stage ? 1 : 0,
+  ]));
+}
 function supplyPool() {
   return Object.keys(supplies).filter(
     (id) => id !== "rewind" || g.meta.miruGift,
@@ -7299,7 +7490,7 @@ function show(html, lock = false, corner = null) {
   const back = lock || corner ? "" :
     '<div class="line"><button class="push" onclick="closeBox()">返回</button></div>';
   const close = corner
-    ? `<button id="${corner}" class="cornerClose" aria-label="${corner === "bookClose" ? "关闭图鉴" : "关闭情报"}" onclick="closeBox()">×</button>`
+    ? `<button id="${corner}" class="cornerClose" aria-label="${corner === "bookClose" ? "关闭图鉴" : corner === "infoClose" ? "关闭情报" : "关闭"}" onclick="closeBox()">×</button>`
     : "";
   d.innerHTML = close + '<div class="scroll">' + html + back + "</div>";
   d.oncancel = (e) => {
@@ -9799,7 +9990,7 @@ function profile() {
     depth: 3,
     runs: 0,
     kills: {},
-    supplies: Object.fromEntries(Object.keys(supplies).map((id) => [id, 0])),
+    supplies: supplyLoadout(),
     miruGift: false,
     firstClears: {},
     hunts: newHunts(),
@@ -9808,13 +9999,7 @@ function profile() {
     clears: 0,
   };
 }
-function startExpedition(
-  meta = profile(),
-  bodyId = meta.selected,
-  challenge = false,
-  heirloom = null,
-) {
-  if (!availableForms(meta).some((form) => form.id === bodyId)) return;
+function newJourney(meta, bodyId) {
   meta.selected = bodyId;
   g = fresh(bodyId, meta.bodies[bodyId].sizeTier);
   g.meta = meta;
@@ -9833,12 +10018,23 @@ function startExpedition(
     boosts: [],
     blessed: [],
   };
+  g.frost = Array(g.board.length).fill(0);
+}
+function startExpedition(
+  meta = profile(),
+  bodyId = meta.selected,
+  challenge = false,
+  heirloom = null,
+  provision = null,
+) {
+  if (!availableForms(meta).some((form) => form.id === bodyId)) return;
+  newJourney(meta, bodyId);
+  meta.supplies = supplyLoadout(meta.mainQuest.index, provision);
   if (challenge && bossCleared("snow", meta)) {
     g.trip.challenge = true;
     if (organs[heirloom]?.challengeBoss && meta.pool.includes(heirloom))
       g.bag.push(heirloom);
   }
-  g.frost = Array(g.board.length).fill(0);
   g.cash = 2;
   page = 0;
   sel = null;
@@ -10403,20 +10599,32 @@ function finishTrip(clear = false) {
     m.clears++;
     m.best = g.board.slice();
     m.bestShape = bodyOf().rows.slice();
-    g.snapshot = m.best.slice();
   }
-  delete g.checkpoint;
   m.runs++;
-  g.trip.blessed = [];
-  g.phase = "home";
   g.trip.complete = clear;
+  settleAtHome();
+}
+function settleAtHome() {
+  // Keep a debrief and the independent arena record. Never reuse a run inventory.
+  const { meta, trip, wins } = g;
+  const { bodyId, cleared, complete, earned, found, limit, quests } = trip;
+  newJourney(meta, meta.selected);
+  Object.assign(g.trip, { bodyId, cleared, complete, earned, found, limit, quests });
+  enterHome(wins);
+}
+function enterHome(wins = 0) {
+  g.phase = "home";
+  g.bag = [];
+  g.wins = wins;
+  g.meta.supplies = supplyLoadout();
+  selectedProvision = "ward";
+  duel = sel = null;
   save();
-  closeBox();
   home();
 }
 function leaveTrip() {
   show(
-    '<h2>返回家园？</h2><p>保留道具、星芽、任务进度和已解锁器官。本轮布局、金币和探索进度将结束。</p><div class="line"><button onclick="finishTrip()">确认回家</button></div>',
+    '<h2>返回家园？</h2><p>星芽、图鉴和任务进度会保留。本轮器官、道具和金币都会清空。</p><div class="line"><button onclick="finishTrip()">确认回家</button></div>',
   );
 }
 function upgradeCost(stat) {
@@ -10438,7 +10646,7 @@ function upgrade(stat) {
   body.seeds -= cost;
   body[stat]++;
   save();
-  home();
+  showTraining();
   soundscape.play("upgrade");
 }
 function storyGoal() {
@@ -11719,7 +11927,7 @@ function claimQuest(index) {
       : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已解锁${scope ? " · " + scope + "有机会出售" : ""}</small></div></div>`;
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
- <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${errandNotice(index + 1)}
+ <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${errandNotice(index + 1)}${villageReward(index + 1)}
  <p>${currentQuest() ? "已接取 · " + currentQuest().name + "<br>" + (questRouteHint(currentQuest()) || questGoal(currentQuest())) : "全部主线任务已完成"}</p>
  <div class="line"><button class="go" onclick="closeBox()">收好啦</button></div></section>`,
     true,
@@ -11873,20 +12081,13 @@ function errandEntry() {
   const keys = Object.keys(errandLines).filter(
     (k) => g.meta.mainQuest.index >= errandLines[k].unlock,
   );
-  const districts = huntAvailable(),
-    due = districts.some(huntReady);
-  const posted = districts.some((id) => !g.meta.hunts[id].accepted);
-  if (!keys.length)
-    return districts.length
-      ? `<button class="errandEntry" onclick="openHunts()">支线${due ? " ✓" : posted ? " !" : ""}</button>`
-      : "";
-  const ready = keys.find((k) => g.meta.errands[k].body);
-  const fresh = keys.find((k) => !g.meta.errands[k].stage);
-  if (!ready && (due || (!fresh && posted)))
-    return `<button class="errandEntry" onclick="openHunts()">支线${due ? " ✓" : " !"}</button>`;
-  const key =
-    ready || fresh || keys.find((k) => g.meta.errands[k].stage < 3) || keys[0];
-  return `<button class="errandEntry" onclick="openErrands('${key}')">支线${ready || due ? " ✓" : fresh || posted ? " !" : ""}</button>`;
+  const districts = huntAvailable();
+  if (!keys.length && !districts.length) return "";
+  const posted = keys.some(k => !g.meta.errands[k].stage) ||
+    districts.some(id => !g.meta.hunts[id].accepted);
+  const count = readyRequests();
+  return '<button class="errandEntry" onclick="openRequests()">支线' +
+    (count ? badge(count) : posted ? " !" : "") + "</button>";
 }
 function openErrands(key, receipt = "") {
   const line = errandLines[key];
@@ -12395,7 +12596,7 @@ function displayWorld(html, scene) {
     'url("' + sprites.scenes[scene].src + '")',
   );
   world.innerHTML = html;
-  const tools = world.querySelector(".worldTop, .routeTools, .camp header");
+  const tools = world.querySelector(".worldTop, .routeTools, .villageTools");
   soundscape.mount(
     tools,
     tools?.matches(".routeTools") ? tools.firstChild : null,
@@ -12628,65 +12829,6 @@ function selectTile(p) {
       : "<small>距离 " + dist(g.trip.pos, p) + " 步</small>",
   );
 }
-function home() {
-  const t = g.trip,
-    m = g.meta,
-    forms = availableForms(m);
-  const selected = forms.find((f) => f.id === m.selected);
-  const returned = forms.find((f) => f.id === t.bodyId);
-  const body = m.bodies[selected.id];
-  const choices = forms
-    .map(({ id, name, sprite }) => {
-      const shape = formShape(id, m.bodies[id].sizeTier);
-      const cells = shape.live
-        .map((on) => (on ? "<i></i>" : "<span></span>"))
-        .join("");
-      return `<button class="formChoice" data-form="${id}" aria-pressed="${id === selected.id}" onclick="selectForm('${id}')">
-      ${creature(sprite)}<span class="miniBody" aria-hidden="true" style="--cols:${shape.width}">${cells}</span>
-      <span class="companionName">${name} · ${shape.count} 格</span></button>`;
-    })
-    .join("");
-  const train = (id, label, value, next) => {
-    const cost = upgradeCost(id);
-    return `<button class="card" data-upgrade="${id}" ${cost == null || body.seeds < cost ? "disabled" : ""} onclick="upgrade('${id}')">
-      <span>${label}　Lv.${body[id]}</span>
-      <strong>${value}${cost == null ? "" : " → " + next}</strong>
-      <b class="push">${cost == null ? "已满" : cost + " 星芽"}</b></button>`;
-  };
-  const size = (tier) => formShape(selected.id, tier).count + " 格";
-  const nextSize =
-    upgradeCost("sizeTier") == null ? "" : size(body.sizeTier + 1);
-  const base = roleBase(0, selected.id);
-  displayWorld(
-    `<div class="homestead">${questBoard()}<section class="camp paper">
- <header>${creature(returned.sprite)}<div><h2>${t.complete ? "远征归来" : "回到家园"}</h2>
- <p>${returned.name}　·　通过 ${t.cleared} 区　·　新器官 ${t.found.length}　·　星芽 +${t.earned}</p></div></header>
- <div class="journey">路线 · ${m.depth > t.limit ? "新区域已开放 · " + biomes[m.depth - 1].name : m.depth === 5 && t.complete ? "星核已归位，家园再次亮起。" : storyGoal()}</div>
- <div class="formChoices">${choices}</div>
- <h3>伙伴成长 · ${selected.name}<b>星芽 ${body.seeds}</b></h3>
- ${train("power", "攻击", base.atk, base.atk + 2)}${train("vital", "生命", base.hp, base.hp + 12)}${train("sizeTier", "扩容", size(body.sizeTier), nextSize)}
- ${challengeSetup()}
- <div class="line"><button onclick="catalogue()">图鉴</button>${m.best ? '<button onclick="openDuel()">分身竞技场</button>' : ""}<button class="depart" onclick="departHome()">开始冒险</button></div></section></div>`,
-    0,
-  );
-}
-function selectForm(id) {
-  if (
-    g.phase !== "home" ||
-    id === g.meta.selected ||
-    !availableForms(g.meta).some((f) => f.id === id)
-  )
-    return;
-  g.meta.selected = id;
-  save();
-  home();
-}
-function departHome() {
-  if (g.phase !== "home") return;
-  const challenge = $("challengeSwitch")?.checked;
-  const relic = $("challengeCarry")?.dataset.item;
-  startExpedition(g.meta, g.meta.selected, challenge, relic ? Number(relic) : null);
-}
 function openDuel() {
   g.snapshot = g.meta.best.slice();
   g.board = g.snapshot.slice();
@@ -12699,12 +12841,16 @@ function openDuel() {
   arena();
 }
 function boot() {
-  if (!g) return startExpedition();
+  if (!g) {
+    const meta = profile();
+    newJourney(meta, meta.selected);
+    return enterHome();
+  }
+  if (g.phase === "home") return settleAtHome();
   if (g.phase === "regions") return openRegions();
   if (atSite()) return showSite();
   render();
   if (g.phase === "map") openMap();
-  else if (g.phase === "home") home();
   else if (g.phase === "prize") prizeScreen();
 }
 function travelMenu() {
@@ -12712,8 +12858,243 @@ function travelMenu() {
   openMap(true);
 }
 function backHome() {
-  closeBox();
-  home();
+  settleAtHome();
+}
+
+</script>
+    <script>
+// The village and departure screen share the home phase. Nothing is packed until departure.
+let selectedProvision = "ward";
+const villageBuildings = [
+  { name: "伙伴小屋", sprite: 1, at: 0, action: () => showTraining(), hint: "用星芽提升伙伴的攻击、生命和体内容量。" },
+  { name: "委托所", sprite: 2, at: 1, action: () => openRequests(), hint: "接取伙伴支线和地区委托。" },
+  { name: "药草屋", sprite: 3, at: 2, action: () => openHerbs(), hint: "挑选下次出发的补给。" },
+];
+function villageArt(i) {
+  return `<img src="${sprites.village[i].src}" draggable="false" alt="">`;
+}
+function villageReward(index) {
+  const house = villageBuildings.find((b) => b.at === index);
+  const free = Object.values(supplies).filter((s) => s.packAt === index);
+  if (!house && !free.length) return "";
+  return `<div class="villageReward">${house ? villageArt(house.sprite) + "<b>" + house.name + "开张了</b>" : ""}
+    ${free.length ? "<span>出发可选 · " + free.map((s) => s.name).join("、") + "</span>" : ""}</div>`;
+}
+function villageBuilding(b, i) {
+  const locked = g.meta.mainQuest.index < b.at;
+  return `<button class="villageHouse${locked ? " unopened" : ""}" data-house="${i}" onclick="enterBuilding(${i})">
+    ${villageArt(b.sprite)}<span>${locked ? '<i class="houseLock"></i>' : ""}${b.name}</span></button>`;
+}
+function enterBuilding(i) {
+  const b = villageBuildings[i];
+  if (g.meta.mainQuest.index >= b.at) return b.action();
+  show(`<section class="villageNotice">${villageArt(b.sprite)}<h2>${b.name}</h2>
+    <p>${b.hint}</p><b>完成主线「${mainQuests[b.at-1].name}」开放</b></section>`, false, "houseClose");
+}
+function readyMissions() {
+  return Number(!!g.meta.mainQuest.body) + readyRequests();
+}
+function readyRequests() {
+  return huntAvailable().filter(huntReady).length +
+    Object.values(g.meta.errands).filter((e) => e.body).length;
+}
+function badge(n) {
+  return n ? `<b class="readyCount" aria-label="${n} 项可交付">${n}</b>` : "";
+}
+function openRequests() {
+  const keys = Object.keys(errandLines).filter(k => g.meta.mainQuest.index >= errandLines[k].unlock);
+  const ready = keys.find(k => g.meta.errands[k].body);
+  if (ready) return openErrands(ready);
+  const hunts = huntAvailable();
+  const fresh = keys.find(k => !g.meta.errands[k].stage);
+  if (hunts.some(huntReady) || !keys.length || (!fresh && hunts.some(id => !g.meta.hunts[id].accepted)))
+    return openHunts();
+  openErrands(fresh || keys.find(k => g.meta.errands[k].stage < 3) || keys[0]);
+}
+function openMissions() {
+  const q = currentQuest(), progress = g.meta.mainQuest;
+  const tasks = Object.entries(errandLines).filter(([k]) => g.meta.mainQuest.index >= errandLines[k].unlock).map(([k,line]) => {
+    const s = g.meta.errands[k];
+    return missionLink(line.titles[s.stage >= 2 ? 1 : 0], s.body, s.stage === 3, s.stage, `openErrands('${k}')`);
+  });
+  const hunts = huntAvailable().map(id => {
+    const s = g.meta.hunts[id];
+    return missionLink(huntList[id].name, huntReady(id), s.reward != null, s.accepted, `openHunts('${id}')`);
+  });
+  show(`<section class="villageMissions"><h2>任务板</h2>
+    ${q ? `<h3>主线 · ${q.name}</h3><p>${questGoal(q)}　${progress.defeated.length} / ${q.targets.length}</p>
+      <div class="questPay">星芽 +${q.seeds}${q.organ != null ? icon(q.organ)+organs[q.organ].name : ""}</div>
+      ${progress.body ? `<button class="go" onclick="claimQuest(${progress.index})">完成任务</button>` : questRouteHint(q)}
+      ` : "<b>主线已完成</b>"}
+    ${tasks.length ? "<h3>伙伴支线</h3>" + tasks.join("") : ""}
+    ${hunts.length ? "<h3>地区委托</h3>" + hunts.join("") : ""}</section>`, false, "missionsClose");
+}
+function missionLink(title, ready, done, active, action) {
+  const status = ready ? "可交付" : done ? "已完成" : active ? "进行中" : "可接取";
+  return `<button class="card" onclick="${action}">${title}<span class="push">${status} ›</span>${badge(+!!ready)}</button>`;
+}
+function openJournal() {
+  const t = g.trip;
+  show(`<section class="villageNotice">${creature(companionById(t.bodyId).sprite)}
+    <h2>${t.complete ? "远征归来" : "旅团手记"}</h2>
+    ${g.meta.runs ? `<p>${companionById(t.bodyId).name} · 通过 ${t.cleared} 区 · 星芽 +${t.earned}</p>
+    <div class="questFaces">${t.found.map(k => icon(k)).join("")}</div>` : ""}
+    <b>${g.meta.depth > t.limit ? "新区域已开放 · " + biomes[g.meta.depth - 1].name : g.meta.depth === 5 && t.complete ? "星核已归位，家园再次亮起。" : storyGoal()}</b>
+    <p>远征 ${g.meta.runs} 次　通关 ${g.meta.clears} 次</p></section>`, false, "journalClose");
+}
+function home() {
+  const m = g.meta, forms = availableForms(m);
+  const person = companionById(m.selected);
+  displayWorld(`<div class="village">
+    <header class="villageHead">
+      <button class="resident" onclick="showTraining()">${creature(person.sprite)}<strong>${person.name}</strong><span>星芽 ${m.bodies[person.id].seeds}</span></button>
+      <div class="villageTools"><button aria-label="全屏" onclick="$('full').click()">${$("full").innerHTML}</button></div>
+    </header>
+    <div class="villageLane">${villageBuildings.map(villageBuilding).join("")}</div>
+    ${questBoard()}
+    <div class="playground">${forms.map(({id,name,sprite},i)=>`<button class="wanderer" aria-label="${name}" style="left:${[49,24,75][i]}%;bottom:${[21,24,19][i]}%" onclick="showTraining('${id}')">${creature(sprite)}<span>${name}</span></button>`).join("")}</div>
+    <div class="villageBar">
+      <button id="villageMissions" onclick="openMissions()">${villageArt(4)}任务${badge(readyMissions())}</button>
+      <button id="villageBook" onclick="catalogue()">${villageArt(5)}图鉴</button>
+      <button onclick="showTraining()">${creature(person.sprite)}伙伴</button>
+      <button onclick="openJournal()">${icon("guide")}手记</button>
+      ${m.best ? '<button onclick="openDuel()"><i class="arenaMark"></i>分身竞技场</button>' : ""}
+      <button id="prepareTrip" class="go" onclick="prepareTrip()">${villageArt(6)}准备出发</button>
+    </div>
+  </div>`, 0);
+  world.style.backgroundImage = 'url("' + sprites.village[0].src + '")';
+  world.querySelectorAll(".wanderer").forEach(wander);
+}
+// Each hop has its own launch and landing. Disconnected buttons stop scheduling hops.
+function wander(el, index) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let x = parseFloat(el.style.left), dir = Math.random() < .5 ? -1 : 1;
+  const sprite = el.querySelector(".beast");
+  function hop() {
+    if (!el.isConnected) return;
+    if (el.matches(":hover, :focus-visible") || $("modal").open || document.hidden)
+      return setTimeout(hop, 500);
+    if (Math.random() < .15) dir *= -1;
+    if (x < 17) dir = 1;
+    if (x > 83) dir = -1;
+    const next = x + dir * (4 + Math.random() * 6);
+    const duration = 540 + Math.random() * 230;
+    const arc = 32 + Math.random() * 30;
+    const motion = el.animate([{ left:x+"%", offset:.12 }, { left:next+"%", offset:.9 }, {left:next+"%"}], duration);
+    sprite.animate([
+      {transform:"scale(1)"}, {transform:"scale(1.14,.78)",offset:.12,easing:"ease-out"},
+      {transform:"translateY(-"+arc+"%) scale(.94,1.05)",offset:.51,easing:"ease-in"},
+      {transform:"scale(1.16,.75)",offset:.9}, {transform:"scale(1)"},
+    ], duration);
+    motion.onfinish = () => {
+      x = next;
+      el.style.left = x + "%";
+      if (el.isConnected) setTimeout(hop, Math.random() < .32 ? 1100 + Math.random()*1900 : 120);
+    };
+  }
+  setTimeout(hop, 400 + index * 610);
+}
+
+function formChoices() {
+  const m = g.meta;
+  return `<div class="formChoices">${availableForms(m).map(({id, name, sprite}) => {
+    const shape = formShape(id, m.bodies[id].sizeTier);
+    const cells = shape.live.map(on => on ? "<i></i>" : "<span></span>").join("");
+    return `<button class="formChoice" data-form="${id}" aria-pressed="${m.selected === id}" onclick="selectForm('${id}')">
+      ${creature(sprite)}<span class="miniBody" aria-hidden="true" style="--cols:${shape.width}">${cells}</span>
+      <span class="companionName">${name} · ${shape.count} 格</span></button>`;
+  }).join("")}</div>`;
+}
+function selectForm(id) {
+  if (g.phase !== "home" || id === g.meta.selected || !availableForms(g.meta).some(f => f.id === id)) return;
+  g.meta.selected = id;
+  save();
+  if ($("staging")) prepareTrip();
+  else showTraining();
+}
+function showTraining(id) {
+  if (g.phase !== "home") return;
+  if (id && id !== g.meta.selected) return selectForm(id);
+  const selected = companionById(g.meta.selected), body = g.meta.bodies[selected.id];
+  const train = (id, label, value, next) => {
+    const cost = upgradeCost(id);
+    return `<button class="card" data-upgrade="${id}" ${cost == null || body.seeds < cost ? "disabled" : ""} onclick="upgrade('${id}')">
+      <span>${label}　Lv.${body[id]}</span><strong>${value}${cost == null ? "" : " → " + next}</strong>
+      <b class="push">${cost == null ? "已满" : cost + " 星芽"}</b></button>`;
+  };
+  const size = tier => formShape(selected.id,tier).count + " 格";
+  const nextSize = upgradeCost("sizeTier") == null ? "" : size(body.sizeTier + 1);
+  const base = roleBase(0, selected.id);
+  if ($("staging")) prepareTrip();
+  else {
+    const resident = world.querySelector(".resident");
+    resident.innerHTML = `${creature(selected.sprite)}<strong>${selected.name}</strong><span>星芽 ${body.seeds}</span>`;
+    world.querySelector(".villageBar .beast").style.backgroundImage = "var(--beast" + selected.sprite + ")";
+  }
+  show(`<section class="training camp"><h2>伙伴小屋</h2>${formChoices()}
+    <h3>${selected.name}<b>星芽 ${body.seeds}</b></h3>
+    ${train("power","攻击",base.atk,base.atk+2)}
+    ${train("vital","生命",base.hp,base.hp+12)}
+    ${train("sizeTier","扩容",size(body.sizeTier),nextSize)}
+  </section>`, false, "trainingClose");
+}
+function provisionList() {
+  const stage = g.meta.mainQuest.index;
+  return `<div class="provisions">${Object.entries(supplies).filter(([,s]) => s.packAt != null)
+    .sort((a,b)=>a[1].packAt-b[1].packAt).map(([id,s]) => {
+      const locked = s.packAt > stage;
+      return `<button class="packItem${locked ? " packLocked" : ""}" data-pack="${id}" aria-pressed="${selectedProvision === id}"
+        onclick="pickProvision('${id}')"><img src="${sprites.supplies[s.sprite].src}" alt="">
+        <span>${s.name}</span>${locked ? '<i class="houseLock"></i>' : ""}</button>`;
+    }).join("")}</div><div class="packDetail" aria-live="polite"></div>`;
+}
+function pickProvision(id) {
+  const info = supplies[id];
+  const pane = document.querySelector("#modal[open] .herbs, #staging .kitPane");
+  if (g.phase !== "home" || !info || info.packAt == null || !pane) return;
+  const locked = info.packAt > g.meta.mainQuest.index;
+  if (!locked) selectedProvision = id;
+  pane.querySelectorAll("[data-pack]").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.pack === selectedProvision);
+    b.classList.toggle("previewPack", locked && b.dataset.pack === id);
+  });
+  pane.querySelector(".packDetail").innerHTML = `<b>${info.name}</b> · ${info.description}
+    ${locked ? `<p>完成主线「${mainQuests[info.packAt-1].name}」解锁</p>` : ""}`;
+  pane.querySelector(".packedName").textContent = supplies[selectedProvision].name + " ×1";
+}
+function openHerbs() {
+  show(`<section class="herbs"><h2>药草屋</h2><p>出发补给　<b class="packedName"></b></p>
+    ${provisionList()}<div class="line"><button class="go" onclick="prepareTrip()">准备出发</button></div></section>`, false, "herbClose");
+  pickProvision(selectedProvision);
+}
+function prepareTrip() {
+  if (g.phase !== "home") return;
+  const selected = companionById(g.meta.selected), stats = roleBase(0,selected.id);
+  displayWorld(`<section id="staging">
+    <header><button class="villageBack" onclick="home()">‹ 返回家园</button><h2>出发整备</h2><div class="villageTools"></div></header>
+    <div class="prepSpread">
+      <section class="paper partyPane">
+        <h2>出发伙伴</h2>
+        <div class="partyLead">${creature(selected.sprite)}<div><strong>${selected.name}</strong>
+          <p>生命 ${stats.hp}　攻击 ${stats.atk}　防御 ${stats.def}</p>
+          <button onclick="showTraining()">伙伴成长 ›</button></div></div>
+        ${formChoices()}
+      </section>
+      <section class="paper kitPane"><h2>随行道具</h2>
+        <div class="packSummary">${villageArt(6)}免费携带一件<b class="packedName"></b></div>
+        ${provisionList()}
+      </section>
+    </div>
+    <div class="readyBar">${challengeSetup()}<button class="depart go" onclick="departHome()">开始冒险</button></div>
+  </section>`, 0);
+  world.style.backgroundImage = 'url("' + sprites.village[0].src + '")';
+  pickProvision(selectedProvision);
+}
+function departHome() {
+  if (g.phase !== "home") return;
+  const challenge = $("challengeSwitch")?.checked;
+  const relic = $("challengeCarry")?.dataset.item;
+  startExpedition(g.meta, g.meta.selected, challenge, relic ? Number(relic) : null, selectedProvision);
 }
 
 </script>
@@ -13693,7 +14074,7 @@ function showMiruGift() {
         <p>「这次没打赢也没关系。我把你来时的脚印，藏进了这只沙漏里。」</p>
         <div class="miruSand">
           <img src="${sprites.supplies[0].src}" alt="">
-          <div><b>获得回溯沙漏 ×1</b><br>在背包里使用，退回上一步。</div>
+          <div><b>获得回溯沙漏 ×1</b><br>本轮在背包里使用，退回上一步。</div>
         </div>
         <p>「再试一次，或是回家歇歇，都好。今晚我替你守着灯。」</p>
         <div class="miruActions">
@@ -14009,16 +14390,18 @@ function guide() {
 }
 function arena() {
   g.board = g.snapshot.slice();
+  // Use the saved companion for the preview, without restoring a former map enemy.
+  duel = { board: g.snapshot, shape: bodyOf(), companion: player() };
   save();
   render();
   show(
-    "<h2>" +
+    "<h2>分身竞技场</h2><p>" +
       player().name +
-      "的分身</h2><p>这滴凝胶记录了通关时的布局。分身已赢得 " +
+      "的分身已赢得 " +
       g.wins +
       ' 场切磋。复制下方挑战码给朋友，或换成对方的码。</p><textarea id="code" onclick="this.select()">' +
       encodeFormation(g.snapshot, bodyOf().rows) +
-      '</textarea><p id="error"></p><div class="line"><button onclick="copyCode()">复制</button><button class="go" onclick="challenge()">挑战分身</button><button onclick="backHome()">返回</button></div><p>保留原码即可挑战自己的镜像。仅本地模拟，无在线排名。</p>',
+      '</textarea><p id="error"></p><div class="line"><button onclick="copyCode()">复制</button><button class="go" onclick="challenge()">挑战分身</button><button onclick="backHome()">返回</button></div><p>保留原码即可挑战自己的分身。仅本地模拟，无在线排名。</p>',
     true,
   );
 }
