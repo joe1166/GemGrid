@@ -7582,8 +7582,8 @@ const organRateStats = new Set([
   "firePct", "icePct", "thunderPct", "healPct", "firePen", "icePen", "thunderPen",
   "fireCrit", "iceCrit", "thunderCrit", "trueCrit", "iceCap",
 ]);
-// Tables, saves and combat use tenths of one battle point. Only convert
-// at the boundary so small procs, ratios and damage retain full precision.
+// Tables and saves use tenths of a point. Keep fractions through multipliers;
+// applyLoss rounds the complete hit to whole points before shields.
 const pointStats = new Set([
   "hp", "atk", "def", "physical", "shield", "fire", "ice", "thunder",
   "trueDamage", "extra", "reflect", "heal", "regenShield", "poisonDamage",
@@ -8525,12 +8525,14 @@ function charge(s, target, type, phase) {
     parts.push("护盾 +" + combatNumber(e.guard * count));
   }
   if (e.blast && target.life) {
-    const bolt = elementHit(s, target, "thunder", e.blast * count);
+    const bolt = elementHit(s, target, "thunder", e.blast);
     const final = statRate(s.finalPct);
-    const loss = applyLoss(target, bolt.damage * final);
-    parts.push("雷伤 " + combatNumber(loss.hurt) +
-      (loss.block ? " · 抵挡 " + combatNumber(loss.block) : ""));
-    if (bolt.absorb) restoreLife(target, bolt.absorb * final, moment, s);
+    // Several full charges can fire on one turn. Resolve each star independently.
+    for (let i = 0; i < count && target.life; i++) {
+      const loss = applyLoss(target, bolt.damage * final);
+      parts.push("雷伤 " + damageText(loss));
+    }
+    if (bolt.absorb) restoreLife(target, bolt.absorb * final * count, moment, s);
   }
   eventLog(moment, s.name + " · " + rule.ability + "　" + parts.join(" · "));
   if (e.mend) restoreLife(s, e.mend * count, moment, target);
@@ -9510,7 +9512,17 @@ function elementHit(a, d, type, base) {
   const net = base * (100 - effective) / 100;
   return { damage: Math.max(0, net), absorb: Math.max(0, -net) };
 }
+// Combat stores tenths. Correct only the few ulps lost in ratios and sums.
+function floorDamage(amount) {
+  const points = toPoints(amount);
+  return Math.floor(points + 8 * Number.EPSILON * points) * 10;
+}
 function applyLoss(d, normal, direct = 0) {
+  // One minimum per event. Only pure true damage can bypass the shield with it.
+  const total = normal + direct;
+  const hurt = total > 0 ? Math.max(10, floorDamage(total)) : 0;
+  direct = normal > 0 ? floorDamage(direct) : hurt;
+  normal = hurt - direct;
   const block = Math.min(d.shield, normal);
   d.shield -= block;
   // Trial damage carries across health bars, including poison, counters and spells.
@@ -9523,7 +9535,8 @@ function applyLoss(d, normal, direct = 0) {
     d.life -= normalLoss;
     d.life -= trueLoss;
   }
-  return { hurt: normal + direct, block, normalLoss, trueLoss };
+  const overkill = normalLoss < normal - block || trueLoss < direct;
+  return { hurt, normal, block, normalLoss, trueLoss, overkill };
 }
 function gainLife(s, amount, opponent) {
   if (!s.life) return 0;
@@ -9568,7 +9581,11 @@ function hit(a, d, rand) {
   const final = statRate(a.finalPct);
   const loss = applyLoss(d, (phys + elem + (a.flat ?? 0)) * final, direct * final);
   const healed = absorb && gainLife(d, absorb * final, a);
-  return { crit, rank, ice: ice * final, elem: elem * final, healed, ...loss };
+  // A fully true strike has no effective elemental component.
+  const elementOnly = !phys && !a.flat;
+  return { crit, rank, ice: loss.normal ? ice * final : 0,
+    elem: elementOnly ? loss.normal : Math.min(loss.normal, floorDamage(elem * final)),
+    healed, ...loss };
 }
 function show(html, lock = false, corner = null) {
   cancelDrag();
@@ -12232,22 +12249,22 @@ const foeRegions = {
   "loom": ["seaEnd","loomMid","loomEnd",0.95],
 };
 const foeBudgets = {
-  "tutorialL": [150,150,400,10],
-  "plainInL": [150,150,440,13,530,15],
-  "plainInM": [150,150,460,14,560,16],
-  "plainInH": [150,150,480,15,590,17],
-  "plainEndL": [180,180,510,16,620,18,710,17],
-  "plainEndM": [180,180,540,17,650,19,750,18],
-  "plainEndH": [180,180,570,18,680,20,790,19],
-  "secondInL": [180,180,540,17,660,19],
-  "secondInM": [180,180,570,18,690,20],
-  "secondInH": [180,180,600,19,720,21],
-  "secondMidL": [300,270,720,17,870,19],
-  "secondMidM": [300,270,750,18,900,20],
-  "secondMidH": [300,270,780,19,930,21],
-  "secondEndL": [420,400,840,17,1020,19,1110,16],
-  "secondEndM": [420,400,880,18,1060,20,1160,17],
-  "secondEndH": [420,400,920,19,1100,21,1210,18],
+  "tutorialL": [150,150,400,28],
+  "plainInL": [150,150,440,28,530,27],
+  "plainInM": [150,150,460,29,560,28],
+  "plainInH": [150,150,480,30,590,29],
+  "plainEndL": [180,180,510,30,620,27,710,23],
+  "plainEndM": [180,180,540,31,650,28,750,24],
+  "plainEndH": [180,180,570,32,680,29,790,25],
+  "secondInL": [180,180,540,36,660,29],
+  "secondInM": [180,180,570,37,690,30],
+  "secondInH": [180,180,600,38,720,31],
+  "secondMidL": [300,270,720,28,870,27],
+  "secondMidM": [300,270,750,29,900,28],
+  "secondMidH": [300,270,780,30,930,29],
+  "secondEndL": [420,400,840,26,1020,25,1110,22],
+  "secondEndM": [420,400,880,27,1060,26,1160,23],
+  "secondEndH": [420,400,920,28,1100,27,1210,24],
   "main2EndL": [600,600,1600,33,2080,36,2560,34],
   "main2EndM": [600,600,1800,36,2340,40,2880,38],
   "main2EndH": [600,600,1920,39,2500,43,3070,40],
@@ -13321,8 +13338,8 @@ function encounterBudget(region, grade, rank, step, tutorial) {
   if (tutorial) {
     const [atk, def, hp, pressure] = foeBudgets.tutorialL;
     if (tutorial === "opening") return [atk, def, hp, pressure];
-    // Keep starter gear effective through the entire first plain visit.
-    return [atk, def, hp * [115, 125, 135][rank] / 100, pressure + [1, 2, 4][rank]];
+    // The opening drops a shell. Later lessons should still get through its shield.
+    return [atk, def, hp * [115, 125, 135][rank] / 100, pressure + [7, 7, 9][rank]];
   }
   const [start, mid, end] = foeRegions[region];
   // Map previews may be requested before the first move.
@@ -16921,6 +16938,18 @@ function eventLog(phase, msg) {
 function combatNumber(n) {
   return n > 0 && n < 0.05 ? "<0.01" : pointText(n);
 }
+// Show the resolved hit, not a fractional remainder after shield or HP caps.
+function damageText(loss) {
+  let text = pointText(loss.hurt);
+  if (loss.elem) text += " · 元素 " + pointText(loss.elem);
+  if (loss.block) {
+    if (loss.block === loss.hurt) text += " · 护盾全挡";
+    else if (loss.block % 10 === 0) text += " · 抵挡 " + pointText(loss.block);
+    else text += " · 护盾抵挡部分";
+  }
+  if (loss.overkill) text += " · 伤害溢出";
+  return text;
+}
 function statusDamage(s, source) {
   const final = statRate(source.finalPct);
   if (s.poison && s.life) {
@@ -16928,15 +16957,14 @@ function statusDamage(s, source) {
     const loss = applyLoss(s, 0, amount);
     s.poison = Math.max(0, s.poison - 1);
     s.heavyPoison = 0;
-    eventLog("before", s.name + " 中毒 −" + combatNumber(loss.trueLoss));
+    eventLog("before", s.name + " 中毒 −" + damageText(loss));
   }
   const burn = s.burn;
   s.burn = 0;
   if (burn && s.life) {
     const fire = elementHit(source, s, "fire", burn);
     const loss = applyLoss(s, fire.damage * final);
-    eventLog("before", s.name + " 燃烧 −" + combatNumber(loss.normalLoss) +
-      (loss.block ? " · 抵挡 " + combatNumber(loss.block) : ""));
+    eventLog("before", s.name + " 燃烧 −" + damageText(loss));
     if (fire.absorb) restoreLife(s, fire.absorb * final, "before", source);
   }
 }
@@ -17011,9 +17039,7 @@ function attackTurn(a, d, rand = Math.random) {
   const msg =
     a.name +
     (h.crit ? "暴击 " : "攻击 ") +
-    combatNumber(h.hurt) +
-    (h.elem ? " · 元素 " + combatNumber(h.elem) : "") +
-    (h.block ? " · 抵挡 " + combatNumber(h.block) : "");
+    damageText(h);
   eventLog("strike", msg);
   if (h.healed) eventLog("react", d.name + " 吸收 +" + combatNumber(h.healed));
   if (d.life && d.iceGuard && h.ice > 0 && d.iceGuardRound !== round) {
@@ -17030,13 +17056,12 @@ function attackTurn(a, d, rand = Math.random) {
     }
     if (a.burnDamage) {
       d.burn = a.burnDamage;
-      eventLog("react", d.name + " 燃烧 " + combatNumber(d.burn));
+      eventLog("react", d.name + " 被点燃");
     }
   }
   if (d.life && d.reflect) {
     const counter = applyLoss(a, d.reflect * d.atk / a.def * statRate(d.finalPct));
-    eventLog("react", d.name + " 反击 " + combatNumber(counter.hurt) +
-      (counter.block ? " · 抵挡 " + combatNumber(counter.block) : ""));
+    eventLog("react", d.name + " 反击 " + damageText(counter));
   }
   if (a.life && h.normalLoss && a.drain)
     restoreLife(a, h.normalLoss * Math.max(0, a.drain - (d.drainRes ?? 0)) / 100, "after");
