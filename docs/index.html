@@ -12204,22 +12204,22 @@ const foeRegions = {
   "loom": ["seaEnd","loomMid","loomEnd",0.95],
 };
 const foeBudgets = {
-  "tutorialL": [240,240,150,10],
-  "plainInL": [260,260,600,15,780,17],
-  "plainInM": [260,260,700,18,910,20],
-  "plainInH": [260,260,760,19,980,21],
-  "plainEndL": [380,380,1000,23,1300,25,1600,23],
-  "plainEndM": [380,380,1100,26,1430,28,1760,26],
-  "plainEndH": [380,380,1160,27,1500,30,1850,28],
-  "secondInL": [380,310,440,24,570,31],
-  "secondInM": [380,310,480,26,620,32],
-  "secondInH": [380,310,520,28,670,33],
-  "secondMidL": [512,400,880,30,1140,34],
-  "secondMidM": [512,400,950,32,1235,36],
-  "secondMidH": [512,400,1020,34,1320,38],
-  "secondEndL": [600,560,1320,34,1700,38,2050,35],
-  "secondEndM": [600,560,1400,36,1820,40,2200,38],
-  "secondEndH": [600,560,1500,39,1950,43,2400,40],
+  "tutorialL": [150,150,400,10],
+  "plainInL": [150,150,440,13,530,15],
+  "plainInM": [150,150,460,14,560,16],
+  "plainInH": [150,150,480,15,590,17],
+  "plainEndL": [180,180,510,16,620,18,710,17],
+  "plainEndM": [180,180,540,17,650,19,750,18],
+  "plainEndH": [180,180,570,18,680,20,790,19],
+  "secondInL": [180,180,540,17,660,19],
+  "secondInM": [180,180,570,18,690,20],
+  "secondInH": [180,180,600,19,720,21],
+  "secondMidL": [300,270,720,17,870,19],
+  "secondMidM": [300,270,750,18,900,20],
+  "secondMidH": [300,270,780,19,930,21],
+  "secondEndL": [420,400,840,17,1020,19,1110,16],
+  "secondEndM": [420,400,880,18,1060,20,1160,17],
+  "secondEndH": [420,400,920,19,1100,21,1210,18],
   "main2EndL": [600,600,1600,33,2080,36,2560,34],
   "main2EndM": [600,600,1800,36,2340,40,2880,38],
   "main2EndH": [600,600,1920,39,2500,43,3070,40],
@@ -13278,8 +13278,8 @@ function roleBase(level = 0, bodyId = g.bodyId) {
   const body = isolated ? null : g.meta.bodies[id];
   const steps = isolated ? 0 : level;
   return {
-    atk: id === "heart" ? 160 : id === "triangle" ? 200 : 180,
-    def: 260,
+    atk: id === "heart" ? 130 : id === "triangle" ? 170 : 150,
+    def: 100,
     hp: id === "heart" ? 760 : id === "triangle" ? 650 : 700,
     physical: 30, crit: 10, critPower: 200,
     atkPct: steps + 2 * (body?.power ?? 0),
@@ -13294,7 +13294,7 @@ function encounterBudget(region, grade, rank, step, tutorial) {
     const [atk, def, hp, pressure] = foeBudgets.tutorialL;
     if (tutorial === "opening") return [atk, def, hp, pressure];
     // Keep starter gear effective through the entire first plain visit.
-    return [atk, def, hp * [1.2, 1.5, 2][rank], pressure + [1, 2, 4][rank]];
+    return [atk, def, hp * [115, 125, 135][rank] / 100, pressure + [1, 2, 4][rank]];
   }
   const [start, mid, end] = foeRegions[region];
   // Map previews may be requested before the first move.
