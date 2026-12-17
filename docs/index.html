@@ -526,6 +526,17 @@ footer button:not(.go) {
   bottom: 4%;
   color: #ffdc69;
 }
+.cell .rankBadge {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  padding: 0 .16em;
+  font: bold clamp(9px, 23cqmin, 1rem)/1.2 system-ui;
+  color: #fff5af;
+  border-radius: 3px;
+  background: #653209eb;
+  pointer-events: none;
+}
 .cell i:empty,
 .cell em:empty {
   display: none;
@@ -4422,7 +4433,8 @@ button:disabled {
   gap: 0.45em;
 }
 </style>
-    <style>/* Leave the original parchment layout intact until a commission is visible. */
+    <style>/* Scale cards about their route anchors when a later column comes into view. */
+.routeCanvas .regionNode { scale: var(--routeScale, 1); }
 .routeCanvas:has(.branchNode) .regionNode:not(.branchNode) {
   width: min(14vw, 18dvh);
 }
@@ -4582,6 +4594,22 @@ button:disabled {
 .errandPanel.steam {
   --ink: #86401f;
   --tint: #ffdfac;
+}
+#modal:has(.lanternPanel) {
+  width: min(40rem, 92vw);
+}
+.errandPanel.lanternPanel {
+  --ink: #69451a;
+  --tint: #ffe4a0;
+}
+.lanternPanel .questTarget small {
+  margin: 0;
+}
+.lanternPanel .questFaces .beast {
+  width: min(5rem, 11dvh);
+}
+.lanternPanel .questTarget.done b {
+  color: inherit;
 }
 .errandPanel .errandTabs {
   display: flex;
@@ -5764,6 +5792,35 @@ button:disabled {
     gap: 0.3em;
   }
 }
+
+/* Keep decimal rates and placement changes together at PC battle scale. */
+#sheet.dense #stats .stat:has(.gain, .loss) {
+  font-size: .76rem;
+  letter-spacing: -.025em;
+}
+#sheet.dense #stats .stat:has(.gain, .loss) > strong {
+  font-size: 1em;
+}
+#sheet.dense #stats .stat > strong,
+#sheet.dense #stats .stat > span:last-child,
+#modal .attribute summary strong,
+#modal .attribute summary b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#modal .foeStats div { column-gap: .2em; }
+#modal .foeStats small { margin-left: auto; }
+#modal .foeStats small b.loss { color: #a02c20; }
+#modal .foeCaption { flex-wrap: wrap; }
+#modal .foeVitals { overflow-wrap: anywhere; }
+#bubble .itemName > button.go {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: .42em .8em;
+  font-size: .85em;
+}
+#bubble .entry > span:first-child { min-width: 0; }
+#bubble .entry:has(.scaledValue) { flex-wrap: wrap; }
 </style>
     <style>.challengeSetup,
 .challengeSetup label,
@@ -6236,6 +6293,95 @@ button:disabled {
 #modal #prizeBubble .entry strong { color: #c1ed93; }
 #modal #prizeBubble .baseGrowth { color: #99ebbd; }
 </style>
+    <style>#modal:has(.starTrial, .trialBook) {
+  width: min(43rem, 90vw);
+}
+.starTrial,
+.trialBook {
+  text-align: center;
+}
+.starTrial > small,
+.trialBook h3 {
+  color: #674481;
+  font-weight: bold;
+}
+.starTrial .beast {
+  width: min(11rem, 23dvh);
+  margin: 0 auto;
+  filter: drop-shadow(0 0.3rem 0.25rem #452b4455);
+}
+.starTrial .line {
+  margin-top: 1em;
+  justify-content: center;
+}
+#modal .starTrial .go {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.6em 1.7em;
+}
+.trialPair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1em;
+}
+.trialPair > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.7em;
+  border: 2px solid #986941;
+  border-radius: 1em;
+  background: radial-gradient(ellipse at 50% 30%, #7973ac, #30224c);
+  color: #fff6d7;
+}
+#modal .trialPair b {
+  color: #ffe697;
+}
+.trialPair progress {
+  width: 95%;
+  accent-color: #96df6a;
+}
+#trialBar {
+  accent-color: #fa9979;
+}
+#trialReport {
+  font-size: 1.25em;
+  font-weight: bold;
+}
+.trialBook summary {
+  padding: 0.45em;
+  margin: 0.3em 0;
+  background: #ffd88a;
+  border-radius: 0.4em;
+  cursor: pointer;
+  font-weight: bold;
+}
+.trialFormation {
+  display: grid;
+  margin: 0.65em auto;
+  width: min(100%, calc(var(--cols) * 3em));
+  grid-template-columns: repeat(var(--cols), 1fr);
+}
+.trialSlot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--slot) center/contain no-repeat;
+}
+.trialSlot canvas {
+  width: 75%;
+}
+#modal .trialSlot b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: #fff491;
+  text-shadow: 0 1px 3px #271306;
+  font-size: 0.82em;
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -6345,7 +6491,7 @@ button:disabled {
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="44f79969291569cfbcfe.js"></script><script>
+    <script src="d36197efc02887df9037.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6436,6 +6582,74 @@ Promise.all(
 
 </script>
     <script>
+// Declarative conditions are [kind, ...parameters]. Unknown keys fail closed.
+// Evaluate against the supplied profile so catalogue previews never change the live save.
+const gateCount = (value, threshold) => Number.isFinite(threshold) && (value ?? 0) >= threshold;
+const gateTypes = Object.freeze({
+  always: () => true,
+  main(meta, task) {
+    const index = meta.mainQuest?.index ?? 0;
+    return typeof task === "string"
+      ? mainQuests.slice(0, index).some(q => q.name === task)
+      : gateCount(index, task);
+  },
+  side: (meta, line, stage) => gateCount(meta.errands?.[line]?.stage, stage),
+  boss: (meta, region) => Object.hasOwn(meta.firstClears ?? {}, region),
+  afterRun: (meta, region) => meta.firstClears?.[region] <= meta.runs,
+  kills: (meta, id, n) => gateCount(meta.kills?.[id], n),
+  known: (meta, id) => !!meta.pool?.includes(id),
+  gift: meta => !!meta.miruGift,
+  all: (meta, ...rules) => rules.every(rule => meetsGate(rule, meta)),
+  any: (meta, ...rules) => rules.some(rule => meetsGate(rule, meta)),
+});
+function meetsGate(rule, meta = g.meta) {
+  if (!meta || !Array.isArray(rule) || !Object.hasOwn(gateTypes, rule[0])) return false;
+  return gateTypes[rule[0]](meta, ...rule.slice(1));
+}
+const gates = (() => {
+  const start = ["always"], snow = ["main", "雪线之上"];
+  const free = { show: start, open: start };
+  function branch(key, stage) {
+    return {
+      show: stage === 1 ? snow : ["all", snow, ["side", key, stage - 1]],
+      open: ["all", snow, ["side", key, stage]],
+    };
+  }
+  return {
+    sides: snow,
+    challenge: snow,
+    hunt: id => ["all", snow, ["boss", id]],
+    companions: { sprout: start, heart: ["boss", "plain"], triangle: ["boss", "volcano"] },
+    regions: {
+      plain: free, volcano: free, snow: free, swamp: free, sea: free,
+      desert: { show: start, open: snow },
+      well: branch("mana", 1), works: branch("steam", 1),
+      grove: branch("mana", 2), rift: branch("steam", 2),
+    },
+  };
+})();
+// A new main destination must name the quest that reveals it. No empty sixth stop.
+function regionGate(id, route) {
+  const explicit = gates.regions[id];
+  if (explicit) return explicit;
+  if (route.side || !route.afterMain) throw Error("Missing unlock for region " + id);
+  const open = ["main", route.afterMain];
+  return { show: open, open };
+}
+function expeditionLimit(meta) {
+  const reachable = new Set();
+  let last = 0;
+  for (const [id, route] of Object.entries(regionRoutes).sort((a,b) => a[1].stage - b[1].stage)) {
+    if (route.side || !route.visible(meta) || !route.unlocked(meta)) continue;
+    if (route.stage > 1 && !route.from.some(key => reachable.has(key))) continue;
+    reachable.add(id);
+    last = route.stage;
+  }
+  return last;
+}
+
+</script>
+    <script>
 // The offline build embeds the same data used by the Node reference generator.
 const { tagGroups, organs: organRows } =
   typeof organConfig !== "undefined"
@@ -6455,11 +6669,34 @@ const tagGroup = Object.fromEntries(
   ),
 );
 const itemStats = {
-  armor: "物理护甲",
+  physical: "基础物理伤害",
+  tenacity: "韧性",
+  atkPct: "攻击力加成",
+  defPct: "防御力加成",
+  hpPct: "最大生命加成",
+  physicalPct: "基础物伤加成",
+  finalPct: "最终伤害加成",
+  firePct: "火焰伤害加成",
+  icePct: "冰霜伤害加成",
+  thunderPct: "雷电伤害加成",
+  firePen: "降低目标火焰抗性",
+  icePen: "降低目标冰霜抗性",
+  thunderPen: "降低目标雷电抗性",
+  fireCrit: "火伤继承物理暴击率",
+  iceCrit: "冰伤继承物理暴击率",
+  thunderCrit: "雷伤继承物理暴击率",
+  trueDamage: "每次攻击 · 直接真伤",
+  trueCrit: "直接真伤继承物理暴击率",
+  drainRes: "吸血抵抗",
+  healPct: "受疗加成",
+  healCut: "治疗抑制",
+  thunderRes: "雷电抗性",
+  extra: "暴击追加雷电伤害",
+  reflect: "物理反击",
   iceRes: "冰霜抗性",
   critPower: "暴击伤害",
   fireLevel: "火焰等级",
-  venom: "命中施加毒素",
+  venom: "常规攻击穿盾扣血施毒",
   regenShield: "回合结束 · 护盾",
   drain: "吸血",
   hp: "最大生命",
@@ -6473,9 +6710,14 @@ const itemStats = {
   heal: "回合开始 · 恢复生命",
   res: "火焰抗性",
 };
+const organRateStats = new Set([
+  "crit", "critPower", "drain", "tenacity", "res", "iceRes", "thunderRes",
+  "drainRes", "healCut", "atkPct", "defPct", "hpPct", "physicalPct", "finalPct",
+  "firePct", "icePct", "thunderPct", "healPct", "firePen", "icePen", "thunderPen",
+  "fireCrit", "iceCrit", "thunderCrit", "trueCrit", "iceCap",
+]);
 const fmt = (value, k) =>
-  Number(value.toFixed(2)) +
-  (["crit", "res", "iceRes", "critPower", "drain"].includes(k) ? "%" : "");
+  Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
 const linkLabels = { atk: "攻击", fire: "火焰伤害", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 const eliteDrops = new Map();
@@ -6485,7 +6727,8 @@ for (const [id, o] of organs.entries()) {
     throw Error("Missing name or tags for organ " + id);
   if (!Number.isInteger(o.price) || o.price < 2)
     throw Error("Invalid price on " + o.name);
-  o.resale = Math.floor(o.price / 2);
+  // Spores can produce another mushroom after every win.
+  o.resale = id === 13 ? 0 : 1;
   if (o.challengeBoss) {
     if (
       challengeDrops.has(o.challengeBoss) ||
@@ -6613,7 +6856,7 @@ function companionById(id) {
 }
 function availableForms(meta) {
   return companions.filter(
-    (person) => person.boss === null || killCount(person.boss, meta) > 0,
+    (person) => meetsGate(gates.companions[person.id], meta),
   );
 }
 // A formation stores the full mask. Each tier currently has a unique silhouette.
@@ -6698,11 +6941,12 @@ function initialBody(bodyId, sizeTier) {
     shape: shape.rows,
     n: shape.width,
     board: Array(shape.live.length).fill(null),
+    boardRanks: Array(shape.live.length).fill(0),
   };
 }
 
-function encodeFormation(board, rows) {
-  return "GULU2-" + btoa(JSON.stringify({ board, rows }));
+function encodeFormation(board, rows, ranks = board.map(() => 0)) {
+  return "GULU2-" + btoa(JSON.stringify({ board, rows, ranks }));
 }
 function decodeFormation(code) {
   if (!/^GULU[12]-/.test(code) || code.length > 16384)
@@ -6723,7 +6967,11 @@ function decodeFormation(code) {
     )
   )
     throw Error("分身器官位置错误");
-  return { board, shape, companion: snapshotCompanion(rows) };
+  const ranks = data.ranks === undefined ? board.map(() => 0) : data.ranks;
+  if (!Array.isArray(ranks) || ranks.length !== board.length ||
+      !ranks.every((r, i) => [0, 1, 2].includes(r) && (!r || board[i] != null)))
+    throw Error("分身强化等级错误");
+  return { board, ranks, shape, companion: snapshotCompanion(rows) };
 }
 
 </script>
@@ -7165,7 +7413,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
         down = at(i, 0, 1);
       if (tagged(up, "表皮")) {
         hits.add(up);
-        add("armor");
+        add("def");
       }
       if (tagged(down, "肾脏")) {
         hits.add(down);
@@ -7173,7 +7421,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       }
       missing = !hits.size
         ? "上缺表皮，下缺肾脏"
-        : !stats.armor
+        : !stats.def
           ? "上缺表皮"
           : !stats.heal
             ? "下缺肾脏"
@@ -7242,7 +7490,7 @@ function engineLink(b, cells, i, j, shape = bodyOf()) {
   return o.needsCore ? isEngineCore(b[j], o.engine) : hasTag(b[j], o.tag);
 }
 function engineStats(b, cells, shape) {
-  const totals = {};
+  const totals = {}, cores = {};
   b.forEach((k, i) => {
     const o = organs[k];
     if (!o?.engine) return;
@@ -7273,11 +7521,16 @@ function engineStats(b, cells, shape) {
     const factor = (o.needsCore ? Math.min(1, hits) : hits) * m;
     const part = (e.parts[i] = { hits });
     for (const stat of ["turn", "strike", "react", "blast", "guard", "mend"]) {
-      if (o[stat]) e[stat] += part[stat] = o[stat] * factor;
+      if (!o[stat]) continue;
+      const amount = (part[stat] = o[stat] * factor);
+      if (o.core && ["turn", "strike", "react"].includes(stat)) {
+        const best = (cores[o.engine] ??= {});
+        best[stat] = Math.max(best[stat] ?? 0, amount);
+      } else e[stat] += amount;
     }
   });
-  for (const e of Object.values(totals))
-    for (const key of ["blast", "mend", "guard"]) e[key] = Math.floor(e[key]);
+  for (const [type, best] of Object.entries(cores))
+    for (const [stat, value] of Object.entries(best)) totals[type][stat] += value;
   return totals;
 }
 function engineNote(o, i, s) {
@@ -7332,36 +7585,36 @@ function circuitDetails(s) {
     .join("");
 }
 function charge(s, target, type, phase) {
-  const e = s.engines[type];
+  const e = s.engines?.[type];
   if (!e?.active || !s.life || (!target.life && phase !== "strike")) return;
   const rule = circuits[type];
   s.meters ??= {};
   const pool = (s.meters[type] ??= { amount: 0, last: 0 });
   pool.amount += e[phase];
-  if (pool.amount < chargeCap || pool.last === round) {
-    pool.amount = Math.min(chargeCap, pool.amount);
-    return;
-  }
-  pool.amount = Math.min(chargeCap, pool.amount - chargeCap);
+  const count = Math.floor(pool.amount / chargeCap);
+  if (!count) return;
+  pool.amount -= count * chargeCap;
   pool.last = round;
   s.triggers ??= {};
-  s.triggers[type] = (s.triggers[type] || 0) + 1;
-  const parts = [];
-  if (e.guard) {
-    s.shield += e.guard;
-    s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
-    parts.push("护盾 +" + e.guard);
-  }
-  if (e.blast && target.life) {
-    const blocked = Math.min(target.shield, e.blast);
-    target.shield -= blocked;
-    target.life = Math.max(0, target.life - e.blast + blocked);
-    parts.push("雷伤 " + e.blast + (blocked ? " · 抵挡 " + blocked : ""));
-  }
+  s.triggers[type] = (s.triggers[type] || 0) + count;
   const moment =
     phase === "turn" ? "start" : phase === "react" ? "react" : "after";
+  const parts = [];
+  if (e.guard) {
+    s.shield += e.guard * count;
+    s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
+    parts.push("护盾 +" + combatNumber(e.guard * count));
+  }
+  if (e.blast && target.life) {
+    const bolt = elementHit(s, target, "thunder", e.blast * count);
+    const final = statRate(s.finalPct);
+    const loss = applyLoss(target, bolt.damage * final);
+    parts.push("雷伤 " + combatNumber(loss.hurt) +
+      (loss.block ? " · 抵挡 " + combatNumber(loss.block) : ""));
+    if (bolt.absorb) restoreLife(target, bolt.absorb * final, moment, s);
+  }
   eventLog(moment, s.name + " · " + rule.ability + "　" + parts.join(" · "));
-  if (e.mend) restoreLife(s, e.mend, moment);
+  if (e.mend) restoreLife(s, e.mend * count, moment, target);
 }
 function renderCharges(head, s, enemySide) {
   const row = head.querySelector(".charges");
@@ -7439,6 +7692,11 @@ function renderCharges(head, s, enemySide) {
 
 </script>
     <script>
+// Display and apply the same local tier, even for supplies carried from home.
+function supplyTier(values) {
+  const region = biomes[g.trip?.area ?? 0].id;
+  return values[regionRoutes[region].stage - 1];
+}
 const supplies = {
   rewind: {
     sprite: 0,
@@ -7458,7 +7716,7 @@ const supplies = {
     name: "琥珀铃",
     price: 1,
     weight: 6,
-    bonus: 20,
+    get bonus() { return supplyTier([80, 120, 180, 260, 480]); },
     get description() {
       return "这场战斗的初始护盾 +" + this.bonus + "。重试时仍然有效。";
     },
@@ -7477,10 +7735,10 @@ const supplies = {
     sprite: 3,
     price: 2,
     weight: 5,
-    stat: "atk",
-    bonus: 6,
+    stat: "atkPct",
+    bonus: 15,
     get description() {
-      return "本场攻击 +" + this.bonus + "。每场限用一次。";
+      return "本场攻击 +" + this.bonus + "%。每场限用一次。";
     },
   },
   mint: {
@@ -7502,7 +7760,7 @@ const supplies = {
     price: 3,
     weight: 3,
     stat: "thunder",
-    bonus: 8,
+    get bonus() { return supplyTier([8, 12, 18, 40, 100]); },
     get description() {
       return "本场每次攻击额外造成 " + this.bonus + " 点雷伤。每场限用一次。";
     },
@@ -7526,12 +7784,12 @@ const supplies = {
 
 function supplyLoadout(stage = 0, choice = null) {
   return Object.fromEntries(Object.entries(supplies).map(([id, item]) => [
-    id, id === choice && item.packAt <= stage ? 1 : 0,
+    id, id === choice && meetsGate(["main", item.packAt], {mainQuest:{index:stage}}) ? 1 : 0,
   ]));
 }
 function supplyPool() {
   return Object.keys(supplies).filter(
-    (id) => id !== "rewind" || g.meta.miruGift,
+    (id) => id !== "rewind" || meetsGate(["gift"]),
   );
 }
 function drawSupply(pool, roll) {
@@ -7544,10 +7802,9 @@ function drawSupply(pool, roll) {
 }
 function drawOffers(previous = [], rand = Math.random) {
   const pool = supplyPool();
-  const first = drawSupply(
-    pool.filter((id) => !previous.includes(id)),
-    rand(),
-  );
+  const fresh = pool.filter((id) => !previous.includes(id));
+  if (!fresh.length) return null;
+  const first = drawSupply(fresh, rand());
   const second = drawSupply(
     pool.filter(
       (id) => id !== first && !(supplies[first].rare && supplies[id].rare),
@@ -7583,7 +7840,6 @@ function supplyBlock(id) {
   if (duel || run || g.phase !== "prep") return "远征备战时可用";
   if (id === "rewind" && !g.checkpoint) return "没有可回溯的脚印";
   if (g.trip.boosts.includes(id)) return "本场已使用";
-  if (id === "mint" && prepared.crit >= 100) return "暴击率已满";
   if (id === "ember" && !g.frost.some(Boolean)) return "体内没有寒气";
   return "";
 }
@@ -7611,7 +7867,8 @@ function useSupply(id) {
   render();
   const { name, stat, bonus } = supplies[id];
   const notice = stat
-    ? attributes[stat] + " +" + bonus + (stat === "crit" ? "%" : "")
+    ? (stat === "atkPct" ? "攻击" : attributes[stat]) + " +" + bonus +
+      (stat === "crit" || stat === "atkPct" ? "%" : "")
     : id === "ward"
       ? "护盾 +" + bonus
       : id === "ember"
@@ -7621,7 +7878,7 @@ function useSupply(id) {
 }
 
 function offerMiruGift() {
-  if (g.phase !== "prep" || g.meta.miruGift) return false;
+  if (g.phase !== "prep" || meetsGate(["gift"])) return false;
   g.meta.miruGift = true;
   g.meta.supplies.rewind++;
   save();
@@ -7646,6 +7903,141 @@ function onSupplyRead(id) {
 
 </script>
     <script>
+// Grades travel with physical slots. Inventory IDs remain compatible with all
+// tag, placement and drop rules. Empty slots and new awards always start at 0.
+function ranksFor(items, ranks) {
+  return items.map((k, i) => k != null && [1, 2].includes(ranks?.[i]) ? ranks[i] : 0);
+}
+function syncFusionSlots() {
+  g.boardRanks = ranksFor(g.board, g.boardRanks);
+  g.bagRanks = ranksFor(g.bag, g.bagRanks);
+  const t = g.trip;
+  if (!t) return;
+  // A commission only lends a core when no matching engine is owned.
+  if (t.loan == null) delete t.trackedLoan;
+  else if (t.trackedLoan !== t.loan) {
+    const bag = g.bag.indexOf(t.loan);
+    if (bag < 0) return;
+    (t.borrowed ??= []).push({ k: t.loan, bag });
+    t.trackedLoan = t.loan;
+  }
+}
+function moveBorrowed(from, to) {
+  if (!g.trip?.borrowed?.length) return;
+  g.trip.borrowed = g.trip.borrowed.flatMap((slot) => {
+    if (sameOrgan(slot, from))
+      return to.sell != null ? [] : [{ ...to, k: slot.k }];
+    if (slot.pos !== to.pos || slot.bag !== to.bag) return [slot];
+    if (from.stock == null) return [{ ...from, k: slot.k }];
+    // Buying onto an occupied body slot automatically stows its former item.
+    return to.pos != null ? [{ k: slot.k, bag: freePocket(g.bag) }] : [slot];
+  });
+}
+function fusionRank(source) {
+  if (source?.pos != null) return g.boardRanks?.[source.pos] ?? 0;
+  if (source?.bag != null) return g.bagRanks?.[source.bag] ?? 0;
+  return 0;
+}
+
+// Poison layers and conversion rates are never upgraded. These fixed rewards
+// only apply once when the corresponding mechanism is active.
+const fusionConditions = {
+  5: ["atk", 18, "同行有其他生效器官"],
+  8: ["atk", 18, "生命转攻生效"],
+  53: ["atk", 18, "上空下囊生效"],
+  63: ["def", 9, "相邻有可摆空格"],
+};
+function fusionTerm(k) {
+  if (fusionConditions[k]) return fusionConditions[k];
+  const base = organs[k].base;
+  const stat = Object.keys(base).find(key =>
+    !["venom", "fireLevel", "fireCrit", "iceCrit", "thunderCrit", "trueCrit"].includes(key));
+  return [stat, base[stat] / 4];
+}
+function fusionBase(k, rank = 0) {
+  const base = organBase(k);
+  if (!rank || fusionConditions[k]) return base;
+  const [stat, step] = fusionTerm(k);
+  return { ...base, [stat]: base[stat] + rank * step };
+}
+function applyFusionEffect(s, k, rank, linked, layout) {
+  if (!fusionConditions[k]) return;
+  if (k === 5 && !linked.count) return;
+  if (k === 53 && !layout.stats.venom) return;
+  if (k === 63 && !layout.stats.def) return;
+  const [stat, step] = fusionConditions[k];
+  s[stat] += rank * step;
+}
+function fusionPreview(source) {
+  if (!source || run || duel || !["prep", "event", "shop", "rest"].includes(g.phase))
+    return null;
+  const { k, pos, bag } = source, index = pos ?? bag;
+  if (!organs[k] || !Number.isInteger(index) || (pos == null ? g.bag : g.board)[index] !== k)
+    return null;
+  const borrowed = g.trip.borrowed ?? [];
+  if (borrowed.some(slot => sameOrgan(slot, source))) return null;
+  const rank = fusionRank(source);
+  if (rank >= 2) return null;
+  const material = g.bag.findIndex((item, i) =>
+    item === k && i !== bag && !g.bagRanks?.[i] &&
+    !borrowed.some(slot => slot.bag === i));
+  if (material < 0) return null;
+  return { k, rank, material };
+}
+function fusionButton(source) {
+  if (!fusionPreview(source)) return "";
+  const { pos, bag, k } = source;
+  return '<button type="button" class="go" onclick="previewFusion({' +
+    (pos != null ? "pos:" + pos : "bag:" + bag) + ',k:' + k + '})">强化</button>';
+}
+function fusionChanges(pos, rank) {
+  const ranks = g.boardRanks.slice();
+  ranks[pos] = rank + 1;
+  const env = zone()[2];
+  const before = calc(g.board, g.n, env, 1, g.lv);
+  const after = calc(g.board, g.n, env, 1, g.lv, null, bodyOf(), windLevel(), ranks);
+  const changes = [];
+  for (const [key, label] of Object.entries(attributes)) {
+    const diff = after[key] - before[key];
+    if (diff) changes.push(label + (diff > 0 ? " +" : " ") + fmt(diff, key));
+  }
+  return changes.join(" · ") || "当前布局无变化";
+}
+function previewFusion(source) {
+  if (drag || $("modal").open) return;
+  const preview = fusionPreview(source);
+  if (!preview) return;
+  const { k, rank, material } = preview;
+  const [stat, step, condition] = fusionTerm(k);
+  const value = condition ? rank * step : fusionBase(k, rank)[stat];
+  const name = organs[k].name;
+  show("<h2>" + name + " +" + rank + " → +" + (rank + 1) + "</h2>" +
+    "<p>消耗背包第 " + (material + 1) + " 格的 " + name + " +0</p>" +
+    "<p>" + (condition ? condition + "时，额外" : "") + attributes[stat] +
+    " " + fmt(value, stat) + " → " + fmt(value + step, stat) + "</p>" +
+    (source.pos != null ? "<p>整套 · " + fusionChanges(source.pos, rank) + "</p>" : "") +
+    '<button class="go" id="confirmFusion">确认强化</button>');
+  $("confirmFusion").onclick = () => {
+    const check = fusionPreview(source);
+    if (!$("modal").open || check?.rank !== rank || check.material !== material) return;
+    const old = prepared;
+    if (source.pos != null) g.boardRanks[source.pos]++;
+    else g.bagRanks[source.bag]++;
+    g.bag[material] = null;
+    g.bagRanks[material] = 0;
+    while (g.bag.length && g.bag.at(-1) == null) g.bag.pop();
+    g.bagRanks.length = g.bag.length;
+    sel = null;
+    save();
+    closeBox();
+    render();
+    soundscape.play("fit");
+    if (source.pos != null) flashChanges(old, prepared);
+  };
+}
+
+</script>
+    <script>
 const lavaInterval = 3;
 const zones = [
   ["嫩芽草甸", 0, "", "草帽菇", "无特殊环境。"],
@@ -7665,7 +8057,7 @@ const zones = [
     "战斗中每两回合，空格长出一朵临时小蘑菇。",
   ],
   ["异变矿坑", 9, "mutant", "磁牙鼹", "部分格子发生异变。"],
-  ["沸腾火山", 2, "boss", "熔岩王", `每列最下方的格子着火，每 ${lavaInterval} 回合向上蔓延一格。`],
+  ["沸腾火山", 2, "boss", "熔岩王", `熔岩每 ${lavaInterval} 回合从底部向上蔓延一格，每列上半部安全。`],
 ];
 
 const speedKey = "gulu-speed";
@@ -7674,7 +8066,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 14;
+const SAVE_VERSION = 15;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -7682,6 +8074,7 @@ const key = "gulu-v1",
     z: 0,
     ...initialBody(bodyId, sizeTier),
     bag: [0],
+    bagRanks: [0],
     cash: 0,
     shop: [],
     offers: [],
@@ -7729,6 +8122,8 @@ function loadSave() {
     !Array.isArray(state.shape)
   )
     return null;
+  state.boardRanks = ranksFor(state.board, state.boardRanks);
+  state.bagRanks = ranksFor(state.bag, state.bagRanks);
   return state;
 }
 let g = loadSave(),
@@ -7745,6 +8140,7 @@ let g = loadSave(),
   current,
   foe;
 function save() {
+  syncFusionSlots();
   localStorage.setItem(key, JSON.stringify(g));
 }
 const zone = () =>
@@ -7761,7 +8157,11 @@ const zone = () =>
 function mutationActive(turn) {
   return Math.floor((turn - 1) / 2) % 2 === 0;
 }
-function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), winding = windLevel()) {
+function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), winding = windLevel(), ranks = g.boardRanks) {
+  if (duel) {
+    env = "";
+    winding = 0;
+  }
   const frozen = (i) => b.length && !duel && frostAt(i) >= 3;
   let base = b.map((v, i) => {
     if (!shape.live[i] || frozen(i)) return null;
@@ -7799,7 +8199,8 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
         !cold &&
         (heat ||
           (env === "fire" && y === shape.bottom[x]) ||
-          (env === "boss" && y >= shape.bottom[x] - Math.floor(r / lavaInterval)))
+          (env === "boss" && y > (shape.top[x] + shape.bottom[x]) / 2 &&
+            y >= shape.bottom[x] - Math.floor(r / lavaInterval)))
       ) {
         t = "火";
         m = hasTag(k, elementTags.火) ? 2 : 0;
@@ -7840,25 +8241,21 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     )
       cells[i] = [t.replace("电", ""), m / 1.5];
   });
+  const bodyId = duel ? snapshotCompanion(shape.rows).id ?? "sprout" : g.bodyId;
   let s = {
-      ...roleBase(l),
-      def: 1,
+      hp: 0, atk: 0, def: 1, physical: 0, tenacity: 0,
+      atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
+      fire: 0, ice: 0, thunder: 0, fireLevel: 0,
+      firePct: 0, icePct: 0, thunderPct: 0,
+      firePen: 0, icePen: 0, thunderPen: 0,
+      fireCrit: 0, iceCrit: 0, thunderCrit: 0, trueCrit: 0,
+      res: 0, iceRes: 0, thunderRes: 0, trueDamage: 0,
+      fireCap: 100, iceCap: 100, thunderCap: 100,
+      crit: 0, critPower: 200, extra: 0, venom: 0, reflect: 0,
+      heal: 0, healPct: 0, healCut: 0, drain: 0, drainRes: 0,
       shield: !duel && b.length ? g.trip.restShield : 0,
-      fire: 0,
-      ice: 0,
-      thunder: 0,
-      crit: 0,
-      extra: 0,
-      heal: 0,
-      res: 0,
-      armor: 0,
-      iceRes: 0,
-      fireLevel: 0,
-      critPower: 200,
-      venom: 0,
-      drain: 0,
-      reflect: 0,
       regenShield: 0,
+      ...(b.length ? roleBase(duel ? 0 : l, bodyId) : {}),
       cells,
     },
     titan = 0;
@@ -7867,19 +8264,23 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     if (!m || k === null) return;
     const before = sources ? { ...s } : null;
     const organ = organs[k];
-    for (const [stat, amount] of Object.entries(organBase(k)))
-      s[stat] += amount * m;
-    if (organ.link) s[organ.link.stat] += linkBonus(b, cells, i, shape).value;
-    if (organ.layout)
-      for (const [key, bonus] of Object.entries(
-        layoutBonus(b, cells, i, shape).stats,
-      ))
-        s[key] += bonus;
+    const rank = ranks?.[i] ?? 0;
+    for (const [stat, amount] of Object.entries(fusionBase(k, rank))) {
+      // Positive terrain and permanent upgrades each use the printed value.
+      s[stat] += m > 1 ? amount + (organ.base[stat] ?? 0) * (m - 1) : amount * m;
+    }
+    const linked = organ.link && linkBonus(b, cells, i, shape);
+    if (linked) s[organ.link.stat] += linked.value;
+    const layout = organ.layout && layoutBonus(b, cells, i, shape);
+    if (layout)
+      for (const [key, bonus] of Object.entries(layout.stats)) s[key] += bonus;
+    if (rank) applyFusionEffect(s, k, rank, linked, layout);
     if (isWindHeart(k)) {
       const bonus = windBonus(organ, winding, m);
       s.atk += bonus.atk;
       s.shield += bonus.shield;
     }
+    if (organ.iceCap) s.iceCap = Math.max(s.iceCap, organ.iceCap);
     if (organ.onCrit) s.extra += organ.onCrit * m;
     if (organ.hpRatio) titan += organ.hpRatio * m;
     if (sources) {
@@ -7889,18 +8290,24 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       sources.push(row);
     }
   });
-  if (sources)
-    for (const row of sources)
-      if (row.k === 8)
-        row.atk =
-          (row.atk ?? 0) + s.hp * organs[row.k].hpRatio * cells[row.i][1];
-  if (b.length)
+  if (!duel && b.length)
     for (const id of activeSupplies()) {
       const { stat, bonus } = supplies[id];
       if (stat) s[stat] += bonus;
     }
+  s.venom = Math.floor(s.venom);
+  for (const key of ["fireCrit", "iceCrit", "thunderCrit", "trueCrit"])
+    s[key] = Math.min(100, Math.max(0, s[key]));
+  s.firePct += 10 * s.fireLevel;
+  for (const key of ["hp", "atk", "def", "physical", "fire", "ice", "thunder"])
+    s[key] *= statRate(s[key + "Pct"]);
+  s.def = Math.max(1, s.def);
+  // Conversion uses finished HP and is outside the attack percentage bucket.
   s.atk += s.hp * titan;
-  for (let k in s) if (k !== "cells") s[k] = Math.floor(s[k]);
+  if (sources)
+    for (const row of sources)
+      if (organs[row.k].hpRatio)
+        row.atk = (row.atk ?? 0) + s.hp * organs[row.k].hpRatio * cells[row.i][1];
   if (!duel && b.some(isWindHeart))
     s.winding = {
       level: winding,
@@ -7912,30 +8319,78 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
 }
 function enemy() {
   if (duel)
-    return calc(duel.board, duel.shape.width, "", 1, 7, null, duel.shape);
+    return calc(duel.board, duel.shape.width, "", 1, 0, null, duel.shape, 0, duel.ranks ?? []);
   return tripEnemy(calc([], 3));
 }
-function hit(a, d, rand) {
-  let crit = rand * 100 < a.crit,
-    phys = Math.max(
-      1,
-      Math.floor(
-        ((Math.max(1, a.atk - d.def) * 100) / (100 + d.armor)) *
-          (crit ? a.critPower / 100 : 1),
-      ),
-    ),
-    elem =
-      Math.floor(
-        a.fire * (1 + a.fireLevel * 0.1) * (1 - Math.min(80, d.res) / 100),
-      ) +
-      Math.floor(a.ice * (1 - Math.min(80, d.iceRes) / 100)) +
-      a.thunder +
-      (crit ? a.extra : 0),
-    hurt = phys + elem,
-    block = Math.min(hurt, d.shield);
+function statRate(points = 0) {
+  return Math.max(0, 1 + points / 100);
+}
+function elementHit(a, d, type, base) {
+  const res = d[type === "fire" ? "res" : type + "Res"] ?? 0;
+  const cap = Math.min(150, d[type + "Cap"] ?? 100);
+  const effective = Math.min(cap, Math.max(-100, res - (a[type + "Pen"] ?? 0)));
+  const net = base * (100 - effective) / 100;
+  return { damage: Math.max(0, net), absorb: Math.max(0, -net) };
+}
+function applyLoss(d, normal, direct = 0) {
+  const block = Math.min(d.shield, normal);
   d.shield -= block;
-  d.life = Math.max(0, d.life - hurt + block);
-  return { crit, hurt, elem, block };
+  // Trial damage carries across health bars, including poison, counters and spells.
+  const normalLoss = d.repeatBars ? normal - block : Math.min(d.life, normal - block);
+  const trueLoss = d.repeatBars ? direct : Math.min(d.life - normalLoss, direct);
+  if (d.repeatBars) {
+    d.damage += normalLoss + trueLoss;
+    d.life = d.hp - (d.damage % d.hp);
+  } else {
+    d.life -= normalLoss;
+    d.life -= trueLoss;
+  }
+  return { hurt: normal + direct, block, normalLoss, trueLoss };
+}
+function gainLife(s, amount, opponent) {
+  if (!s.life) return 0;
+  // Drain passes no opponent and bypasses ordinary healing modifiers.
+  const rate = opponent
+    ? statRate((s.healPct ?? 0) - (opponent.life ? opponent.healCut ?? 0 : 0))
+    : 1;
+  const actual = Math.max(0, Math.min(s.hp - s.life, amount * rate));
+  s.life += actual;
+  return actual;
+}
+function hit(a, d, rand) {
+  const power = ((a.critPower ?? 200) / 100 - 1) *
+    (1 - Math.min(100, Math.max(0, d.tenacity ?? 0)) / 100);
+  // One roll per strike. Inherit the full rate before splitting into tiers.
+  function tier(inherit = 0) {
+    const rate = Math.max(0, a.crit ?? 0) * Math.min(100, Math.max(0, inherit)) / 10000;
+    const whole = Math.floor(rate);
+    return whole + Number(rand < rate - whole);
+  }
+  const rank = a.physical > 0 ? tier(100) : 0;
+  let crit = rank > 0;
+  const phys = a.physical * a.atk / d.def * (1 + rank * power);
+  let elem = 0, absorb = 0, ice = 0;
+  for (const type of ["fire", "ice", "thunder"]) {
+    const elementTier = a[type] > 0 ? tier(a[type + "Crit"]) : 0;
+    if (elementTier) crit = true;
+    const base = (a[type] ?? 0) * (1 + elementTier * power);
+    const part = elementHit(a, d, type, base);
+    if (type === "ice") ice = part.damage;
+    elem += part.damage;
+    absorb += part.absorb;
+  }
+  const trueTier = a.trueDamage > 0 ? tier(a.trueCrit) : 0;
+  if (trueTier) crit = true;
+  if (crit && a.extra) {
+    const bonus = elementHit(a, d, "thunder", a.extra);
+    elem += bonus.damage;
+    absorb += bonus.absorb;
+  }
+  const direct = (a.trueDamage ?? 0) * (1 + trueTier * power);
+  const final = statRate(a.finalPct);
+  const loss = applyLoss(d, (phys + elem + (a.flat ?? 0)) * final, direct * final);
+  const healed = absorb && gainLife(d, absorb * final, a);
+  return { crit, rank, ice: ice * final, elem: elem * final, healed, ...loss };
 }
 function show(html, lock = false, corner = null) {
   cancelDrag();
@@ -8020,7 +8475,7 @@ function updateMeter(el, amount, maximum) {
   const percentage = (100 * amount) / maximum;
   const fill = el.firstElementChild;
   fill.style.width = percentage + "%";
-  el.querySelector("b").textContent = amount + "/" + maximum;
+  el.querySelector("b").textContent = Math.ceil(amount) + "/" + Math.ceil(maximum);
   el.setAttribute("aria-valuemax", maximum);
   el.setAttribute("aria-valuenow", amount);
 }
@@ -8067,9 +8522,7 @@ function heads(a, d) {
     if (!i)
       head.querySelector(".name").innerHTML =
         player().name +
-        " <small>Lv." +
-        (g.lv + 1) +
-        "</small>" +
+        (g.lv && !duel ? " <small>历练 +" + g.lv + "%</small>" : "") +
         activeSupplies()
           .filter((id) => id !== "feather" || !s.revived)
           .map(
@@ -8088,11 +8541,11 @@ function heads(a, d) {
     if (!shield.hidden) updateMeter(shield, bars.shield, bars.shieldMax ?? bars.shield);
     head.querySelector(".attributes").innerHTML =
       "<span>攻 " +
-      s.atk +
+      combatNumber(s.atk) +
       "</span><span>防 " +
-      s.def +
+      combatNumber(s.def) +
       "</span>" +
-      (s.fire ? "<span>火伤 " + s.fire + "</span>" : "") +
+      (s.fire ? "<span>火伤 "+ combatNumber(s.fire) + "</span>" : "") +
       (s.res ? "<span>火抗 " + s.res + "%</span>" : "") +
       formTell(s.form);
   });
@@ -8110,7 +8563,8 @@ function slot(k, i, body, cell = ["", 1]) {
   let cls =
     (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
   const frost = body && frostAt(i);
-  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
+  const rank = full && (body ? g.boardRanks : g.bagRanks)?.[i];
+  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"}${rank ? " +" + rank : ""} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : ""}${rank ? `<span class="rankBadge">+${rank}</span>` : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
 }
 function bagSupplies() {
   return Object.keys(supplies).flatMap((id) => {
@@ -8276,6 +8730,7 @@ function storeOrgan(k) {
   const empty = g.bag.findIndex((v) => v == null),
     index = empty < 0 ? g.bag.length : empty;
   g.bag[index] = k;
+  if (g.bagRanks) g.bagRanks[index] = 0;
   page = Math.floor(index / perPage);
 }
 // The shared backing sits behind all buttons so neighboring rims never overlap their faces.
@@ -8415,29 +8870,30 @@ const hints = (() => {
 </script>
     <script>
 // Descriptions use ordinary text. Match longer names before their short forms.
+const terrainGrowthNote = "图鉴和强化增加的基础数值不受有利地形加成。";
 const glossary = {
   动能: "持有发条心时，每卖一件器官积攒 1 点，最多 3 点。多颗心共用进度。装备获胜后清空，放在背包里可以留到下场。",
   魔力核心: "泉星心、月泉鹿心。可积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心。可积攒蒸压，触发铸盾。",
-  魔力: "每场从 0 开始，满 6 点释放星落。多颗魔力核心共用一条，每回合最多释放一次，余量最多保留 6 点。",
+  魔力: "每场从 0 开始，多颗魔力核心共用进度。每满 " + chargeCap + " 点释放一次星落，余量保留。",
   星落:
     "造成 " +
     circuits.mana.blast +
-    " 点雷电伤害，先扣护盾。不会触发反伤或受击效果。",
-  蒸压: "每场从 0 开始。普通攻击出手和受击都能积累，护盾完全挡住也算。满 6 点铸盾，每回合最多一次，余量最多保留 6 点。",
+    " 点雷电伤害，先扣护盾。不会触发反击或受击效果。",
+  蒸压: "普通攻击出手和受击都能积累，护盾完全挡住也算。每满 " + chargeCap + " 点触发一次铸盾，余量保留。",
   铸盾:
     "立即获得 " +
     circuits.steam.guard +
     " 点护盾，可与已有护盾叠加。多颗蒸压核心共用一条蒸压。",
-  着火: "火焰器官效果翻倍，其他器官失效。",
-  寒冷: "冰霜器官效果翻倍，其他器官效果减半。",
-  通电: "格内器官效果 ×1.5。多次通电不叠加。",
-  强化格: "星落之泉的祝福。本轮远征中，格内器官效果 ×1.5。",
-  泉眼: "格内器官效果翻倍。",
+  着火: "火焰器官效果翻倍，其他器官失效。" + terrainGrowthNote,
+  寒冷: "冰霜器官效果翻倍，其他器官效果减半。" + terrainGrowthNote,
+  通电: "格内器官效果 ×1.5。多次通电不叠加。" + terrainGrowthNote,
+  强化格: "星落之泉的祝福。本轮远征中，格内器官效果 ×1.5。" + terrainGrowthNote,
+  泉眼: "格内器官效果翻倍。" + terrainGrowthNote,
   水压: "格内器官效果减半。",
   污染: "格内器官失效，可用净化肾清除。",
   干缩: "格内器官失效，仍可取出。",
-  异变: "每两回合切换一次，格内器官在效果翻倍和失效之间交替。",
+  异变: "每两回合切换一次，格内器官在效果翻倍和失效之间交替。" + terrainGrowthNote,
   寒气: "格子累积 3 层后，下回合起冻结。换下器官不会清除寒气。",
   冻结: "格内器官失效，直到解冻。换区后仍保留。",
   解冻: "清除格子的寒气和冻结。每场战前首次免费，之后每格 1 金。",
@@ -8449,23 +8905,35 @@ const glossary = {
   外圈: "上下左右至少有一侧没有格子的区域，包含体内缺口的边缘。",
   同行: "和该器官处在同一横行，允许跨过缺口。",
   同列: "和该器官处在同一竖列，允许跨过缺口。",
-  护盾: "优先抵挡攻击伤害。毒素、燃烧和反伤直接扣除生命。",
-  防御力: "先从对方的攻击力中扣除，再计算物理护甲。",
-  物理护甲: "扣除防御后，受到的物理伤害乘以 100 ÷（100 + 护甲）。",
-  暴击: "按暴击伤害倍率提高本次物理伤害，元素伤害不受影响。",
-  暴击率: "每次攻击触发暴击的概率。",
-  暴击伤害: "暴击时物理伤害的倍率，初始为 200%。",
-  火焰伤害: "攻击附带的火焰伤害，受火焰等级和目标火焰抗性影响。",
-  冰霜伤害: "攻击附带的冰霜伤害，受目标冰霜抗性影响。",
-  雷电伤害: "不受护甲、火焰抗性和冰霜抗性影响的额外伤害。",
-  火焰抗性: "按比例减免火焰伤害和燃烧伤害，最多减免 80%。",
-  冰霜抗性: "按比例减免冰霜伤害，最多减免 80%。",
-  火焰等级: "每级提高 10% 火焰伤害。有火焰伤害的攻击扣除敌人生命时，施加燃烧。",
-  燃烧: "下回合前直接扣除生命。每级火焰造成 2 点伤害，受火焰抗性影响，结算后清除。",
-  毒素: "攻击扣除生命时施加，最多 50 层。每回合前按层数扣除生命，随后减少 1 层。",
-  吸血: "攻击后按对手实际损失的生命值和吸血比例恢复自身生命。",
-  反伤: "受到攻击并损失生命时，直接扣除攻击者的生命。",
-  狂怒: "生命降到一半或更低时，攻击力提高。",
+  护盾: "先抵挡物理、元素、燃烧和反击伤害。真伤直接扣生命。",
+  攻击力: "提高物理伤害和物理反击。与基础物伤分开计算。",
+  防御力: "只影响物理段。基础物伤乘攻击方攻击力，再除以承伤方防御力。",
+  基础物伤: "乘攻防比后，再计算暴击与最终增伤。",
+  最终增伤: "按比例提高最终伤害，包括真伤。多项最终增伤相加。",
+  暴击: "每满 100% 暴击率保底一阶，余数是再升一阶的概率。一次直击最多触发一次暴击追加。",
+  暴击率: "物理段按完整比例判定。例如 125% 保底一阶，有 25% 概率再升一阶。",
+  暴击伤害: "一阶倍率。200% 时每阶额外造成一份基础伤害，韧性只削减额外部分。",
+  暴击继承: "本段暴击率等于物理暴击率乘继承比例。继承最多 100%，不同伤害分别定阶。",
+  韧性: "按比例削减每阶暴击增加的伤害，不改变暴击率或阶数。",
+  火焰伤害: "受火伤加成和目标火抗影响。仅在获得火伤暴击继承后才能暴击。",
+  冰霜伤害: "受冰伤加成和目标冰抗影响。仅在获得冰伤暴击继承后才能暴击。",
+  雷电伤害: "普通雷伤、暴击追加雷伤和星落都受目标雷抗影响。追加雷伤不会再次暴击。",
+  火焰抗性: "抵御火伤和燃烧。先扣除对方的火减抗，再按有效抗性结算。",
+  冰霜抗性: "抵御冰伤。先扣除对方的冰减抗，再按有效抗性结算。",
+  雷电抗性: "抵御雷伤。先扣除对方的雷减抗，再按有效抗性结算。",
+  减抗: "从目标对应抗性中扣除相同百分点。先减后限幅。",
+  有效抗性: "最低 −100%，此时承受双倍伤害。默认上限 100%，达到时免疫。上限提高后，超过 100% 的部分可转为治疗。",
+  冰抗上限: "限制有效冰抗，不直接增加冰抗。超过 100% 的有效冰抗可吸收冰伤来恢复生命。",
+  真伤: "无视防御力、元素抗性和护盾。真伤暴击继承只作用于直接真伤，毒发不暴击。",
+  火焰等级: "每级增加 10 个百分点的火伤加成，已计入面板火伤。",
+  燃烧: "常规攻击穿盾扣血后点燃。下回合前结算一次火伤，受火抗和护盾影响。",
+  毒素: "常规攻击穿盾扣血后施加，最多 12 层。每回合前毒发造成真伤，随后减少 1 层。仅真伤扣血不能施毒。",
+  吸血: "按常规攻击实际扣除的生命恢复。盾挡、溢出和真伤均不计入，不受治疗抑制影响。",
+  吸血抵抗: "从对手吸血率中扣除相同百分点，最低降至 0%。",
+  受疗加成: "提高自身普通回血和元素吸收治疗。扣除对方治疗抑制后计算，不影响吸血或护盾。",
+  治疗抑制: "存活时降低对方的普通回血和吸收治疗，最低降至零。",
+  反击: "受到直击后若存活，按自身攻击力与对方防御力结算一次物理伤害。可被盾挡，不暴击、不连锁。",
+  狂怒: "出手时生命不高于一半，提高本次基础物伤。",
 };
 const termAliases = {
   冻结格: "冻结",
@@ -8475,7 +8943,12 @@ const termAliases = {
   灼热格: "着火",
   中毒: "毒素",
   点燃: "燃烧",
-  护甲: "物理护甲",
+  基础物理伤害: "基础物伤",
+  最终伤害加成: "最终增伤",
+  继承物理暴击率: "暴击继承",
+  真实伤害: "真伤",
+  反伤: "反击",
+  雷抗: "雷电抗性",
   火抗: "火焰抗性",
   冰抗: "冰霜抗性",
   火伤: "火焰伤害",
@@ -8563,8 +9036,9 @@ function pinTerms(depth) {
 }
 function placeTerm(card, anchor) {
   const host = anchor.closest("dialog") || document.body;
-  host.append(card);
+  // Measuring a new card in a centered dialog can temporarily move the anchor.
   const r = termAnchor.getBoundingClientRect();
+  host.append(card);
   const margin = 8, gap = 11;
   const width = card.offsetWidth, height = card.offsetHeight;
   const left = Math.max(margin, Math.min((r.left + r.right - width) / 2,
@@ -8704,10 +9178,10 @@ const tagColors = {
   类型: "#785032",
   来源: "#346c52",
 };
-function itemTitle(o) {
+function itemTitle(o, rank = 0) {
   return (
     '<span class="itemTitle"><strong>' +
-    o.name +
+    o.name + (rank ? " +" + rank : "") +
     "</strong>" +
     o.tags
       .map(
@@ -8782,10 +9256,12 @@ function cellPanels(pos, stats = prepared) {
 function resultLine(text) {
   return text ? '<span class="effectResult">' + text + "</span>" : "";
 }
-function adjusted(value, m, key = "", prefix = "") {
-  const start = prefix + fmt(value, key);
+function adjusted(value, m, key = "", prefix = "", printed = value) {
+  const sign = value < 0 ? "" : prefix;
+  const start = sign + fmt(value, key);
   if (m === 1) return start;
-  const end = m ? prefix + fmt(value * m, key) : "0";
+  const scaled = m > 1 ? value + printed * (m - 1) : value * m;
+  const end = m ? sign + fmt(scaled, key) : fmt(0, key);
   return (
     '<span class="scaledValue">' +
     start +
@@ -8826,11 +9302,7 @@ function effectNotes(k, pos, stats, m) {
       fmt(value, o.link.stat);
   }
   if (o.hpRatio) {
-    const hp = board.reduce(
-      (sum, id, i) =>
-        sum + (id == null ? 0 : organBase(id).hp || 0) * stats.cells[i][1],
-      baseline().hp,
-    );
+    const hp = stats.hp;
     notes.hp =
       "最大生命 " +
       fmt(hp, "hp") +
@@ -8877,20 +9349,22 @@ function effectNotes(k, pos, stats, m) {
   }
   return notes;
 }
-function itemDescription(k, pos = null, stats = prepared) {
+function itemDescription(k, pos = null, stats = prepared, rank = 0) {
   const o = organs[k];
   const m = pos == null ? 1 : stats.cells[pos][1];
-  const primary = Object.entries(organBase(k)).map(
+  const learned = organBase(k);
+  const values = rank && typeof fusionBase === "function" ? fusionBase(k, rank) : learned;
+  const primary = Object.entries(values).map(
     ([key, v]) =>
       "<span>" +
-      itemStats[key] +
-      (v > (o.base[key] ?? 0)
+      (itemStats[key] ?? attributes[key]) +
+      ((learned[key] ?? 0) > (o.base[key] ?? 0)
         ? '<small class="baseGrowth">图鉴 +' +
-          fmt(v - (o.base[key] ?? 0), key) +
+          fmt(learned[key] - (o.base[key] ?? 0), key) +
           "</small>"
         : "") +
       "</span><strong>" +
-      adjusted(v, m, key, "+") +
+      adjusted(v, m, key, "+", o.base[key] ?? 0) +
       "</strong>",
   );
   const notes = effectNotes(k, pos, stats, m);
@@ -8905,15 +9379,23 @@ function itemDescription(k, pos = null, stats = prepared) {
       "</span>"
     );
   });
+  if (rank && typeof fusionTerm === "function") {
+    const [key, step, condition] = fusionTerm(k);
+    if (condition)
+      effects.push(`<span class="effectText">强化 · ${condition}时，${attributes[key]} +${fmt(step * rank, key)}。</span>`);
+  }
   return section("基础属性", primary) + section("特殊效果", effects);
 }
-function inspect(k, pos, a = prepared) {
+function inspect(k, pos, a = prepared, source = null) {
+  const owned = source?.bag != null || source?.pos != null;
+  const rank = owned && typeof fusionRank === "function" ? fusionRank(source) : 0;
+  const button = owned && typeof fusionButton === "function" ? fusionButton(source) : "";
   return (
     '<div class="itemName">' +
     icon(k) +
-    itemTitle(organs[k]) +
+    itemTitle(organs[k], rank) + (button || "") +
     "</div>" +
-    itemDescription(k, pos, a)
+    itemDescription(k, pos, a, rank)
   );
 }
 function card(k, action = "", text = "") {
@@ -8960,7 +9442,12 @@ function exchange(from, to) {
   while (dst.length < j) dst.push(null);
   dst[j] = from.k;
   while (bag.length && bag.at(-1) == null) bag.pop();
-  return { board, bag, back };
+  const boardRanks = ranksFor(g.board, g.boardRanks),
+    bagRanks = ranksFor(g.bag, g.bagRanks);
+  const origin = src === board ? boardRanks : bagRanks,
+    target = dst === board ? boardRanks : bagRanks;
+  [origin[i], target[j]] = [target[j] ?? 0, origin[i]];
+  return { board, bag, back, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
 }
 function commit(from, to) {
   let next = exchange(from, to);
@@ -8970,26 +9457,30 @@ function commit(from, to) {
     $("siteNotice").textContent = next.error;
     return;
   }
-  const change = next?.cash != null ? next.cash - g.cash : 0;
+  const trading = next?.cash != null;
+  const change = trading ? next.cash - g.cash : 0;
   if (next) {
-    if (change) {
+    if (trading) {
       if (next.boosts) g.trip.boosts = next.boosts;
       g.cash = next.cash;
       g.shop = next.stock;
       if (next.focus != null) page = Math.floor(next.focus / perPage);
     }
+    moveBorrowed(from, to);
+    g.boardRanks = next.boardRanks;
+    g.bagRanks = next.bagRanks;
     g.board = next.board;
     g.bag = next.bag;
     save();
-    soundscape.play(change > 0 ? "sell" : change < 0 ? "buy" : "fit");
+    soundscape.play(!trading ? "fit" : to.sell != null ? "sell" : "buy");
   }
   const old = prepared;
   sel = null;
   render();
   if (next) flashChanges(old, prepared);
-  if (change)
+  if (trading)
     showReceipt(
-      (change > 0 ? "已出售 " : "已购入 ") +
+      (to.sell != null ? "已出售 " : "已购入 ") +
       organs[from.k].name +
       "　" +
       (change > 0 ? "+" : "") +
@@ -9111,7 +9602,7 @@ function preview(from, el) {
     showLinks(from);
     return;
   }
-  let stats = calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts));
+  let stats = calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
   let blocked = to.pos != null && !stats.cells[to.pos][1];
   el.classList.add("target");
   if (blocked) el.classList.add("bad");
@@ -9484,29 +9975,43 @@ document.addEventListener("fullscreenchange", () => {
 </script>
     <script>
 const attributes = {
-  hp: "生命",
-  atk: "攻击",
-  def: "防御",
-  shield: "护盾",
-  fire: "火伤",
-  ice: "冰伤",
-  thunder: "雷伤",
-  crit: "暴击率",
-  extra: "暴击雷伤",
-  heal: "回合恢复",
-  res: "火抗",
-  iceRes: "冰抗",
-  armor: "物理护甲",
-  critPower: "暴击伤害",
-  fireLevel: "火焰等级",
-  venom: "毒素",
-  reflect: "反伤",
-  drain: "吸血",
-  regenShield: "回合末护盾",
+  hp: "生命", atk: "攻击", def: "防御", physical: "基础物伤", shield: "初始护盾",
+  crit: "物理暴击率", critPower: "暴击伤害", tenacity: "韧性",
+  fire: "火伤", ice: "冰伤", thunder: "雷伤", trueDamage: "直接真伤",
+  res: "火抗", iceRes: "冰抗", thunderRes: "雷抗",
+  firePen: "火减抗", icePen: "冰减抗", thunderPen: "雷减抗",
+  fireCrit: "火伤暴击继承", iceCrit: "冰伤暴击继承",
+  thunderCrit: "雷伤暴击继承", trueCrit: "真伤暴击继承",
+  extra: "暴击追加雷伤", venom: "毒素", reflect: "反击基础物伤",
+  drain: "吸血", drainRes: "吸血抵抗", heal: "回合恢复",
+  regenShield: "回合末护盾", healPct: "受疗加成", healCut: "治疗抑制",
+  atkPct: "攻击力加成", defPct: "防御力加成", hpPct: "生命加成",
+  physicalPct: "物伤加成", finalPct: "最终增伤",
+  firePct: "火伤加成", icePct: "冰伤加成", thunderPct: "雷伤加成",
+  fireLevel: "火焰等级", iceCap: "冰抗上限",
 };
-const baseline = () => ({ ...roleBase(g.lv), critPower: 200 });
+// calc([]) seeds enemies. Apply growth to the companion's bare stats instead.
+function baseline() {
+  const base = { iceCap: 100, ...roleBase(g.lv, g.bodyId) };
+  for (const key of ["hp","atk","def","physical","fire","ice","thunder"])
+    base[key] = (base[key] ?? 0) * statRate(base[key + "Pct"]);
+  return base;
+}
+const statNick = {
+  physical: "物伤", shield: "护盾", crit: "暴击", critPower: "暴伤",
+  regenShield: "回盾", heal: "回复", extra: "暴击雷", reflect: "反击",
+  trueDamage: "真伤", drainRes: "抗吸血", healPct: "受疗", healCut: "抑疗",
+  atkPct: "攻加成", defPct: "防加成", hpPct: "血加成", physicalPct: "物增伤",
+  finalPct: "总增伤", firePct: "火增伤", icePct: "冰增伤", thunderPct: "雷增伤",
+  fireCrit: "火继承", iceCrit: "冰继承", thunderCrit: "雷继承", trueCrit: "真继承",
+};
+function inheritedCrit(stats, key) {
+  if (!["fireCrit", "iceCrit", "thunderCrit", "trueCrit"].includes(key)) return "";
+  const rate = Math.min(100, Math.max(0, stats[key] ?? 0));
+  return "本段暴击率 " + fmt((stats.crit ?? 0) * rate / 100, "crit");
+}
 function diff(value, k) {
-  return value
+  return Math.abs(value) >= 0.005
     ? '<b class="' +
         (value > 0 ? "gain" : "loss") +
         '">' +
@@ -9596,7 +10101,7 @@ function showBubble(source) {
         : '.pocket[data-index="' + source.bag + '"]',
   );
   const panels = cellPanels(source.pos);
-  if (source.k != null) panels.push(inspect(source.k, source.pos));
+  if (source.k != null) panels.push(inspect(source.k, source.pos, prepared, source));
   showStack(el, panels);
 }
 function showStats(openKey = "") {
@@ -9606,14 +10111,19 @@ function showStats(openKey = "") {
   const sources = [],
     board = run ? tmp : g.board;
   const totals = calc(board, g.n, zone()[2], run ? round : 1, g.lv, sources);
-  const base = baseline();
+  const base = baseline(), raw = roleBase(g.lv, g.bodyId);
   const list = Object.keys(attributes)
     .map((key) => {
-      let value = totals[key],
+      if (key === "iceCap" && !(totals.iceCap > 100)) return "";
+      const value = totals[key] ?? 0,
         initial = base[key] || 0,
         parts = sources.filter((s) => s[key]);
-      let label = attributes[key];
-      if (key === "shield" && run) label = "初始护盾";
+      const label = attributes[key];
+      const pct = key + "Pct";
+      const conversion = totals[pct] || base[pct]
+        ? "<div>固定值应用" + attributes[pct] + "<b>" + fmt(totals[pct] ?? 0, pct) + "</b></div>"
+        : "";
+      const rate = inheritedCrit(totals, key);
       const heading =
         "<span>" +
         label +
@@ -9642,8 +10152,8 @@ function showStats(openKey = "") {
         (openKey === key ? "open" : "") +
         "><summary>" +
         heading +
-        '</summary><div class="parts"><div>基础值<b>' +
-        fmt(initial, key) +
+        '</summary><div class="parts"><div>伙伴基础<b>' +
+        fmt(raw[key] ?? initial, key) +
         "</b></div>" +
         (key === "shield" && !duel && g.trip.restShield
           ? "<div>旅途护盾<b>" + diff(g.trip.restShield, key) + "</b></div>"
@@ -9659,7 +10169,7 @@ function showStats(openKey = "") {
               "</b></div>",
           )
           .join("") +
-        lines +
+        lines + (key === "firePct" && totals.fireLevel ? "<div>火焰等级<b>" + diff(totals.fireLevel * 10,key) + "</b></div>" : "") + conversion + (key === "atk" && parts.some(r=>organs[r.k].hpRatio) ? "<div>生命转攻击在加成后计入</div>" : "") + (rate ? "<div>" + rate + "</div>" : "") +
         "</div></details>"
       );
     })
@@ -9668,8 +10178,7 @@ function showStats(openKey = "") {
     '<h2 class="partyStats">' +
       creature(player().sprite) +
       player().name +
-      "　Lv." +
-      (g.lv + 1) +
+      "　已结算 " + g.lv + " 步" +
       "</h2>" +
       (activeSupplies().includes("feather")
         ? '<p class="circuitDetails">返生羽　' +
@@ -9679,9 +10188,9 @@ function showStats(openKey = "") {
           "</p>"
         : "") +
       circuitDetails(totals) +
-      '<div class="attribute header"><span>属性</span><span>总值</span><span>加成</span></div>' +
+      '<div class="attribute header"><span>属性</span><span>总值</span><span>较空盘</span></div>' +
       list +
-      "<small>点属性查看来源，合计向下取整。</small>",
+      "<small>点属性查看来源。总值已计入加成，差值以当前伙伴同一步数的空盘为准。</small>",
   );
   const open = $("modal").querySelector("details[open]");
   if (open) open.scrollIntoView({ block: "nearest" });
@@ -9699,8 +10208,9 @@ function summaryStats(a, old) {
     base = baseline();
   const keys = Object.keys(attributes).filter(
     (key) =>
-      ["hp", "atk", "def", "shield"].includes(key) ||
-      ((key !== "critPower" || a.critPower !== 200) && (a[key] || old[key])),
+      ["hp", "atk", "def", "physical", "shield"].includes(key) ||
+      (a[key] ?? 0) !== (base[key] ?? 0) || (a[key] ?? 0) !== (old[key] ?? 0) ||
+      (key === "crit" && a.crit),
   );
   if (keys.length > 10) {
     keys.sort(
@@ -9712,27 +10222,19 @@ function summaryStats(a, old) {
   const compact = keys.length > 4;
   $("sheet").classList.toggle("dense", compact);
   $("statLink").innerHTML =
-    (changed ? "放置预览" : player().name + " · Lv." + (g.lv + 1)) +
+    (changed ? "放置预览" : player().name + " · " + g.lv + " 步") +
     "<small>详情 ›</small>";
   $("stats").innerHTML = keys
     .map((key) => {
-      const d = a[key] - (changed ? old[key] : base[key] || 0);
-      const nick = {
-        armor: "护甲",
-        regenShield: "回盾",
-        fireLevel: "火焰等级",
-        heal: "回复",
-        crit: "暴击",
-        extra: "暴击雷伤",
-      };
-      const title = compact ? nick[key] || attributes[key] : attributes[key];
+      const d = (a[key] ?? 0) - ((changed ? old : base)[key] ?? 0);
+      const title = compact ? statNick[key] || attributes[key] : attributes[key];
       return (
         '<button class="stat" onclick="showStats(\'' +
         key +
         "')\"><span>" +
         title +
         "</span><strong>" +
-        fmt(a[key], key) +
+        fmt(a[key] ?? 0, key) +
         "</strong><span>" +
         (!changed && compact && !base[key] ? "" : diff(d, key)) +
         "</span></button>"
@@ -9760,12 +10262,11 @@ function flashChanges(before, after) {
     now = statsFor(after);
   for (const name of Object.keys(now)) {
     const d = now[name] - was[name];
-    if (!d) continue;
+    if (Math.abs(d) < 0.005) continue;
     flashNotice(
       name +
         (d > 0 ? "+" : "") +
-        d +
-        (["暴击", "火抗"].includes(name) ? "%" : ""),
+        fmt(d, ({暴击:"crit",火抗:"res"})[name]),
       d > 0 ? "rise" : "drop",
     );
   }
@@ -9777,31 +10278,37 @@ function flashChanges(before, after) {
 function foeMoves(s, id = g.trip.mob) {
   const moves = [];
   const add = (label, detail) => moves.push([label, detail]);
-  if (s.form) add(s.form.pounce ? "蓄力猛扑" : "铃铠护身", formEffect(s.form));
+  if (s.form?.pounce)
+    add("蓄力猛扑", `每 ${s.form.every} 回合猛扑，本次基础物伤 +${fmt(s.form.pounce)}。`);
+  if (s.evenShield)
+    add(s.form ? "铃铠护身" : "偶数回合起盾", `偶数回合开始时获得 ${fmt(s.evenShield)} 点护盾。`);
   if (s.frostHit)
-    add(
-      "命中积寒",
-      "命中后随机一个器官格累积 1 层寒气，护盾挡下伤害也会累积。",
-    );
-  if (s.venom) add("穿盾施毒", "攻击扣除生命时，施加 " + s.venom + " 层毒素。");
-  if (s.fireLevel && s.fire)
-    add("穿盾点燃", "攻击附带火焰伤害，扣除生命时施加燃烧。");
-  else if (s.fire) add("附加火伤", "每次攻击附带 " + s.fire + " 点火焰伤害。");
-  if (s.thunder) add("附加雷伤", "每次攻击附带 " + s.thunder + " 点雷电伤害。");
-  if (s.ice) add("附加冰伤", "每次攻击附带 " + s.ice + " 点冰霜伤害。");
-  if (s.reflect) add("反伤", "受击损失生命时，反伤 " + s.reflect + " 点。");
-  if (s.drain) add("吸血", "攻击造成生命损失时，吸血 " + s.drain + "%。");
-  if (s.heal) add("回合恢复", "每回合开始时恢复 " + s.heal + " 点生命。");
-  if (s.regenShield)
-    add("回合叠盾", "每回合结束获得 " + s.regenShield + " 点护盾。");
+    add("命中积寒", "每 3 回合命中时，随机一个器官格累积 1 层寒气，满 3 层冻结。护盾挡下伤害也会累积。");
+  if (s.iceGuard)
+    add("冰镜护身", `每回合首次受到有效冰伤后，获得最大生命 ${fmt(s.iceGuard)}% 的护盾。`);
+  if (s.poisonDamage)
+    add("穿盾施毒", `常规伤害穿盾扣血后施加 1 层毒素，每层基础真伤 ${fmt(s.poisonDamage)}。`);
+  else if (s.venom)
+    add("穿盾施毒", `常规伤害穿盾扣血后施加 ${fmt(s.venom)} 层毒素。`);
+  if (s.burnDamage)
+    add("穿盾点燃", `常规伤害穿盾扣血后施加燃烧，下回合前造成 ${fmt(s.burnDamage)} 点基础火伤。`);
+  if (s.reflect)
+    add("物理反击", `受到直击后若存活，反击一次，基础物伤 ${fmt(s.reflect)}。`);
   if (s.rage)
-    add("半血狂怒", "出手时生命不高于一半，狂怒使本次攻击 +" + s.rage + "。");
-  const traits = newcomers[id]?.traits;
-  if (traits?.shield)
-    add("开场护盾", "开战时带有 " + (s.baseShield ?? s.shield) + " 点护盾。");
-  if (traits?.armor || id === 7 || id === 8)
-    add("厚甲", "物理护甲 " + s.armor + "，可用元素伤害应对。");
-  if (traits?.crit) add("暴击", "出手时有 " + s.crit + "% 的暴击率。");
+    add("半血狂怒", `出手时生命不高于一半，本次基础物伤 +${fmt(s.rage)}。`);
+  if (s.healCut) add("治疗抑制", `存活时使对方的受疗加成降低 ${fmt(s.healCut)} 个百分点。`);
+  for (const [key,label] of [["fire","火伤"],["ice","冰伤"],["thunder","雷伤"]]) {
+    if (!s[key]) continue;
+    const inherited = s[key+"Crit"] ? "，" + inheritedCrit(s,key+"Crit") : "";
+    add("附加"+label,`每次攻击附带 ${fmt(s[key])} 点${label}${inherited}。`);
+  }
+  if (s.trueDamage) add("直接真伤", `每次攻击附带 ${fmt(s.trueDamage)} 点基础真伤。`);
+  if (s.crit) add("暴击", `物理暴击率 ${fmt(s.crit,"crit")}，一阶暴击伤害 ${fmt(s.critPower,"critPower")}。`);
+  if (s.drain) add("吸血", `常规攻击实扣生命时，吸血率为 ${fmt(s.drain,"drain")}。`);
+  if (s.heal) add("回合恢复", `每回合开始时基础恢复 ${fmt(s.heal)} 点生命。`);
+  if (s.regenShield) add("回合叠盾", `每回合结束获得 ${fmt(s.regenShield)} 点护盾。`);
+  const shield = s.baseShield ?? s.shield;
+  if (shield) add("开场护盾", `开战时带有 ${fmt(shield)} 点护盾。`);
   if (!moves.length)
     add(
       id === 1 ? "物理扑咬" : "物理冲撞",
@@ -9838,14 +10345,14 @@ function bossRules(z, s) {
     if (env === "boss") {
       const shape = bodyOf();
       const height = Math.max(
-        ...shape.bottom.flatMap((v, i) => v - shape.top[i] + 1),
+        ...shape.bottom.map((v, i) => Math.floor((v - shape.top[i] + 1) / 2)),
       );
       const next =
         (Math.floor((run ? round : 1) / lavaInterval) + 1) * lavaInterval;
       text +=
         next / lavaInterval < height
           ? "下次上涨在第 " + next + " 回合开始时。"
-          : "熔岩已涨到顶。";
+          : "熔岩已达各列上限。";
     }
     if (env === "mutant")
       text += mutationActive(run ? round : 1) ? "当前效果翻倍。" : "当前失效。";
@@ -9853,7 +10360,6 @@ function bossRules(z, s) {
   }
   return (
     field +
-    rule("开战护盾", "开场拥有 " + (s.baseShield ?? s.shield) + " 点护盾。") +
     foeMoves(s)
       .map(([title, text]) => rule(title, text))
       .join("")
@@ -9863,35 +10369,36 @@ function bossRules(z, s) {
 function foeStatGrid(s, base = null) {
   const labels = { ...attributes, hp: "生命上限", shield: "初始护盾" };
   const rows = Object.keys(labels)
-    .filter((k) => s[k] || ["hp", "atk", "def"].includes(k))
+    .filter((k) => (k !== "iceCap" || s.iceCap > 100) && (k !== "critPower" || s.crit) && (s[k] || base?.[k] || ["hp", "atk", "def", "physical"].includes(k)))
     .map((k) => {
-      const delta = base ? s[k] - (base[k] ?? 0) : 0;
-      const extra = delta ? `<small>（${diff(delta, k)}）</small>` : "";
-      return `<div data-stat="${k}">${labels[k]}<strong>${fmt(s[k], k)}</strong>${extra}</div>`;
+      const value = s[k] ?? 0;
+      const delta = base ? value - (base[k] ?? 0) : 0;
+      const extra = Math.abs(delta) >= 0.005 ? `<small>（${diff(delta, k)}）</small>` : "";
+      return `<div data-stat="${k}">${labels[k]}<strong>${fmt(value, k)}</strong>${extra}</div>`;
     });
   return '<div class="foeStats">' + rows.join("") + '</div>';
 }
 
 function foeSheet(z, s) {
-  if (duel) return circuitDetails(s) + foeStatGrid(s);
+  if (duel) return circuitDetails(s) + foeStatGrid({ ...s, shield: s.baseShield ?? s.shield });
   const t = g.trip, base = monsterStats(t.mob, t.area, t.boss);
   const reward = challengeReward(t);
   const { bonus, pounce } = attackBonuses(s, run ? round : 1);
-  const panel = { ...s, shield: s.baseShield ?? s.shield, atk: s.atk + bonus + pounce };
+  const panel = { ...s, shield: s.baseShield ?? s.shield, physical: s.physical + bonus + pounce };
   const context = [
     z[0], t.boss ? "首领" : "第 " + t.step + " 步",
     currentElite() && "精英", s.form && "进化", t.challenge && "挑战",
     bonus && "狂怒", pounce && "猛扑",
   ].filter(Boolean).join(" · ");
   const vitals = [
-    "生命 " + (s.life ?? s.hp) + "/" + s.hp,
-    (s.shieldMax || s.shield) && "护盾 " + s.shield + "/" + (s.shieldMax ?? s.shield),
-    s.poison && "中毒 " + s.poison,
-    s.burn && "燃烧 " + s.burn,
+    "生命 " + fmt(s.life ?? s.hp) + "/" + fmt(s.hp),
+    (s.shieldMax || s.shield) && "护盾 " + fmt(s.shield) + "/" + fmt(s.shieldMax ?? s.shield),
+    s.poison && "中毒 " + fmt(s.poison),
+    s.burn && "燃烧 " + fmt(s.burn),
   ].filter(Boolean).join("　");
   return `<div class="foeContext">${context}</div>
     <div class="foeVitals">${vitals}</div>
-    <div class="foeCaption"><strong>本场属性</strong><small>括号内为相对基础值的变化</small></div>
+    <div class="foeCaption"><strong>本场属性</strong><small>括号内为相对图鉴基准的变化</small></div>
     ${foeStatGrid(panel, base)}
     ${s.form ? "<p>" + s.form.story + "</p>" : ""}
     <p class="moveText">${foeMoves(s).map(([, text]) => text).join("")}</p>
@@ -10098,11 +10605,16 @@ function rarityName(k) {
 }
 
 function priceWeight(k) {
-  return Math.max(1, 9 - organs[k].price);
+  // 3/4/6 gold -> 9/8/6 tickets. Expensive pieces keep at least four.
+  return Math.max(4, 12 - organs[k].price);
 }
 
-function rareDropChance(k) {
-  return priceWeight(k) / 10;
+function rareDropChance() {
+  return 0.55;
+}
+
+function victoryGold(t) {
+  return t.boss ? 5 : t.elite ? 4 : 3;
 }
 
 // Each entry owns a separate interval, including repeated encounter IDs.
@@ -10119,7 +10631,9 @@ function pickByPrice(ids, roll, dropOf) {
 }
 
 function weightedMob(ids, roll) {
-  return pickByPrice(ids, roll, (id) => loot[id]);
+  // Local roster frequency controls ordinary encounters. Price affects the
+  // shop, not both access to the creature and its ordinary drop roll.
+  return ids[Math.floor(roll * ids.length)] ?? null;
 }
 
 function weightedElite(ids, roll) {
@@ -10149,6 +10663,118 @@ function drawStock(pool, previous = [], rand = Math.random) {
   }
   return stock;
 }
+
+</script>
+    <script>
+// Generated by tools/generate-balance.cjs. Edit the design tables instead.
+const foeRegions = {
+  "plain": ["plainIn","","plainEnd",1],
+  "well": ["plainEnd","","side2End",1],
+  "works": ["plainEnd","","side2End",1],
+  "volcano": ["plainEnd","","main2End",0.95],
+  "desert": ["plainEnd","","main2End",0.95],
+  "grove": ["main2End","","side3End",1],
+  "rift": ["main2End","","side3End",0.95],
+  "snow": ["main2End","","snowEnd",0.95],
+  "swamp": ["snowEnd","swampMid","swampEnd",0.9],
+  "sea": ["swampEnd","seaMid","seaEnd",0.9],
+};
+const foeBudgets = {
+  "tutorialL": [240,240,150,10],
+  "plainInL": [260,260,600,15,780,17],
+  "plainInM": [260,260,700,18,910,20],
+  "plainInH": [260,260,760,19,980,21],
+  "plainEndL": [380,380,1000,23,1300,25,1600,23],
+  "plainEndM": [380,380,1100,26,1430,28,1760,26],
+  "plainEndH": [380,380,1160,27,1500,30,1850,28],
+  "side2EndL": [480,480,1200,28,1560,31,1920,29],
+  "side2EndM": [480,480,1350,30,1750,33,2160,31],
+  "side2EndH": [480,480,1440,32,1870,35,2300,33],
+  "main2EndL": [600,600,1600,33,2080,36,2560,34],
+  "main2EndM": [600,600,1800,36,2340,40,2880,38],
+  "main2EndH": [600,600,1920,39,2500,43,3070,40],
+  "side3EndL": [700,700,1800,38,2340,42,2880,39],
+  "side3EndM": [700,700,2000,41,2600,46,3200,43],
+  "side3EndH": [700,700,2120,44,2760,48,3400,45],
+  "snowEndL": [800,800,2200,45,2860,50,3520,47],
+  "snowEndM": [800,800,2600,51,3380,57,4160,53],
+  "snowEndH": [800,800,2840,55,3700,61,4500,57],
+  "swampMidL": [1200,1200,3800,70,4940,78],
+  "swampMidM": [1200,1200,4400,78,5700,88],
+  "swampMidH": [1200,1200,4900,86,6370,96],
+  "swampEndL": [2200,2200,6600,105,8580,118,10560,109],
+  "swampEndM": [2200,2200,8000,123,10400,138,12800,128],
+  "swampEndH": [2200,2200,9200,140,11960,156,14720,145],
+  "seaMidL": [3600,3600,13000,175,16900,196],
+  "seaMidM": [3600,3600,15600,202,20280,226],
+  "seaMidH": [3600,3600,18000,228,23400,253],
+  "seaEndL": [6500,6500,24000,275,31200,308,38400,286],
+  "seaEndM": [6500,6500,30000,325,39000,364,48000,338],
+  "seaEndH": [6500,6500,38000,390,49400,440,60800,405],
+};
+const foeModifiers = {
+  "plain:0": ["L","","",1,1,"none","plain","base"],
+  "plain:1": ["L","","",1,1,"none","plain","base"],
+  "plain:5": ["","L","",1,1,"none","thunder","base"],
+  "plain:9:boss": ["","","L",0.85,1,"shield","rage","base"],
+  "well:18": ["L","","",0.9,1,"heal","ice","base"],
+  "well:49": ["M","M","",0.8,1.25,"none","plain","base"],
+  "well:19:boss": ["","","M",0.9,1,"heal","ice","base"],
+  "works:20": ["L","","",0.8,1.25,"none","plain","base"],
+  "works:50": ["M","M","",0.9,1,"regen","thunder","base"],
+  "works:21:boss": ["","","M",0.9,1,"regen","burn","base"],
+  "volcano:2": ["L","","",1,1,"none","fire","base"],
+  "volcano:44": ["M","L","",1,1,"none","burn","base"],
+  "volcano:11:boss": ["","","L",1,1,"none","burn","base"],
+  "desert:45": ["L","","",1,1,"none","crit","base"],
+  "desert:7": ["M","L","",0.8,1.25,"none","reflect","base"],
+  "desert:7:boss": ["","","L",0.8,1.25,"none","reflect","base"],
+  "grove:22": ["L","","",0.94,1,"drain","poison","base"],
+  "grove:51": ["M","M","",0.9,1,"heal","poison","base"],
+  "grove:23:boss": ["","","M",0.9,1,"heal","poison","base"],
+  "rift:24": ["L","","",0.8,1.25,"none","thunder","base"],
+  "rift:52": ["M","L","",0.94,1,"drain","crit","base"],
+  "rift:25:boss": ["","","L",1,1,"none","stormReflect","base"],
+  "snow:3": ["L","L","",0.9,1,"chill","plain","base"],
+  "snow:6": ["M","L","",0.9,1,"heal","plain","base"],
+  "snow:7:boss": ["","","L",0.72,1.25,"chill","reflect","base"],
+  "swamp:4": ["L","","",1,1,"none","poison","base"],
+  "swamp:46": ["M","L","",0.8,1.25,"none","poison","base"],
+  "swamp:10:boss": ["","","L",1,1,"none","poison","base"],
+  "sea:47": ["L","","",1,1,"none","iceReflect","base"],
+  "sea:48": ["M","M","",0.94,1,"drain","thunder","base"],
+  "sea:8:boss": ["","","M",0.8,1.25,"none","plain","base"],
+  "plain:12": ["M","","",0.9,1,"heal","plain","quest"],
+  "plain:13": ["M","","",1,1,"none","crit","quest"],
+  "volcano:14": ["M","","",0.8,1.25,"none","reflect","quest"],
+  "volcano:15": ["M","","",1,1,"none","burn","quest"],
+  "snow:16": ["M","","",0.85,1,"shield","ice","quest"],
+  "snow:17": ["M","","",0.9,1,"chill","iceCrit","quest"],
+  "desert:26": ["M","M","",0.8,1.25,"none","poison","quest"],
+  "desert:27": ["M","M","",0.85,1,"shield","crit","quest"],
+  "swamp:28": ["M","M","",1,1,"none","burn","quest"],
+  "swamp:29": ["M","L","",0.7,1.25,"heal","plain","quest"],
+  "sea:30": ["M","M","",0.85,1,"shield","ice","quest"],
+  "sea:31": ["M","M","",1,1,"none","thunderCrit","quest"],
+  "plain:32": ["M","M","",0.85,1,"shield","plain","hunt"],
+  "plain:33": ["M","M","",1,1,"none","crit","hunt"],
+  "volcano:34": ["M","M","",1,1,"none","fireReflect","hunt"],
+  "volcano:35": ["M","M","",0.85,1,"shield","fire","hunt"],
+  "desert:36": ["M","M","",0.9,1,"heal","reflect","hunt"],
+  "desert:37": ["M","M","",0.8,1.25,"none","crit","hunt"],
+  "snow:38": ["M","M","",0.9,1,"heal","ice","hunt"],
+  "snow:39": ["M","L","",0.72,1.25,"chill","plain","hunt"],
+  "swamp:40": ["M","M","",1,1,"none","poisonCrit","hunt"],
+  "swamp:41": ["M","M","",0.85,1,"shield","poison","hunt"],
+  "sea:42": ["M","M","",1,1,"none","thunderReflect","hunt"],
+  "sea:43": ["M","L","",0.75,1,"shieldHeal","plain","hunt"],
+  "plain:0:form": ["H","","",0.9,1,"evenShield","plain","evolved"],
+  "plain:1:form": ["H","","",1,1,"none","pounce","evolved"],
+  "volcano:54": ["M","","",1,1,"none","fireCrit","reserve"],
+  "snow:53": ["","M","",1,1,"none","plain","reserve"],
+  "swamp:56": ["M","","",1,1,"none","suppress","reserve"],
+  "sea:55": ["","M","",0.92,1,"iceGuard","plain","reserve"],
+};
 
 </script>
     <script>
@@ -10621,6 +11247,22 @@ const newcomers = {
     traits: { crit: 16, drain: 8 },
     notes: ["它用水晶的回声辨认矿道。", "暴击率 16%，吸血 8%。"],
   },
+  53: {
+    name: "雾绒龟", sprite: 61, drop: 103, lantern: "snow", eliteOnly: true,
+    notes: ["白绒里裹着一盏小灯。", "韧性削减暴击额外伤害，普通伤害不受影响。"],
+  },
+  54: {
+    name: "烛尾猞猁", sprite: 62, drop: 104, lantern: "volcano",
+    notes: ["尾巴上的火星一跳，分成了两瓣。", "火焰伤害也能暴击。"],
+  },
+  55: {
+    name: "镜湖鳐", sprite: 63, drop: 107, lantern: "sea", eliteOnly: true,
+    notes: ["镜鳍把星光送上水面。", "每回合首次受到有效冰伤后，若存活则获得护盾。"],
+  },
+  56: {
+    name: "枯露蛾", sprite: 64, drop: 110, lantern: "swamp",
+    notes: ["翅膀轻轻一扇，灯焰就矮了。", "存活时削弱治疗，吸血和护盾仍然有效。"],
+  },
 };
 function monsterSprite(id, area) {
   const form = area == null ? null : evolvedForm(id, area);
@@ -10660,10 +11302,10 @@ const arrivalsByBoss = Object.fromEntries(
   ]),
 );
 function bossCleared(id, meta = g.meta) {
-  return Object.hasOwn(meta.firstClears, id);
+  return meetsGate(["boss", id], meta);
 }
 function regionalFoes(region, meta = g.meta) {
-  return meta.firstClears[region] <= meta.runs ? arrivalsByBoss[region] : [];
+  return meetsGate(["afterRun", region], meta) ? arrivalsByBoss[region] : [];
 }
 if (typeof module !== "undefined") module.exports = { monsters, loot, biomes };
 const dirs = [
@@ -10691,7 +11333,6 @@ function profile() {
         { seeds: 0, power: 0, vital: 0, sizeTier: 0 },
       ]),
     ),
-    depth: 3,
     runs: 0,
     kills: {},
     supplies: supplyLoadout(),
@@ -10709,7 +11350,7 @@ function newJourney(meta, bodyId) {
   g.meta = meta;
   g.trip = {
     bodyId,
-    limit: meta.depth,
+    limit: expeditionLimit(meta),
     area: 0,
     step: 0,
     path: [],
@@ -10717,7 +11358,6 @@ function newJourney(meta, bodyId) {
     earned: 0,
     found: [],
     wins: 0,
-    quests: [],
     restShield: 0,
     boosts: [],
     blessed: [],
@@ -10734,12 +11374,12 @@ function startExpedition(
   if (!availableForms(meta).some((form) => form.id === bodyId)) return;
   newJourney(meta, bodyId);
   meta.supplies = supplyLoadout(meta.mainQuest.index, provision);
-  if (challenge && bossCleared("snow", meta)) {
+  if (challenge && meetsGate(gates.challenge, meta)) {
     g.trip.challenge = true;
-    if (organs[heirloom]?.challengeBoss && meta.pool.includes(heirloom))
+    if (organs[heirloom]?.challengeBoss && meetsGate(["known", heirloom], meta))
       g.bag.push(heirloom);
   }
-  g.cash = 2;
+  g.cash = 5;
   page = 0;
   sel = null;
   duel = null;
@@ -10748,6 +11388,7 @@ function startExpedition(
   openRegions();
 }
 function enterBiome(area) {
+  if (!biomes[area] || regionStatus(biomes[area].id) !== "ready") return;
   const b = biomes[area],
     seed = Math.floor(Math.random() * 999);
   g.trip.path.push(b.id);
@@ -10769,6 +11410,7 @@ function enterBiome(area) {
     mob: b.foes[seed % b.foes.length],
   });
   g.z = b.zone;
+  g.trip.lantern = lanternEncounter(b.id);
   // Active commissions provide one usable core even on a direct trip to their second island.
   const trial = Object.entries(errandLines).some(
     ([key, line]) => line.regions[g.meta.errands[key].stage - 1] === b.id,
@@ -10795,6 +11437,7 @@ function encounterName(id, boss, area = g.trip.area) {
 }
 // The reserved encounter and the seeded rare roll share one rank rule.
 function isElite(p) {
+  if (isLanternTile(p)) return !!newcomers[g.trip.lantern.mob].eliteOnly;
   return (
     norm(p) >= 2 &&
     tileKind(p) === "battle" &&
@@ -10810,18 +11453,20 @@ function mapMonster(p) {
   const t = g.trip,
     b = biomes[t.area];
   if (isGate(p)) return b.boss;
+  if (isLanternTile(p)) return t.lantern.mob;
   if (isElite(p)) {
     if (p[0] === 2 && p[1] === 0) return b.rare;
     const champions = [
       ...new Set([
         b.rare,
-        ...b.foes.concat(unlockedFoes(b.id)).filter((id) => eliteDrops.has(id)),
+        ...b.foes.concat(unlockedFoes(b.id)).filter((id) =>
+          eliteDrops.has(id) && (!newcomers[id]?.lantern || newcomers[id].eliteOnly)),
       ]),
     ];
     return weightedElite(champions, rollPercent(p, 5) / 100);
   }
   if (p[0] === 1 && p[1] === 0 && b.signature != null) return b.signature;
-  const local = unlockedFoes(b.id);
+  const local = unlockedFoes(b.id).filter(id => !newcomers[id]?.eliteOnly);
   if (norm(p) === 1) {
     const index = dirs.findIndex((d) => !dist(d, p));
     const roster = b.foes.concat(local);
@@ -10846,69 +11491,116 @@ function stageText() {
     (t.boss ? "首领" : t.step + " / 6")
   );
 }
-function roleBase(level, bodyId = g.bodyId) {
-  const body = !duel ? g.meta.bodies[bodyId] : null;
+function roleBase(level = 0, bodyId = g.bodyId) {
+  const snapshot = bodyId === "snapshot";
+  const id = snapshot ? snapshotCompanion(g.shape).id : bodyId;
+  const isolated = snapshot || (typeof duel !== "undefined" && duel);
+  const body = isolated ? null : g.meta.bodies[id];
+  const steps = isolated ? 0 : level;
   return {
-    hp: 84 + level * 10 + (body?.vital ?? 0) * 12,
-    atk: 7 + level * 2 + (body?.power ?? 0) * 2,
-    def: 1,
-  };
-}
-// Scale after prototype traits so fixed shields and armor keep their identity.
-const lateRouteBonus = {
-  4: { hpPct: 4, shieldPct: 4, atkPct: 4, armor: 3 },
-  5: { hpPct: 8, shieldPct: 8, atkPct: 8, armor: 6 },
-};
-// The compendium reads the same prototype at zero progression. Boss traits
-// and native resistances belong to the form, not to the expedition bonus.
-function monsterStats(mob, a, boss, stage = 0, tier = 0, elite = false) {
-  const scale = 1 + 0.075 * stage;
-  const hp = Math.round(
-    (63 + 24 * stage + 1.15 * stage * stage) * (boss ? 1.43 : elite ? 1.25 : 1),
-  );
-  return {
-    hp,
-    atk: Math.floor((15 + stage * 2.1) * (boss ? 1.13 : elite ? 1.1 : 1)),
-    def: Math.floor(stage * 0.85),
-    armor: [7, 8].includes(mob) ? 32 : Math.floor(stage * 0.7),
-    shield: boss ? 20 + tier * 14 : elite ? 10 + tier * 5 : 0,
-    crit: stage >= 4 ? Math.min(20, stage) : 0,
-    critPower: 150,
-    fire: [2, 11].includes(mob) ? Math.round(5 * scale) : 0,
-    ice: mob === 3 || (a === 2 && boss) ? Math.round(5 * scale) : 0,
-    thunder: mob === 5 ? Math.round(4 * scale) : 0,
-    res: a === 1 ? 35 : 0,
-    iceRes: a === 2 ? 35 : 0,
-    venom: [4, 10].includes(mob) ? 4 + tier : 0,
-    frostHit: mob === 3 || (a === 2 && boss),
-    rage: boss ? 6 + tier * 2 : 0,
-    reflect: mob === 7 ? 3 + tier : 0,
-    heal: mob === 6 ? 4 + tier : 0,
-    fireLevel: mob === 11 ? 2 : 0,
-    ...newcomers[mob]?.traits,
+    atk: id === "heart" ? 160 : id === "triangle" ? 200 : 180,
+    def: 260,
+    hp: id === "heart" ? 760 : id === "triangle" ? 650 : 700,
+    physical: 30, crit: 10, critPower: 200,
+    atkPct: steps + 2 * (body?.power ?? 0),
+    defPct: steps,
+    hpPct: steps + 2 * (body?.vital ?? 0),
   };
 }
 
+// Only local map progress moves the anchors. Rank selects an H/P pair.
+function encounterBudget(region, grade, rank, step, tutorial) {
+  if (tutorial) {
+    const [atk, def, hp, pressure] = foeBudgets.tutorialL;
+    if (tutorial === "opening") return [atk, def, hp, pressure];
+    // Keep starter gear effective through the entire first plain visit.
+    return [atk, def, hp * [1.2, 1.5, 2][rank], pressure + [1, 2, 4][rank]];
+  }
+  const [start, mid, end] = foeRegions[region];
+  // Map previews may be requested before the first move.
+  step = Math.max(1, Math.min(6, step));
+  const late = mid && step >= 4;
+  const lo = foeBudgets[(late ? mid : start) + grade];
+  const hi = foeBudgets[(mid && !late ? mid : end) + grade];
+  const t = late ? (step - 4) / 2 : (step - 1) / (mid ? 3 : 5);
+  const offset = 2 + 2 * rank;
+  return [0, 1, offset, offset + 1].map(i =>
+    rank === 2 ? foeBudgets[end + grade][i] : lo[i] + (hi[i] - lo[i]) * t
+  );
+}
+
+function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
+  const region = biomes[area].id;
+  const form = !boss && !elite && !options.tutorial && evolvedForm(mob, area);
+  const key = region + ":" + mob + (boss ? ":boss" : form ? ":form" : "");
+  const row = foeModifiers[key];
+  const rank = boss ? 2 : elite || !row[0] ? 1 : 0;
+  const grade = options.low ? "L" : row[rank];
+  const [atk, def, H, P] = encounterBudget(region, grade, rank, step, options.tutorial);
+  const [, , , hpRatio, defRatio, protection, attack, pool] = row;
+  const B = H * foeRegions[region][3];
+  const turns = [20, 27, 35][rank];
+  const s = {
+    hp: B * hpRatio, atk, def: def * defRatio,
+    tenacity: [0, 12.5, 25][rank],
+    atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
+    crit: 0, critPower: 200, shield: 0, regenShield: 0, evenShield: 0,
+    heal: 0, healPct: 0, healCut: 0, drain: 0, drainRes: 0,
+    fire: 0, ice: 0, thunder: 0, trueDamage: 0, extra: 0,
+    fireCrit: 0, iceCrit: 0, thunderCrit: 0, trueCrit: 0,
+    firePct: 0, icePct: 0, thunderPct: 0, firePen: 0, icePen: 0, thunderPen: 0,
+    res: region === "volcano" && pool === "base" ? 20 : 0,
+    iceRes: region === "snow" && pool === "base" ? 20 : 0, thunderRes: 0,
+    frostHit: protection === "chill", iceGuard: 0,
+    venom: 0, poisonDamage: 0, burnDamage: 0, rage: 0, reflect: 0,
+  };
+  if (protection === "shield" || protection === "shieldHeal") s.shield = B * 0.15;
+  if (protection === "heal" || protection === "shieldHeal") s.heal = B * 0.1 / (turns - 1);
+  if (protection === "regen") s.regenShield = B * 0.1 / (turns - 1);
+  if (protection === "evenShield") s.evenShield = B * 0.1 / Math.floor(turns / 2);
+  if (protection === "drain") s.drain = 15;
+  if (protection === "iceGuard") {
+    s.iceRes = 20;
+    s.iceGuard = 0.5;
+  }
+  const storm = attack === "stormReflect";
+  const critical = storm || attack === "crit" || attack.endsWith("Crit");
+  const counter = attack === "reflect" || attack.endsWith("Reflect");
+  const element = storm ? "thunder" : ["fire", "ice", "thunder"].find(k => attack.startsWith(k));
+  if (element) {
+    s[element] = P * (storm ? 0.23 : 0.3);
+    if (critical) s[element + "Crit"] = 100;
+  }
+  if (critical) s.crit = 25;
+  if (counter) s.reflect = P * 0.15;
+  if (attack.startsWith("poison")) {
+    s.venom = 1;
+    s.poisonDamage = P * 0.2;
+  }
+  if (attack === "burn") s.burnDamage = P * 0.2;
+  if (attack === "rage") s.rage = P * 0.2;
+  if (attack === "suppress") s.healCut = 20;
+  if (form) s.form = attack === "pounce" ? { ...form, pounce: P * 0.45 } : form;
+  const share = {
+    plain: 1, crit: 0.8, reflect: 0.85, stormReflect: 0.45,
+    poison: 0.8, burn: 0.8, poisonCrit: 0.64, rage: 0.9, pounce: 0.85, suppress: 0.95,
+  };
+  s.physical = P * (share[attack] ?? (critical ? 0.5 : counter ? 0.55 : 0.7));
+  return s;
+}
+
 function tripEnemy(s) {
-  const { area, step, boss, mob } = g.trip;
-  const route = regionRoutes[biomes[area].id],
-    tier = route.stage - 1;
-  const stage = tier * 7 + (boss ? 6 : step - 1);
+  const { area, step, boss, mob, pos, challenge } = g.trip;
+  const elite = currentElite();
+  const teaching = biomes[area].id === "plain" && !meetsGate(["boss", "plain"]);
+  const tutorial = teaching && (!boss && !elite && !g.trip.wins ? "opening" : "plain");
+  const low = !boss && (step === 1 || (pos && (isLanternTile(pos) ||
+    (norm(pos) === 1 && reservedTile(pos)))));
   const enemy = {
     ...s,
-    ...monsterStats(mob, area, boss, stage, tier, currentElite()),
+    ...monsterStats(mob, area, boss, step, elite, { tutorial, low }),
   };
-  const bonus = !route.side && lateRouteBonus[route.stage];
-  if (bonus) {
-    const baseHp = enemy.hp;
-    enemy.hp += Math.round((baseHp * bonus.hpPct) / 100);
-    enemy.shield += Math.round((baseHp * bonus.shieldPct) / 100);
-    enemy.atk += Math.round((enemy.atk * bonus.atkPct) / 100);
-    enemy.armor += bonus.armor;
-  }
-  applyEvolution(enemy);
-  // Double the finished panel once. Elemental damage and skill bonuses stay fixed.
-  if (g.trip.challenge) {
+  if (challenge) {
     enemy.hp *= 2;
     enemy.atk *= 2;
   }
@@ -10930,11 +11622,22 @@ function shopScope(k) {
   if (regions.length === biomes.length) return "各地商店";
   return "仅" + regions.map((region) => region.name).join("、") + "商店";
 }
-function rollShop(pool = shopPool(), previous = []) {
-  const stock = drawStock(pool, previous);
-  // A small catalogue can run out of new organs. The two supply slots still rotate.
-  g.offers = drawOffers(g.offers);
-  if (stock) g.shop = stock;
+function rollShop(pool = shopPool(), previous = null) {
+  // Purchases leave null holes. Keep the full pre-purchase selection until
+  // that shelf actually rotates, including across a save and reload.
+  const old = previous ? g.trip.shelf ?? previous : [];
+  const oldOffers = previous ? g.trip.supplyShelf ?? g.offers : [];
+  const stock = drawStock(pool, old);
+  const offers = drawOffers(oldOffers);
+  if (!stock && !offers) return false;
+  if (stock) {
+    g.shop = stock;
+    g.trip.shelf = stock.slice();
+  }
+  if (offers) {
+    g.offers = offers;
+    g.trip.supplyShelf = offers.slice();
+  }
   return true;
 }
 function siteRoll([x, y], stream = 0) {
@@ -10979,6 +11682,7 @@ function reservedFoe(p) {
   return targets[slot] ?? g.trip.huntFoes?.[slot - targets.length];
 }
 function reservedTile(p) {
+  if (isLanternTile(p)) return true;
   return (p[1] === 0 && (p[0] === 1 || p[0] === 2)) || reservedFoe(p) != null;
 }
 // Resolve the full map before revealing any tile. Independent priority rolls avoid
@@ -10990,6 +11694,7 @@ function rollSites() {
     g.trip.area,
     g.meta.mainQuest.index,
     g.trip.huntFoes,
+    g.trip.lantern?.pos,
   ].join("/");
   if (cachedSites?.key === key) return cachedSites;
   const kinds = new Map(),
@@ -11058,7 +11763,10 @@ function moveTo(p) {
   if (!t.boss && ++t.step === 6)
     t.gate = plus(p, [p[0] - t.pos[0], p[1] - t.pos[1]]);
   t.pos = p.slice();
-  if (!t.boss && t.visited.includes(id)) return resumeMap();
+  if (!t.boss && t.visited.includes(id)) {
+    g.lv++;
+    return resumeMap();
+  }
   if (kind !== "battle") {
     g.phase = kind;
     if (kind === "shop") rollShop();
@@ -11090,6 +11798,7 @@ function leaveSite() {
   $("siteNotice").textContent = "";
   $("changes").replaceChildren();
   g.trip.visited.push(g.trip.pos.join(","));
+  g.lv++;
   g.shop = [];
   g.offers = [];
   resumeMap(true);
@@ -11101,7 +11810,7 @@ function earnSeeds(amount) {
 function discoverOrgans(ids) {
   const added = [];
   for (const id of ids) {
-    if (g.meta.pool.includes(id)) continue;
+    if (meetsGate(["known", id])) continue;
     g.meta.pool.push(id);
     g.trip.found.push(id);
     added.push(id);
@@ -11157,16 +11866,12 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   const firstClear = t.boss && !bossCleared(areaId, m);
   if (firstClear) m.firstClears[areaId] = m.runs + 1;
   t.visited.push(t.pos.join(","));
+  if (!t.boss) g.lv++;
   t.wins++;
   let gained = t.boss ? 4 : 1;
   earnSeeds(gained);
-  g.cash += t.boss ? 4 : 2;
-  // The local elite on the second eastern tile is always a valid route clue.
-  const clue =
-    !t.boss && biomes[t.area].rare === t.mob
-      ? ["snow", "swamp"].indexOf(areaId)
-      : -1;
-  if (clue >= 0) t.quests[clue] = true;
+  const gold = victoryGold(t);
+  g.cash += gold;
   storeOrgan(drop);
   if (bonus != null) storeOrgan(bonus);
   const source = newcomers[t.mob];
@@ -11175,10 +11880,11 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
     : null;
   if (gift != null) storeOrgan(gift);
   g.prize = {
+    gold,
     bars,
     bonus,
     advanced,
-    errand: recordSideVictory(t, triggers),
+    errand: recordLanternVictory(t) || recordSideVictory(t, triggers),
     hunt: recordHuntVictory(t),
     arrivals: firstClear ? arrivalsByBoss[areaId] : [],
     form:
@@ -11188,12 +11894,11 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
     drop,
     novel: added.includes(drop),
     gained,
-    story: clue >= 0,
   };
   g.phase = "prize";
   save();
   rememberPrize(report, gift);
-  prizeScreen(added, firstClear && areaId === "snow");
+  prizeScreen(added);
 }
 // The first-kill reward persists through a reload until it is acknowledged.
 function chapterEndingDue() {
@@ -11209,7 +11914,6 @@ function continueTrip(goHome = false) {
   if (g.phase !== "prize") return;
   const t = g.trip;
   closeBox();
-  g.lv = Math.min(7, g.lv + 1);
   sel = null;
   if (t.boss) {
     const route = regionRoutes[biomes[t.area].id];
@@ -11219,8 +11923,6 @@ function continueTrip(goHome = false) {
       return openRegions();
     }
     t.cleared = route.stage;
-    if (t.area === 2 && t.quests[0]) g.meta.depth = Math.max(4, g.meta.depth);
-    if (t.area === 3 && t.quests[1]) g.meta.depth = 5;
     if (t.cleared >= t.limit) return finishTrip(true);
     if (goHome) return chapterEndingDue() ? firstChapterEnding(true) : finishTrip();
     g.phase = "regions";
@@ -11234,21 +11936,25 @@ function continueTrip(goHome = false) {
 function finishTrip(clear = false) {
   if (!g.trip || g.phase === "home") return;
   let m = g.meta;
+  const trial = clear && !duel && g.trip.boss && g.trip.cleared === g.trip.limit &&
+    !regionRoutes[biomes[g.trip.area].id].side ? captureTrial() : null;
   if (clear) {
     m.clears++;
     m.best = g.board.slice();
+    m.bestRanks = g.boardRanks?.slice() ?? [];
     m.bestShape = bodyOf().rows.slice();
   }
   m.runs++;
   g.trip.complete = clear;
   settleAtHome();
+  if (trial) offerTrial(trial);
 }
 function settleAtHome() {
   // Keep a debrief and the independent arena record. Never reuse a run inventory.
   const { meta, trip, wins } = g;
-  const { bodyId, cleared, complete, earned, found, limit, quests } = trip;
+  const { bodyId, cleared, complete, earned, found, limit } = trip;
   newJourney(meta, meta.selected);
-  Object.assign(g.trip, { bodyId, cleared, complete, earned, found, limit, quests });
+  Object.assign(g.trip, { bodyId, cleared, complete, earned, found, limit });
   enterHome(wins);
 }
 function enterHome(wins = 0) {
@@ -11274,7 +11980,8 @@ function upgradeCost(stat) {
     sizeTier: bodyPlans[selected].length - 1,
   };
   const level = bodies[selected][stat];
-  if (!Object.hasOwn(limit, stat) || level >= limit[stat]) return null;
+  if (!Object.hasOwn(limit, stat) || !Number.isInteger(level) ||
+      level < 0 || level >= limit[stat]) return null;
   return 3 + 2 * level;
 }
 function upgrade(stat) {
@@ -11289,16 +11996,7 @@ function upgrade(stat) {
   soundscape.play("upgrade");
 }
 function storyGoal() {
-  const t = g.trip;
-  if (t.limit === 3)
-    return t.quests[0]
-      ? "找到净化之泉 · 击败霜甲王"
-      : "雪山击败泉水灵，再战胜霜甲王";
-  if (t.limit === 4)
-    return t.quests[1]
-      ? "点亮灯塔 · 击败异变王"
-      : "沼泽击败泥灯蟹，再战胜异变王";
-  return "击败深海王，带回星核";
+  return currentQuest() ? questSummary() : "星核已归位，家园再次亮起。";
 }
 
 </script>
@@ -11311,10 +12009,9 @@ const evolutions = [
     base: 1,
     name: "逐风狐",
     sprite: 50,
-    hp: 6,
-    atk: 2,
+    hp: 0,
+    atk: 0,
     every: 3,
-    pounce: 8,
     story: "橘尾狐追着风铃跑，蓬松的尾巴分成了两束。",
   },
   {
@@ -11323,44 +12020,36 @@ const evolutions = [
     base: 0,
     name: "铃铠菇",
     sprite: 51,
-    hp: 4,
-    atk: 1,
+    hp: 0,
+    atk: 0,
     every: 2,
-    guard: 8,
     story: "草帽菇捡起了散落的风铃，把它们缝进了菌盖。",
   },
 ];
 function evolvedForm(id, area, meta = g.meta) {
+  const t = g.trip;
+  if (t?.area === area && t.mob === id &&
+      (t.boss || t.elite || t.step < 4 || (t.pos && reservedTile(t.pos)))) return;
   return evolutions.find(
     (form) =>
       form.base === id &&
       form.region === biomes[area]?.id &&
-      meta.mainQuest.index >= form.unlock,
+      meetsGate(["main", form.unlock], meta),
   );
 }
 function formEffect(form) {
-  return form.pounce
-    ? "每 " + form.every + " 回合猛扑，攻击 +" + form.pounce + "。"
-    : "每 " + form.every + " 回合开始时获得 " + form.guard + " 点护盾。";
+  return form.base === 1
+    ? "每 " + form.every + " 回合猛扑，额外造成物理伤害。"
+    : "每 " + form.every + " 回合开始时获得护盾。";
 }
 function formNotice(form) {
   if (!form) return "";
   const region = biomes.find((b) => b.id === form.region);
   return `<div class="formNotice">${creature(form.sprite)}<div><strong>${region.name} · ${monsters[form.base]} → ${form.name}</strong><br>${formEffect(form)}</div></div>`;
 }
-function applyEvolution(stats) {
-  const { mob, area, boss } = g.trip;
-  const form = !boss && evolvedForm(mob, area);
-  if (form) {
-    stats.form = form;
-    stats.atk += form.atk;
-    stats.hp += form.hp;
-  }
-  return stats;
-}
 function formTell(form) {
   if (!form) return "";
-  const move = form.pounce ? "猛扑 +" + form.pounce : "护盾 +" + form.guard;
+  const move = form.base === 1 ? "猛扑" : "铃铠起盾";
   const until = run
     ? (form.every - (round % form.every)) % form.every
     : form.every;
@@ -11384,25 +12073,22 @@ const masterySources = organs.map((_, k) =>
 function killCount(id, meta = g.meta) {
   return meta.kills[id] ?? 0;
 }
-function masteryTier(count) {
-  return masterySteps.filter((n) => n <= count).length;
+function masteryTier(count, id = 0) {
+  // A table preview passes its own count; never overwrite the player's record.
+  const meta = count === undefined ? g.meta : { kills: { [id]: count } };
+  return masterySteps.filter((n) => meetsGate(["kills", id, n], meta)).length;
 }
-// Base odds for the four workshop/forest encounters still follow their prices.
-const signatureFoes = new Set(
-  biomes.flatMap((b) => (b.signature == null ? [] : [b.signature])),
-);
-function dropChoices(id, count = killCount(id)) {
+// Price influences stock separately. The four signature first kills still
+// receive their missing main item after the normal roll in expeditionWin.
+function dropChoices(id, count) {
   const main = loot[id],
-    { drops } = masteryReward(id);
-  const weights = masteryConfig.weights.slice(
-    0,
-    2 + Number(count >= masterySteps[1]) + Number(count >= masterySteps[2]),
-  );
-  if (signatureFoes.has(id)) {
-    const total = weights[0] + weights[1];
-    weights[0] = Math.round(total * rareDropChance(main));
-    weights[1] = total - weights[0];
-  }
+    { drops } = masteryReward(id),
+    tier = masteryTier(count, id);
+  const weights = tier < 2
+    ? masteryConfig.initialWeights
+    : tier === 2
+      ? masteryConfig.expandedWeights
+      : masteryConfig.weights;
   const sum = weights.reduce((n, w) => n + w, 0);
   return [main, ...drops]
     .slice(0, weights.length)
@@ -11411,7 +12097,7 @@ function dropChoices(id, count = killCount(id)) {
 // The encounter preview and the settlement must see the same pre-win pool.
 function encounterDrops(t) {
   const choices = dropChoices(t.mob);
-  if (!t.boss && biomes[t.area].id === "plain" && !bossCleared("plain")) {
+  if (!t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
     // The first fang came from the starter bag. Later, compare only the
     // last settlement so moving or selling organs cannot reroll this fight.
     const previous = g.prize?.drop ?? starterOrgans[0];
@@ -11425,7 +12111,7 @@ function encounterDrops(t) {
   return choices;
 }
 function firstSignature(t) {
-  return !t.boss && biomes[t.area].signature === t.mob && !killCount(t.mob);
+  return !t.boss && biomes[t.area].signature === t.mob && !meetsGate(["kills", t.mob, 1]);
 }
 function rollDrop(t, roll) {
   const choices = encounterDrops(t);
@@ -11460,17 +12146,29 @@ function dropSummary(t) {
     .join(" · ");
 }
 function hasMastery(k) {
-  return masterySources[k].some(({ id }) => killCount(id) >= masterySteps[0]);
+  return masterySources[k].some(({ id }) => meetsGate(["kills", id, masterySteps[0]]));
+}
+// Two prototypes can share a main drop. Different stats coexist, but the
+// same stat receives only its best unlocked cumulative tier, including previews.
+function masteryBonus(k, stat, overrideId, overrideCount) {
+  let bonus = 0;
+  for (const r of masterySources[k]) {
+    if (r.stat !== stat) continue;
+    const count = r.id === overrideId ? overrideCount : undefined;
+    const tier = Math.min(r.values.length, masteryTier(count, r.id));
+    if (tier) bonus = Math.max(bonus, r.values[tier - 1]);
+  }
+  return bonus;
 }
 function organBase(k) {
   const base = organs[k].base;
   if (duel || !masterySources[k].length) return base;
   let result = base;
-  for (const { id, stat, values } of masterySources[k]) {
-    const tier = Math.min(values.length, masteryTier(killCount(id)));
-    if (!tier) continue;
+  for (const { stat } of masterySources[k]) {
+    const bonus = masteryBonus(k, stat);
+    if (!bonus) continue;
     if (result === base) result = { ...base };
-    result[stat] = (result[stat] ?? 0) + values[tier - 1];
+    result[stat] = (base[stat] ?? 0) + bonus;
   }
   return result;
 }
@@ -11479,14 +12177,16 @@ function masteryProgress(t) {
   if (!count) return "";
   const { stat, values, drops } = masteryReward(id);
   const name = encounterName(id, t.boss, t.area);
-  const next = masteryTier(count), step = masterySteps.indexOf(count);
+  const next = masteryTier(count, id), step = masterySteps.indexOf(count);
   const goal = masterySteps[next] ?? masterySteps.at(-1);
   let hint = "图鉴奖励已全部达成";
   if (next < masterySteps.length) {
     const rewards = [];
-    if (next < values.length)
-      rewards.push(organs[k].name + " " + attributes[stat] + " +" +
-        fmt(values[next] - (values[next - 1] ?? 0), stat));
+    if (next < values.length) {
+      const gain = masteryBonus(k, stat, id, goal) - masteryBonus(k, stat);
+      rewards.push(organs[k].name + " " + itemStats[stat] +
+        (gain > 0 ? " +" + fmt(gain, stat) : " · 已由其他图鉴强化"));
+    }
     if (next > 0) rewards.push("新增掉落 · " + organs[drops[next]].name);
     hint = "再击败 " + (goal - count) + " 次 · " + rewards.join("，");
   }
@@ -11502,8 +12202,9 @@ function masteryProgress(t) {
   const rewards = [];
   if (step < values.length) {
     const now = organBase(k)[stat],
-      before = now - values[step] + (values[step - 1] ?? 0);
-    rewards.push(`<div class="masteryPrize">${icon(k)}<strong>${organs[k].name}永久强化</strong><span>${attributes[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
+      before = (organs[k].base[stat] ?? 0) + masteryBonus(k, stat, id, count - 1);
+    if (now > before)
+      rewards.push(`<div class="masteryPrize">${icon(k)}<strong>${organs[k].name}永久强化</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
   }
   if (step > 0) {
     const extra = drops[step];
@@ -11657,6 +12358,7 @@ function eventChoices(e) {
 }
 function springChoices() {
   const cold = g.frost.filter(Boolean).length;
+  const shield = supplies.ward.bonus;
   return (
     '<div class="paper bath"><h2>温泉小憩</h2><div class="bathBenefits">' +
     "<div>" +
@@ -11666,10 +12368,10 @@ function springChoices() {
     "</small></div>" +
     "<div>" +
     icon(2) +
-    "<strong>下场护盾 +20</strong><small>旅途护盾 " +
+    "<strong>下场护盾 +" + shield + "</strong><small>旅途护盾 " +
     g.trip.restShield +
     " → " +
-    (g.trip.restShield + 20) +
+    (g.trip.restShield + shield) +
     "</small></div>" +
     '</div><button class="siteButton" onclick="restHere()">泡一泡</button></div>'
   );
@@ -11678,7 +12380,7 @@ function restHere() {
   if (g.phase !== "rest") return;
   soundscape.play("spring");
   g.frost.fill(0);
-  g.trip.restShield += 20;
+  g.trip.restShield += supplies.ward.bonus;
   leaveSite();
 }
 function giftOptions() {
@@ -11708,11 +12410,11 @@ function giftOptions() {
       e.options = [
         {
           art: siteIcon("forge"),
-          title: "下场护盾 +30",
+          title: "下场护盾 +" + supplies.ward.bonus * 2,
           detail: "铁匠收费 2 金币，现有 " + g.cash + " 金币。",
           action: "加固护盾",
           cost: 2,
-          shield: 30,
+          shield: supplies.ward.bonus * 2,
         },
         { ...gold(1), action: "帮忙拉风箱" },
       ];
@@ -11723,7 +12425,7 @@ function giftOptions() {
       );
       e.options = [
         ...(carried.length
-          ? [organ(carried[roll % carried.length], "复制 · 1 金币", 1)]
+          ? [organ(carried[roll % carried.length], "复制 · 2 金币", 2)]
           : []),
         seeds(1),
       ];
@@ -11743,7 +12445,7 @@ function giftOptions() {
       break;
     default:
       // Locally stocked specialties only enter the bag through a regional shop.
-      const gifts = g.meta.pool.filter(
+      const gifts = shopPool().filter(
         (k) => !specialtyItems.has(k) && !organs[k].challengeBoss,
       );
       e.options = [
@@ -11899,10 +12601,12 @@ const refreshCost = 2;
 const refreshButton = $("refreshShop");
 refreshButton.textContent = "刷新 " + refreshCost + " 金";
 function canRefreshShop(pool) {
+  const stock = g.trip.shelf ?? g.shop;
+  const offers = g.trip.supplyShelf ?? g.offers;
   return (
     g.cash >= refreshCost &&
-    (pool.some((id) => !g.shop.includes(id)) ||
-      supplyPool().some((id) => !g.offers.includes(id)))
+    (pool.some((id) => !stock.includes(id)) ||
+      supplyPool().some((id) => !offers.includes(id)))
   );
 }
 refreshButton.onclick = () => {
@@ -11997,6 +12701,8 @@ function tradeQuote(from, to) {
   if (g.phase !== "shop" || from.k == null || !organs[from.k]) return null;
   const board = g.board.slice(),
     bag = g.bag.slice(),
+    boardRanks = ranksFor(board, g.boardRanks),
+    bagRanks = ranksFor(bag, g.bagRanks),
     stock = g.shop.slice();
   const k = from.k,
     { price: purchasePrice, resale: resalePrice } = organs[k];
@@ -12012,7 +12718,12 @@ function tradeQuote(from, to) {
     if (cash < purchasePrice) return { error: "金币不足" };
     if (to.pos != null) {
       if (!Number.isInteger(to.pos) || !bodyOf().live[to.pos]) return null;
-      if (board[to.pos] != null) bag[freePocket(bag)] = board[to.pos];
+      if (board[to.pos] != null) {
+        const pocket = freePocket(bag);
+        bag[pocket] = board[to.pos];
+        bagRanks[pocket] = boardRanks[to.pos];
+      }
+      boardRanks[to.pos] = 0;
       board[to.pos] = k;
     } else {
       if (
@@ -12024,6 +12735,7 @@ function tradeQuote(from, to) {
       focus = bag[to.bag] == null ? to.bag : freePocket(bag);
       while (bag.length < focus) bag.push(null);
       bag[focus] = k;
+      bagRanks[focus] = 0;
     }
     stock[from.stock] = null;
     cash -= purchasePrice;
@@ -12032,22 +12744,23 @@ function tradeQuote(from, to) {
     const i = from.pos ?? from.bag;
     if (!Number.isInteger(i) || src[i] !== k) return null;
     src[i] = null;
+    (src === board ? boardRanks : bagRanks)[i] = 0;
     if (!board.some((v) => v != null) && !bag.some((v) => v != null))
       return { error: "至少保留一个器官" };
     while (bag.length && bag.at(-1) == null) bag.pop();
     cash += resalePrice;
   } else return null;
-  const quote = { board, bag, stock, cash, focus };
+  const quote = { board, bag, stock, cash, focus, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
   if (to.sell != null) {
     const held = board.some(isWindHeart) || bag.some(isWindHeart);
     const level = windLevel();
-    if (held && level < windCap) {
+    if (held && resalePrice > 0 && level < windCap) {
       quote.boosts = [...g.trip.boosts, windToken];
       quote.windNotice = " · 动能 " + (level + 1) + "/" + windCap;
     } else if (!held && level) {
       quote.boosts = g.trip.boosts.filter((id) => id !== windToken);
       quote.windNotice = " · 动能清空";
-    } else if (held) quote.windNotice = " · 动能已满";
+    } else if (held && resalePrice > 0) quote.windNotice = " · 动能已满";
   }
   return quote;
 }
@@ -12082,7 +12795,7 @@ function tradeHint(source, preview) {
               "　−" +
               purchasePrice +
               " 金";
-    else if (preview?.trade?.cash > g.cash)
+    else if (preview?.trade?.stock && preview.trade.cash >= g.cash)
       text = name + "　出售 +" + resalePrice + " 金" + (preview.trade.windNotice ?? "");
   }
   $("sellSlot").textContent =
@@ -12118,34 +12831,22 @@ function buy(i, k) {
 const regionRoutes = {
   plain: { stage: 1, from: [] },
   volcano: { stage: 2, from: ["plain"], lane: -1 },
-  desert: {
-    stage: 2,
-    from: ["plain"],
-    lane: 1,
-    unlocked: (meta) => killCount(9, meta) > 0,
-    condition: "击败风铃平原的蘑菇王。",
-  },
+  desert: { stage: 2, from: ["plain"], lane: 1 },
   snow: { stage: 3, from: ["volcano", "desert"] },
-  swamp: {
-    stage: 4,
-    from: ["snow"],
-    unlocked: (meta) => meta.depth >= 4,
-    condition:
-      "在同一轮远征中，先在永冻雪山击败泉水灵，再击败霜甲王。下次远征开放。",
-  },
-  sea: {
-    stage: 5,
-    from: ["swamp"],
-    visible: (meta) => meta.depth >= 4,
-    unlocked: (meta) => meta.depth >= 5,
-    condition:
-      "在同一轮远征中，先在幽光沼泽击败泥灯蟹，再击败异变王。下次远征开放。",
-  },
+  swamp: { stage: 4, from: ["snow"] },
+  sea: { stage: 5, from: ["swamp"] },
   well: { stage: 2, from: ["plain"], side: true, lane: -1 },
   works: { stage: 2, from: ["plain"], side: true, lane: 1 },
   grove: { stage: 3, from: ["volcano", "desert"], side: true, lane: -1 },
   rift: { stage: 3, from: ["volcano", "desert"], side: true, lane: 1 },
 };
+for (const [id, route] of Object.entries(regionRoutes)) {
+  const rule = regionGate(id, route);
+  route.visible = meta => meetsGate(rule.show, meta);
+  route.unlocked = meta => meetsGate(rule.open, meta);
+  if (!route.side && rule.open[0] === "main")
+    route.condition = "回家交付主线「" + rule.open[1] + "」。";
+}
 const regionArt = Object.fromEntries(
   [
     "plain",
@@ -12165,14 +12866,14 @@ const regionArt = Object.fromEntries(
 function regionStatus(id) {
   const route = regionRoutes[id],
     t = g.trip;
-  if (!route || (route.visible && !route.visible(g.meta))) return "hidden";
+  if (!route || !route.visible(g.meta)) return "hidden";
   if (route.side) {
     // A finished commission may close while its island is still on this trip.
     if (t.path.includes(id))
       return g.phase !== "regions" && t.path.at(-1) === id
         ? "current"
         : "cleared";
-    if (!sideOpen(id, g.meta)) return sidePreview(id) ? "locked" : "hidden";
+    if (!route.unlocked(g.meta)) return "locked";
     if (
       t.path.some(
         (key) =>
@@ -12181,7 +12882,7 @@ function regionStatus(id) {
     )
       return "later";
   }
-  if (route.unlocked && !route.unlocked(g.meta)) return "locked";
+  if (!route.side && !route.unlocked(g.meta)) return "locked";
   if (t.path.includes(id))
     return route.stage <= t.cleared ? "cleared" : "current";
   if (
@@ -12302,7 +13003,7 @@ function openRegions() {
     `<section class="routeSheet">
     <header><b>${t.challenge ? "挑战 · " : ""}第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 区</b><h2>远征路线</h2>
       <span class="routeTools"><button onclick="$('full').click()">全屏</button></span></header>
-    <div class="routeCanvas">
+    <div class="routeCanvas" style="--routeScale:${Math.min(1, 5 / columns)}">
       <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>
       ${cards.join("")}
     </div>
@@ -12316,7 +13017,7 @@ function openRegions() {
 
 </script>
     <script>
-// Only the current quest can collect victories. The claimed prefix controls the map.
+// Victories persist across chapters. Only home delivery advances the reward gates.
 const mainQuests = [
   {
     name: "风铃草的主人",
@@ -12325,6 +13026,16 @@ const mainQuests = [
     targets: [9],
     seeds: 4,
     arrivals: [12, 13],
+    story: "桃桃：黑影带着星芽飞向雪山。霜甲王守着那扇门，咱们去找它！",
+  },
+  {
+    name: "雪线之上",
+    region: "snow",
+    boss: true,
+    targets: [7],
+    seeds: 8,
+    organ: 22,
+    story: "桃桃：霜甲缝里藏着一撮金砂。听，平原上的鹿和小雀也在摇铃！",
   },
   {
     name: "林间来客",
@@ -12335,6 +13046,7 @@ const mainQuests = [
     arrivals: [14, 15],
     habitat: "volcano",
     organ: 20,
+    story: "咕噜：小雀衔来的铃铛上有个火印。咱们去火山找找它的来历。",
   },
   {
     name: "山巅的余烬",
@@ -12345,15 +13057,7 @@ const mainQuests = [
     arrivals: [16, 17],
     habitat: "snow",
     organ: 21,
-  },
-  {
-    name: "雪线之上",
-    region: "snow",
-    boss: true,
-    targets: [7],
-    seeds: 8,
-    organ: 22,
-    story: "桃桃：霜甲里藏着金砂！紫线一碰到它，就响起了沙丘的铃声。",
+    story: "小烬：拿炉火一烤，金砂里的紫线就响了。这是沙丘的铃声！",
   },
   {
     name: "沙里有铃声",
@@ -12418,11 +13122,12 @@ function currentQuest() {
 function unlockedFoes(region) {
   return [
     ...mainQuests
-      .slice(0, g.meta.mainQuest.index)
+      .filter(q => q.arrivals && meetsGate(["main", q.name]))
       .flatMap((q) =>
         (q.habitat ?? q.region) === region ? (q.arrivals ?? []) : [],
       ),
     ...regionalFoes(region),
+    ...lanternFoes(region),
   ];
 }
 function questNeeds(area, id, boss) {
@@ -12435,13 +13140,29 @@ function questNeeds(area, id, boss) {
     !g.meta.mainQuest.defeated.includes(id)
   );
 }
+function mainProgress(index, meta) {
+  const q = mainQuests[index], progress = {index, defeated: [], body: null};
+  if (!q) return progress;
+  // First victories in chronological order preserve the last distinct target's partner.
+  for (const win of meta.questWins ?? []) {
+    if (win.region !== q.region || win.boss !== q.boss ||
+        !q.targets.includes(win.mob) || progress.defeated.includes(win.mob)) continue;
+    progress.defeated.push(win.mob);
+    if (progress.defeated.length === q.targets.length) {
+      progress.body = win.body;
+      break;
+    }
+  }
+  return progress;
+}
 function recordQuestVictory(t) {
-  if (!questNeeds(t.area, t.mob, t.boss)) return false;
-  const progress = g.meta.mainQuest;
-  progress.defeated.push(t.mob);
-  if (progress.defeated.length === currentQuest().targets.length)
-    progress.body = t.bodyId;
-  return true;
+  const meta = g.meta, wins = meta.questWins ??= [];
+  const region = biomes[t.area].id, boss = !!t.boss;
+  if (wins.some(w => w.region === region && w.boss === boss && w.mob === t.mob && w.body === t.bodyId)) return false;
+  wins.push({region, boss, mob:t.mob, body:t.bodyId});
+  if (!questNeeds(t.area, t.mob, boss)) return false;
+  meta.mainQuest = mainProgress(meta.mainQuest.index, meta);
+  return !!meta.mainQuest.body;
 }
 function questRegion(q) {
   return biomes.findIndex((b) => b.id === q.region);
@@ -12457,10 +13178,8 @@ function questGoal(q) {
 }
 function questRouteHint(q) {
   if (!q) return "";
-  if ((q.region === "swamp" || q.region === "sea") && g.meta.depth < 4)
-    return "同轮在雪山先胜泉水灵再胜霜甲王，下轮开沼泽";
-  if (q.region === "sea" && g.meta.depth < 5)
-    return "同轮在沼泽先胜泥灯蟹再胜异变王，下轮开深海";
+  if (!g.meta.mainQuest.body && q.targets.length > 1)
+    return "分别击败，跨轮累计";
   return "";
 }
 function questSummary() {
@@ -12508,7 +13227,7 @@ function questBoard() {
  <div class="questChapter">主线 · ${progress.index + 1} / ${mainQuests.length}</div>
  <h3>${q.name}</h3>
  <div class="questFaces">${targets}</div>
- <p>${questRouteHint(q) || questGoal(q)}</p>
+ <p>${questGoal(q)}</p>
  <div class="questPay">${ready ? recipient.name + " · " : ""}星芽 +${q.seeds}${q.organ != null ? "　" + icon(q.organ) + organs[q.organ].name : ""}</div>
  ${ready ? `<button class="go" id="claimQuest" onclick="claimQuest(${progress.index})">完成任务</button>` : `<strong>进行中　${progress.defeated.length} / ${q.targets.length}</strong>`}
  </aside>`;
@@ -12527,12 +13246,12 @@ function claimQuest(index) {
     return;
   const recipient = companionById(progress.body);
   meta.bodies[recipient.id].seeds += q.seeds;
-  if (q.organ != null && !meta.pool.includes(q.organ)) meta.pool.push(q.organ);
-  meta.mainQuest = { index: index + 1, defeated: [], body: null };
+  meta.mainQuest = mainProgress(index + 1, meta);
+  if (q.organ != null && meetsGate(["main", q.name],meta) && !meetsGate(["known", q.organ], meta)) meta.pool.push(q.organ);
   save();
   home();
   soundscape.play("reward");
-  const changes = q.arrivals
+  const changes = q.arrivals && meetsGate(["main", q.name], meta)
     ? `<h3>${biomes.find((b) => b.id === (q.habitat ?? q.region)).name}出现了新敌人</h3>
  <div class="questFaces">${q.arrivals.map((id) => `<div class="questTarget">${creature(monsterSprite(id))}<strong>${monsters[id]}</strong><small>可能掉落 · ${organs[loot[id]].name}</small></div>`).join("")}</div>`
     : "";
@@ -12544,8 +13263,9 @@ function claimQuest(index) {
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
  <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${errandNotice(index + 1)}${villageReward(index + 1)}
- <p>${currentQuest() ? "已接取 · " + currentQuest().name + "<br>" + (questRouteHint(currentQuest()) || questGoal(currentQuest())) : "全部主线任务已完成"}</p>
- <div class="line"><button class="go" onclick="closeBox()">收好啦</button></div></section>`,
+ <p>${currentQuest() ? (meta.mainQuest.body ? "已达成 · " : "下一项 · ") + currentQuest().name + "<br>" + questGoal(currentQuest()) : "全部主线任务已完成"}</p>
+ <div class="line"><button onclick="closeBox()">收好啦</button>
+ ${meta.mainQuest.body ? `<button class="go" onclick="claimQuest(${index + 1})">领取下一项</button>` : ""}</div></section>`,
     true,
   );
 }
@@ -12556,7 +13276,7 @@ function claimQuest(index) {
 const errandLines = {
   mana: {
     label: "魔法",
-    unlock: 1,
+    unlock: 2,
     speaker: "桃桃",
     regions: ["well", "grove"],
     leads: [
@@ -12594,17 +13314,16 @@ const errandLines = {
       "呜——矿车到站！车上还有一双小手套，谁把它忘在这里啦？",
     ],
   },
+  // Uses existing mainland encounters, never an island or a loaned core.
+  lantern: { label: "借来的灯火", unlock: 2, regions: [], rewards: [] },
 };
 const errandSeeds = [3, 4];
 function newErrands() {
   const fresh = () => ({ stage: 0, hunted: false, fired: false, body: null });
-  return { mana: fresh(), steam: fresh() };
+  return { mana: fresh(), steam: fresh(), lantern: { stage: 0, accepted: false, defeated: [], body: null } };
 }
 function sideOpen(id, meta = g.meta) {
-  return Object.entries(errandLines).some(([key, line]) => {
-    const i = line.regions.indexOf(id);
-    return i >= 0 && meta.errands[key].stage > i;
-  });
+  return !!sideEntry(id, meta) && meetsGate(gates.regions[id].open, meta);
 }
 function sideEntry(id, meta = g.meta) {
   for (const [key, line] of Object.entries(errandLines)) {
@@ -12617,7 +13336,7 @@ function sideEntry(id, meta = g.meta) {
 // The book can explain a hidden island without revealing it on the route.
 function sidePreview(id, meta = g.meta) {
   const entry = sideEntry(id, meta);
-  if (!entry || (entry.i === 0 ? killCount(9, meta) === 0 : entry.state.stage < 1)) return null;
+  if (!entry || !meetsGate(gates.regions[id].show, meta)) return null;
   return entry;
 }
 function sideUnlockSteps(id, meta = g.meta) {
@@ -12628,7 +13347,7 @@ function sideUnlockSteps(id, meta = g.meta) {
     .join("、");
   const title = "「" + line.titles[0] + "」";
   const steps = [];
-  if (pending) steps.push("回家交付主线" + pending);
+  if (!meetsGate(gates.sides,meta)) steps.push("回家交付主线" + pending);
   if (state.stage === 0)
     steps.push("在任务板接取" + (i === 1 ? "并交付" : "") + line.label + "委托" + title);
   else if (i === 1)
@@ -12641,6 +13360,8 @@ function sideUnlockHint(id) {
   return `<p>${line.leads[i]}</p><p class="branchStep">${step}</p>`;
 }
 function sideSource(k) {
+  const source = lanternSource(k);
+  if (source) return source;
   for (const line of Object.values(errandLines)) {
     const i = line.rewards.indexOf(k);
     if (i >= 0) return line.label + "委托 · " + line.titles[i];
@@ -12668,6 +13389,7 @@ function sideSummary(id) {
 }
 // The caller saves this with the rest of the battle settlement.
 function recordSideVictory(t, triggers = {}) {
+  if (!meetsGate(gates.sides)) return "";
   const id = biomes[t.area].id;
   for (const [key, line] of Object.entries(errandLines)) {
     const state = g.meta.errands[key],
@@ -12693,41 +13415,43 @@ function recordSideVictory(t, triggers = {}) {
   return "";
 }
 function errandNotice(index) {
-  const line = Object.values(errandLines).find((l) => l.unlock === index);
-  return line
-    ? `<div class="errandNotice">任务板 · 新增${line.label}委托</div>`
+  return index === errandLines.mana.unlock && meetsGate(gates.sides)
+    ? '<div class="errandNotice">开放琥珀沙丘、挑战难度与支线委托<br>魔法、工业、借来的灯火 · 各地首胜后可接地区委托</div>'
     : "";
 }
 function errandEntry() {
-  const keys = Object.keys(errandLines).filter(
-    (k) => g.meta.mainQuest.index >= errandLines[k].unlock,
-  );
+  if (!meetsGate(gates.sides)) return "";
+  const keys = Object.keys(errandLines);
   const districts = huntAvailable();
-  if (!keys.length && !districts.length) return "";
   const posted = keys.some(k => !g.meta.errands[k].stage) ||
+    (g.meta.errands.lantern.stage === 2 && !g.meta.errands.lantern.accepted) ||
     districts.some(id => !g.meta.hunts[id].accepted);
   const count = readyRequests();
   return '<button class="errandEntry" onclick="openRequests()">支线' +
     (count ? badge(count) : posted ? " !" : "") + "</button>";
 }
+function errandTabs(key) {
+  return Object.entries(errandLines)
+    .map(
+      ([k, l]) =>
+        `<button aria-pressed="${k === key}" onclick="openErrands('${k}')">
+      ${l.label}${g.meta.errands[k].body ? " ✓" : ""}
+    </button>`,
+    )
+    .join("");
+}
 function openErrands(key, receipt = "") {
   const line = errandLines[key];
-  if (g.phase !== "home" || !line || g.meta.mainQuest.index < line.unlock)
+  if (g.phase !== "home" || !line || !meetsGate(gates.sides))
     return;
+  if (key === "lantern") return openLantern(receipt);
   const state = g.meta.errands[key],
     stage = state.stage,
     done = stage === 3;
   const i = stage >= 2 ? 1 : 0,
     reward = line.rewards[i];
   const region = biomes.find((b) => b.id === line.regions[i]).name;
-  const tabs = Object.entries(errandLines)
-    .map(
-      ([k, l]) =>
-        `<button aria-pressed="${k === key}" ${g.meta.mainQuest.index < l.unlock ? "disabled" : `onclick="openErrands('${k}')"`}>
-      ${l.label}${g.meta.mainQuest.index < l.unlock ? " · 主线二后" : g.meta.errands[k].body ? " ✓" : ""}
-    </button>`,
-    )
-    .join("");
+  const tabs = errandTabs(key);
   const action = !stage ? "接取委托" : state.body ? "交付委托" : "";
   const speaker = state.body ? companionById(state.body).name + " · " : "";
   show(
@@ -12754,13 +13478,14 @@ function openErrands(key, receipt = "") {
   );
 }
 function advanceErrand(key, stage) {
+  if (key === "lantern") return;
   const meta = g.meta,
     line = errandLines[key],
     state = meta.errands[key];
   if (
     g.phase !== "home" ||
     !line ||
-    meta.mainQuest.index < line.unlock ||
+    !meetsGate(gates.sides,meta) ||
     state.stage !== stage ||
     stage >= 3
   )
@@ -12771,7 +13496,7 @@ function advanceErrand(key, stage) {
     const k = line.rewards[stage - 1],
       count = errandSeeds[stage - 1];
     meta.bodies[state.body].seeds += count;
-    if (!meta.pool.includes(k)) meta.pool.push(k);
+    if (!meetsGate(["known", k], meta)) meta.pool.push(k);
     receipt = `${companionById(state.body).name} · 星芽 +${count} · 已解锁${organs[k].name}`;
   }
   Object.assign(state, {
@@ -12789,6 +13514,231 @@ function advanceErrand(key, stage) {
   home();
   if (stage) soundscape.play("reward");
   openErrands(key, receipt);
+}
+
+</script>
+    <script>
+// Each chapter must be accepted at home. Stage 2 unlocks the second commission.
+const lanternChapters = [
+  {
+    title: "上篇 · 雪地里的两串脚印",
+    targets: [54, 53],
+    intro: "小烬：窗台上有盏小灯，沾着白绒，还热乎乎的。谁把它送来的呀？",
+    clues: [
+      "猞猁的尾火分成两瓣，正好对上灯座的火印。",
+      "雾绒龟用鼻尖在雪上画了两片蛾翅。",
+    ],
+    ready: "找到送灯的朋友了，回家和小烬点灯。",
+    ending:
+      "小烬拨亮藏在白绒里的尾火。一群小蛾落在窗边。桃桃轻声说：「小客人，今晚给你们留着灯。」",
+  },
+  {
+    title: "下篇 · 谁在吹灯",
+    targets: [56, 55],
+    intro: "桃桃：小蛾绕着灯飞了一夜。怎么灯焰一矮，它们就往水边飞？",
+    clues: [
+      "枯露蛾遮住亮光，小蛾们排着队朝水里闪烁的光点飞去。",
+      "镜鳍映出一条星光小路，最细的一段被窗灯的倒影盖住了。",
+    ],
+    ready: "水里藏着一条路。回家请桃桃熄灯。",
+    ending:
+      "桃桃吹熄窗灯，水里的星光连成了路。最后一只小蛾蹭蹭她的指尖，追上了队伍。窗帘里重新亮起灯，窗帘外只剩星星。",
+  },
+];
+
+function lanternChapter(mob) {
+  return lanternChapters.findIndex((ch) => ch.targets.includes(mob));
+}
+function lanternSource(k) {
+  const ch = lanternChapters.find((ch) =>
+    ch.targets.some((id) => loot[id] === k),
+  );
+  return ch ? "借来的灯火 · " + ch.title : "";
+}
+function lanternLock(part, meta = g.meta) {
+  if (!meetsGate(gates.sides, meta)) return "回家交付主线「雪线之上」";
+  if (!part) return "";
+  if (!meetsGate(["side","lantern",2],meta)) return "先交付「借来的灯火」上篇";
+  return "";
+}
+function lanternHabitat(id) {
+  const region = newcomers[id]?.lantern;
+  if (!region) return null;
+  const state = g.meta.errands.lantern,
+    part = lanternChapter(id);
+  const requirement =
+    lanternLock(part) ||
+    (state.stage > part + 1
+      ? ""
+      : !state.accepted
+        ? "委托所接取「借来的灯火」" + (part ? "下篇" : "上篇")
+        : state.defeated.includes(id)
+          ? "交付本篇后常驻"
+          : "委托目标");
+  return {
+    area: biomes.findIndex((b) => b.id === region),
+    boss: false,
+    requirement,
+    name: monsters[id],
+  };
+}
+function lanternFoes(region) {
+  if (!meetsGate(gates.sides)) return [];
+  return lanternChapters
+    .filter((ch, i) => meetsGate(["side", "lantern", i + 2]))
+    .flatMap((ch) =>
+      ch.targets.filter((id) => newcomers[id].lantern === region),
+    );
+}
+
+// Reserve one unobscured second-ring battle before rolling optional sites.
+// The first ring belongs to main quests and hunts. Due east is the route clue.
+function lanternEncounter(region) {
+  const s = g.meta.errands.lantern;
+  if (!meetsGate(gates.sides) || !s.accepted || s.body || s.stage === 3) return null;
+  const mob = lanternChapters[s.stage - 1].targets.find(
+    (id) => newcomers[id].lantern === region,
+  );
+  if (mob == null || s.defeated.includes(mob)) return null;
+  const ring = atlas.filter(
+    (p) => norm(p) === 2 && !(p[0] === 2 && p[1] === 0),
+  );
+  const matched = ring.filter(
+    (p) => rollPercent(p, 6) < eliteChance === !!newcomers[mob].eliteOnly,
+  );
+  const candidates = matched.length ? matched : ring;
+  const pos = candidates[siteRoll([0, 0], 13) % candidates.length];
+  return { mob, pos };
+}
+function isLanternTile(p) {
+  return !!g.trip.lantern && !isGate(p) && dist(g.trip.lantern.pos, p) === 0;
+}
+function recordLanternVictory(t) {
+  if (!meetsGate(gates.sides)) return "";
+  const s = g.meta.errands.lantern;
+  if (!s.accepted || s.body || t.boss || s.defeated.includes(t.mob)) return "";
+  const ch = lanternChapters[s.stage - 1],
+    i = ch.targets.indexOf(t.mob);
+  if (
+    i < 0 ||
+    newcomers[t.mob].lantern !== biomes[t.area].id ||
+    !!t.elite !== !!newcomers[t.mob].eliteOnly
+  )
+    return "";
+  s.defeated.push(t.mob);
+  if (s.defeated.length === ch.targets.length) s.body = t.bodyId;
+  return (
+    "借来的灯火 · " +
+    (s.body ? "回家交付" : "1/2") +
+    "<small>" +
+    ch.clues[i] +
+    "</small>"
+  );
+}
+function lanternMissionLink() {
+  const s = g.meta.errands.lantern,
+    part = s.stage >= 2 ? 1 : 0;
+  const label = "借来的灯火 · " + (part ? "下篇" : "上篇");
+  if (lanternLock(part))
+    return `<button class="card" onclick="openErrands('lantern')">${label}<span class="push">查看条件 ›</span></button>`;
+  return missionLink(
+    label,
+    s.body,
+    s.stage === 3,
+    s.accepted,
+    "openErrands('lantern')",
+  );
+}
+function openLantern(
+  receipt = "",
+  part = Number(g.meta.errands.lantern.stage >= 2),
+) {
+  const s = g.meta.errands.lantern;
+  if (
+    g.phase !== "home" ||
+    !meetsGate(gates.sides) ||
+    part > Number(s.stage >= 2)
+  )
+    return;
+  const ch = lanternChapters[part],
+    done = s.stage > part + 1,
+    lock = lanternLock(part);
+  const action =
+    lock || done ? "" : !s.accepted ? "接取委托" : s.body ? "交付委托" : "";
+  const goals = ch.targets
+    .map((id) => {
+      const foe = newcomers[id],
+        region = biomes.find((b) => b.id === foe.lantern);
+      const checked = done || s.defeated.includes(id);
+      return `<div class="questTarget${checked ? " done" : ""}">${creature(monsterSprite(id))}
+      <b>${checked ? "✓ " : ""}${foe.name}</b><small>${region.name} · ${foe.eliteOnly ? "精英" : "普通"}</small></div>`;
+    })
+    .join("");
+  const next = done && part === 0;
+  const hint =
+    lock ||
+    (done
+      ? "✓ 本篇已完成"
+      : s.body
+        ? ch.ready
+        : s.accepted
+          ? "在地图第二圈找目标 · 可分轮击败"
+          : "接取后分别击败，可分轮完成");
+  show(
+    `<section class="questReward errandPanel lanternPanel">
+    <div class="errandTabs">${errandTabs("lantern")}</div>
+    <h2>${ch.title}</h2>
+    <div class="errandSpeech">${done ? ch.ending : ch.intro}</div>
+    ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
+    ${lock ? "" : `<div class="questFaces">${goals}</div>`}
+    <div>${hint}</div>
+    ${done || lock ? "" : `<div class="questPay">交付补齐图鉴　${ch.targets.map((id) => icon(loot[id]) + organs[loot[id]].name).join("　")}</div>`}
+    <div class="line"><button onclick="closeBox()">返回</button>
+      ${part ? `<button onclick="openLantern('',0)">回看上篇</button>` : ""}
+      ${next ? `<button class="go" onclick="openLantern()">查看下篇</button>` : ""}
+      ${action ? `<button class="go" onclick="advanceLantern(${part},${s.accepted})">${action}</button>` : ""}
+    </div></section>`,
+    true,
+  );
+}
+function advanceLantern(part, claim) {
+  const meta = g.meta,
+    s = meta.errands.lantern,
+    ch = lanternChapters[part];
+  if (
+    g.phase !== "home" ||
+    !ch ||
+    lanternLock(part) ||
+    s.stage === 3 ||
+    part !== Number(s.stage >= 2) ||
+    s.accepted !== claim
+  )
+    return;
+  let receipt = "";
+  if (!claim) {
+    s.accepted = true;
+    s.stage = part + 1;
+  } else {
+    if (!s.body || !ch.targets.every((id) => s.defeated.includes(id))) return;
+    const added = ch.targets
+      .map((id) => loot[id])
+      .filter((k) => !meetsGate(["known", k], meta));
+    meta.pool.push(...added);
+    receipt = added.length
+      ? "新收录 · " +
+        added.map((k) => organs[k].name + "（" + shopScope(k) + "）").join("、")
+      : "两件都已收录，委托完成！";
+    Object.assign(s, {
+      stage: part + 2,
+      accepted: false,
+      body: null,
+      defeated: [],
+    });
+  }
+  save();
+  home();
+  if (claim) soundscape.play("reward");
+  openLantern(receipt, part);
 }
 
 </script>
@@ -12866,7 +13816,7 @@ function huntTarget(areaId) {
     !state?.accepted ||
     state.body ||
     state.reward != null ||
-    !bossCleared(areaId)
+    !meetsGate(gates.hunt(areaId))
   )
     return null;
   const foes = regionalFoes(areaId);
@@ -12887,7 +13837,7 @@ function recordHuntVictory(t) {
     state.reward != null ||
     !h.targets.includes(t.mob) ||
     state.defeated.includes(t.mob) ||
-    !bossCleared(id)
+    !meetsGate(gates.hunt(id))
   )
     return "";
   state.defeated.push(t.mob);
@@ -12895,14 +13845,14 @@ function recordHuntVictory(t) {
   return h.name + (state.body ? " · 回家交付" : " · 1/2");
 }
 function huntAvailable() {
-  return Object.keys(huntList).filter((id) => bossCleared(id));
+  return Object.keys(huntList).filter((id) => meetsGate(gates.hunt(id)));
 }
 function huntReady(id) {
   const state = g.meta.hunts[id];
   return state.body && state.reward == null;
 }
 function huntReward(h) {
-  return h.rewards.find((k) => !g.meta.pool.includes(k)) ?? h.rewards[0];
+  return h.rewards.find((k) => !meetsGate(["known", k])) ?? h.rewards[0];
 }
 function openHunts(id, receipt = "") {
   if (g.phase !== "home") return;
@@ -12941,7 +13891,7 @@ function openHunts(id, receipt = "") {
  <div>${receipt || (done ? "已领取" : ready ? companionById(state.body).name + " · 可交付" : state.accepted ? "分别击败 · " + state.defeated.length + "/2" : "接取后分别击败，可分轮")}</div>
  <div class="questPay">星芽 +${h.seeds}　${icon(reward)}${organs[reward].name}</div>
  <div class="line"><button onclick="closeBox()">返回</button>
- ${g.meta.mainQuest.index >= 1 ? "<button onclick=\"openErrands('mana')\">伙伴支线</button>" : ""}
+ ${meetsGate(gates.sides) ? "<button onclick=\"openErrands('mana')\">伙伴支线</button>" : ""}
  ${action ? `<button class="go" onclick="advanceHunt('${id}',${!!ready})">${action}</button>` : ""}</div></section>`,
     true,
   );
@@ -12953,7 +13903,7 @@ function advanceHunt(id, claim) {
   if (
     g.phase !== "home" ||
     !h ||
-    !bossCleared(id, meta) ||
+    !meetsGate(gates.hunt(id), meta) ||
     state.reward != null ||
     state.accepted !== claim
   )
@@ -12966,7 +13916,7 @@ function advanceHunt(id, claim) {
     const k = huntReward(h);
     state.reward = k;
     meta.bodies[state.body].seeds += h.seeds;
-    const known = meta.pool.includes(k);
+    const known = meetsGate(["known", k], meta);
     if (!known) meta.pool.push(k);
     receipt =
       companionById(state.body).name + (known ? " · 图鉴已收录" : " · 新解锁");
@@ -13151,12 +14101,12 @@ function carriedLabel(k) {
 // Home redraws for upgrades and party changes. Keep the pending choice only
 // while this camp is open. An expedition takes its own copy at departure.
 function challengeSetup() {
-  const open = bossCleared("snow");
+  const open = meetsGate(gates.challenge);
   const enabled = open && $("challengeSwitch")?.checked;
   const previous = $("challengeCarry")?.dataset.item;
   const item = previous ? Number(previous) : null;
   const owned = open && g.meta.pool.some((k) => organs[k].challengeBoss);
-  const hint = open ? "敌人生命、攻击 ×2" : "通关永冻雪山解锁";
+  const hint = open ? "敌人生命、攻击 ×2" : "交付「雪线之上」解锁";
   const reward = owned
     ? `<button id="challengeCarry" data-item="${item ?? ""}" onclick="chooseChallengeItem()">${carriedLabel(item)}</button>`
     : "";
@@ -13174,7 +14124,7 @@ function chooseChallengeItem() {
   if (g.phase !== "home" || !$("challengeSwitch")?.checked) return;
   const current = $("challengeCarry").dataset.item;
   const choices = [...challengeDrops.values()].filter((k) =>
-    g.meta.pool.includes(k),
+    meetsGate(["known", k]),
   );
   show(
     "<h2>携带一件限定器官</h2>" +
@@ -13192,7 +14142,7 @@ function chooseChallengeItem() {
 }
 function setChallengeItem(k) {
   if (g.phase !== "home" || !$("challengeSwitch")?.checked) return;
-  if (k != null && (!organs[k]?.challengeBoss || !g.meta.pool.includes(k)))
+  if (k != null && (!organs[k]?.challengeBoss || !meetsGate(["known", k])))
     return;
   const button = $("challengeCarry");
   button.dataset.item = k ?? "";
@@ -13293,41 +14243,20 @@ function tileData(p) {
   const label = mapLabel(symbol);
   return { kind, chief, here, seen, label, symbol, rank };
 }
-// Match the encounter IDs used by monsters and loot.
-const monsterNotes = [
-  ["总把自己藏在一顶大草帽下。", "靠近时，它会顶着帽子撞过来。"],
-  ["蓬松的尾巴在草丛里一闪而过。", "它擅长扑咬，护甲能减轻伤害。"],
-  ["菌盖下藏着一圈发亮的火星。", "每次攻击都会附带火焰伤害。"],
-  ["耳尖凝着一层细细的白霜。", "命中后会积累寒气。"],
-  ["一团飘着甜味的紫色浓雾。", "攻击会施加毒素。"],
-  ["尾巴尖上跳动着小小的电弧。", "扑击时会额外造成雷电伤害。"],
-  ["喜欢在清泉边收集露珠。", "每回合开始时会恢复生命。"],
-  ["厚厚的岩壳能抵御物理攻击。", "打伤它时，小心岩刺反伤。"],
-  ["深海的微光在鳞片上游动。", "护甲厚重，还会狂怒。"],
-  ["巨大的菌盖下住着一群小蘑菇。", "开战时带有护盾，还会狂怒。"],
-  ["沼泽的毒液从它身上不断滴落。", "攻击会施加毒素，还会狂怒。"],
-  ["每 3 回合，岩浆会让更多格子着火。", "攻击附带火焰伤害与燃烧。"],
-];
 const siteNotes = {
   shop: ["旅行商人摆出了三件器官。", "可以购买器官，也可以出售随身的器官。"],
   unknown: ["浓雾遮住了前路。", "走近后才知道会遇见谁。"],
-  rest: ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 20 点护盾。"],
+  get rest() { return ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 " + supplies.ward.bonus + " 点护盾。"]; },
 };
 function monsterInfo(id, chief) {
-  const form = !chief && evolvedForm(id, g.trip.area);
-  const frostKing = chief && g.trip.area === 2;
-  const notes = frostKing
-    ? ["冰甲带有反伤。", "攻击会积累寒气，还会狂怒。"]
-    : chief && biomes[g.trip.area].id === "desert"
-      ? ["风沙磨亮了它的岩甲。", "小心反伤与狂怒。"]
-      : (newcomers[id]?.notes ?? monsterNotes[id]);
+  const notes = foeMoves(enemy(), id).slice(0, 2).map(([, text]) => text);
   const elite = currentElite();
   const k = elite ? eliteDrops.get(id) : null;
   return {
     name:
       (chief ? "首领 · " : elite ? "精英 · " : "") + encounterName(id, chief),
     art: creature(monsterSprite(id, g.trip.area)),
-    notes: [...(form ? [form.story, formEffect(form)] : notes), '掉落 · ' + dropSummary(g.trip)],
+    notes: [...notes, '掉落 · ' + dropSummary(g.trip)],
     special: challengeReward(g.trip) ?? k,
   };
 }
@@ -13340,7 +14269,7 @@ function showDestination({ name, art, notes, special = null }, footer) {
         "<strong>" +
         organs[special].name +
         "</strong>" +
-        (g.meta.pool.includes(special)
+        (meetsGate(["known", special])
           ? ""
           : '<b data-tip="尚未解锁" aria-label="尚未解锁">✦</b>') +
         "</div>";
@@ -13376,7 +14305,7 @@ function openMap(preview = false, justCleared = false) {
     <div class="hexView"><div class="hexes">${chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
-        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b> Lv.${g.lv + 1}</span>
+        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b>${g.lv ? "　历练 +" + g.lv + "%" : ""}</span>
         ${cover}<span class="mapCash" aria-label="金币 ${g.cash}">${icon("coin")}${g.cash}</span>
       </header>
       <section class="worldPanel paper" aria-label="地点介绍">
@@ -13473,7 +14402,8 @@ function openDuel() {
   g.bodyId = "snapshot";
   g.shape = g.meta.bestShape;
   g.n = geometry(g.shape).width;
-  g.lv = 7;
+  g.boardRanks = g.meta.bestRanks?.slice() ?? [];
+  g.lv = 0;
   g.frost = Array(g.board.length).fill(0);
   leaveWorld();
   arena();
@@ -13505,27 +14435,27 @@ function backHome() {
 let selectedProvision = "ward";
 const villageBuildings = [
   { name: "伙伴小屋", sprite: 1, at: 0, action: () => showTraining(), hint: "用星芽提升伙伴的攻击、生命和体内容量。" },
-  { name: "委托所", sprite: 2, at: 1, action: () => openRequests(), hint: "接取伙伴支线和地区委托。" },
+  { name: "委托所", sprite: 2, at: 2, action: () => openRequests(), hint: "接取伙伴支线和地区委托。" },
   { name: "药草屋", sprite: 3, at: 2, action: () => openHerbs(), hint: "挑选下次出发的补给。" },
 ];
 function villageArt(i) {
   return `<img src="${sprites.village[i].src}" draggable="false" alt="">`;
 }
 function villageReward(index) {
-  const house = villageBuildings.find((b) => b.at === index);
+  const houses = villageBuildings.filter((b) => b.at === index);
   const free = Object.values(supplies).filter((s) => s.packAt === index);
-  if (!house && !free.length) return "";
-  return `<div class="villageReward">${house ? villageArt(house.sprite) + "<b>" + house.name + "开张了</b>" : ""}
+  if (!houses.length && !free.length) return "";
+  return `<div class="villageReward">${houses.map(h => villageArt(h.sprite) + "<b>" + h.name + "开张了</b>").join("")}
     ${free.length ? "<span>出发可选 · " + free.map((s) => s.name).join("、") + "</span>" : ""}</div>`;
 }
 function villageBuilding(b, i) {
-  const locked = g.meta.mainQuest.index < b.at;
+  const locked = !meetsGate(["main", b.at]);
   return `<button class="villageHouse${locked ? " unopened" : ""}" data-house="${i}" onclick="enterBuilding(${i})">
     ${villageArt(b.sprite)}<span>${locked ? '<i class="houseLock"></i>' : ""}${b.name}</span></button>`;
 }
 function enterBuilding(i) {
   const b = villageBuildings[i];
-  if (g.meta.mainQuest.index >= b.at) return b.action();
+  if (meetsGate(["main", b.at])) return b.action();
   show(`<section class="villageNotice">${villageArt(b.sprite)}<h2>${b.name}</h2>
     <p>${b.hint}</p><b>完成主线「${mainQuests[b.at-1].name}」开放</b></section>`, false, "houseClose");
 }
@@ -13533,6 +14463,7 @@ function readyMissions() {
   return Number(!!g.meta.mainQuest.body) + readyRequests();
 }
 function readyRequests() {
+  if (!meetsGate(gates.sides)) return 0;
   return huntAvailable().filter(huntReady).length +
     Object.values(g.meta.errands).filter((e) => e.body).length;
 }
@@ -13540,7 +14471,7 @@ function badge(n) {
   return n ? `<b class="readyCount" aria-label="${n} 项可交付">${n}</b>` : "";
 }
 function openRequests() {
-  const keys = Object.keys(errandLines).filter(k => g.meta.mainQuest.index >= errandLines[k].unlock);
+  const keys = Object.keys(errandLines).filter(k => meetsGate(gates.sides));
   const ready = keys.find(k => g.meta.errands[k].body);
   if (ready) return openErrands(ready);
   const hunts = huntAvailable();
@@ -13551,7 +14482,8 @@ function openRequests() {
 }
 function openMissions() {
   const q = currentQuest(), progress = g.meta.mainQuest;
-  const tasks = Object.entries(errandLines).filter(([k]) => g.meta.mainQuest.index >= errandLines[k].unlock).map(([k,line]) => {
+  const tasks = Object.entries(errandLines).filter(([k]) => meetsGate(gates.sides)).map(([k,line]) => {
+    if (k === "lantern") return lanternMissionLink();
     const s = g.meta.errands[k];
     return missionLink(line.titles[s.stage >= 2 ? 1 : 0], s.body, s.stage === 3, s.stage, `openErrands('${k}')`);
   });
@@ -13577,7 +14509,7 @@ function openJournal() {
     <h2>${t.complete ? "远征归来" : "旅团手记"}</h2>
     ${g.meta.runs ? `<p>${companionById(t.bodyId).name} · 通过 ${t.cleared} 区 · 星芽 +${t.earned}</p>
     <div class="questFaces">${t.found.map(k => icon(k)).join("")}</div>` : ""}
-    <b>${g.meta.depth > t.limit ? "新区域已开放 · " + biomes[g.meta.depth - 1].name : g.meta.depth === 5 && t.complete ? "星核已归位，家园再次亮起。" : storyGoal()}</b>
+    <b>${t.complete ? "星核已归位，家园再次亮起。" : storyGoal()}</b>
     <p>远征 ${g.meta.runs} 次　通关 ${g.meta.clears} 次</p></section>`, false, "journalClose");
 }
 function home() {
@@ -13596,6 +14528,7 @@ function home() {
       <button id="villageBook" onclick="catalogue()">${villageArt(5)}图鉴</button>
       <button onclick="showTraining()">${creature(person.sprite)}伙伴</button>
       <button onclick="openJournal()">${icon("guide")}手记</button>
+      ${m.trialRecords ? '<button id="trialRecords" onclick="showTrialRecords()">' + creature(65) + '试炼纪录</button>' : ""}
       ${m.best ? '<button onclick="openDuel()"><i class="arenaMark"></i>分身竞技场</button>' : ""}
       <button id="prepareTrip" class="go" onclick="prepareTrip()">${villageArt(6)}准备出发</button>
     </div>
@@ -13671,16 +14604,15 @@ function showTraining(id) {
   }
   show(`<section class="training camp"><h2>伙伴小屋</h2>${formChoices()}
     <h3>${selected.name}<b>星芽 ${body.seeds}</b></h3>
-    ${train("power","攻击",base.atk,base.atk+2)}
-    ${train("vital","生命",base.hp,base.hp+12)}
+    ${train("power","攻击","+"+base.atkPct+"%","+"+(base.atkPct+2)+"%")}
+    ${train("vital","生命","+"+base.hpPct+"%","+"+(base.hpPct+2)+"%")}
     ${train("sizeTier","扩容",size(body.sizeTier),nextSize)}
   </section>`, false, "trainingClose");
 }
 function provisionList() {
-  const stage = g.meta.mainQuest.index;
   return `<div class="provisions">${Object.entries(supplies).filter(([,s]) => s.packAt != null)
     .sort((a,b)=>a[1].packAt-b[1].packAt).map(([id,s]) => {
-      const locked = s.packAt > stage;
+      const locked = !meetsGate(["main",s.packAt]);
       return `<button class="packItem${locked ? " packLocked" : ""}" data-pack="${id}" aria-pressed="${selectedProvision === id}"
         onclick="pickProvision('${id}')"><img src="${sprites.supplies[s.sprite].src}" alt="">
         <span>${s.name}</span>${locked ? '<i class="houseLock"></i>' : ""}</button>`;
@@ -13690,7 +14622,7 @@ function pickProvision(id) {
   const info = supplies[id];
   const pane = document.querySelector("#modal[open] .herbs, #staging .kitPane");
   if (g.phase !== "home" || !info || info.packAt == null || !pane) return;
-  const locked = info.packAt > g.meta.mainQuest.index;
+  const locked = !meetsGate(["main",info.packAt]);
   if (!locked) selectedProvision = id;
   pane.querySelectorAll("[data-pack]").forEach(b => {
     b.setAttribute("aria-pressed", b.dataset.pack === selectedProvision);
@@ -13714,7 +14646,7 @@ function prepareTrip() {
       <section class="paper partyPane">
         <h2>出发伙伴</h2>
         <div class="partyLead">${creature(selected.sprite)}<div><strong>${selected.name}</strong>
-          <p>生命 ${stats.hp}　攻击 ${stats.atk}　防御 ${stats.def}</p>
+          <p>生命 ${combatNumber(stats.hp * statRate(stats.hpPct))}　攻击 ${combatNumber(stats.atk * statRate(stats.atkPct))}　防御 ${stats.def}</p>
           <button onclick="showTraining()">伙伴成长 ›</button></div></div>
         ${formChoices()}
       </section>
@@ -13739,10 +14671,10 @@ function departHome() {
     <script>
 // Only draw the selected entry. Each tab keeps its own position until close.
 function catalogue(tab = "organs", entry = null) {
-  const found = new Set(g.meta.pool);
+  const found = new Set(organs.map((_, id) => id).filter(id => meetsGate(["known", id])));
   const entries = (enemy) => {
     const rows = enemy
-      ? monsters.map((name, id) => ({ id, name, known: killCount(id) > 0 }))
+      ? monsters.map((name, id) => ({ id, name, known: meetsGate(["kills", id, 1]) }))
       : organs.map(({ name }, id) => ({ id, name, known: found.has(id) }));
     rows.sort((a, b) => Number(b.known) - Number(a.known));
     return rows.map(({ id, name, known }, index) => {
@@ -13756,7 +14688,7 @@ function catalogue(tab = "organs", entry = null) {
       </button>`;
     }).join("");
   };
-  const seen = monsters.filter((_, id) => killCount(id) > 0).length;
+  const seen = monsters.filter((_, id) => meetsGate(["kills", id, 1])).length;
   show(`<div class="fieldBook" role="group" aria-label="旅团图鉴">
     <div class="bookIndex">
       <div class="bookTabs" role="group" aria-label="图鉴分类">
@@ -13839,7 +14771,7 @@ function sourceMonster(id, name = monsters[id]) {
   return `<button data-source-mob="${id}">${creature(monsterSprite(id))}${name}</button>`;
 }
 function organEntry(id) {
-  const o = organs[id], known = g.meta.pool.includes(id);
+  const o = organs[id], known = meetsGate(["known", id]);
   const sources = [];
   if (starterOrgans.includes(id)) sources.push("初始收录");
   if (o.eliteSources.length)
@@ -13860,7 +14792,7 @@ function organEntry(id) {
     const slot = masteryReward(mob).drops.indexOf(id);
     if (loot[mob] !== id && slot === -1) continue;
     const goal = slot > 0 ? masterySteps[slot] : 0;
-    drops.get(killCount(mob) >= goal ? 0 : goal).push(mob);
+    drops.get(!goal || meetsGate(["kills", mob, goal]) ? 0 : goal).push(mob);
   }
   const rows = [...drops].filter(([, ids]) => ids.length)
     .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map((mob) => sourceMonster(mob)).join("")}</div>`)
@@ -13878,6 +14810,8 @@ function organEntry(id) {
 // A shared kill counter can correspond to several encounters, e.g. the
 // roaming rock beast and the bosses of the desert and the mountain.
 function enemyProfiles(id) {
+  const habitat = lanternHabitat(id);
+  if (habitat) return [habitat];
   const profiles = [];
   for (const [area, b] of biomes.entries()) {
     const quest = mainQuests.find((q) =>
@@ -13903,7 +14837,7 @@ function habitatBadge({ area, requirement }) {
   // Adjacency and visited tiles only restrict this trip, not the habitat.
   const steps = [];
   if (route.side && !sideOpen(id)) steps.push(...sideUnlockSteps(id));
-  if (route.unlocked && !route.unlocked(g.meta)) steps.push(route.condition);
+  if (!route.side && !route.unlocked(g.meta)) steps.push(route.condition);
   if (requirement) steps.push(requirement);
   const tip = steps.length
     ? ` tabindex="0" data-tip="${steps.join("&#10;")}"` : "";
@@ -13915,10 +14849,10 @@ function habitatBadge({ area, requirement }) {
 }
 function enemyProgress(id, count) {
   const { stat, values, drops } = masteryReward(id);
-  const next = masterySteps.find((step) => count < step);
+  const next = masterySteps.find((step) => !meetsGate(["kills", id, step]));
   const tiers = masterySteps
     .map((step, i) => {
-      const earned = count >= step;
+      const earned = meetsGate(["kills", id, step]);
       const bonus =
         i < values.length
           ? `<b>${i ? "累计" : "强化"} +${fmt(values[i], stat)}</b>`
@@ -13953,18 +14887,12 @@ function enemyEntry(id, selected = null) {
     : 0);
   const { area, boss, name } = profiles[active];
   const base = monsterStats(id, area, boss);
-  const form = !boss && evolvedForm(id, area);
-  if (form) {
-    base.form = form;
-    base.hp += form.hp;
-    base.atk += form.atk;
-  }
   const variants = profiles.length < 2 ? "" :
     '<div class="bookForms">' + profiles.map((p, i) =>
       `<button data-profile="${i}" aria-pressed="${active === i}">${p.name}</button>`
     ).join("") + '</div>';
   const item = loot[id], { stat } = masteryReward(id);
-  const goal = masterySteps.find((step) => count < step) ?? masterySteps.at(-1);
+  const goal = masterySteps.find((step) => !meetsGate(["kills", id, step])) ?? masterySteps.at(-1);
   const others = monsters.filter((_, i) => i !== id && loot[i] === item);
   const elite = eliteDrops.get(id);
   const special = (k, title, suffix = "") =>
@@ -13974,15 +14902,15 @@ function enemyEntry(id, selected = null) {
       newcomers[id]?.supply === k ? "首胜供货" : "首胜收录", shopScope(k)),
   ).join("");
   const hero = portrait(creature(monsterSprite(id, area)),
-    `<strong>${name}</strong><small>${boss ? "首领 · " : ""}${count ? "击败 " + count + " 次" : "未击败"}</small>
+    `<strong>${name}</strong><small>${boss ? "首领 · " : ""}${meetsGate(["kills", id, 1]) ? "击败 " + count + " 次" : "未击败"}</small>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
     ${habitatBadge(profiles[active])}`);
   return `${hero}${variants}
-    <span class="entryLabel">基础属性</span>
+    <span class="entryLabel">图鉴基准 · ${boss ? "区域首领" : base.tenacity ? "入口精英" : "入口普通"} · 无挑战</span>
     ${foeStatGrid(base)}
-    <p class="bookTraits">${foeMoves(base, id).map(([label]) => label).join(" · ")}</p>
-    ${formNotice(evolutions.find((f) => f.base === id && f.unlock <= g.meta.mainQuest.index))}
-    <div class="bookTarget"><button data-loot="${item}">${icon(item)}${organs[item].name}</button> · ${itemStats[stat]}</div>
+    <p class="bookTraits">${foeMoves(base, id).map(([, text]) => text).join("")}</p>
+    ${formNotice(evolutions.find((f) => f.base === id && meetsGate(["main", f.unlock])))}
+    <div class="bookTarget"><button data-loot="${item}">${icon(item)}${organs[item].name}</button> · ${itemStats[stat] ?? attributes[stat]}</div>
     ${enemyProgress(id, count)}
     <div class="bookSource">${enemyDrops(id, count)}
       ${elite == null ? "" : special(elite, "精英追加")}
@@ -14010,27 +14938,37 @@ function eventLog(phase, msg) {
     (phase === "enter" ? "" : round + " · ") + phaseNames[phase] + "　" + msg,
   );
 }
-function statusDamage(s) {
-  const poison = s.poison || 0,
-    fire = s.burn || 0;
-  if (poison + fire) {
-    s.life = Math.max(0, s.life - poison - fire);
-    eventLog(
-      "before",
-      s.name +
-        (poison ? " 中毒 −" + poison : "") +
-        (fire ? " 燃烧 −" + fire : ""),
-    );
-    s.poison = Math.max(0, poison - 1);
-    s.burn = 0;
+function combatNumber(n) {
+  return n > 0 && n < 1 ? "<1" : Math.round(n);
+}
+function statusDamage(s, source) {
+  const final = statRate(source.finalPct);
+  if (s.poison && s.life) {
+    const amount = (s.poison * (source.poisonDamage || 1) + (s.heavyPoison || 0)) * final;
+    const loss = applyLoss(s, 0, amount);
+    s.poison = Math.max(0, s.poison - 1);
+    s.heavyPoison = 0;
+    eventLog("before", s.name + " 中毒 −" + combatNumber(loss.trueLoss));
+  }
+  const burn = s.burn;
+  s.burn = 0;
+  if (burn && s.life) {
+    const fire = elementHit(source, s, "fire", burn);
+    const loss = applyLoss(s, fire.damage * final);
+    eventLog("before", s.name + " 燃烧 −" + combatNumber(loss.normalLoss) +
+      (loss.block ? " · 抵挡 " + combatNumber(loss.block) : ""));
+    if (fire.absorb) restoreLife(s, fire.absorb * final, "before", source);
   }
 }
-function restoreLife(s, amount, phase) {
-  const actual = Math.min(s.hp - s.life, Math.floor(amount));
-  if (actual > 0 && s.life) {
-    s.life += actual;
-    eventLog(phase, s.name + " 恢复 " + actual);
-  }
+function restoreLife(s, amount, phase, opponent) {
+  if (!amount) return;
+  const actual = gainLife(s, amount, opponent);
+  if (actual > 0) eventLog(phase, s.name + " 恢复 " + combatNumber(actual));
+}
+function gainShield(s, amount, phase, label = "") {
+  s.shield += amount;
+  s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
+  eventLog(phase, s.name + label + " 护盾 +" + combatNumber(amount));
 }
 function beginTurn(a, d, env) {
   if (round > 1) {
@@ -14049,29 +14987,30 @@ function beginTurn(a, d, env) {
     );
     Object.assign(a, s);
   }
-  statusDamage(a);
-  statusDamage(d);
+  statusDamage(a, d);
+  statusDamage(d, a);
   reviveIfNeeded(a, "before");
   if (!a.life || !d.life) return false;
-  if (d.form?.guard && round % d.form.every === 0) {
-    d.shield += d.form.guard;
-    d.shieldMax = Math.max(d.shieldMax, d.shield);
-    eventLog("start", d.name + " · 铃铠　护盾 +" + d.form.guard);
-  }
-  restoreLife(a, a.heal, "start");
-  restoreLife(d, d.heal, "start");
+  if (d.form?.guard && round % d.form.every === 0)
+    gainShield(d, d.form.guard, "start", " · 铃铠");
+  else if (d.evenShield && round % 2 === 0)
+    gainShield(d, d.evenShield, "start");
+  restoreLife(a, a.heal, "start", d);
+  restoreLife(d, d.heal, "start", a);
   charge(a, d, "mana", "turn");
   charge(d, a, "mana", "turn");
   reviveIfNeeded(a, "start");
   return a.life > 0 && d.life > 0;
 }
-function chill(rand = Math.random) {
+function chill(rand = Math.random, cells = []) {
   if (!g.frost || duel) return;
   const shape = bodyOf();
   let ids = tmp.flatMap((k, i) =>
     shape.live[i] && k != null && g.frost[i] < 3 ? [i] : [],
   );
   if (!ids.length) return;
+  const active = ids.filter((i) => cells[i]?.[1] > 0);
+  if (active.length) ids = active;
   const partial = ids.filter((i) => g.frost[i]);
   if (partial.length && rand() < 0.6) ids = partial;
   const i = ids[Math.floor(rand() * ids.length)];
@@ -14095,37 +15034,41 @@ function attackBonuses(a, turn) {
 }
 function attackTurn(a, d, rand = Math.random) {
   const { bonus, pounce } = attackBonuses(a, round);
-  if (bonus) eventLog("windup", a.name + " 狂怒 · 攻击 +" + bonus);
-  if (pounce) eventLog("windup", a.name + " · 猛扑　攻击 +" + pounce);
-  const lifeBefore = d.life;
-  const h = hit({ ...a, atk: a.atk + bonus + pounce }, d, rand());
+  if (bonus) eventLog("windup", a.name + " 狂怒 · 基础物伤 +" + combatNumber(bonus));
+  if (pounce) eventLog("windup", a.name + " · 猛扑　基础物伤 +" + combatNumber(pounce));
+  const h = hit({ ...a, physical: a.physical + bonus + pounce }, d, rand());
   const msg =
     a.name +
     (h.crit ? "暴击 " : "攻击 ") +
-    h.hurt +
-    (h.elem ? " · 元素 " + h.elem : "") +
-    (h.block ? " · 抵挡 " + h.block : "");
+    combatNumber(h.hurt) +
+    (h.elem ? " · 元素 " + combatNumber(h.elem) : "") +
+    (h.block ? " · 抵挡 " + combatNumber(h.block) : "");
   eventLog("strike", msg);
-  const dealt = Math.min(h.hurt - h.block, lifeBefore);
-  if (d.life && a.frostHit) chill();
-  if (dealt > 0 && d.life) {
-    if (a.venom) {
-      d.poison = Math.min(50, (d.poison || 0) + a.venom);
-      eventLog("react", d.name + " 中毒 " + d.poison);
+  if (h.healed) eventLog("react", d.name + " 吸收 +" + combatNumber(h.healed));
+  if (d.life && d.iceGuard && h.ice > 0 && d.iceGuardRound !== round) {
+    d.iceGuardRound = round;
+    gainShield(d, d.hp * d.iceGuard / 100, "react");
+  }
+  if (d.life && a.frostHit && round % 3 === 0) chill(rand, d.cells);
+  if (h.normalLoss > 0 && d.life) {
+    const venom = a.poisonDamage ? 1 : a.venom;
+    if (venom) {
+      d.poison = Math.min(12, (d.poison || 0) + venom);
+      d.heavyPoison = Math.max(d.heavyPoison || 0, (venom - 2) * 4);
+      eventLog("react", d.name + " 中毒 " + combatNumber(d.poison));
     }
-    if (a.fireLevel && a.fire) {
-      d.burn = Math.ceil((a.fireLevel * 2 * (100 - Math.min(80, d.res))) / 100);
-      eventLog("react", d.name + " 燃烧 " + d.burn);
+    if (a.burnDamage) {
+      d.burn = a.burnDamage;
+      eventLog("react", d.name + " 燃烧 " + combatNumber(d.burn));
     }
   }
-  if (d.reflect && dealt) {
-    const value = Math.min(a.life, d.reflect);
-    a.life -= value;
-    eventLog("react", d.name + " 反伤 " + value);
+  if (d.life && d.reflect) {
+    const counter = applyLoss(a, d.reflect * d.atk / a.def * statRate(d.finalPct));
+    eventLog("react", d.name + " 反击 " + combatNumber(counter.hurt) +
+      (counter.block ? " · 抵挡 " + combatNumber(counter.block) : ""));
   }
-  reviveIfNeeded(d, "react");
-  reviveIfNeeded(a, "react");
-  if (a.drain && dealt) restoreLife(a, (dealt * a.drain) / 100, "after");
+  if (a.life && h.normalLoss && a.drain)
+    restoreLife(a, h.normalLoss * Math.max(0, a.drain - (d.drainRes ?? 0)) / 100, "after");
   charge(a, d, "steam", "strike");
   charge(d, a, "steam", "react");
   reviveIfNeeded(a, "react");
@@ -14134,11 +15077,7 @@ function attackTurn(a, d, rand = Math.random) {
 }
 function endTurn(a, d) {
   for (const s of [a, d])
-    if (s.life && s.regenShield) {
-      s.shield += s.regenShield;
-      s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
-      eventLog("end", s.name + " 护盾 +" + s.regenShield);
-    }
+    if (s.life && s.regenShield) gainShield(s, s.regenShield, "end");
 }
 function frostAt(i) {
   return !duel && g.frost && bodyOf().live[i] ? g.frost[i] || 0 : 0;
@@ -14178,6 +15117,245 @@ function thaw(i) {
   closeBox();
   render();
   soundscape.play("thaw");
+}
+
+</script>
+    <script>
+// Only the debrief and records persist. A reload always returns to the settled village.
+let activeTrial = null;
+function captureTrial() {
+  return {
+    region: biomes[g.trip.area].id,
+    challenge: !!g.trip.challenge,
+    bodyId: g.bodyId,
+    lv: g.lv,
+    shape: bodyOf().rows.slice(),
+    board: g.board.slice(),
+    boardRanks: g.boardRanks?.slice() ?? g.board.map(() => 0),
+  };
+}
+function trialGroup(entry) {
+  return entry.region + (entry.challenge ? "-challenge" : "-normal");
+}
+function trialTitle(entry) {
+  return (
+    biomes.find((b) => b.id === entry.region).name +
+    (entry.challenge ? " · 挑战" : " · 普通")
+  );
+}
+function offerTrial(entry) {
+  activeTrial = { entry };
+  show(
+    `<section class="starTrial">
+    <small>${trialTitle(entry)} · 通关</small><h2>星穹守望者</h2>
+    ${creature(65)}
+    <p>「灯火已经到家。愿意陪我守一会儿夜吗？」</p>
+    <p>通关奖励和分身已保存。用通关阵容满血迎战，不带旅途增益和道具。<br>守望者会越来越强。试炼只记成绩，不发奖励。</p>
+    <div class="line"><button onclick="leaveTrial()">回家</button>
+    <button class="go" onclick="startTrial()">开始试炼</button></div></section>`,
+    true,
+  );
+}
+
+function trialGuardian(entry) {
+  const [atk, def, hp, physical] = encounterBudget(
+    entry.region,
+    "M",
+    2,
+    6,
+    false,
+  );
+  const scale = entry.challenge ? 2 : 1;
+  return {
+    name: "星穹守望者",
+    hp: hp * scale,
+    life: hp * scale,
+    repeatBars: true,
+    damage: 0,
+    atk: atk * scale,
+    baseAtk: atk * scale,
+    physical,
+    def,
+    crit: 0,
+    critPower: 200,
+    shield: 0,
+    baseShield: 0,
+    shieldMax: 0,
+    healCut: 0,
+    drainRes: 0,
+  };
+}
+
+// Scope battle globals to a synchronous turn. Village saves and input never see the copy.
+function withTrialBattle(t, step) {
+  const previous = [g, tmp, current, foe, log, round];
+  try {
+    g = t.state;
+    tmp = g.board;
+    current = t.hero;
+    foe = t.guardian;
+    log = [];
+    round = t.survived + 1;
+    step();
+  } finally {
+    [g, tmp, current, foe, log, round] = previous;
+  }
+}
+function startTrial() {
+  const t = activeTrial;
+  if (!t || t.hero || g.phase !== "home") return;
+  const entry = t.entry;
+  t.survived = 0;
+  t.guardian = trialGuardian(entry);
+  t.state = {
+    ...structuredClone(g),
+    ...structuredClone(entry),
+    n: geometry(entry.shape).width,
+    frost: entry.board.map(() => 0),
+    trip: {
+      ...structuredClone(g.trip),
+      bodyId: entry.bodyId,
+      restShield: 0,
+      boosts: [],
+      blessed: [],
+    },
+  };
+  withTrialBattle(t, () => {
+    const a = calc(tmp, g.n, "", 1, g.lv);
+    t.hero = Object.assign(a, {
+      name: companionById(entry.bodyId).name,
+      life: a.hp,
+      baseShield: a.shield,
+      shieldMax: a.shield,
+    });
+  });
+  show(
+    `<section class="starTrial"><small>${trialTitle(entry)}</small>
+    <h2 id="trialRound">守夜试炼</h2>
+    <div class="trialPair">
+      <div>${creature(companionById(entry.bodyId).sprite)}<b>${t.hero.name}</b><progress id="trialLife"></progress><span id="trialHero"></span></div>
+      <div>${creature(65)}<b>星穹守望者</b><progress id="trialBar"></progress><span id="trialBoss"></span></div>
+    </div>
+    <p id="trialReport"></p><small id="trialPressure"></small>
+    <div class="line"><button onclick="leaveTrial()">结束试炼</button><button id="trialSpeed" onclick="toggleTrialSpeed()">加速</button></div>
+    </section>`,
+    true,
+  );
+  paintTrial(t);
+  t.timer = setTimeout(() => trialTick(t), 400);
+}
+function toggleTrialSpeed() {
+  if (!activeTrial?.hero) return;
+  activeTrial.fast = !activeTrial.fast;
+  $("trialSpeed").textContent = activeTrial.fast ? "恢复常速" : "加速";
+}
+function trialTick(t) {
+  if (t !== activeTrial || !$("trialRound")) return;
+  withTrialBattle(t, () => {
+    const a = t.hero,
+      d = t.guardian,
+      elapsed = t.survived;
+    d.atk = d.baseAtk * (1 + elapsed / 20);
+    d.healCut = d.drainRes = elapsed * 2;
+    if (!beginTurn(a, d, "")) return;
+    attackTurn(a, d);
+    if (a.life > 0) attackTurn(d, a);
+    if (a.life <= 0) return;
+    endTurn(a, d);
+    if (a.life > 0) t.survived++;
+  });
+  if (t.hero.life <= 0) return leaveTrial();
+  paintTrial(t);
+  t.timer = setTimeout(() => trialTick(t), t.fast ? 45 : 520);
+}
+function paintTrial(t) {
+  const a = t.hero,
+    d = t.guardian;
+  $("trialRound").textContent = "已守住 " + t.survived + " 回合";
+  $("trialLife").value = a.life / a.hp;
+  $("trialBar").value = d.life / d.hp;
+  $("trialHero").textContent =
+    "生命 " + Math.ceil(a.life) + " · 护盾 " + Math.ceil(a.shield);
+  $("trialBoss").textContent =
+    "第 " +
+    (1 + Math.floor(d.damage / d.hp)) +
+    " 条 · " +
+    Math.ceil(d.life) +
+    " / " +
+    d.hp;
+  $("trialReport").textContent = "累计伤害 " + Math.floor(d.damage);
+  $("trialPressure").textContent =
+    "守望者攻击 " +
+    Math.round(d.atk) +
+    "　吸血抵抗 " +
+    d.drainRes +
+    "%　治疗抑制 " +
+    d.healCut +
+    "%";
+}
+function recordTrial(t) {
+  const records = (g.meta.trialRecords ??= {});
+  const best = (records[trialGroup(t.entry)] ??= {});
+  const result = { ...t.entry, rounds: t.survived, damage: t.guardian.damage };
+  const improved = [];
+  for (const key of ["rounds", "damage"]) {
+    if (!best[key] || result[key] > best[key][key]) {
+      best[key] = result;
+      improved.push(key === "rounds" ? "存活回合" : "累计伤害");
+    }
+  }
+  return improved;
+}
+function leaveTrial() {
+  const t = activeTrial;
+  if (!t) return;
+  activeTrial = null;
+  clearTimeout(t.timer);
+  closeBox();
+  if (!t.hero || (!t.survived && t.hero.life > 0)) return;
+  const improved = recordTrial(t);
+  save();
+  home();
+  show(
+    `<section class="starTrial"><small>${trialTitle(t.entry)}</small><h2>守夜结束</h2>
+    ${creature(65)}<p>完整存活 ${t.survived} 回合　累计伤害 ${Math.floor(t.guardian.damage)}</p>
+    ${improved.length ? `<b>新纪录 · ${improved.join("、")}</b>` : ""}
+    <div class="line"><button onclick="closeBox()">回家</button>
+    <button onclick="showTrialRecords()">查看纪录</button></div></section>`,
+    true,
+  );
+}
+function trialFormation(record) {
+  const shape = geometry(record.shape);
+  return `<div class="trialFormation" style="--cols:${shape.width}">${record.board
+    .map((k, i) => {
+      if (!shape.live[i]) return "<span></span>";
+      const rank = record.boardRanks[i] || 0;
+      return `<span class="trialSlot" title="${k == null ? "空格" : organs[k].name}">${k == null ? "" : icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</span>`;
+    })
+    .join("")}</div>`;
+}
+function showTrialRecords() {
+  if (g.phase !== "home" || activeTrial || !g.meta.trialRecords) return;
+  const rows = Object.values(g.meta.trialRecords)
+    .map(
+      (best) =>
+        `<h3>${trialTitle(best.rounds)}</h3>` +
+        ["rounds", "damage"]
+          .map((key) => {
+            const record = best[key];
+            const label =
+              key === "rounds"
+                ? "完整存活 " + record.rounds + " 回合"
+                : "累计伤害 " + Math.floor(record.damage);
+            return `<details><summary>${label}　·　${companionById(record.bodyId).name}</summary>${trialFormation(record)}</details>`;
+          })
+          .join(""),
+    )
+    .join("");
+  show(
+    `<section class="trialBook"><h2>星穹守望者 · 试炼纪录</h2>${rows}</section>`,
+  );
 }
 
 </script>
@@ -14778,7 +15956,7 @@ function prizeReport(report) {
     </section>`, true, "reportClose");
     const pane = document.querySelector(".reportLines");
     document.querySelector(".reportTotals").textContent =
-      report.rounds + " 回合　剩余生命 " + report.life + " / " + report.hp;
+      report.rounds + " 回合　剩余生命 " + Math.ceil(report.life) + " / " + Math.ceil(report.hp);
     for (const line of report.lines) {
       const row = document.createElement("div");
       row.textContent = line;
@@ -14878,7 +16056,7 @@ document.addEventListener("hintschange", () => $("prizeBubble")?.refreshHint?.()
 function prizeNotice(art, content, kind = "") {
   return content ? `<div class="prizeNote ${kind}">${art}<div>${content}</div></div>` : "";
 }
-function prizeNotes(t, p, added, challenge, gift) {
+function prizeNotes(t, p, added, gift) {
   const joined = p.form && companions.find(c => c.boss === t.mob);
   const notes = [];
   if (p.bonus != null) {
@@ -14889,14 +16067,11 @@ function prizeNotes(t, p, added, challenge, gift) {
   if (gift != null)
     notes.push(prizeNotice(icon(gift), "工坊赠礼 · " + organs[gift].name));
   if (added.length) notes.push(prizeNotice(villageArt(5), discoveryNotes(added), "found"));
-  if (challenge) notes.push(prizeNotice(icon("guide"),
-    "挑战难度已解锁<small>回到家园后，可在出发前开启。</small>"));
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
-    "新委托 · " + biomes[t.area].name + "<small>下次远征可遇到" +
+    "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
     p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
   for (const text of [p.hunt, p.errand])
     if (text) notes.push(prizeNotice(villageArt(4), text));
-  if (p.story) notes.push(prizeNotice(icon("guide"), "找到线索 · 击败本区首领即可打开新路线"));
   if (joined) notes.push(prizeNotice(creature(joined.sprite),
     joined.name + "加入旅团<small>" + joined.rescue + "</small>", "newCompanion"));
   if (p.advanced) notes.unshift(prizeNotice(icon("board"), "主线 · " + questSummary(), "mainGoal"));
@@ -14916,28 +16091,28 @@ function arenaVictory(report) {
   victoryPanel(report.name + "赢啦！", "",
     '<button class="go" onclick="arena()">返回竞技场</button>', report);
 }
-function prizeScreen(added = [], unlockChallenge = false) {
+function prizeScreen(added = []) {
   const t = g.trip, p = g.prize;
   const { report, gift: savedGift } = prizePresentation();
   const gift = Number.isInteger(savedGift) && organs[savedGift] ? savedGift : null;
   const route = regionRoutes[biomes[t.area].id];
   const final = t.boss && !route.side && route.stage === t.limit;
   const completed = p.advanced && !!g.meta.mainQuest.body;
-  const label = final ? "返回家园" : completed ? "继续冒险" :
+  const label = final ? "完成远征" : completed ? "继续冒险" :
     !t.boss ? "继续探索" : route.side ? "返回主路" : chapterEndingDue() ? "继续剧情" : "选择下一站";
   const home = completed && !final
     ? '<button id="prizeHome" onclick="confirmPrizeHome()">回家</button>' : "";
-  const next = final && completed ? "confirmPrizeHome()" : "continueTrip()";
+  const next = "continueTrip()";
   victoryPanel(player().name + "赢啦！",
     `<div class="prizeLoot">
       <div class="prizeRewards"><strong>掉落物</strong>
-        <span>${icon("coin")}金币 +${t.boss ? 4 : 2}</span>
+        <span>${icon("coin")}金币 +${p.gold}</span>
         <span>星芽 +${p.gained}</span>
       </div>
       ${prizeLoot(p.drop, p.bonus, gift)}
     </div>
     <div class="prizeMastery">${masteryProgress(t)}</div>
-    ${prizeNotes(t, p, added, unlockChallenge, gift)}`,
+    ${prizeNotes(t, p, added, gift)}`,
     home + `<button id="prizeNext" class="go" onclick="${next}">${label}</button>`, report);
   bindPrizeLoot();
 }
@@ -15051,7 +16226,7 @@ function pop(i, h) {
     Math.min(265, Math.floor(500 / fast)),
   );
   let el = document.createElement("span");
-  el.textContent = (h.crit ? "暴击 " : "") + "−" + h.hurt;
+  el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt);
   el.style.left = i ? "72%" : "22%";
   $("fx").append(el);
   setTimeout(() => el.remove(), 800);
@@ -15146,7 +16321,8 @@ async function fight() {
   eventLog("enter", a.name + " 对阵 " + d.name);
   a.life = a.hp;
   d.life = d.hp;
-  for (round = 1; round <= 60; round++) {
+  const limit = !duel && g.trip.boss ? 60 : 40;
+  for (round = 1; round <= limit; round++) {
     $("report").textContent = "";
     const alive = beginTurn(a, d, env);
     render();
@@ -15176,7 +16352,7 @@ async function fight() {
   }
   // Paint the final turn (including turn-limit effects) before restoring prep.
   // The result dialog keeps this frame until the next screen or a retry.
-  round = Math.min(round, 60);
+  round = Math.min(round, limit);
   sel = null;
   $("report").textContent = "";
   render();
@@ -15202,6 +16378,7 @@ async function fight() {
       let j = sporeTarget(g.board, i);
       if (j >= 0) {
         g.board[j] = 13;
+        g.boardRanks[j] = 0;
         grown.push(13);
       }
     }
@@ -15215,7 +16392,7 @@ function guide() {
   show(
     "<h2>旅团冒险手册</h2><div id=guideOptions></div><p>在背包和体内之间拖动器官，放在有器官的格子上可交换。双击背包器官装备，双击体内器官取下。也可依次点选器官和目标格。右键取下，Esc 取消拖动。战斗自动进行，我方先手。战败重试会恢复开战前的状态。</p>" +
       (g.lv
-        ? "<p>升级时生命 +10、攻击 +2，最高 8 级。物理伤害先扣防御，再算护甲和暴击。元素分别结算，护盾先吸收。60 回合未胜算失败。</p><p>留意毒素、燃烧与寒气。可在战前解冻。</p>"
+        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。首领限 60 回合，其余限 40 回合。</p><p>留意毒素、燃烧与寒气。可在战前解冻。</p>"
         : "") +
       (g.trip.blessed.length && !duel
         ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
@@ -15231,7 +16408,8 @@ function guide() {
 function arena() {
   g.board = g.snapshot.slice();
   // Use the saved companion for the preview, without restoring a former map enemy.
-  duel = { board: g.snapshot, shape: bodyOf(), companion: player() };
+  g.boardRanks = ranksFor(g.snapshot, g.meta.bestRanks);
+  duel = { board: g.snapshot, ranks: g.boardRanks.slice(), shape: bodyOf(), companion: player() };
   save();
   render();
   show(
@@ -15240,7 +16418,7 @@ function arena() {
       "的分身已赢得 " +
       g.wins +
       ' 场切磋。复制下方挑战码给朋友，或换成对方的码。</p><textarea id="code" onclick="this.select()">' +
-      encodeFormation(g.snapshot, bodyOf().rows) +
+      encodeFormation(g.snapshot, bodyOf().rows, duel.ranks) +
       '</textarea><p id="error"></p><div class="line"><button onclick="copyCode()">复制</button><button class="go" onclick="challenge()">挑战分身</button><button onclick="backHome()">返回</button></div><p>保留原码即可挑战自己的分身。仅本地模拟，无在线排名。</p>',
     true,
   );
