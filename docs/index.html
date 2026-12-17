@@ -7232,8 +7232,20 @@ const organRateStats = new Set([
   "firePct", "icePct", "thunderPct", "healPct", "firePen", "icePen", "thunderPen",
   "fireCrit", "iceCrit", "thunderCrit", "trueCrit", "iceCap",
 ]);
-const fmt = (value, k) =>
-  Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
+// Tables, saves and combat use tenths of one battle point. Only convert
+// at the boundary so small procs, ratios and damage retain full precision.
+const pointStats = new Set([
+  "hp", "atk", "def", "physical", "shield", "fire", "ice", "thunder",
+  "trueDamage", "extra", "reflect", "heal", "regenShield", "poisonDamage",
+  "burnDamage", "rage", "pounce", "guard", "blast", "mend", "onCrit",
+  "windAttack", "windShield",
+]);
+const toPoints = n => n / 10;
+const pointText = n => String(Number(toPoints(n).toFixed(2)));
+const meterPoints = n => Math.ceil(toPoints(n));
+const fmt = (value, k) => pointStats.has(k)
+  ? pointText(value)
+  : Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
 const linkLabels = { atk: "攻击", fire: "火焰伤害", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 const eliteDrops = new Map();
@@ -8098,19 +8110,19 @@ function engineNote(o, i, s) {
   if (o.core)
     return (
       (o.engine === "mana"
-        ? "星落 · " + rule.blast + " 点雷电伤害"
-        : "铸盾 · 护盾 +" + rule.guard) +
+        ? "星落 · " + pointText(rule.blast) + " 点雷电伤害"
+        : "铸盾 · 护盾 +" + pointText(rule.guard)) +
       (run || g.intermission ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
     );
   if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
   if (o.tag)
     return o.tag + " × " + part.hits + (o.guard
-      ? " · 护盾 +" + fmt(part.guard)
-      : " · 雷电伤害 +" + fmt(part.blast));
+      ? " · 护盾 +" + pointText(part.guard)
+      : " · 雷电伤害 +" + pointText(part.blast));
   return part.mend
-    ? "恢复生命 +" + fmt(part.mend)
+    ? "恢复生命 +" + pointText(part.mend)
     : part.guard
-      ? "护盾 +" + fmt(part.guard)
+      ? "护盾 +" + pointText(part.guard)
       : rule.name + " +" + fmt(part.turn ?? part.strike);
 }
 function circuitText(type, e, separator) {
@@ -8120,9 +8132,9 @@ function circuitText(type, e, separator) {
       ? "回合开始 +" + fmt(e.turn)
       : "出手 +" + fmt(e.strike) + " · 受击 +" + fmt(e.react);
   const effects = [
-    e.guard && "护盾 +" + e.guard,
-    e.blast && "雷伤 " + e.blast,
-    e.mend && "回复 " + e.mend,
+    e.guard && "护盾 +" + pointText(e.guard),
+    e.blast && "雷伤 " + pointText(e.blast),
+    e.mend && "回复 " + pointText(e.mend),
   ].filter(Boolean);
   return (
     gains + separator + circuits[type].ability + " · " + effects.join(" · ")
@@ -8224,7 +8236,7 @@ function renderCharges(head, s, enemySide) {
     const el = document.createElement("span");
     el.className = "discharge " + key;
     el.textContent =
-      rule.ability + " " + (e.guard ? "+" + e.guard : "−" + e.blast);
+      rule.ability + " " + (e.guard ? "+" + pointText(e.guard) : "−" + pointText(e.blast));
     el.style.left = (e.guard ? enemySide : !enemySide) ? "65%" : "24%";
     $("fx").append(el);
     setTimeout(() => el.remove(), 900);
@@ -8275,7 +8287,7 @@ const supplies = {
     weight: 6,
     get bonus() { return supplyTier([80, 120, 180, 260, 480, 800]); },
     get description() {
-      return "这场战斗的初始护盾 +" + this.bonus + "。重试时仍然有效。";
+      return "这场战斗的初始护盾 +" + pointText(this.bonus) + "。重试时仍然有效。";
     },
   },
   ember: {
@@ -8319,7 +8331,7 @@ const supplies = {
     stat: "thunder",
     get bonus() { return supplyTier([8, 12, 18, 40, 100, 200]); },
     get description() {
-      return "本场每次攻击额外造成 " + this.bonus + " 点雷伤。每场限用一次。";
+      return "本场每次攻击额外造成 " + pointText(this.bonus) + " 点雷伤。每场限用一次。";
     },
   },
   feather: {
@@ -8383,7 +8395,7 @@ function reviveIfNeeded(s, phase) {
     return;
   s.revived = true;
   s.life = Math.ceil((s.hp * supplies.feather.percent) / 100);
-  eventLog(phase, s.name + " · 返生羽　生命 +" + s.life);
+  eventLog(phase, s.name + " · 返生羽　生命 +" + pointText(s.life));
   soundscape.play("spring");
 }
 
@@ -8425,10 +8437,9 @@ function useSupply(id) {
   render();
   const { name, stat, bonus } = supplies[id];
   const notice = stat
-    ? (stat === "atkPct" ? "攻击" : attributes[stat]) + " +" + bonus +
-      (stat === "crit" || stat === "atkPct" ? "%" : "")
+    ? (stat === "atkPct" ? "攻击" : attributes[stat]) + " +" + fmt(bonus, stat)
     : id === "ward"
-      ? "护盾 +" + bonus
+      ? "护盾 +" + pointText(bonus)
       : id === "ember"
         ? "寒气已清除"
         : name + "已生效";
@@ -9277,8 +9288,7 @@ function threadLines(targets) {
 }
 function stageNotice() {
   if (g.intermission) return g.intermission;
-  const limit = !duel && g.trip.boss ? 60 : 40;
-  const pending = stagePlan().filter(e => e.after >= stageRound() && e.after < limit)
+  const pending = stagePlan().filter(e => e.after >= stageRound())
     .sort((a, b) => a.after - b.after);
   const event = pending[0];
   if (!event) {
@@ -9513,10 +9523,10 @@ function heads(a, d) {
           )
           .join("");
     const bars = savedBars?.[i] ?? s;
-    updateMeter(head.querySelector(".lifeBar"), bars.life ?? bars.hp, bars.hp);
+    updateMeter(head.querySelector(".lifeBar"), toPoints(bars.life ?? bars.hp), toPoints(bars.hp));
     renderCharges(head, s, !!i);
     shield.hidden = bars.shield <= 0;
-    if (!shield.hidden) updateMeter(shield, bars.shield, bars.shieldMax ?? bars.shield);
+    if (!shield.hidden) updateMeter(shield, toPoints(bars.shield), toPoints(bars.shieldMax ?? bars.shield));
     head.querySelector(".attributes").innerHTML =
       "<span>攻 " +
       combatNumber(s.atk) +
@@ -9588,7 +9598,7 @@ function renderBag() {
     $("list").innerHTML =
       '<div class="history">' +
       log
-        .slice()
+        .slice(-80)
         .reverse()
         .map((msg) => "<div>" + msg + "</div>")
         .join("") +
@@ -9743,8 +9753,10 @@ function render() {
       ? '<button onclick="pauseFight()">' +
         (paused ? "继续" : "暂停") +
         "</button>" +
-        pace +
-        '<button onclick="fast=99;paused=false">跳过</button>'
+        (fast === 99 ? "" : pace) +
+        (paused
+          ? '<button id="retreat" onclick="requestRetreat()">' + (duel ? "退出切磋" : "返回备战") + '</button>'
+          : fast === 99 ? "" : '<button id="skipFight" onclick="skipFight()">跳过</button>')
       : pace +
         '<button type="button" class="go" id="startBattle">' + (g.intermission ? "继续战斗" : "开始战斗") + '</button>';
   }
@@ -9904,12 +9916,12 @@ const glossary = {
   魔力: "每场从 0 开始，多颗魔力核心共用进度。每满 " + chargeCap + " 点释放一次星落，余量保留。",
   星落:
     "造成 " +
-    circuits.mana.blast +
+    pointText(circuits.mana.blast) +
     " 点雷电伤害，先扣护盾。不会触发反击或受击效果。",
   蒸压: "普通攻击出手和受击都能积累，护盾完全挡住也算。每满 " + chargeCap + " 点触发一次铸盾，余量保留。",
   铸盾:
     "立即获得 " +
-    circuits.steam.guard +
+    pointText(circuits.steam.guard) +
     " 点护盾，可与已有护盾叠加。多颗蒸压核心共用一条蒸压。",
   着火: "火焰器官效果翻倍，其他器官失效。" + terrainGrowthNote,
   寒冷: "冰霜器官效果翻倍，其他器官效果减半。" + terrainGrowthNote,
@@ -9962,7 +9974,8 @@ const glossary = {
   真伤: "无视防御力、元素抗性和护盾。真伤暴击继承只作用于直接真伤，毒发不暴击。",
   火焰等级: "每级增加 10 个百分点的火伤加成，已计入面板火伤。",
   燃烧: "常规攻击穿盾扣血后点燃。下回合前结算一次火伤，受火抗和护盾影响。",
-  毒素: "常规攻击穿盾扣血后施加，最多 12 层。每回合前毒发造成真伤，随后减少 1 层。仅真伤扣血不能施毒。",
+  毒素: `常规攻击穿盾扣血后施加，最多 12 层。每回合前毒发，随后减少 1 层。我方每层造成 ${pointText(1)} 点基础真伤，敌人的每层伤害见战斗情报。单次施加超过 2 层会触发重毒。`,
+  重毒: `单次施毒超过 2 层时，每多施加 1 层，下次毒发额外造成 ${pointText(4)} 点基础真伤。只取最高的一次，毒发后清除额外伤害。`,
   吸血: "按常规攻击实际扣除的生命恢复。盾挡、溢出和真伤均不计入，不受治疗抑制影响。",
   吸血抵抗: "从对手吸血率中扣除相同百分点，最低降至 0%。",
   受疗加成: "提高自身普通回血和元素吸收治疗。扣除对方治疗抑制后计算，不影响吸血或护盾。",
@@ -9977,6 +9990,7 @@ const termAliases = {
   火格: "着火",
   灼热格: "着火",
   中毒: "毒素",
+  施毒: "毒素",
   点燃: "燃烧",
   基础物理伤害: "基础物伤",
   最终伤害加成: "最终增伤",
@@ -10324,8 +10338,8 @@ function effectNotes(k, pos, stats, m) {
     notes.wind = "动能 " + level + "/" + windCap;
     if (pos != null && m && level) {
       const bonus = windBonus(o, level, m);
-      notes.windBonus = "攻击 +" + fmt(bonus.atk) +
-        (bonus.shield ? " · 初始护盾 +" + fmt(bonus.shield) : "");
+      notes.windBonus = "攻击 +" + fmt(bonus.atk, "atk") +
+        (bonus.shield ? " · 初始护盾 +" + fmt(bonus.shield, "shield") : "");
     }
   }
   if (pos == null || !m) return notes;
@@ -11322,10 +11336,9 @@ function flashChanges(before, after) {
   for (const name of Object.keys(now)) {
     const d = now[name] - was[name];
     if (Math.abs(d) < 0.005) continue;
+    const value = name === "暴击" || name === "火抗" ? fmt(d) + "%" : pointText(d);
     flashNotice(
-      name +
-        (d > 0 ? "+" : "") +
-        fmt(d, ({暴击:"crit",火抗:"res"})[name]),
+      name + (d > 0 ? "+" : "") + value,
       d > 0 ? "rise" : "drop",
     );
   }
@@ -11338,36 +11351,36 @@ function foeMoves(s, id = g.trip.mob) {
   const moves = [];
   const add = (label, detail) => moves.push([label, detail]);
   if (s.form?.pounce)
-    add("蓄力猛扑", `每 ${s.form.every} 回合猛扑，本次基础物伤 +${fmt(s.form.pounce)}。`);
+    add("蓄力猛扑", `每 ${s.form.every} 回合猛扑，本次基础物伤 +${fmt(s.form.pounce, "pounce")}。`);
   if (s.evenShield)
-    add(s.form ? "铃铠护身" : "偶数回合起盾", `偶数回合开始时获得 ${fmt(s.evenShield)} 点护盾。`);
+    add(s.form ? "铃铠护身" : "偶数回合起盾", `偶数回合开始时获得 ${fmt(s.evenShield, "shield")} 点护盾。`);
   if (s.frostHit)
     add("命中积寒", "每 3 回合命中时，随机一个器官格累积 1 层寒气，满 3 层冻结。护盾挡下伤害也会累积。");
   if (s.iceGuard)
     add("冰镜护身", `每回合首次受到有效冰伤后，获得最大生命 ${fmt(s.iceGuard)}% 的护盾。`);
   if (s.poisonDamage)
-    add("穿盾施毒", `常规伤害穿盾扣血后施加 1 层毒素，每层基础真伤 ${fmt(s.poisonDamage)}。`);
+    add("穿盾施毒", `常规伤害穿盾扣血后施加 1 层毒素，每层基础真伤 ${fmt(s.poisonDamage, "poisonDamage")}。`);
   else if (s.venom)
     add("穿盾施毒", `常规伤害穿盾扣血后施加 ${fmt(s.venom)} 层毒素。`);
   if (s.burnDamage)
-    add("穿盾点燃", `常规伤害穿盾扣血后施加燃烧，下回合前造成 ${fmt(s.burnDamage)} 点基础火伤。`);
+    add("穿盾点燃", `常规伤害穿盾扣血后施加燃烧，下回合前造成 ${fmt(s.burnDamage, "burnDamage")} 点基础火伤。`);
   if (s.reflect)
-    add("物理反击", `受到直击后若存活，反击一次，基础物伤 ${fmt(s.reflect)}。`);
+    add("物理反击", `受到直击后若存活，反击一次，基础物伤 ${fmt(s.reflect, "reflect")}。`);
   if (s.rage)
-    add("半血狂怒", `出手时生命不高于一半，本次基础物伤 +${fmt(s.rage)}。`);
+    add("半血狂怒", `出手时生命不高于一半，本次基础物伤 +${fmt(s.rage, "rage")}。`);
   if (s.healCut) add("治疗抑制", `存活时使对方的受疗加成降低 ${fmt(s.healCut)} 个百分点。`);
   for (const [key,label] of [["fire","火伤"],["ice","冰伤"],["thunder","雷伤"]]) {
     if (!s[key]) continue;
     const inherited = s[key+"Crit"] ? "，" + inheritedCrit(s,key+"Crit") : "";
-    add("附加"+label,`每次攻击附带 ${fmt(s[key])} 点${label}${inherited}。`);
+    add("附加"+label,`每次攻击附带 ${fmt(s[key], key)} 点${label}${inherited}。`);
   }
-  if (s.trueDamage) add("直接真伤", `每次攻击附带 ${fmt(s.trueDamage)} 点基础真伤。`);
+  if (s.trueDamage) add("直接真伤", `每次攻击附带 ${fmt(s.trueDamage, "trueDamage")} 点基础真伤。`);
   if (s.crit) add("暴击", `物理暴击率 ${fmt(s.crit,"crit")}，一阶暴击伤害 ${fmt(s.critPower,"critPower")}。`);
   if (s.drain) add("吸血", `常规攻击实扣生命时，吸血率为 ${fmt(s.drain,"drain")}。`);
-  if (s.heal) add("回合恢复", `每回合开始时基础恢复 ${fmt(s.heal)} 点生命。`);
-  if (s.regenShield) add("回合叠盾", `每回合结束获得 ${fmt(s.regenShield)} 点护盾。`);
+  if (s.heal) add("回合恢复", `每回合开始时基础恢复 ${fmt(s.heal, "heal")} 点生命。`);
+  if (s.regenShield) add("回合叠盾", `每回合结束获得 ${fmt(s.regenShield, "regenShield")} 点护盾。`);
   const shield = s.baseShield ?? s.shield;
-  if (shield) add("开场护盾", `开战时带有 ${fmt(shield)} 点护盾。`);
+  if (shield) add("开场护盾", `开战时带有 ${fmt(shield, "shield")} 点护盾。`);
   if (!moves.length)
     add(
       id === 1 ? "物理扑咬" : "物理冲撞",
@@ -11451,10 +11464,10 @@ function foeSheet(z, s) {
     bonus && "狂怒", pounce && "猛扑",
   ].filter(Boolean).join(" · ");
   const vitals = [
-    "生命 " + fmt(s.life ?? s.hp) + "/" + fmt(s.hp),
-    (s.shieldMax || s.shield) && "护盾 " + fmt(s.shield) + "/" + fmt(s.shieldMax ?? s.shield),
+    "生命 " + meterPoints(s.life ?? s.hp) + "/" + meterPoints(s.hp),
+    (s.shieldMax || s.shield) && "护盾 " + meterPoints(s.shield) + "/" + meterPoints(s.shieldMax ?? s.shield),
     s.poison && "中毒 " + fmt(s.poison),
-    s.burn && "燃烧 " + fmt(s.burn),
+    s.burn && "燃烧 " + fmt(s.burn, "burnDamage"),
   ].filter(Boolean).join("　");
   return `<div class="foeContext">${context}</div>
     <div class="foeVitals">${vitals}</div>
@@ -11484,8 +11497,7 @@ function forecastPane(env) {
 function chartTurn(delta = 0) {
   const chart = $("turnChart");
   if (!chart) return;
-  const limit = g.trip.boss ? 60 : 40;
-  const turn = Math.max(1, Math.min(limit, Number(chart.dataset.turn || 1) + delta));
+  const turn = Math.max(1, Number(chart.dataset.turn || 1) + delta);
   chart.dataset.turn = turn;
   const shape = bodyOf(), env = zone()[2];
   const { marks, hint } = terrainFrame(g.board, env, turn, shape);
@@ -11501,9 +11513,7 @@ function chartTurn(delta = 0) {
   const title = "第 " + turn + " 回合";
   grid.setAttribute("aria-label", title + " · " + hint);
   chart.querySelector("strong").textContent = title;
-  const [prev, next] = chart.querySelectorAll("button");
-  prev.disabled = turn === 1;
-  next.disabled = turn === limit;
+  chart.querySelector("button").disabled = turn === 1;
   const note = chart.querySelector(".turnNote");
   note.textContent = (env === "sand" && g.trip.boss ? "半血前 · " : "") + hint;
   linkTerms(note);
@@ -11776,9 +11786,9 @@ function drawStock(pool, previous = [], rand = Math.random) {
 // Generated by tools/generate-balance.cjs. Edit the design tables instead.
 const foeRegions = {
   "plain": ["plainIn","","plainEnd",1],
-  "volcano": ["plainEnd","","main2End",0.95],
-  "desert": ["plainEnd","","main2End",0.95],
-  "well": ["plainEnd","","main2End",1],
+  "volcano": ["secondIn","secondMid","secondEnd",0.95],
+  "desert": ["secondIn","secondMid","secondEnd",0.95],
+  "well": ["secondIn","secondMid","secondEnd",1],
   "snow": ["main2End","","snowEnd",0.95],
   "works": ["main2End","","snowEnd",1],
   "grove": ["main2End","","snowEnd",1],
@@ -11798,6 +11808,15 @@ const foeBudgets = {
   "plainEndL": [380,380,1000,23,1300,25,1600,23],
   "plainEndM": [380,380,1100,26,1430,28,1760,26],
   "plainEndH": [380,380,1160,27,1500,30,1850,28],
+  "secondInL": [380,310,440,24,570,31],
+  "secondInM": [380,310,480,26,620,32],
+  "secondInH": [380,310,520,28,670,33],
+  "secondMidL": [512,400,880,30,1140,34],
+  "secondMidM": [512,400,950,32,1235,36],
+  "secondMidH": [512,400,1020,34,1320,38],
+  "secondEndL": [600,560,1320,34,1700,38,2050,35],
+  "secondEndM": [600,560,1400,36,1820,40,2200,38],
+  "secondEndH": [600,560,1500,39,1950,43,2400,40],
   "main2EndL": [600,600,1600,33,2080,36,2560,34],
   "main2EndM": [600,600,1800,36,2340,40,2880,38],
   "main2EndH": [600,600,1920,39,2500,43,3070,40],
@@ -13698,10 +13717,10 @@ function springChoices() {
     "</small></div>" +
     "<div>" +
     icon(2) +
-    "<strong>下场护盾 +" + shield + "</strong><small>旅途护盾 " +
-    g.trip.restShield +
+    "<strong>下场护盾 +" + pointText(shield) + "</strong><small>旅途护盾 " +
+    pointText(g.trip.restShield) +
     " → " +
-    (g.trip.restShield + shield) +
+    pointText(g.trip.restShield + shield) +
     "</small></div>" +
     '</div><button class="siteButton" onclick="restHere()">泡一泡</button></div>'
   );
@@ -13743,7 +13762,7 @@ function giftOptions() {
       e.options = [
         {
           art: siteIcon("forge"),
-          title: "下场护盾 +" + supplies.ward.bonus * 2,
+          title: "下场护盾 +" + pointText(supplies.ward.bonus * 2),
           detail: "铁匠收费 2 金币，现有 " + g.cash + " 金币。",
           action: "加固护盾",
           cost: 2,
@@ -15618,7 +15637,7 @@ function tileData(p) {
 const siteNotes = {
   shop: ["旅行商人摆出了三件器官。", "可以购买器官，也可以出售随身的器官。"],
   unknown: ["浓雾遮住了前路。", "走近后才知道会遇见谁。"],
-  get rest() { return ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 " + supplies.ward.bonus + " 点护盾。"]; },
+  get rest() { return ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 " + pointText(supplies.ward.bonus) + " 点护盾。"]; },
 };
 function monsterInfo(id, chief) {
   const notes = foeMoves(enemy(), id).slice(0, 2).map(([, text]) => text);
@@ -15670,7 +15689,7 @@ function openMap(preview = false, justCleared = false) {
   const cells = t.gate && norm(t.gate) > 6 ? [...atlas, t.gate] : atlas;
   const tiles = cells.map((p) => mapTile(p, justCleared)).join("");
   const cover = t.restShield
-    ? '<span class="campShield">护盾 +' + t.restShield + "</span>"
+    ? '<span class="campShield">护盾 +' + pointText(t.restShield) + "</span>"
     : "";
   displayWorld(
     `<div class="mapTitle"><b>${t.challenge ? "挑战 " : ""}${(t.challenge ? "" : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
@@ -16023,7 +16042,7 @@ function prepareTrip() {
       <section class="paper partyPane">
         <h2>出发伙伴</h2>
         <div class="partyLead">${creature(selected.sprite)}<div><strong>${selected.name}</strong>
-          <p>生命 ${combatNumber(stats.hp * statRate(stats.hpPct))}　攻击 ${combatNumber(stats.atk * statRate(stats.atkPct))}　防御 ${stats.def}</p>
+          <p>生命 ${combatNumber(stats.hp * statRate(stats.hpPct))}　攻击 ${combatNumber(stats.atk * statRate(stats.atkPct))}　防御 ${combatNumber(stats.def)}</p>
           <button onclick="showTraining()">伙伴成长 ›</button></div></div>
         ${formChoices()}
       </section>
@@ -16320,13 +16339,32 @@ const phaseNames = {
   after: "攻击后",
   end: "回合结束",
 };
+// Keep the marker in the string array so intermissions and the session report
+// survive JSON round trips without a separate counter. Trim in batches.
+const battleLogLimit = 1800;
+const battleLogTail = 1400;
+const battleLogNotice = "战报已截取";
+function trimBattleLog() {
+  const opening = log[0].startsWith(battleLogNotice) ? log[1] : log[0];
+  const hasOpening = opening.startsWith(phaseNames.enter + "　");
+  let first = log.length - battleLogTail;
+  const turn = Number.parseInt(log[first], 10);
+  // Include the whole boundary round unless it is exceptionally long.
+  const floor = log.length - (battleLogLimit + battleLogTail) / 2;
+  while (first > floor && Number.parseInt(log[first - 1], 10) === turn) first--;
+  const partial = Number.parseInt(log[first - 1], 10) === turn;
+  const notice = battleLogNotice + " · 仅保留" + (hasOpening ? "开场及" : "") +
+    "第 " + turn + " 回合" + (partial ? "中途" : "") + "至今的记录";
+  log.splice(0, first, notice, ...(hasOpening ? [opening] : []));
+}
 function eventLog(phase, msg) {
   log.push(
     (phase === "enter" ? "" : round + " · ") + phaseNames[phase] + "　" + msg,
   );
+  if (log.length > battleLogLimit) trimBattleLog();
 }
 function combatNumber(n) {
-  return n > 0 && n < 1 ? "<1" : Math.round(n);
+  return n > 0 && n < 0.05 ? "<0.01" : pointText(n);
 }
 function statusDamage(s, source) {
   const final = statRate(source.finalPct);
@@ -16433,7 +16471,7 @@ function attackTurn(a, d, rand = Math.random) {
     if (venom) {
       d.poison = Math.min(12, (d.poison || 0) + venom);
       d.heavyPoison = Math.max(d.heavyPoison || 0, (venom - 2) * 4);
-      eventLog("react", d.name + " 中毒 " + combatNumber(d.poison));
+      eventLog("react", d.name + " 中毒 " + fmt(d.poison, "venom"));
     }
     if (a.burnDamage) {
       d.burn = a.burnDamage;
@@ -16654,18 +16692,18 @@ function paintTrial(t) {
   $("trialLife").value = a.life / a.hp;
   $("trialBar").value = d.life / d.hp;
   $("trialHero").textContent =
-    "生命 " + Math.ceil(a.life) + " · 护盾 " + Math.ceil(a.shield);
+    "生命 " + meterPoints(a.life) + " · 护盾 " + meterPoints(a.shield);
   $("trialBoss").textContent =
     "第 " +
     (1 + Math.floor(d.damage / d.hp)) +
     " 条 · " +
-    Math.ceil(d.life) +
+    meterPoints(d.life) +
     " / " +
-    d.hp;
-  $("trialReport").textContent = "累计伤害 " + Math.floor(d.damage);
+    meterPoints(d.hp);
+  $("trialReport").textContent = "累计伤害 " + pointText(d.damage);
   $("trialPressure").textContent =
     "守望者攻击 " +
-    Math.round(d.atk) +
+    pointText(d.atk) +
     "　吸血抵抗 " +
     d.drainRes +
     "%　治疗抑制 " +
@@ -16697,7 +16735,7 @@ function leaveTrial() {
   home();
   show(
     `<section class="starTrial"><small>${trialTitle(t.entry)}</small><h2>守夜结束</h2>
-    ${creature(65)}<p>完整存活 ${t.survived} 回合　累计伤害 ${Math.floor(t.guardian.damage)}</p>
+    ${creature(65)}<p>完整存活 ${t.survived} 回合　累计伤害 ${pointText(t.guardian.damage)}</p>
     ${improved.length ? `<b>新纪录 · ${improved.join("、")}</b>` : ""}
     <div class="line"><button onclick="closeBox()">回家</button>
     <button onclick="showTrialRecords()">查看纪录</button></div></section>`,
@@ -16726,7 +16764,7 @@ function showTrialRecords() {
             const label =
               key === "rounds"
                 ? "完整存活 " + record.rounds + " 回合"
-                : "累计伤害 " + Math.floor(record.damage);
+                : "累计伤害 " + pointText(record.damage);
             return `<details><summary>${label}　·　${companionById(record.bodyId).name}</summary>${trialFormation(record)}</details>`;
           })
           .join(""),
@@ -17341,10 +17379,12 @@ function prizeReport(report) {
     </section>`, true, "reportClose");
     const pane = document.querySelector(".reportLines");
     document.querySelector(".reportTotals").textContent =
-      report.rounds + " 回合　剩余生命 " + Math.ceil(report.life) + " / " + Math.ceil(report.hp);
+      report.rounds + " 回合　剩余生命 " + meterPoints(report.life) + " / " + meterPoints(report.hp);
     for (const line of report.lines) {
       const row = document.createElement("div");
-      row.textContent = line;
+      row.textContent = line.startsWith(battleLogNotice)
+        ? line.replace("至今", "至第 " + report.rounds + " 回合")
+        : line;
       pane.append(row);
     }
     linkTerms(pane);
@@ -17621,9 +17661,9 @@ async function playEcho() {
   }
 }
 function echoResult(won, report) {
-  const title = won ? "切磋胜利" : current.life > 0 && foe.life > 0 ? "切磋超时" : "切磋落败";
+  const title = won ? "切磋胜利" : "切磋落败";
   const side = (person, actor) => `<div>${creature(person.sprite)}
-    <strong>${person.name}</strong><small>${Math.ceil(actor.life)} / ${Math.ceil(actor.hp)}</small></div>`;
+    <strong>${person.name}</strong><small>${meterPoints(actor.life)} / ${meterPoints(actor.hp)}</small></div>`;
   victoryPanel(title,
     `<div class="echoDuelResult">${side(player(), current)}
       <b>第 ${round} 回合</b>${side(duel.companion, foe)}</div>`,
@@ -17712,7 +17752,7 @@ function openEchoes(mode = "arena", index, deployedIndex) {
     </div>
     ${echoFormation(entry)}
     <div class="echoMetrics">${stats.map(([name, n]) =>
-      `<span>${name}<b>${Math.round(n ?? 0)}</b></span>`).join("")}</div>
+      `<span>${name}<b>${pointText(n ?? 0)}</b></span>`).join("")}</div>
     <div class="echoActions">${actions}</div>`;
   }
 
@@ -17958,7 +17998,31 @@ function anim(t) {
   }
   requestAnimationFrame(anim);
 }
+let retreatRequested = false;
+function skipFight() {
+  if (!run || paused) return;
+  fast = 99;
+  render();
+}
+function requestRetreat() {
+  if (!run || !paused || !current.life || !foe.life) return;
+  retreatRequested = true;
+}
+function retreat(beforeFight) {
+  retreatRequested = run = paused = false;
+  fast = readSpeed();
+  sel = shot = null;
+  hits.fill(0);
+  $("fx").replaceChildren();
+  $("report").textContent = "";
+  if (duel) return returnFromEcho();
+  g = beforeFight;
+  save();
+  render();
+}
 function pauseFight() {
+  if (!run || retreatRequested || !current.life || !foe.life) return;
+  if (fast === 99) fast = readSpeed();
   paused = !paused;
   render();
 }
@@ -17969,8 +18033,8 @@ function speed() {
   render();
 }
 async function delay(ms) {
-  while (ms > 0) {
-    if (fast === 99) return;
+  while (!retreatRequested && (ms > 0 || paused)) {
+    if (!paused && fast === 99) return;
     await new Promise((r) => setTimeout(r, 40));
     if (!paused) ms -= 40 * fast;
   }
@@ -18089,7 +18153,7 @@ async function fight() {
   const d = rest ? rest.foe : enemy();
   tmp = rest ? stageBoard() : g.board.slice();
   run = true;
-  paused = false;
+  retreatRequested = paused = false;
   fast = readSpeed();
   log = rest ? rest.log : [];
   sel = null;
@@ -18110,23 +18174,28 @@ async function fight() {
     a.life = a.hp;
     d.life = d.hp;
   }
-  const limit = !duel && g.trip.boss ? 60 : 40;
   const start = rest ? rest.round + 1 : 1;
-  for (round = start; round <= limit; round++) {
+  for (round = start; ; round++) {
     $("report").textContent = "";
     const alive = beginTurn(a, d, env, !!rest && round === start);
-    render();
+    // Skipping still yields to input, even when both sides regenerate indefinitely.
+    if (fast !== 99) render();
+    else if ((round - start) % 8 === 0) {
+      render();
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
     await delay(
       a.meters?.mana?.last === round || d.meters?.mana?.last === round
         ? 620
         : 280,
     );
     if (!alive) break;
+    if (retreatRequested) return retreat(beforeFight);
     for (let i = 0; i < 2; i++) {
       let { h, msg } = attackTurn(i ? d : a, i ? a : d);
-      $("report").textContent = msg;
-      render();
       if (fast !== 99) {
+        $("report").textContent = msg;
+        render();
         pop(1 - i, h);
         if (!i)
           tmp.forEach((k, j) => {
@@ -18136,14 +18205,13 @@ async function fight() {
       }
       await delay(645);
       if (!d.life || !a.life) break;
+      if (retreatRequested) return retreat(beforeFight);
     }
     if (!d.life || !a.life) break;
     endTurn(a, d);
-    if (!duel && round < limit && finishStage(a, d, beforeFight)) return;
+    if (!duel && finishStage(a, d, beforeFight)) return;
   }
-  // Paint the final turn (including turn-limit effects) before restoring prep.
   // The result dialog keeps this frame until the next screen or a retry.
-  round = Math.min(round, limit);
   sel = null;
   $("report").textContent = "";
   render();
@@ -18180,7 +18248,7 @@ function guide() {
   show(
     "<h2>旅团冒险手册</h2><div id=guideOptions></div><p>在背包和体内之间拖动器官，放在有器官的格子上可交换。双击背包器官装备，双击体内器官取下。也可依次点选器官和目标格。右键取下，Esc 取消拖动。战斗自动进行，我方先手。战败重试会恢复开战前的状态。</p>" +
       (!duel && g.lv
-        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。首领限 60 回合，其余限 40 回合。</p><p>留意毒素、燃烧与寒气。可在战前或整备时解冻。</p>"
+        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。战斗没有回合限制，暂停后可返回备战。</p><p>留意毒素、燃烧与寒气。可在战前或整备时解冻。</p>"
         : "") +
       (g.trip.blessed.length && !duel
         ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
