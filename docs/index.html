@@ -3929,7 +3929,7 @@ button:disabled {
 .storyFrames {
   cursor: pointer;
 }
-#prologue:is([data-scene="journey"], [data-scene="pursuit"]) .storyFrames {
+#prologue[data-scene="pursuit"] .storyFrames {
   cursor: default;
 }
 .storyShot {
@@ -4088,7 +4088,6 @@ button:disabled {
   animation: captionIn 0.45s 0.38s both;
 }
 [data-shot="journey"] .storyCaption {
-  bottom: 19dvh;
   animation-delay: 0.8s;
 }
 @media (orientation: landscape) {
@@ -4334,31 +4333,6 @@ button:disabled {
 .storyTitle[hidden] {
   display: none;
 }
-.storyTitle h1 {
-  position: absolute;
-  inset: 6dvh 0 auto;
-  margin: 0 auto;
-  width: min(43vw, 76dvh);
-  filter: drop-shadow(0 0.6vmin 0.15vmin #51221761);
-  animation: titleIn 0.74s 0.65s backwards;
-}
-.storyTitle h1 img {
-  display: block;
-  width: 100%;
-}
-@keyframes titleIn {
-  0% {
-    opacity: 0;
-    transform: translateY(-6dvh) scale(1.06);
-  }
-  72% {
-    opacity: 1;
-    transform: translateY(0.6dvh);
-  }
-  100% {
-    transform: none;
-  }
-}
 .storyTitle button {
   position: absolute;
   bottom: 5.2dvh;
@@ -4403,10 +4377,6 @@ button:disabled {
   }
 }
 @media (orientation: portrait) {
-  .storyTitle h1 {
-    width: 76vw;
-    top: 15dvh;
-  }
   .storyTitle button {
     bottom: 13dvh;
     width: 57vw;
@@ -6979,6 +6949,232 @@ button:disabled {
   cursor: default;
 }
 </style>
+    <style>#world:not([hidden]):has(#titleScreen) {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #37637f;
+}
+#titleScreen,
+.titleLandscape,
+.titleMenu,
+#saveSelect {
+  position: absolute;
+  inset: 0;
+}
+#titleScreen {
+  isolation: isolate;
+}
+.titleLandscape {
+  z-index: -1;
+  pointer-events: none;
+}
+.titlePicture {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.titleShine {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 .3rem #ffd962);
+}
+.titleMenu h1 {
+  position: absolute;
+  inset: 6dvh 0 auto;
+  width: min(45vw, 78dvh);
+  margin: auto;
+  filter: drop-shadow(0 .4rem .13rem #471d145c);
+}
+.titleMark {
+  display: block;
+  width: 100%;
+}
+#titleScreen #startAdventure {
+  position: absolute;
+  inset: auto 0 7dvh;
+  margin: auto;
+  width: min(25vw, 44dvh);
+  height: 12dvh;
+  letter-spacing: .13em;
+  font-size: 1.65rem;
+  filter: drop-shadow(0 .3rem .28rem #331609b0);
+}
+#titleScreen #startAdventure::before {
+  display: none;
+}
+#titleScreen #startAdventure:is(:hover, :focus-visible) {
+  outline: none;
+  filter: brightness(1.08) drop-shadow(0 0 .6rem #fff493);
+}
+#titleScreen .storyTools {
+  z-index: 1;
+}
+#titleScreen .titleFull {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+#titleScreen:has(#saveSelect) .titleLandscape {
+  filter: brightness(.58) saturate(.82) blur(.16rem);
+}
+#saveSelect {
+  display: grid;
+  grid-template-rows: 17% 66% 17%;
+  justify-items: center;
+  align-items: center;
+  background: linear-gradient(#111e354d, transparent, #1722304f);
+}
+#saveSelect .stage {
+  font-size: 1.65rem;
+  letter-spacing: .12em;
+}
+.saveDeck {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.1rem;
+  width: min(88%, 66rem);
+  height: min(100%, 29rem);
+}
+#saveSelect .titleSave {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 2.35rem 2.6rem 2rem;
+  color: #613419;
+  font-weight: 700;
+  filter: drop-shadow(0 .35rem .25rem #29100391);
+}
+#saveSelect .titleSave:is(:hover, :focus-visible) {
+  outline: none;
+  filter: brightness(1.045) drop-shadow(0 0 .55rem #ffdb64);
+}
+.saveNumber,
+.savePerson,
+.saveQuest,
+.saveBook {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.saveNumber {
+  gap: .65rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #793912;
+  text-shadow: 0 .1rem #fff4c6;
+}
+.saveNumber::before,
+.saveNumber::after {
+  content: "";
+  flex: 1;
+  border-block: 1px solid #ba7d3a;
+  height: .14em;
+}
+.savePerson {
+  flex: 1;
+  justify-content: center;
+  gap: .85rem;
+  text-align: left;
+}
+.savePerson .beast {
+  width: 4.5rem;
+  flex: none;
+  filter: drop-shadow(0 .15rem .05rem #461c143d);
+}
+.savePerson strong {
+  font-size: 1.22rem;
+}
+.saveLocation {
+  display: block;
+  margin-top: .18rem;
+  font-size: .93rem;
+  color: #744920;
+  text-wrap: balance;
+}
+.saveQuest,
+.saveBook {
+  padding-top: .52rem;
+  border-top: 1px dashed #b87036a8;
+}
+.saveQuest b {
+  border-radius: .32em;
+  padding: .12em .5em;
+  font-size: .85em;
+  background: #487127;
+  color: #fff5c7;
+}
+.saveTask {
+  margin: .3rem 0 .6rem;
+  font-size: 1.12rem;
+  text-align: left;
+  color: #89380d;
+}
+.saveMeter {
+  display: block;
+  margin-block: .4rem;
+  height: .65rem;
+  background: #b2854a;
+  border: .1rem solid #79451e;
+  border-radius: .18rem;
+  overflow: hidden;
+}
+.saveMeter i {
+  height: 100%;
+  background: linear-gradient(#d7ee80 33%, #79b937 33% 78%, #528432 78%);
+}
+.saveKinds {
+  font-size: .88rem;
+  color: #744920;
+  margin-bottom: 1rem;
+}
+.saveCall,
+.titleBack {
+  display: grid;
+  place-items: center;
+  height: 3.2rem;
+  width: 12rem;
+  font-size: 1.13rem;
+  text-shadow: 0 .08rem #ffe69a;
+  color: #572b0d;
+  background: var(--goldbtn);
+}
+.saveCall {
+  align-self: center;
+  margin-top: auto;
+  flex-shrink: 0;
+  background: var(--green);
+  color: #294512;
+  text-shadow: 0 .08rem #e7ffa1;
+}
+.saveEmpty .saveCall {
+  background: var(--goldbtn);
+  color: #572b0d;
+  text-shadow: 0 .08rem #ffe69a;
+}
+.saveSeed {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: #9c652c;
+}
+.saveSeed .mapSketch {
+  width: 5.5rem;
+  opacity: .68;
+}
+.titleBack {
+  grid-row: 3;
+}
+#saveSelect .titleSave:focus-visible {
+  outline: .18rem solid #ffeb83;
+  outline-offset: .2rem;
+  border-radius: .85rem;
+}
+:fullscreen #titleScreen .titleFull path {
+  d: path("M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6");
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -8977,6 +9173,14 @@ function readSpeed() {
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
 const SAVE_VERSION = 18;
+// Slot one keeps the existing browser keys. Opening the title never selects a slot.
+const saveSlotCount = 3;
+let activeSlot = null;
+function slotKey(base, slot = activeSlot) {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= saveSlotCount)
+    throw new RangeError("请选择存档");
+  return slot === 0 ? base : base + "-slot-" + (slot + 1);
+}
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -8991,8 +9195,8 @@ const key = "gulu-v1",
     phase: "prep",
     wins: 0,
   });
-function loadSave() {
-  const raw = localStorage.getItem(key);
+function loadSave(slot = activeSlot) {
+  const raw = localStorage.getItem(slotKey(key, slot));
   if (!raw) return null;
   let state;
   try {
@@ -9003,6 +9207,13 @@ function loadSave() {
   if (
     state?.saveVersion !== SAVE_VERSION ||
     !Array.isArray(state.meta?.mainQuest?.defeated) ||
+    !Number.isInteger(state.meta.mainQuest.index) ||
+    !Array.isArray(state.meta.pool) ||
+    !companionById(state.bodyId) ||
+    !companionById(state.meta.selected) ||
+    !state.meta.bodies?.[state.bodyId] ||
+    !state.meta.bodies[state.meta.selected] ||
+    !state.meta.supplies ||
     !state.meta.hunts ||
     !state.meta.firstClears ||
     !Array.isArray(state.meta.echoes) || state.meta.echoes.length !== 5 ||
@@ -9030,6 +9241,7 @@ function loadSave() {
       "event",
       "rest",
     ].includes(state.phase) ||
+    !Array.isArray(state.bag) ||
     !Array.isArray(state.board) ||
     !Array.isArray(state.shape)
   )
@@ -9038,7 +9250,7 @@ function loadSave() {
   state.bagRanks = ranksFor(state.bag, state.bagRanks);
   return state;
 }
-let g = loadSave(),
+let g = null,
   sel = null,
   run = false,
   round = 0,
@@ -9054,7 +9266,7 @@ let g = loadSave(),
 function save() {
   if (g.phase === "duel") return;
   syncFusionSlots();
-  localStorage.setItem(key, JSON.stringify(g));
+  localStorage.setItem(slotKey(key), JSON.stringify(g));
 }
 const zone = () =>
   duel
@@ -11657,10 +11869,17 @@ function battleInfo(kind) {
     <script>
 // Optional overlays. No game state or input depends on this module.
 (() => {
-  const key = "gulu-hints-v2";
-  const prefs = JSON.parse(
-    localStorage.getItem(key) || '{"on":true,"seen":[]}',
-  );
+  const prefs = { on: true, seen: [] };
+  document.addEventListener("slotselected", ({ detail }) => {
+    if (detail.fresh) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(slotKey("gulu-hints-v2")));
+      if (Array.isArray(saved?.seen)) {
+        prefs.on = saved.on !== false;
+        prefs.seen = saved.seen;
+      }
+    } catch { /* Corrupt hint preferences do not invalidate the adventure. */ }
+  });
   const hint = document.createElement("aside");
   hint.id = "coach";
   hint.hidden = true;
@@ -11730,7 +11949,7 @@ function battleInfo(kind) {
     currentHint = null;
   }
   function save() {
-    localStorage.setItem(key, JSON.stringify(prefs));
+    localStorage.setItem(slotKey("gulu-hints-v2"), JSON.stringify(prefs));
   }
   function update() {
     if (run || g?.phase !== "prep") giftPrompt = false;
@@ -12831,7 +13050,8 @@ function startFirstJourney() {
   const meta = profile();
   prepareDeparture(meta, meta.selected);
   g.trip.intro = true;
-  enterBiome(0);
+  // Commit the initial checkpoint before the story. No map hints until it ends.
+  enterBiome(0, false);
 }
 function startExpedition(
   meta = profile(),
@@ -12859,7 +13079,7 @@ function prepareDeparture(meta, bodyId, challenge = false, heirloom = null, prov
   duel = null;
   g.phase = "regions";
 }
-function enterBiome(area) {
+function enterBiome(area, display = true) {
   if (!biomes[area] || regionStatus(biomes[area].id) !== "ready") return;
   const b = biomes[area],
     seed = Math.floor(Math.random() * 999);
@@ -12902,7 +13122,7 @@ function enterBiome(area) {
   }
   g.phase = "map";
   save();
-  openMap();
+  if (display) openMap();
 }
 function isGate(p) {
   return !!g.trip.gate && dist(p, g.trip.gate) === 0;
@@ -16053,7 +16273,6 @@ function openDuel() {
     openEchoes("arena", echoSlots().findIndex(Boolean));
 }
 function boot() {
-  if (!g) return startFirstJourney();
   if (g.phase === "home") return settleAtHome();
   if (g.phase === "echo") return editEcho();
   if (g.phase === "regions") return openRegions();
@@ -17025,14 +17244,7 @@ function showTrialRecords() {
 </script>
     <script>
 // The opening is a presentation layer. It never creates or replaces a run.
-function beginGame() {
-  const seenKey = "gemgrid-prologue-v2";
-  function enter() {
-    leaveWorld();
-    boot();
-    requestAnimationFrame(anim);
-  }
-  if (localStorage.getItem(seenKey)) return enter();
+function playOpening(finish) {
   const shots = [
     {
       name: "home",
@@ -17071,6 +17283,7 @@ function beginGame() {
     },
     {
       name: "journey",
+      duration: 4600,
       caption: "咕噜循着星光，追向蘑菇王的城堡。",
       alt: "晨光里，咕噜系上红围巾，沿着金色的星光向蘑菇王的城堡出发。",
       glints: [
@@ -17086,10 +17299,7 @@ function beginGame() {
     label: "序章",
     shots,
     opening: true,
-    finish() {
-      localStorage.setItem(seenKey, "1");
-      enter();
-    },
+    finish,
   });
 }
 
@@ -17127,7 +17337,7 @@ function firstChapterEnding(goHome = false) {
   });
 }
 
-// Both stories use one player. Only the opening starts the game loop.
+// The opening advances automatically. The chapter ending waits for its action.
 function playStory({ label, shots, opening = false, action, finish }) {
   const art = sprites.opening;
   const pictures = opening ? art : sprites.chapterOne;
@@ -17145,22 +17355,15 @@ function playStory({ label, shots, opening = false, action, finish }) {
    <button id="storyFull" aria-label="切换全屏"></button>
   </div>
   <div class="storySteps" aria-hidden="true">${"<i></i>".repeat(shots.length)}</div>
-  <div class="storyTitle" hidden><button id="${opening ? "startAdventure" : "continueStory"}" class="go">${opening ? "开始冒险" : action}</button></div>`;
+  ${opening ? "" : `<div class="storyTitle" hidden><button id="continueStory" class="go">${action}</button></div>`}`;
   $("game").hidden = true;
   world.hidden = false;
   world.replaceChildren(root);
   const frames = root.querySelector(".storyFrames");
   const steps = root.querySelector(".storySteps");
   const title = root.querySelector(".storyTitle");
-  const start = title.querySelector("button"),
+  const start = title?.querySelector("button"),
     skip = $("skipStory");
-  if (opening) {
-    const heading = document.createElement("h1");
-    const mark = art[4].cloneNode();
-    mark.alt = document.title;
-    heading.append(mark);
-    title.prepend(heading);
-  }
   const syncFull = () => {
     $("storyFull").innerHTML = $("full").innerHTML;
   };
@@ -17233,12 +17436,12 @@ function playStory({ label, shots, opening = false, action, finish }) {
     if (root.dataset.scene) soundscape.play("turn");
     root.dataset.scene = shot.name;
     soundscape.story(shot.name);
-    title.hidden = !final;
-    skip.hidden = steps.hidden = final;
+    if (title) title.hidden = !final;
+    skip.hidden = steps.hidden = final && !opening;
     [...steps.children].forEach((step, i) =>
       step.classList.toggle("lit", i <= index),
     );
-    if (final) {
+    if (final && start) {
       start.addEventListener(
         "animationend",
         () => start.focus({ preventScroll: true }),
@@ -17249,7 +17452,7 @@ function playStory({ label, shots, opening = false, action, finish }) {
         if (e.target !== camera || frame !== frames.lastElementChild) return;
         soundscape.afterLine(() => {
           if (!events.signal.aborted && frame === frames.lastElementChild)
-            showShot(next + 1);
+            advance();
         });
       });
     }
@@ -17261,25 +17464,28 @@ function playStory({ label, shots, opening = false, action, finish }) {
     root.remove();
     finish();
   }
-  const skipToEnd = () => (opening ? showShot(last) : exitStory());
-  listen(skip, "click", skipToEnd);
-  listen(frames, "click", () => showShot(index + 1));
+  function advance() {
+    if (opening && index === last) exitStory();
+    else showShot(index + 1);
+  }
+  listen(skip, "click", exitStory);
+  listen(frames, "click", advance);
   listen(document, "keydown", (e) => {
-    if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || $("modal").open)
+    if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || $("modal").open || $("settings").open)
       return;
     if (e.key === "ArrowLeft") showShot(index - 1);
-    else if (e.key === "ArrowRight") showShot(index + 1);
-    else if (e.key === "Escape" && !document.fullscreenElement) skipToEnd();
+    else if (e.key === "ArrowRight") advance();
+    else if (e.key === "Escape" && (opening || !document.fullscreenElement)) exitStory();
     else if (
       (e.key === " " || e.key === "Enter") &&
       !e.target.closest("button")
     ) {
       e.preventDefault();
-      if (index === last) start.click();
-      else showShot(index + 1);
+      if (index === last && start) start.click();
+      else advance();
     }
   });
-  listen(start, "click", () => {
+  if (start) listen(start, "click", () => {
     if (index === last) exitStory();
   });
   const visibility = () => root.classList.toggle("paused", document.hidden);
@@ -17518,7 +17724,12 @@ const soundscape = (() => {
     port: "trail",
     loom: "mist",
   };
+  function title() {
+    story(null);
+    theme("lantern");
+  }
   function scene() {
+    if (!g) return title();
     if (run) return theme(!duel && g.trip?.boss ? "crown" : "battle");
     const name = {
       home: "garden",
@@ -17535,7 +17746,7 @@ const soundscape = (() => {
     if ($("settings").open) $("settings").close();
     host.insertBefore(speaker, before);
   }
-  return { story, afterLine, scene, play, mount };
+  return { title, story, afterLine, scene, play, mount };
 })();
 
 </script>
@@ -17577,13 +17788,13 @@ function prizeKey() {
 function rememberPrize(report, gift) {
   latestPrize = { key: prizeKey(), report, gift };
   try {
-    sessionStorage.setItem("gulu-last-victory", JSON.stringify(latestPrize));
+    sessionStorage.setItem(slotKey("gulu-last-victory"), JSON.stringify(latestPrize));
   } catch { /* A blocked session cache must never interrupt settlement. */ }
 }
 function prizePresentation() {
   if (!latestPrize) {
     try {
-      latestPrize = JSON.parse(sessionStorage.getItem("gulu-last-victory"));
+      latestPrize = JSON.parse(sessionStorage.getItem(slotKey("gulu-last-victory")));
     } catch { /* The saved reward remains available. */ }
   }
   return latestPrize?.key === prizeKey() ? latestPrize : {};
@@ -18188,6 +18399,186 @@ function renderEchoView() {
 
 </script>
     <script>
+// Save cards are read-only projections. Browsing them must not activate a
+// profile or settle home, a reward, or any other pending screen.
+function saveSlotSummary(state) {
+  const { meta, trip, phase } = state;
+  const completed = meta.mainQuest.index;
+  const known = organs.filter((_, i) => meetsGate(["known", i], meta)).length;
+  const defeated = monsters.filter((_, i) => meetsGate(["kills", i, 1], meta)).length;
+  const percent = (count, total) => Math.round(100 * count / total);
+  const area = biomes[trip.area]?.name ?? "";
+  const marker = trip.boss ? "首领" : trip.step ? "第 " + trip.step + " 步" : "出发地";
+  const location = {
+    home: "家园", regions: "远征路线", echo: "分身整备",
+  }[phase] ?? (area + " · " + marker);
+  return {
+    hero: companionById(phase === "home" ? meta.selected : state.bodyId),
+    location,
+    quest: mainQuests[completed]?.name ?? "主线已完成",
+    completed, total: mainQuests.length,
+    ready: !!meta.mainQuest.body,
+    organs: percent(known, organs.length),
+    enemies: percent(defeated, monsters.length),
+    catalogue: percent(known + defeated, organs.length + monsters.length),
+  };
+}
+function listSaveSlots() {
+  return Array.from({ length: saveSlotCount }, (_, slot) => {
+    const state = loadSave(slot);
+    return state && saveSlotSummary(state);
+  });
+}
+
+function selectSaveSlot(slot) {
+  if (activeSlot !== null || !Number.isInteger(slot) || slot < 0 || slot >= saveSlotCount) return;
+  // Read again at click time in case another tab has filled the empty slot.
+  const existing = loadSave(slot);
+  activeSlot = slot;
+  g = existing;
+  if (!existing) {
+    try {
+      startFirstJourney();
+    } catch (error) {
+      activeSlot = g = null;
+      if (!(error instanceof DOMException)) throw error;
+      show("<h2>未能新建存档</h2><p>请检查浏览器是否允许保存数据，或释放一些空间后重试。</p>");
+      return;
+    }
+    // A missing or incompatible adventure may leave behind detached UI data.
+    try {
+      localStorage.removeItem(slotKey("gulu-hints-v2"));
+      sessionStorage.removeItem(slotKey("gulu-last-victory"));
+    } catch { /* Optional presentation caches. */ }
+  }
+  document.dispatchEvent(new CustomEvent("slotselected", { detail: { fresh: !existing } }));
+  function enter() {
+    leaveWorld();
+    world.replaceChildren();
+    boot();
+    requestAnimationFrame(anim);
+  }
+  if (existing) enter();
+  else playOpening(enter);
+}
+
+</script>
+    <script>
+function showTitleScreen() {
+  const art = sprites.opening;
+  const root = document.createElement("section");
+  root.id = "titleScreen";
+  root.setAttribute("aria-label", document.title);
+  $("game").hidden = true;
+  world.hidden = false;
+  world.replaceChildren(root);
+
+  const picture = (id, style, alt = "") => {
+    const image = art[id].cloneNode();
+    image.alt = alt;
+    image.className = style;
+    image.draggable = false;
+    return image;
+  };
+  root.innerHTML = `<div class="titleLandscape" aria-hidden="true"></div>
+    <div class="titleMenu">
+      <h1></h1>
+      <button id="startAdventure" class="go">开始游戏</button>
+    </div>
+    <div class="storyTools">
+      <button class="titleFull" aria-label="切换全屏">${$("full").innerHTML}</button>
+    </div>`;
+  const scene = root.querySelector(".titleLandscape");
+  scene.append(picture(3, "titlePicture"));
+  for (const [x, y, size] of [[65, 74, 2.5], [71, 56, 1.6], [84, 16, 2]]) {
+    const star = picture(6, "titleShine");
+    star.style.cssText = `left:${x}%;top:${y}%;width:${size}%`;
+    scene.append(star);
+  }
+  const menu = root.querySelector(".titleMenu");
+  menu.querySelector("h1").append(picture(4, "titleMark", document.title));
+  const full = root.querySelector(".titleFull");
+  full.onclick = () => $("full").click();
+  soundscape.mount(full.parentNode, full);
+  soundscape.title();
+
+  function saveCard(slot, index) {
+    const card = document.createElement("button");
+    card.className = "paper titleSave";
+    card.dataset.saveSlot = index;
+    card.innerHTML = `<span class="saveNumber">存档 ${index + 1}</span>`;
+    if (slot) {
+      card.insertAdjacentHTML("beforeend", `
+        <span class="savePerson">${creature(slot.hero.sprite)}
+          <span><strong></strong><span class="saveLocation"></span></span>
+        </span>
+        <span class="saveQuest">
+          <span>主线 ${slot.completed} / ${slot.total}</span>
+          ${slot.ready ? '<b>可交付</b>' : ""}
+        </span>
+        <strong class="saveTask"></strong>
+        <span class="saveBook">图鉴进度 <b>${slot.catalogue}%</b></span>
+        <span class="saveMeter"><i style="width:${slot.catalogue}%"></i></span>
+        <span class="saveKinds">器官 ${slot.organs}%　敌人 ${slot.enemies}%</span>
+        <span class="saveCall">继续游戏</span>`);
+      card.querySelector(".savePerson strong").textContent = slot.hero.name;
+      card.querySelector(".saveLocation").textContent = slot.location;
+      card.querySelector(".saveTask").textContent = slot.quest || "主线已完成";
+    } else {
+      card.classList.add("saveEmpty");
+      card.insertAdjacentHTML("beforeend", `
+        <span class="saveSeed" aria-hidden="true">${sketch("sprout")}</span>
+        <span class="saveCall">新建存档</span>`);
+    }
+    card.onclick = () => selectSaveSlot(index);
+    return card;
+  }
+
+  const start = $("startAdventure");
+  function back() {
+    root.querySelector("#saveSelect")?.remove();
+    menu.hidden = false;
+    start.focus({ preventScroll: true });
+  }
+  start.onclick = () => {
+    const select = document.createElement("section");
+    select.id = "saveSelect";
+    select.setAttribute("aria-label", "选择存档");
+    select.innerHTML = `<h2 class="stage">选择存档</h2>
+      <div class="saveDeck"></div>
+      <button class="titleBack">返回标题</button>`;
+    const cards = listSaveSlots().map(saveCard);
+    select.querySelector(".saveDeck").append(...cards);
+    select.querySelector(".titleBack").onclick = back;
+    menu.hidden = true;
+    root.append(select);
+    cards[0].focus({ preventScroll: true });
+  };
+  root.onkeydown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    // Holding Enter on the title must not also create the focused slot.
+    if (event.repeat && event.key === "Enter") {
+      event.preventDefault();
+      return;
+    }
+    if (event.key === "Escape" && menu.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      back();
+      return;
+    }
+    const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!offset || !event.target.matches("[data-save-slot]")) return;
+    event.preventDefault();
+    const cards = root.querySelectorAll("[data-save-slot]");
+    const next = (Number(event.target.dataset.saveSlot) + offset + cards.length) % cards.length;
+    cards[next].focus({ preventScroll: true });
+  };
+  start.focus({ preventScroll: true });
+}
+
+</script>
+    <script>
 let shot = null;
 function anim(t) {
   if (!world.hidden) {
@@ -18509,7 +18900,7 @@ function guide() {
       (!run && !duel && !introTrail() ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
   );
 }
-beginGame();
+showTitleScreen();
 
 </script>
   </body>
