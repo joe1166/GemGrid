@@ -7195,6 +7195,46 @@ button:disabled {
 :fullscreen #titleScreen .titleFull path {
   d: path("M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6");
 }
+.savePlace {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+#saveSelect [data-delete-slot] {
+  position: absolute;
+  top: 2.28rem;
+  right: 1.85rem;
+  font-size: .88rem;
+  padding: .33em .8em;
+  line-height: 1.28;
+  border: .1em solid #762b19;
+  border-radius: .5em;
+  background: linear-gradient(#c95a37, #96361c);
+  color: #fff6d4;
+  text-shadow: 0 .09em #74240e;
+  box-shadow: inset 0 0 0 .09em #ffa85e, 0 .13em #672e18;
+}
+.savePlace:has([data-delete-slot]) .saveNumber::after {
+  visibility: hidden;
+}
+#saveSelect [data-delete-slot]:focus-visible,
+#modal .deletePrompt button:focus-visible {
+  outline: .16rem solid #643114;
+  outline-offset: .18rem;
+}
+.deletePrompt p {
+  max-width: 21em;
+  margin: .8rem auto 1.1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+#modal .deletePrompt button {
+  min-width: 9.5em;
+}
+#modal #confirmDeleteSlot,
+.deletePrompt p b {
+  color: #922312;
+}
 </style>
   </head>
   <body><style>
@@ -9217,7 +9257,9 @@ const key = "gulu-v1",
     wins: 0,
   });
 function loadSave(slot = activeSlot) {
-  const raw = localStorage.getItem(slotKey(key, slot));
+  return decodeSave(localStorage.getItem(slotKey(key, slot)));
+}
+function decodeSave(raw) {
   if (!raw) return null;
   let state;
   try {
@@ -18494,11 +18536,41 @@ function saveSlotSummary(state) {
     catalogue: percent(known + defeated, organs.length + monsters.length),
   };
 }
+// Keep the exact revision shown on each card until the player chooses a slot.
+const listedSaves = [];
 function listSaveSlots() {
   return Array.from({ length: saveSlotCount }, (_, slot) => {
-    const state = loadSave(slot);
+    const raw = localStorage.getItem(slotKey(key, slot));
+    const state = decodeSave(raw);
+    if (activeSlot === null) listedSaves[slot] = state ? raw : null;
     return state && saveSlotSummary(state);
   });
+}
+
+function clearSlotExtras(slot) {
+  // Each storage area can be unavailable independently.
+  try { localStorage.removeItem(slotKey("gulu-hints-v2", slot)); } catch {}
+  try { sessionStorage.removeItem(slotKey("gulu-last-victory", slot)); } catch {}
+}
+
+function beginSlotDeletion(slot) {
+  if (activeSlot !== null || !Number.isInteger(slot) || slot < 0 || slot >= saveSlotCount) return null;
+  const expected = listedSaves[slot];
+  if (!expected) return null;
+  const storageKey = slotKey(key, slot);
+  return function confirmDeletion() {
+    // A different tab could have advanced or replaced the slot since it was displayed.
+    if (activeSlot !== null || listedSaves[slot] !== expected) return false;
+    try {
+      if (localStorage.getItem(storageKey) !== expected) return false;
+      localStorage.removeItem(storageKey);
+    } catch {
+      return false;
+    }
+    listedSaves[slot] = null;
+    clearSlotExtras(slot);
+    return true;
+  };
 }
 
 function selectSaveSlot(slot) {
@@ -18517,11 +18589,9 @@ function selectSaveSlot(slot) {
       return;
     }
     // A missing or incompatible adventure may leave behind detached UI data.
-    try {
-      localStorage.removeItem(slotKey("gulu-hints-v2"));
-      sessionStorage.removeItem(slotKey("gulu-last-victory"));
-    } catch { /* Optional presentation caches. */ }
+    clearSlotExtras(slot);
   }
+  listedSaves.length = 0;
   document.dispatchEvent(new CustomEvent("slotselected", { detail: { fresh: !existing } }));
   function enter() {
     leaveWorld();
@@ -18573,6 +18643,11 @@ function showTitleScreen() {
   soundscape.mount(full.parentNode, full);
   soundscape.title();
 
+  // A second click can land on the slot directly behind a dismissed dialog.
+  let lastDismiss = null;
+  function dismissAt(event) {
+    if (event.detail) lastDismiss = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  }
   function saveCard(slot, index) {
     const card = document.createElement("button");
     card.className = "paper titleSave";
@@ -18601,8 +18676,71 @@ function showTitleScreen() {
         <span class="saveSeed" aria-hidden="true">${sketch("sprout")}</span>
         <span class="saveCall">新建存档</span>`);
     }
-    card.onclick = () => selectSaveSlot(index);
-    return card;
+    card.onclick = (event) => {
+      if (lastDismiss && event.detail && event.timeStamp - lastDismiss.time < 500 &&
+          Math.hypot(event.clientX - lastDismiss.x, event.clientY - lastDismiss.y) < 20) return;
+      selectSaveSlot(index);
+    };
+    const place = document.createElement("div");
+    place.className = "savePlace";
+    place.append(card);
+    if (slot) {
+      const remove = document.createElement("button");
+      remove.dataset.deleteSlot = index;
+      remove.textContent = "删除";
+      remove.setAttribute("aria-label", "删除存档 " + (index + 1));
+      remove.setAttribute("aria-haspopup", "dialog");
+      remove.onclick = () => confirmDeletion(index);
+      place.append(remove);
+    }
+    return place;
+  }
+
+  function refreshSlots(index) {
+    const deck = root.querySelector(".saveDeck");
+    let slots;
+    try {
+      slots = listSaveSlots();
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+      back();
+      show("<h2>无法读取存档</h2><p>请检查浏览器是否允许访问本地存储后重试。</p>");
+      return false;
+    }
+    deck.replaceChildren(...slots.map(saveCard));
+    deck.querySelector('[data-save-slot="' + index + '"]').focus({ preventScroll: true });
+    return true;
+  }
+
+  function confirmDeletion(index) {
+    const number = index + 1;
+    const commit = beginSlotDeletion(index);
+    function unavailable() {
+      if (!refreshSlots(index)) return;
+      show(`<h2>未能删除存档 ${number}</h2>
+        <p>存档可能已变动，或浏览器无法访问存档。请核对刷新后的列表再试。</p>`);
+      $("modal").querySelector(".push").addEventListener("click", dismissAt);
+    }
+    if (!commit) return unavailable();
+    show(`<section class="deletePrompt">
+      <h2>删除存档 ${number}？</h2>
+      <p>此存档的游戏进度和所有分身将被清除。<br><b>删除后不可恢复。</b></p>
+      <div class="line">
+        <button id="cancelDeleteSlot" autofocus>取消</button>
+        <button id="confirmDeleteSlot">确认删除</button>
+      </div>
+    </section>`, false, "closeDeleteSlot");
+    const cancel = $("cancelDeleteSlot");
+    cancel.focus({ preventScroll: true });
+    cancel.onclick = closeBox;
+    $("closeDeleteSlot").addEventListener("click", dismissAt);
+    cancel.addEventListener("click", dismissAt);
+    $("confirmDeleteSlot").onclick = (event) => {
+      dismissAt(event);
+      closeBox();
+      if (commit()) refreshSlots(index);
+      else unavailable();
+    };
   }
 
   const start = $("startAdventure");
@@ -18618,12 +18756,10 @@ function showTitleScreen() {
     select.innerHTML = `<h2 class="stage">选择存档</h2>
       <div class="saveDeck"></div>
       <button class="titleBack">返回标题</button>`;
-    const cards = listSaveSlots().map(saveCard);
-    select.querySelector(".saveDeck").append(...cards);
     select.querySelector(".titleBack").onclick = back;
     menu.hidden = true;
     root.append(select);
-    cards[0].focus({ preventScroll: true });
+    refreshSlots(0);
   };
   root.onkeydown = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
@@ -18639,10 +18775,11 @@ function showTitleScreen() {
       return;
     }
     const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!offset || !event.target.matches("[data-save-slot]")) return;
+    const index = event.target.dataset.saveSlot ?? event.target.dataset.deleteSlot;
+    if (!offset || index == null) return;
     event.preventDefault();
     const cards = root.querySelectorAll("[data-save-slot]");
-    const next = (Number(event.target.dataset.saveSlot) + offset + cards.length) % cards.length;
+    const next = (Number(index) + offset + cards.length) % cards.length;
     cards[next].focus({ preventScroll: true });
   };
   start.focus({ preventScroll: true });
