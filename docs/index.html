@@ -2001,28 +2001,11 @@ button:disabled {
   text-shadow: 0 0.1em #28562e;
   min-width: 9rem;
 }
-.partyStats,
-.newCompanion {
+.partyStats {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-}
-.newCompanion {
-  margin: 0.6em 0;
-  padding: 0.5em;
-  text-align: left;
-  border-block: 1px dashed #b76f3b;
-}
-.newCompanion strong {
-  color: #386123;
-}
-.newCompanion p {
-  margin: 0.15em 0;
-}
-.newCompanion .beast {
-  width: 4.2em;
-  flex-shrink: 0;
 }
 .partyStats .beast,
 .questReward .questPay .beast {
@@ -3164,6 +3147,43 @@ button:disabled {
   from {
     opacity: 0;
   }
+}
+
+.hex.rescue .beast {
+  position: absolute;
+  width: 72%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 #fff5ba) drop-shadow(0 0 2px #ffe780);
+}
+.hex.rescue::after {
+  content: "!";
+  position: absolute;
+  top: 11%;
+  right: 11%;
+  background: #b63d2d;
+  color: #fff7d6;
+  font: 900 .78rem/1.16 system-ui;
+  width: 1.16em;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffe7a5;
+  pointer-events: none;
+}
+.hex.rescue.blocked .beast, .hex.rescue.blocked::after {
+  opacity: .38;
+}
+.rescueWelcome {
+  text-align: center;
+  max-width: 23rem;
+  margin: auto;
+  line-height: 1.6;
+}
+.rescueWelcome .beast {
+  width: 6rem;
+  margin: auto;
+  filter: drop-shadow(0 .2rem .1rem #69290042);
+}
+.rescueWelcome button {
+  margin-top: .6rem;
 }
 </style>
     <style>/* Site scenes share the battle canvas, navigation and inventory. */
@@ -4433,106 +4453,96 @@ button:disabled {
   gap: 0.45em;
 }
 </style>
-    <style>/* Scale cards about their route anchors when a later column comes into view. */
-.routeCanvas .regionNode { scale: var(--routeScale, 1); }
-.routeCanvas:has(.branchNode) .regionNode:not(.branchNode) {
-  width: min(14vw, 18dvh);
+    <style>/* Anchor the island, not the combined island and nameplate, on the SVG path. */
+.routeCanvas {
+  container-type: size;
 }
-.regionNode.branchNode {
-  width: min(16vw, 24dvh);
+.routeCanvas .regionNode {
+  --size: min(18cqw, calc(69cqw / var(--columns)), calc(71cqh / var(--rows)), 34cqh);
+  width: var(--size);
+  height: var(--size);
   translate: -50% -50%;
-  font-size: 0.88em;
+  font-size: min(1em, 1.62cqw, 3.45cqh);
+  padding: 0;
 }
-.branchNode .island {
-  width: min(11vw, 11dvh);
+.routeCanvas .regionNode .island {
+  width: 100%;
+  transform: none;
 }
-.branchNode:has(small) .island {
-  width: min(10vw, 9dvh);
-}
-.branchNode strong {
-  width: min(100%, 8em);
-  padding: 0.61em 0.35em;
-}
-.branchNode .routeBadge,
-.branchNode .beast {
-  width: 23%;
-  right: 15%;
-}
-.branchNode .beast {
-  top: 8%;
-}
-.branchTag,
-.branchNode small {
-  color: #fff5cf;
-  background: #5d4078;
-  border: 1px solid #ffe6a0;
-  box-shadow: 0 1px 2px #53211077;
-  border-radius: 0.45em;
-  padding: 0.12em 0.45em;
-  font-size: 0.88em;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.branchTag {
+.routeCanvas .regionNode strong {
   position: absolute;
-  top: 4%;
-  left: 4%;
+  top: 88%;
+  width: max(94%, 7em);
+  padding: .64em .4em;
+  margin: 0;
+  line-height: 1.2;
 }
-.branchNode small {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: #653620;
+.routeCanvas .regionNode.missed {
+  opacity: .5;
+  filter: saturate(.45);
 }
-@media (orientation: portrait) {
-  .routeCanvas:has(.branchNode) .regionNode:not(.branchNode) {
-    width: 16.5vw;
-  }
-  .regionNode.branchNode {
-    width: 18vw;
-    font-size: clamp(8px, 2.2vw, 15px);
-  }
-  .branchNode .island,
-  .branchNode:has(small) .island {
-    width: 14vw;
-  }
+.routeCanvas .regionNode:is(:hover, :focus-visible) {
+  opacity: 1;
+  filter: brightness(1.08) drop-shadow(0 0 .32em #fff8ba);
 }
-@media (orientation: landscape) and (max-height: 560px) {
-  .regionNode.branchNode {
-    display: grid;
-    width: min(21vw, 36dvh);
-    grid-template-columns: 36% 64%;
-    grid-template-rows: auto auto;
-    align-content: center;
-    justify-items: center;
-    min-height: 16dvh;
-    font-size: clamp(10px, min(1.65vw, 3dvh), 14px);
-  }
-  .branchNode .island,
-  .branchNode:has(small) .island {
-    grid-area: 1 / 1 / 3 / 2;
-    width: 96%;
-    margin-bottom: 1em;
-  }
-  .branchNode strong {
-    grid-area: 1 / 2;
-    margin: 0;
-  }
-  .branchNode:not(:has(small)) strong {
-    grid-row: 1 / 3;
-  }
-  .branchNode small {
-    grid-area: 2 / 2;
-  }
-  .branchTag {
-    inset: auto auto 0 6%;
-  }
-  .branchNode .routeBadge,
-  .branchNode .beast {
-    width: 16%;
-    top: 0;
-    right: 63%;
-  }
+.routeCanvas .regionNode.ready strong {
+  filter: drop-shadow(0 .12em .08em #69512c99);
+}
+.routeCanvas svg {
+  pointer-events: none;
+}
+.routeCanvas .routeEdge {
+  --ink: #864725;
+  --paper: #ffe9ab;
+}
+.routeCanvas .routeEdge.passage {
+  --ink: #8c477b;
+}
+.routeCanvas .routeEdge.faded {
+  opacity: .28;
+}
+.routeCanvas .routeEdge.next {
+  --ink: #388038;
+  --paper: #fff7b5;
+}
+.routeCanvas .routeEdge.taken {
+  --ink: #47732d;
+}
+.routeCanvas .routeEdge path {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-dasharray: 1 10;
+}
+.routeCanvas .routeEdge.next path {
+  stroke-width: 6;
+  stroke-dasharray: 3 10;
+}
+.routeCanvas .routeEdge.taken path {
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.routeCanvas .routeEdge.future.traced {
+  --ink: #b24614;
+  --paper: #fffbc2;
+}
+.routeCanvas .routeEdge.next.traced {
+  --ink: #11612d;
+}
+.routeCanvas .routeEdge path.routeRim {
+  stroke: var(--paper);
+  stroke-width: 9;
+  stroke-dasharray: none;
+}
+.routeCanvas .routeEdge:is(.next, .taken, .traced) path.routeRim {
+  stroke-width: 11;
+}
+.routeFoot > b {
+  width: 65%;
+  text-wrap: balance;
+}
+.routeHint {
+  display: block;
+  font-size: .92em;
 }
 
 .regionInfo .branchStep {
@@ -4545,17 +4555,7 @@ button:disabled {
   color: #66401d;
   text-wrap: balance;
 }
-.regionNode.branchNode.locked .routeBadge {
-  width: min(29%, 5dvh);
-  right: 19%;
-  top: 16%;
-}
 @media (orientation: landscape) and (max-height: 560px) {
-  .regionNode.branchNode.locked .routeBadge {
-    width: 17%;
-    right: 65%;
-    top: 8%;
-  }
   #modal:has(.branchStep) {
     width: min(90vw, 36rem);
   }
@@ -6114,6 +6114,30 @@ button:disabled {
 .readyBar .challengeSetup { padding:.3em 1.15em; margin:0; gap:1.2em; }
 .readyBar .challengeSetup label:has(:disabled) { color:#ffdf9b; }
 .readyBar .challengeSetup:has(:checked) { color:#fff3bd; background:#9d351a; }
+#modal:has(.missionTabs) { width:min(41rem,90vw); }
+#modal:has(.missionTabs) .scroll { padding:1.4rem 2rem; }
+.missionTabs { display:flex; justify-content:center; gap:.55rem; margin:.8em 0; }
+#modal .missionTabs button { position:relative; font-size:1rem; min-height:2.45em; flex:1; }
+#modal .missionTabs button[aria-pressed="true"] {
+  background:var(--green);
+  color:#264417;
+  text-shadow:0 1px #efffb2;
+}
+.commissionCards { display:grid; gap:.55rem; }
+.commissionCards article {
+  display:grid; text-align:left; gap:.12em .7em; align-items:center;
+  padding:.6em .9em; border:2px solid #c78949; border-radius:.7em;
+  background:#fff4ce; box-shadow:0 .13em #b87d42;
+}
+.commissionCards article strong { color:#78381b; }
+.commissionCards article small { font-size:.9rem; }
+.commissionCards article p { margin:0; }
+.commissionCards .beast { width:4rem; }
+.commissionCards.daily article b, .commissionCards.rescue article > :is(button,.beast) {
+  grid-column:2; grid-row:1/3; justify-self:end;
+}
+.commissionCards article b { color:#457343; }
+#modal .commissionCards button { min-height:2.6em; font-size:1rem; }
 </style>
     <style>/* The parchment frame stays still while a long list of discoveries scrolls. */
 #modal:has(.prizePage) { width: min(33rem, 94vw); }
@@ -6227,8 +6251,7 @@ button:disabled {
   object-fit: contain;
   image-rendering: pixelated;
 }
-.prizePage .prizeNote.newCompanion > .beast { width: 3.5rem; height: 3.5rem; }
-.prizePage .newCompanion, .prizePage .found, .prizePage .mainGoal {
+.prizePage .found, .prizePage .mainGoal {
   color: #3f651a;
   background: linear-gradient(100deg,#eff2a5b8,#fff3ca94);
   border-color: #949738a1;
@@ -6491,7 +6514,7 @@ button:disabled {
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="d36197efc02887df9037.js"></script><script>
+    <script src="1603b5fc762f0b857927.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6594,6 +6617,7 @@ const gateTypes = Object.freeze({
       : gateCount(index, task);
   },
   side: (meta, line, stage) => gateCount(meta.errands?.[line]?.stage, stage),
+  rescued: (meta, id) => meta.rescues?.[id]?.done === true,
   boss: (meta, region) => Object.hasOwn(meta.firstClears ?? {}, region),
   afterRun: (meta, region) => meta.firstClears?.[region] <= meta.runs,
   kills: (meta, id, n) => gateCount(meta.kills?.[id], n),
@@ -6617,9 +6641,17 @@ const gates = (() => {
   }
   return {
     sides: snow,
+    rescues: snow,
+    daily: snow,
     challenge: snow,
     hunt: id => ["all", snow, ["boss", id]],
-    companions: { sprout: start, heart: ["boss", "plain"], triangle: ["boss", "volcano"] },
+    companions: { sprout: start, heart: ["rescued", "heart"], triangle: ["rescued", "triangle"] },
+    // The bridge and its destination have separate requirements.
+    links: {
+      "volcano/works": { name: "熔岩索桥", task: 3 },
+      "desert/grove": { name: "风沙升降机", task: 4 },
+      "grove/rift": { name: "孢光地道", task: 5 },
+    },
     regions: {
       plain: free, volcano: free, snow: free, swamp: free, sea: free,
       desert: { show: start, open: snow },
@@ -6636,16 +6668,28 @@ function regionGate(id, route) {
   const open = ["main", route.afterMain];
   return { show: open, open };
 }
-function expeditionLimit(meta) {
-  const reachable = new Set();
-  let last = 0;
+function routeLink(parent, id) {
+  return gates.links[parent + "/" + id] ?? null;
+}
+function routePass(parent, id, meta = g.meta) {
+  const link = routeLink(parent, id);
+  return !!regionRoutes[id]?.from.includes(parent) &&
+    regionRoutes[parent]?.stage + 1 === regionRoutes[id].stage &&
+    (!link || meetsGate(["main", link.task], meta));
+}
+// Follow only adjacent layers. A chosen stop replaces every other stop in its column.
+function routeReach(meta, start = null) {
+  const reachable = new Set(start ? [start] : []);
+  const first = start ? regionRoutes[start].stage + 1 : 1;
   for (const [id, route] of Object.entries(regionRoutes).sort((a,b) => a[1].stage - b[1].stage)) {
-    if (route.side || !route.visible(meta) || !route.unlocked(meta)) continue;
-    if (route.stage > 1 && !route.from.some(key => reachable.has(key))) continue;
-    reachable.add(id);
-    last = route.stage;
+    if (route.stage < first || !route.visible(meta) || !route.unlocked(meta)) continue;
+    if (route.stage === 1 || route.from.some(key => reachable.has(key) && routePass(key, id, meta)))
+      reachable.add(id);
   }
-  return last;
+  return reachable;
+}
+function expeditionLimit(meta) {
+  return Math.max(0, ...Array.from(routeReach(meta), id => regionRoutes[id].stage));
 }
 
 </script>
@@ -6835,20 +6879,18 @@ const bodyPlans = {
 
 // Stable IDs bind each companion to a personal layout and upgrade track.
 const companions = [
-  { id: "sprout", name: "咕噜", sprite: 0, boss: null },
+  { id: "sprout", name: "咕噜", sprite: 0 },
   {
     id: "heart",
     name: "桃桃",
     sprite: 22,
-    boss: 9,
     rescue: "花匠桃桃从菌丝里钻了出来。「我认得星芽的香味，带上我吧！」",
   },
   {
     id: "triangle",
     name: "小烬",
     sprite: 23,
-    boss: 11,
-    rescue: "熔岩冷却后，守炉人小烬敲开了岩壳。「雪山的路我熟，跟我走！」",
+    rescue: "守炉人小烬推开了最后一块岩壳。「多亏你找到我！下次让我来带路吧！」",
   },
 ];
 function companionById(id) {
@@ -8066,7 +8108,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 15;
+const SAVE_VERSION = 16;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -10669,14 +10711,14 @@ function drawStock(pool, previous = [], rand = Math.random) {
 // Generated by tools/generate-balance.cjs. Edit the design tables instead.
 const foeRegions = {
   "plain": ["plainIn","","plainEnd",1],
-  "well": ["plainEnd","","side2End",1],
-  "works": ["plainEnd","","side2End",1],
   "volcano": ["plainEnd","","main2End",0.95],
   "desert": ["plainEnd","","main2End",0.95],
-  "grove": ["main2End","","side3End",1],
-  "rift": ["main2End","","side3End",0.95],
+  "well": ["plainEnd","","main2End",1],
   "snow": ["main2End","","snowEnd",0.95],
+  "works": ["main2End","","snowEnd",1],
+  "grove": ["main2End","","snowEnd",1],
   "swamp": ["snowEnd","swampMid","swampEnd",0.9],
+  "rift": ["snowEnd","swampMid","swampEnd",0.95],
   "sea": ["swampEnd","seaMid","seaEnd",0.9],
 };
 const foeBudgets = {
@@ -10687,15 +10729,9 @@ const foeBudgets = {
   "plainEndL": [380,380,1000,23,1300,25,1600,23],
   "plainEndM": [380,380,1100,26,1430,28,1760,26],
   "plainEndH": [380,380,1160,27,1500,30,1850,28],
-  "side2EndL": [480,480,1200,28,1560,31,1920,29],
-  "side2EndM": [480,480,1350,30,1750,33,2160,31],
-  "side2EndH": [480,480,1440,32,1870,35,2300,33],
   "main2EndL": [600,600,1600,33,2080,36,2560,34],
   "main2EndM": [600,600,1800,36,2340,40,2880,38],
   "main2EndH": [600,600,1920,39,2500,43,3070,40],
-  "side3EndL": [700,700,1800,38,2340,42,2880,39],
-  "side3EndM": [700,700,2000,41,2600,46,3200,43],
-  "side3EndH": [700,700,2120,44,2760,48,3400,45],
   "snowEndL": [800,800,2200,45,2860,50,3520,47],
   "snowEndM": [800,800,2600,51,3380,57,4160,53],
   "snowEndH": [800,800,2840,55,3700,61,4500,57],
@@ -10775,6 +10811,163 @@ const foeModifiers = {
   "swamp:56": ["M","","",1,1,"none","suppress","reserve"],
   "sea:55": ["","M","",0.92,1,"iceGuard","plain","reserve"],
 };
+
+</script>
+    <script>
+// A rescue is paid in the field. The home board only accepts and reports it.
+const rescueOrders = {
+  heart: { region: "plain", clue: "风铃草里传来细细的呼救声，菌丝缠住了花铲。" },
+  triangle: { region: "volcano", clue: "炉边的岩壳里，有人轻轻敲了三下。" },
+};
+function rescueTarget(region, meta = g.meta) {
+  if (!meetsGate(gates.rescues, meta)) return null;
+  return Object.keys(rescueOrders).find(id =>
+    rescueOrders[id].region === region && meta.rescues?.[id]?.accepted &&
+    !meetsGate(["rescued", id], meta)) ?? null;
+}
+function acceptRescue(id) {
+  const m = g.meta;
+  if (g.phase !== "home" || !meetsGate(gates.rescues) ||
+      !Object.hasOwn(rescueOrders, id) || m.rescues?.[id]?.accepted ||
+      meetsGate(["rescued", id])) return;
+  (m.rescues ??= {})[id] = { accepted: true, done: false };
+  save();
+  home();
+  openMissions("rescue");
+}
+function rescueCards() {
+  return Object.entries(rescueOrders).map(([id, order]) => {
+    const ally = companionById(id), done = meetsGate(["rescued", id]);
+    const active = rescueTarget(order.region) === id;
+    const region = biomes.find(b => b.id === order.region).name;
+    return `<article><strong>${region} · 解救${ally.name}</strong>
+      <p>${done ? "✓ 已获救 · 出发时可选择" + ally.name : order.clue}</p>
+      ${done ? creature(ally.sprite) : active ? "<b>已接取 · 前往" + region + "的救援格</b>" :
+        `<button data-rescue="${id}" onclick="acceptRescue('${id}')">接取解救</button>`}
+      </article>`;
+  }).join("");
+}
+
+// Targets follow the arrivals of the main chapter that introduces them.
+const dailyOrders = {
+  plain: { name: "林间来客", chapter: "风铃草的主人", seeds: 5, organ: 20 },
+  desert: { name: "一响一闪", chapter: "沙里有铃声", seeds: 9 },
+  swamp: { name: "甲背上的水路", chapter: "松开那根线", seeds: 10 },
+  sea: { name: "海底的灯芯", chapter: "留一盏灯", seeds: 12 },
+};
+function dailySource(k) {
+  const order = Object.values(dailyOrders).find(o => o.organ != null && o.organ === k);
+  return order ? "日常「" + order.name + "」首次交付" : "";
+}
+function dailyTargets(region) {
+  const order = dailyOrders[region];
+  if (!order || !meetsGate(gates.daily) || !meetsGate(["main", order.chapter])) return [];
+  return mainQuests.find(q => q.name === order.chapter).arrivals;
+}
+function dailyTarget(region) {
+  const state = g.meta.daily?.[region];
+  if (!state?.accepted || state.body) return null;
+  return dailyTargets(region).find(id => !state.defeated.includes(id)) ?? null;
+}
+function recordDailyVictory(t) {
+  if (t.boss) return "";
+  const region = biomes[t.area].id, state = g.meta.daily?.[region];
+  if (!state?.accepted || state.body || state.defeated.includes(t.mob)) return "";
+  const targets = dailyTargets(region);
+  if (!targets.includes(t.mob)) return "";
+  state.defeated.push(t.mob);
+  if (targets.every(id => state.defeated.includes(id))) state.body = t.bodyId;
+  return "日常 · " + dailyOrders[region].name + (state.body ? "达成，回家交付" : " 1/2");
+}
+// A pending order survives midnight. Its delivery uses today's local quota.
+function dailyDate() {
+  const now = new Date();
+  return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+}
+function dailyReadyCount() {
+  return Object.keys(dailyOrders).filter(id =>
+    g.meta.daily?.[id]?.body && dailyTargets(id).length).length;
+}
+function advanceDaily(id, deliver) {
+  if (g.phase !== "home" || !Object.hasOwn(dailyOrders, id)) return;
+  const targets = dailyTargets(id), today = dailyDate(), m = g.meta;
+  const state = m.daily?.[id], order = dailyOrders[id];
+  if (!targets.length || state?.paid >= today || !!state?.accepted !== deliver) return;
+  let receipt = "";
+  if (deliver) {
+    if (!state.body || !targets.every(k => state.defeated.includes(k))) return;
+    m.bodies[state.body].seeds += order.seeds;
+    receipt = companionById(state.body).name + " · 星芽 +" + order.seeds;
+    if (!state.paid && order.organ != null) {
+      const known = meetsGate(["known", order.organ]);
+      if (!known) m.pool.push(order.organ);
+      receipt += " · " + organs[order.organ].name + (known ? "已收录" : "已解锁");
+    }
+    m.daily[id] = { paid: today };
+  } else {
+    (m.daily ??= {})[id] = { accepted: true, defeated: [], paid: state?.paid ?? 0 };
+  }
+  save();
+  home();
+  if (deliver) soundscape.play("reward");
+  openMissions("daily", receipt);
+}
+function dailyCards() {
+  const today = dailyDate();
+  return "<small>接取后分轮击败 · 每项每天可交付一次，进度跨日保留</small>" +
+    Object.entries(dailyOrders).map(([id, order]) => {
+      const targets = dailyTargets(id), state = g.meta.daily?.[id];
+      const label = biomes.find(b => b.id === id).name + " · " + order.name;
+      if (!targets.length) return `<article><strong>${label}</strong><small>交付「${order.chapter}」后开放</small></article>`;
+      const first = !state?.paid && order.organ != null ? " · 首奖 " + organs[order.organ].name : "";
+      const goals = targets.map(k => (state?.defeated?.includes(k) ? "✓ " : "") + monsters[k]).join("、");
+      const action = state?.paid >= today ? "✓ 今日已交付" :
+        state?.accepted && !state.body ? "进行中 · " + state.defeated.length + "/2" :
+        `<button data-daily="${id}" onclick="advanceDaily('${id}',${!!state?.body})">${state?.body ? "交付" : "接取"}</button>`;
+      return `<article><strong>${label}</strong><small>${goals} · 星芽 +${order.seeds}${first}</small><b>${action}</b></article>`;
+    }).join("");
+}
+
+</script>
+    <script>
+// The reservation survives completion so the seed never rerolls nearby sites.
+function rescueEncounter(region) {
+  const id = rescueTarget(region);
+  if (!id) return null;
+  const candidates = atlas.filter(p =>
+    norm(p) >= 2 && norm(p) <= 4 && !reservedTile(p));
+  const index = Math.floor(rollPercent([0, 0], 11) * candidates.length / 100);
+  return { id, pos: candidates[index] };
+}
+function isRescueTile(p) {
+  const rescue = g.trip.rescue;
+  return !!rescue && !dist(p, rescue.pos);
+}
+function rescuePerson() {
+  return companionById(g.trip.rescue.id);
+}
+function completeRescue() {
+  const t = g.trip;
+  if (g.phase !== "map" || !isRescueTile(t.pos)) return;
+  const coord = t.pos.join(",");
+  if (t.visited.includes(coord)) return;
+  const person = rescuePerson();
+  const state = g.meta.rescues?.[person.id];
+  const join = state?.accepted && !state.done &&
+    rescueTarget(biomes[t.area].id) === person.id;
+  if (join) state.done = true;
+  t.visited.push(coord);
+  g.lv++;
+  // Persist the encounter before presenting its acknowledgement.
+  delete g.checkpoint;
+  resumeMap(true);
+  if (!join) return;
+  soundscape.play("reward");
+  show('<section class="rescueWelcome">' + creature(person.sprite) +
+    '<h2>' + person.name + '加入旅团</h2><p>' + person.rescue +
+    '</p><p>回家后可选择' + person.name + '出发。</p>' +
+    '<button class="go" onclick="closeBox()">继续探索</button></section>', true);
+}
 
 </script>
     <script>
@@ -11338,6 +11531,7 @@ function profile() {
     supplies: supplyLoadout(),
     miruGift: false,
     firstClears: {},
+    rescues: {},
     hunts: newHunts(),
     errands: newErrands(),
     mainQuest: { index: 0, defeated: [], body: null },
@@ -11404,6 +11598,7 @@ function enterBiome(area) {
     pos: [0, 0],
     step: 0,
     visited: ["0,0"],
+    rescue: null,
     boss: false,
     elite: false,
     gate: null,
@@ -11411,6 +11606,8 @@ function enterBiome(area) {
   });
   g.z = b.zone;
   g.trip.lantern = lanternEncounter(b.id);
+  g.trip.dailyMob = dailyTarget(b.id);
+  g.trip.rescue = rescueEncounter(b.id);
   // Active commissions provide one usable core even on a direct trip to their second island.
   const trial = Object.entries(errandLines).some(
     ([key, line]) => line.regions[g.meta.errands[key].stage - 1] === b.id,
@@ -11484,9 +11681,7 @@ function stageText() {
   const t = g.trip;
   const route = regionRoutes[biomes[t.area].id];
   return (
-    (route.side
-      ? "支线"
-      : (t.challenge ? "" : "区域 ") + route.stage + " / " + t.limit) +
+    (t.challenge ? "" : "区域 ") + route.stage + " / " + t.limit +
     " · " +
     (t.boss ? "首领" : t.step + " / 6")
   );
@@ -11673,16 +11868,16 @@ const siteChances = [
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
-  const b = biomes[g.trip.area],
-    q = currentQuest();
   const i = dirs.findIndex((d) => !dist(d, p));
   if (i <= 0) return;
   const slot = (i - 1 + g.trip.seed) % 5;
-  const targets = q && !q.boss && q.region === b.id ? q.targets : [];
-  return targets[slot] ?? g.trip.huntFoes?.[slot - targets.length];
+  const { dailyMob, huntFoes = [] } = g.trip;
+  // Keep the target fixed after a victory, even if its commission is complete.
+  if (dailyMob == null) return huntFoes[slot];
+  return slot === 0 ? dailyMob : huntFoes.filter(id => id !== dailyMob)[slot - 1];
 }
 function reservedTile(p) {
-  if (isLanternTile(p)) return true;
+  if (isLanternTile(p) || isRescueTile(p)) return true;
   return (p[1] === 0 && (p[0] === 1 || p[0] === 2)) || reservedFoe(p) != null;
 }
 // Resolve the full map before revealing any tile. Independent priority rolls avoid
@@ -11692,7 +11887,8 @@ function rollSites() {
   const key = [
     g.trip.seed,
     g.trip.area,
-    g.meta.mainQuest.index,
+    g.trip.dailyMob,
+    g.trip.rescue?.pos,
     g.trip.huntFoes,
     g.trip.lantern?.pos,
   ].join("/");
@@ -11728,6 +11924,7 @@ function rollSites() {
 function locationAt(p) {
   if (isGate(p)) return "battle";
   if (!norm(p)) return "start";
+  if (isRescueTile(p)) return "rescue";
   return rollSites().kinds.get(p.join(",")) ?? "battle";
 }
 function tileKind(p) {
@@ -11760,13 +11957,20 @@ function moveTo(p) {
   t.boss = isGate(p);
   t.elite = isElite(p);
   if (kind === "battle") t.mob = mapMonster(p);
-  if (!t.boss && ++t.step === 6)
-    t.gate = plus(p, [p[0] - t.pos[0], p[1] - t.pos[1]]);
+  if (!t.boss && ++t.step === 6) {
+    const ahead = plus(p, [p[0] - t.pos[0], p[1] - t.pos[1]]);
+    // A winding path can project the gate back onto the rescue marker.
+    t.gate = isRescueTile(ahead)
+      ? dirs.map(d => plus(p, d)).find(q => !reservedTile(q) && norm(q) > norm(p))
+        ?? t.pos.slice()
+      : ahead;
+  }
   t.pos = p.slice();
   if (!t.boss && t.visited.includes(id)) {
     g.lv++;
     return resumeMap();
   }
+  if (kind === "rescue") return completeRescue();
   if (kind !== "battle") {
     g.phase = kind;
     if (kind === "shop") rollShop();
@@ -11860,7 +12064,6 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   const advanced = recordQuestVictory(t);
   // Roll drops using the pre-victory record. Reopening a prize never settles it again.
   const prior = killCount(t.mob, m);
-  const firstKill = prior === 0;
   m.kills[t.mob] = prior + 1;
   const areaId = biomes[t.area].id;
   const firstClear = t.boss && !bossCleared(areaId, m);
@@ -11887,10 +12090,8 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
     errand: recordLanternVictory(t) || recordSideVictory(t, triggers),
     hunt: recordHuntVictory(t),
     arrivals: firstClear ? arrivalsByBoss[areaId] : [],
-    form:
-      firstKill && t.boss
-        ? companions.find((form) => form.boss === t.mob)?.name
-        : null,
+    firstClear,
+    daily: recordDailyVictory(t),
     drop,
     novel: added.includes(drop),
     gained,
@@ -11900,14 +12101,14 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   rememberPrize(report, gift);
   prizeScreen(added);
 }
-// The first-kill reward persists through a reload until it is acknowledged.
+// Keep chapter playback tied to this region’s first clear across a prize reload.
 function chapterEndingDue() {
   const t = g.trip;
   return (
     t.boss &&
     biomes[t.area].id === "plain" &&
     t.mob === biomes[t.area].boss &&
-    !!g.prize?.form
+    !!g.prize?.firstClear
   );
 }
 function continueTrip(goHome = false) {
@@ -11917,11 +12118,6 @@ function continueTrip(goHome = false) {
   sel = null;
   if (t.boss) {
     const route = regionRoutes[biomes[t.area].id];
-    if (route.side) {
-      g.phase = "regions";
-      save();
-      return openRegions();
-    }
     t.cleared = route.stage;
     if (t.cleared >= t.limit) return finishTrip(true);
     if (goHome) return chapterEndingDue() ? firstChapterEnding(true) : finishTrip();
@@ -11936,8 +12132,8 @@ function continueTrip(goHome = false) {
 function finishTrip(clear = false) {
   if (!g.trip || g.phase === "home") return;
   let m = g.meta;
-  const trial = clear && !duel && g.trip.boss && g.trip.cleared === g.trip.limit &&
-    !regionRoutes[biomes[g.trip.area].id].side ? captureTrial() : null;
+  const trial = clear && !duel && g.trip.boss && g.trip.cleared === g.trip.limit
+    ? captureTrial() : null;
   if (clear) {
     m.clears++;
     m.best = g.board.slice();
@@ -12826,19 +13022,18 @@ function buy(i, k) {
 
 </script>
     <script>
-// The graph is keyed by stable biome IDs. Visibility, permanent access and the
-// next move are independent: an open region need not be reachable this turn.
+// Side commissions govern admission only. All ten regions occupy a full layer.
 const regionRoutes = {
-  plain: { stage: 1, from: [] },
-  volcano: { stage: 2, from: ["plain"], lane: -1 },
-  desert: { stage: 2, from: ["plain"], lane: 1 },
-  snow: { stage: 3, from: ["volcano", "desert"] },
-  swamp: { stage: 4, from: ["snow"] },
-  sea: { stage: 5, from: ["swamp"] },
-  well: { stage: 2, from: ["plain"], side: true, lane: -1 },
-  works: { stage: 2, from: ["plain"], side: true, lane: 1 },
-  grove: { stage: 3, from: ["volcano", "desert"], side: true, lane: -1 },
-  rift: { stage: 3, from: ["volcano", "desert"], side: true, lane: 1 },
+  plain:   { stage: 1, from: [] },
+  well:    { stage: 2, from: ["plain"], lane: -1, side: true },
+  volcano: { stage: 2, from: ["plain"] },
+  desert:  { stage: 2, from: ["plain"], lane: 1 },
+  grove:   { stage: 3, from: ["well", "desert"], lane: -1, side: true },
+  snow:    { stage: 3, from: ["volcano", "desert", "well"] },
+  works:   { stage: 3, from: ["desert", "volcano"], lane: 1, side: true },
+  swamp:   { stage: 4, from: ["snow", "grove", "works"], lane: -0.5 },
+  rift:    { stage: 4, from: ["works", "grove"], lane: 0.5, side: true },
+  sea:     { stage: 5, from: ["swamp", "rift"] },
 };
 for (const [id, route] of Object.entries(regionRoutes)) {
   const rule = regionGate(id, route);
@@ -12864,155 +13059,152 @@ const regionArt = Object.fromEntries(
   ].map((id, i) => [id, sprites.regions[i].src]),
 );
 function regionStatus(id) {
-  const route = regionRoutes[id],
-    t = g.trip;
+  const route = regionRoutes[id], t = g.trip;
   if (!route || !route.visible(g.meta)) return "hidden";
-  if (route.side) {
-    // A finished commission may close while its island is still on this trip.
-    if (t.path.includes(id))
-      return g.phase !== "regions" && t.path.at(-1) === id
-        ? "current"
-        : "cleared";
-    if (!route.unlocked(g.meta)) return "locked";
-    if (
-      t.path.some(
-        (key) =>
-          regionRoutes[key].side && regionRoutes[key].stage === route.stage,
-      )
-    )
-      return "later";
-  }
-  if (!route.side && !route.unlocked(g.meta)) return "locked";
-  if (t.path.includes(id))
-    return route.stage <= t.cleared ? "cleared" : "current";
-  if (
-    g.phase === "regions" &&
-    route.stage === t.cleared + 1 &&
-    route.stage <= t.limit &&
-    (route.stage === 1 ||
-      route.from.includes(t.path.findLast((key) => !regionRoutes[key].side)))
-  )
-    return "ready";
+  if (t.path.includes(id)) return route.stage <= t.cleared ? "cleared" : "current";
+  if (!route.unlocked(g.meta)) return "locked";
+  const last = t.path.at(-1);
+  if (route.stage > t.limit || !routeReach(g.meta, last).has(id)) return "missed";
+  if (g.phase === "regions" && route.stage === t.cleared + 1 &&
+      (last ? routePass(last, id) : route.stage === 1)) return "ready";
   return "later";
 }
+function routeObjective(id) {
+  const target = rescueTarget(id);
+  const daily = dailyTarget(id);
+  return [
+    target ? "解救" + companionById(target).name : "",
+    daily != null ? "日常 · " + dailyOrders[id].name : "",
+    regionRoutes[id].side ? sideSummary(id) : "",
+  ].filter(Boolean).join("　");
+}
+function regionDirections(id) {
+  const route = regionRoutes[id];
+  const names = keys => keys.map(k => biomes.find(b => b.id === k).name).join("、");
+  const visible = key => regionRoutes[key].visible(g.meta);
+  const parents = route.from.filter(visible);
+  const children = Object.keys(regionRoutes).filter(k => visible(k) && regionRoutes[k].from.includes(id));
+  const notes = [];
+  const incoming = parents.filter(k => routePass(k, id));
+  const outgoing = children.filter(k => routePass(id, k));
+  if (incoming.length) notes.push("来路 · " + names(incoming));
+  if (outgoing.length) notes.push("通往 · " + names(outgoing));
+  for (const [from, to] of [...parents.map(k => [k, id]), ...children.map(k => [id, k])]) {
+    const link = routeLink(from, to);
+    if (link && !routePass(from, to))
+      notes.push(link.name + " · " + names([from]) + " → " + names([to]) +
+        "<br>交付「" + mainQuests[link.task - 1].name + "」后开放");
+  }
+  return notes.length ? '<p class="branchStep">' + notes.join("<br>") + "</p>" : "";
+}
 function chooseRegion(id) {
-  const index = biomes.findIndex((b) => b.id === id);
+  const index = biomes.findIndex(b => b.id === id);
   if (index < 0) return;
-  const region = biomes[index],
-    status = regionStatus(id);
+  const region = biomes[index], status = regionStatus(id);
   if (status === "hidden") return;
   if (status === "ready") return enterBiome(index);
   const route = regionRoutes[id];
-  const hint =
-    status === "locked"
-      ? route.side
-        ? sideUnlockHint(id)
-        : "<h3>解锁条件</h3><p>" + route.condition + "</p>"
-      : "<p>" +
-        region.description.join("") +
-        "</p>" +
-        (route.side
-          ? "<p>支线 · " + (sideSummary(id) || stateForSide(status)) + "</p>"
-          : "");
-  show(
-    '<div class="regionInfo"><img alt="" src="' +
-      regionArt[id] +
-      '"><h2>' +
-      region.name +
-      "</h2>" +
-      hint +
-      "</div>",
-  );
+  let hint = "";
+  if (status === "locked") {
+    hint = route.side ? sideUnlockHint(id) : "<h3>解锁条件</h3><p>" + route.condition + "</p>";
+  } else {
+    const objective = status === "missed" || status === "cleared" ? "" : routeObjective(id);
+    hint = "<p>" + region.description.join("") + "</p>" +
+      (objective ? "<p>" + objective + "</p>" : "") +
+      (status === "missed" ? "<strong>本次远征已错过</strong>" : "");
+  }
+  show('<div class="regionInfo"><img alt="" src="' + regionArt[id] +
+    '"><h2>' + region.name + "</h2>" + hint + regionDirections(id) + "</div>");
 }
-function stateForSide(status) {
-  return status === "cleared"
-    ? "已通过"
-    : status === "current"
-      ? "所在区域"
-      : "每站可选一条支线";
-}
-function routePath(a, b, active) {
+
+</script>
+    <script>
+function routePath(a, b, parent, id, kind, link) {
   const mid = (a.x + b.x) / 2;
-  return `<path class="${active ? "taken" : ""}" d="M${a.x},${a.y} C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}"/>`;
+  const d = `M${a.x},${a.y} C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}`;
+  // The pale underlay separates crossing routes without a false junction.
+  return `<g data-from="${parent}" data-to="${id}" class="routeEdge ${kind}${link ? " passage" : ""}">
+    <path class="routeRim" d="${d}"/><path class="${kind}" d="${d}"/></g>`;
 }
+
 function openRegions() {
-  const t = g.trip,
-    browsing = g.phase !== "regions";
-  const nodes = biomes.filter((b) => regionStatus(b.id) !== "hidden");
-  const columns = Math.max(...nodes.map((b) => regionRoutes[b.id].stage));
-  const coords = new Map(
-    nodes.map(({ id }) => {
-      const { stage, lane = 0, side } = regionRoutes[id];
-      // Put optional islands above and below the plain and snow columns.
-      const column = side && stage === 2 ? 1 : stage;
-      return [
-        id,
-        {
-          x: 100 + ((column - 1) * 800) / Math.max(1, columns - 1),
-          y: side ? 250 + lane * 178 : 244 + lane * 124,
-        },
-      ];
-    }),
-  );
-  const paths = [],
-    cards = [];
+  const t = g.trip, browsing = g.phase !== "regions";
+  const states = new Map(biomes.map(({ id }) => [id, regionStatus(id)]));
+  const nodes = biomes.filter(({ id }) => states.get(id) !== "hidden");
+  const columns = Math.max(...nodes.map(({ id }) => regionRoutes[id].stage));
+  const coords = new Map();
+  let rows = 1;
+  for (let stage = 1; stage <= columns; stage++) {
+    const group = nodes.filter(({ id }) => regionRoutes[id].stage === stage)
+      .sort((a, b) => (regionRoutes[a.id].lane ?? 0) - (regionRoutes[b.id].lane ?? 0));
+    rows = Math.max(rows, group.length);
+    group.forEach(({ id }, i) => coords.set(id, {
+      x: columns === 1 ? 500 : 100 + (stage - 1) * 800 / (columns - 1),
+      y: 238 + (i - (group.length - 1) / 2) * (group.length === 2 ? 220 : 164),
+    }));
+  }
+  const statesText = {
+    ready: "可进入", current: "所在区域", cleared: "已通过",
+    locked: "查看解锁条件", later: "查看区域", missed: "本轮无法到达",
+  };
+  const paths = { faded: [], future: [], next: [], taken: [] };
+  const cards = [], hints = new Map(nodes.map(({ id }) => [id, []]));
   for (const { id, name } of nodes) {
-    const route = regionRoutes[id],
-      status = regionStatus(id),
-      point = coords.get(id);
-    for (const parent of route.from) {
-      if (route.side && route.from.length > 1) {
-        const origin = route.from.find((key) => t.path.includes(key));
-        if (
-          origin ? parent !== origin : regionRoutes[parent].lane !== route.lane
-        )
-          continue;
-      }
-      if (coords.has(parent))
-        paths.push(
-          routePath(
-            coords.get(parent),
-            point,
-            t.path.includes(parent) &&
-              (t.path.includes(id) || status === "ready"),
-          ),
-        );
+    const status = states.get(id), point = coords.get(id);
+    for (const parent of regionRoutes[id].from) {
+      if (!coords.has(parent) || !routePass(parent, id)) continue;
+      const link = routeLink(parent, id);
+      const visit = t.path.indexOf(parent);
+      let kind = "future";
+      if (visit >= 0 && t.path[visit + 1] === id) kind = "taken";
+      else if (status === "ready" && t.path.at(-1) === parent) kind = "next";
+      else if (t.path.includes(id) || [states.get(parent), status].some(s => s === "missed" || s === "locked"))
+        kind = "faded";
+      paths[kind].push(routePath(coords.get(parent), point, parent, id, kind, link));
+      if (kind !== "faded")
+        hints.get(parent).push((link ? link.name + "至" : "") + name);
     }
-    const badge =
-      status === "locked" ? "lock" : status === "cleared" ? "flag" : "";
-    const state = {
-      ready: "可进入",
-      current: "所在区域",
-      cleared: "已通过",
-      locked: "查看解锁条件",
-      later: "查看区域",
-    }[status];
-    const progress = route.side ? sideSummary(id) : "";
-    const goals = progress.split(" · ").at(-1).replace("、", "<br>");
-    const label = route.side
-      ? ["支线", name, state, progress].filter(Boolean).join(" · ")
-      : name + " · " + state;
-    cards.push(`<button data-region="${id}" class="regionNode ${status}${route.side ? " branchNode" : ""}" aria-label="${label}" style="left:${point.x / 10}%;top:${point.y / 5}%" onclick="chooseRegion('${id}')">
+    const badge = status === "locked" ? "lock" : status === "cleared" ? "flag" : "";
+    const label = name + " · " + statesText[status];
+    cards.push(`<button data-region="${id}" class="regionNode ${status}" aria-label="${label}" style="left:${point.x / 10}%;top:${point.y / 5}%" onclick="chooseRegion('${id}')">
       <img class="island" src="${regionArt[id]}" alt="">
       ${badge ? '<img class="routeBadge" src="' + regionArt[badge] + '" alt="">' : ""}
-      ${status === "current" || (status === "ready" && t.cleared === 0) ? creature(player().sprite) : ""}
-      ${route.side ? '<span class="branchTag">支线</span>' : ""}
-      <strong>${name}</strong>${progress ? "<small>" + goals + "</small>" : ""}</button>`);
+      ${status === "current" || (status === "ready" && !t.cleared) ? creature(player().sprite) : ""}
+      <strong>${name}</strong></button>`);
   }
+  const instruction = browsing ? biomes[t.area].name : !t.cleared ? "点击风铃平原出发" : "每层选择一个区域";
+  const primary = currentQuest() ? "主线 · " + questSummary() : "";
   displayWorld(
     `<section class="routeSheet">
-    <header><b>${t.challenge ? "挑战 · " : ""}第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 区</b><h2>远征路线</h2>
+    <header><b>${t.challenge ? "挑战 · " : ""}第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 层</b><h2>远征路线</h2>
       <span class="routeTools"><button onclick="$('full').click()">全屏</button></span></header>
-    <div class="routeCanvas" style="--routeScale:${Math.min(1, 5 / columns)}">
-      <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>
+    <div class="routeCanvas" style="--columns:${columns};--rows:${rows}">
+      <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${Object.values(paths).flat().join("")}</svg>
       ${cards.join("")}
     </div>
     <div class="routeFoot"><button onclick="catalogue()">图鉴</button>
-    <b>${browsing ? biomes[t.area].name : t.cleared === 0 ? "点击风铃平原出发" : "选择下一站"}${currentQuest() ? '<small class="routeQuest">主线 · ' + questSummary() + "</small>" : ""}</b>
+    <b><span class="routeHint">${instruction}</span><small class="routeQuest">${primary}</small></b>
     ${browsing ? "<button onclick=\"openMap(g.phase==='prep')\">返回地图</button>" : '<button onclick="leaveTrip()">回家</button>'}</div>
   </section>`,
     0,
   );
+  const canvas = world.querySelector(".routeCanvas"), hint = world.querySelector(".routeHint");
+  const edges = canvas.querySelectorAll(".routeEdge");
+  function trace() {
+    const button = canvas.querySelector(".regionNode:hover") || canvas.querySelector(".regionNode:focus-visible");
+    const id = button?.dataset.region;
+    const active = ["ready", "current", "later"].includes(states.get(id));
+    world.querySelector(".routeQuest").textContent = (active && routeObjective(id)) || primary;
+    for (const edge of edges)
+      edge.classList.toggle("traced", edge.dataset.from === id || edge.dataset.to === id);
+    hint.textContent = !button ? instruction : hints.get(id).length
+      ? button.querySelector("strong").textContent + " → " + hints.get(id).join("、")
+      : button.getAttribute("aria-label");
+  }
+  for (const button of canvas.querySelectorAll(".regionNode")) {
+    for (const type of ["pointerenter", "pointerleave", "focus", "blur"])
+      button.addEventListener(type, trace);
+  }
 }
 
 </script>
@@ -13026,7 +13218,7 @@ const mainQuests = [
     targets: [9],
     seeds: 4,
     arrivals: [12, 13],
-    story: "桃桃：黑影带着星芽飞向雪山。霜甲王守着那扇门，咱们去找它！",
+    story: "咕噜：蘑菇王的手腕上还缠着半截紫线。另一头，飞到雪山去了！",
   },
   {
     name: "雪线之上",
@@ -13035,18 +13227,9 @@ const mainQuests = [
     targets: [7],
     seeds: 8,
     organ: 22,
-    story: "桃桃：霜甲缝里藏着一撮金砂。听，平原上的鹿和小雀也在摇铃！",
-  },
-  {
-    name: "林间来客",
-    region: "plain",
-    boss: false,
-    targets: [12, 13],
-    seeds: 5,
     arrivals: [14, 15],
     habitat: "volcano",
-    organ: 20,
-    story: "咕噜：小雀衔来的铃铛上有个火印。咱们去火山找找它的来历。",
+    story: "咕噜：雪门开了！门缝里掉出一只烫手的小铃铛，上面印着火山的记号。",
   },
   {
     name: "山巅的余烬",
@@ -13057,7 +13240,8 @@ const mainQuests = [
     arrivals: [16, 17],
     habitat: "snow",
     organ: 21,
-    story: "小烬：拿炉火一烤，金砂里的紫线就响了。这是沙丘的铃声！",
+    passage: "熔岩索桥 · 火山 → 工坊",
+    story: "咕噜：炉火一烤，铃里漏出一把金砂。沙丘那头也响了一声！",
   },
   {
     name: "沙里有铃声",
@@ -13066,27 +13250,8 @@ const mainQuests = [
     targets: [7],
     seeds: 8,
     arrivals: [26, 27],
-    story: "咕噜：听，沙底下有人跟着我哼呢！两处沙洞，一边响铃，一边闪光。",
-  },
-  {
-    name: "一响一闪",
-    region: "desert",
-    boss: false,
-    targets: [26, 27],
-    seeds: 9,
-    arrivals: [28, 29],
-    habitat: "swamp",
-    story: "桃桃：蝎尾响一下，蜥眼里的灯就眨一下！紫线顺着雪水漂进了芦苇丛。",
-  },
-  {
-    name: "甲背上的水路",
-    region: "swamp",
-    boss: false,
-    targets: [28, 29],
-    seeds: 10,
-    arrivals: [30, 31],
-    habitat: "sea",
-    story: "小烬：蛾灯照着龟甲，河道就显出来了。异变王身上的紫线堵住了出海口！",
+    passage: "风沙升降机 · 沙丘 → 菌林",
+    story: "咕噜：沙底的铃铛拴着紫线。一拉，沼泽里的芦苇全都点了点头。",
   },
   {
     name: "松开那根线",
@@ -13094,17 +13259,9 @@ const mainQuests = [
     boss: true,
     targets: [10],
     seeds: 11,
-    story:
-      "桃桃：蘑菇王头上也有这个结！一解开，黑影就跟着帆影和电光溜回海底了。",
-  },
-  {
-    name: "海底的灯芯",
-    region: "sea",
-    boss: false,
-    targets: [30, 31],
-    seeds: 12,
-    story:
-      "咕噜：月帆托着咱家的灯芯！借着鲨鳍的电光，我看见黑影在王冠后拿星芽喂紫线。",
+    arrivals: [28, 29],
+    passage: "孢光地道 · 菌林 → 矿坑",
+    story: "咕噜：跟蘑菇王手上是同一个结！结一松，黑影抱着星芽溜回海底了。",
   },
   {
     name: "留一盏灯",
@@ -13112,8 +13269,8 @@ const mainQuests = [
     boss: true,
     targets: [8],
     seeds: 14,
-    story:
-      "小烬：王冠落地，紫线断啦！黑影散了，星芽回来了。咕噜，点亮村口最后这盏灯吧！",
+    arrivals: [30, 31],
+    story: "咕噜：王冠落地，紫线断啦！星芽点亮了全村。村口这盏，留给还在赶路的朋友吧。",
   },
 ];
 function currentQuest() {
@@ -13157,7 +13314,8 @@ function mainProgress(index, meta) {
 }
 function recordQuestVictory(t) {
   const meta = g.meta, wins = meta.questWins ??= [];
-  const region = biomes[t.area].id, boss = !!t.boss;
+  if (!t.boss) return false;
+  const region = biomes[t.area].id, boss = true;
   if (wins.some(w => w.region === region && w.boss === boss && w.mob === t.mob && w.body === t.bodyId)) return false;
   wins.push({region, boss, mob:t.mob, body:t.bodyId});
   if (!questNeeds(t.area, t.mob, boss)) return false;
@@ -13177,10 +13335,8 @@ function questGoal(q) {
   );
 }
 function questRouteHint(q) {
-  if (!q) return "";
-  if (!g.meta.mainQuest.body && q.targets.length > 1)
-    return "分别击败，跨轮累计";
-  return "";
+  if (!q || g.meta.mainQuest.body) return "";
+  return "<small>首领战绩永久保留 · 回家依次交付</small>";
 }
 function questSummary() {
   const q = currentQuest(),
@@ -13262,7 +13418,7 @@ function claimQuest(index) {
       : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已解锁${scope ? " · " + scope + "有机会出售" : ""}</small></div></div>`;
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
- <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${errandNotice(index + 1)}${villageReward(index + 1)}
+ <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${q.passage ? `<div class="errandNotice">新通路 · ${q.passage}<br><small>两地均已开放时可通行</small></div>` : ""}${errandNotice(index + 1)}${villageReward(index + 1)}
  <p>${currentQuest() ? (meta.mainQuest.body ? "已达成 · " : "下一项 · ") + currentQuest().name + "<br>" + questGoal(currentQuest()) : "全部主线任务已完成"}</p>
  <div class="line"><button onclick="closeBox()">收好啦</button>
  ${meta.mainQuest.body ? `<button class="go" onclick="claimQuest(${index + 1})">领取下一项</button>` : ""}</div></section>`,
@@ -13278,6 +13434,7 @@ const errandLines = {
     label: "魔法",
     unlock: 2,
     speaker: "桃桃",
+    paths: ["平原 → 泉谷", "平原 → 泉谷 → 菌林"],
     regions: ["well", "grove"],
     leads: [
       "桃桃：泉水里，有只小蛙的肚皮亮得像星星！",
@@ -13298,6 +13455,7 @@ const errandLines = {
     label: "工业",
     unlock: 2,
     speaker: "咕噜",
+    paths: ["沙丘 → 工坊", "沙丘 → 工坊 → 矿坑"],
     regions: ["works", "rift"],
     leads: [
       "咕噜：工坊的汽笛哑了，地上只有一串小爪印。",
@@ -13354,10 +13512,15 @@ function sideUnlockSteps(id, meta = g.meta) {
     steps.push((state.body ? "回家交付" : "完成并回家交付") + title);
   return steps;
 }
+function travelDialogue(text) {
+  if (!meetsGate(["rescued", "heart"])) text = text.replaceAll("桃桃", "咕噜");
+  if (!meetsGate(["rescued", "triangle"])) text = text.replaceAll("小烬", "咕噜");
+  return text;
+}
 function sideUnlockHint(id) {
   const { line, i } = sidePreview(id);
   const step = sideUnlockSteps(id).join("<br>");
-  return `<p>${line.leads[i]}</p><p class="branchStep">${step}</p>`;
+  return `<p>${travelDialogue(line.leads[i])}</p><p class="branchStep">${step}</p>`;
 }
 function sideSource(k) {
   const source = lanternSource(k);
@@ -13416,7 +13579,7 @@ function recordSideVictory(t, triggers = {}) {
 }
 function errandNotice(index) {
   return index === errandLines.mana.unlock && meetsGate(gates.sides)
-    ? '<div class="errandNotice">开放琥珀沙丘、挑战难度与支线委托<br>魔法、工业、借来的灯火 · 各地首胜后可接地区委托</div>'
+    ? '<div class="errandNotice">开放琥珀沙丘、挑战难度与支线委托<br>任务板可接解救、日常和首胜地区委托</div>'
     : "";
 }
 function errandEntry() {
@@ -13458,13 +13621,13 @@ function openErrands(key, receipt = "") {
     `<section class="questReward errandPanel ${key}">
     <div class="errandTabs">${tabs}</div>
     <h2>${line.titles[i]}</h2>
-    <div class="errandSpeech"><b>${line.speaker}</b>　${line.lines[done ? 2 : i]}</div>
+    <div class="errandSpeech"><b>${travelDialogue(line.speaker)}</b>　${line.lines[done ? 2 : i]}</div>
     ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
     ${
       done
         ? `<h3>✓ ${line.label}委托完结</h3>
       <div class="questPay">${line.rewards.map((k) => icon(k) + organs[k].name).join("　")}</div>`
-        : `<h3>${i ? "第二站后" : "平原后"} · ${region}</h3>
+        : `<h3>${region} · ${line.paths[i]}</h3>
       <div>${state.body ? "✓ 目标达成" : errandGoals(line, state).join(" · ")}</div>
       ${i && !state.body ? "<small>进区赠送" + organs[line.rewards[0]].name + "，已携带则不重复赠送。</small>" : ""}
       ${!i && !state.body ? `<small>入区试用${organs[reward].name}，装上后${line.charge}<br>首步向东找${monsters[line.targets[0]]} · 两项目标可分轮完成</small>` : ""}
@@ -13528,9 +13691,9 @@ const lanternChapters = [
       "猞猁的尾火分成两瓣，正好对上灯座的火印。",
       "雾绒龟用鼻尖在雪上画了两片蛾翅。",
     ],
-    ready: "找到送灯的朋友了，回家和小烬点灯。",
+    ready: "找到送灯的朋友了，回家点灯。",
     ending:
-      "小烬拨亮藏在白绒里的尾火。一群小蛾落在窗边。桃桃轻声说：「小客人，今晚给你们留着灯。」",
+      "白绒里的尾火亮了。一群小蛾落在窗边。咕噜轻声说：「小客人，今晚给你们留着灯。」",
   },
   {
     title: "下篇 · 谁在吹灯",
@@ -13540,9 +13703,9 @@ const lanternChapters = [
       "枯露蛾遮住亮光，小蛾们排着队朝水里闪烁的光点飞去。",
       "镜鳍映出一条星光小路，最细的一段被窗灯的倒影盖住了。",
     ],
-    ready: "水里藏着一条路。回家请桃桃熄灯。",
+    ready: "水里藏着一条路。回家熄灯。",
     ending:
-      "桃桃吹熄窗灯，水里的星光连成了路。最后一只小蛾蹭蹭她的指尖，追上了队伍。窗帘里重新亮起灯，窗帘外只剩星星。",
+      "桃桃吹熄窗灯，水里的星光连成了路。最后一只小蛾蹭蹭伸出的指尖，追上了队伍。窗帘里重新亮起灯，窗帘外只剩星星。",
   },
 ];
 
@@ -13592,7 +13755,7 @@ function lanternFoes(region) {
 }
 
 // Reserve one unobscured second-ring battle before rolling optional sites.
-// The first ring belongs to main quests and hunts. Due east is the route clue.
+// Leave the first ring free for daily orders and hunts.
 function lanternEncounter(region) {
   const s = g.meta.errands.lantern;
   if (!meetsGate(gates.sides) || !s.accepted || s.body || s.stage === 3) return null;
@@ -13688,7 +13851,7 @@ function openLantern(
     `<section class="questReward errandPanel lanternPanel">
     <div class="errandTabs">${errandTabs("lantern")}</div>
     <h2>${ch.title}</h2>
-    <div class="errandSpeech">${done ? ch.ending : ch.intro}</div>
+    <div class="errandSpeech">${travelDialogue(done ? ch.ending : ch.intro)}</div>
     ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
     ${lock ? "" : `<div class="questFaces">${goals}</div>`}
     <div>${hint}</div>
@@ -13886,7 +14049,7 @@ function openHunts(id, receipt = "") {
     `<section class="questReward huntPanel">
  <div class="errandTabs">${tabs}</div>
  <h2>${h.name}${done ? " · 已完成" : ""}</h2>
- <div class="errandNotice">${done ? h.end : h.ask}</div>
+ <div class="errandNotice">${done ? h.end : travelDialogue(h.ask)}</div>
  <div class="questFaces">${goals}</div>
  <div>${receipt || (done ? "已领取" : ready ? companionById(state.body).name + " · 可交付" : state.accepted ? "分别击败 · " + state.defeated.length + "/2" : "接取后分别击败，可分轮")}</div>
  <div class="questPay">星芽 +${h.seeds}　${icon(reward)}${organs[reward].name}</div>
@@ -13954,6 +14117,7 @@ function chartOrnaments(id) {
 
 function mapLabel(id) {
   if (id === "player") return player().name;
+  if (id === "rescue") return "救援 · " + rescuePerson().name;
   if (id === "start") return "出发地";
   if (id === "past") return "已探索";
   return battleRanks[id]?.name ?? encounters[id]?.name ?? siteNames[id];
@@ -13964,6 +14128,7 @@ function mapLegend() {
   const rows = [
     ["战斗", Object.keys(battleRanks)],
     ["地点", Object.keys(siteNames)],
+    ...(g.trip.rescue ? [["委托", ["rescue"]]] : []),
     ["奇遇", events.filter((id) => !encounters[id].rare)],
     ["稀有奇遇", events.filter((id) => encounters[id].rare)],
     ["足迹", ["player", "start", "past"]],
@@ -13974,7 +14139,7 @@ function mapLegend() {
         ? creature(player().sprite)
         : id === "past"
           ? exploredMark
-          : sketch(id);
+          : id === "rescue" ? creature(rescuePerson().sprite) : sketch(id);
     return `<span data-symbol="${id}">${icon}${mapLabel(id)}</span>`;
   };
   show(
@@ -14061,7 +14226,8 @@ function mapTile(p, justCleared) {
     ? 'data-tip="' + label + '" aria-label="' + label + " " + p + '"'
     : 'aria-hidden="true"';
   // Running out of steps dims the existing drawing without erasing landmarks.
-  const pin = here || seen ? "" : sketch(symbol);
+  const pin = here || seen ? "" : symbol === "rescue"
+    ? creature(rescuePerson().sprite) : sketch(symbol);
   const flag = showFlag ? '<i class="startFlag">' + sketch("start") + "</i>" : "";
   const hero = here
     ? '<div class="mapHero" aria-hidden="true">' +
@@ -14301,7 +14467,7 @@ function openMap(preview = false, justCleared = false) {
     ? '<span class="campShield">护盾 +' + t.restShield + "</span>"
     : "";
   displayWorld(
-    `<div class="mapTitle"><b>${t.challenge ? "挑战 " : ""}${regionRoutes[z.id].side ? "支线" : (t.challenge ? "" : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
+    `<div class="mapTitle"><b>${t.challenge ? "挑战 " : ""}${(t.challenge ? "" : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
     <div class="hexView"><div class="hexes">${chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
@@ -14332,6 +14498,9 @@ function openMap(preview = false, justCleared = false) {
           ...z.description,
           !t.step && t.loan != null
             ? "背包里放入了" + organs[t.loan].name + "。"
+            : "",
+          t.rescue && !t.visited.includes(t.rescue.pos.join(","))
+            ? "寻找地图上的" + rescuePerson().name + "，前往救援。"
             : "",
           sideSummary(z.id),
         ].filter(Boolean),
@@ -14366,6 +14535,12 @@ function selectTile(p) {
           "折返消耗一步，沿途没有新的收获。",
         ],
       }
+    : kind === "rescue"
+      ? {
+          name: label,
+          art: creature(rescuePerson().sprite),
+          notes: ["伙伴被困在这里。", "救出后可在家园选择这位伙伴出发。"],
+        }
     : rank
       ? { ...battleRanks[rank], art: sketch(rank) }
       : {
@@ -14379,6 +14554,7 @@ function selectTile(p) {
     : seen
       ? "折返"
       : {
+          rescue: "前往救援",
           shop: "逛商店",
           rest: "去休息",
           event: "去看看",
@@ -14435,7 +14611,7 @@ function backHome() {
 let selectedProvision = "ward";
 const villageBuildings = [
   { name: "伙伴小屋", sprite: 1, at: 0, action: () => showTraining(), hint: "用星芽提升伙伴的攻击、生命和体内容量。" },
-  { name: "委托所", sprite: 2, at: 2, action: () => openRequests(), hint: "接取伙伴支线和地区委托。" },
+  { name: "委托所", sprite: 2, at: 2, action: () => openRequests(), hint: "接取解救、日常与各地委托。" },
   { name: "药草屋", sprite: 3, at: 2, action: () => openHerbs(), hint: "挑选下次出发的补给。" },
 ];
 function villageArt(i) {
@@ -14464,23 +14640,28 @@ function readyMissions() {
 }
 function readyRequests() {
   if (!meetsGate(gates.sides)) return 0;
-  return huntAvailable().filter(huntReady).length +
+  return dailyReadyCount() + huntAvailable().filter(huntReady).length +
     Object.values(g.meta.errands).filter((e) => e.body).length;
 }
 function badge(n) {
   return n ? `<b class="readyCount" aria-label="${n} 项可交付">${n}</b>` : "";
 }
 function openRequests() {
-  const keys = Object.keys(errandLines).filter(k => meetsGate(gates.sides));
-  const ready = keys.find(k => g.meta.errands[k].body);
-  if (ready) return openErrands(ready);
-  const hunts = huntAvailable();
-  const fresh = keys.find(k => !g.meta.errands[k].stage);
-  if (hunts.some(huntReady) || !keys.length || (!fresh && hunts.some(id => !g.meta.hunts[id].accepted)))
-    return openHunts();
-  openErrands(fresh || keys.find(k => g.meta.errands[k].stage < 3) || keys[0]);
+  if (meetsGate(gates.sides)) openMissions(dailyReadyCount() ? "daily" : "board");
 }
-function openMissions() {
+function openMissions(view = "board", receipt = "") {
+  if (g.phase !== "home") return;
+  const tabs = [["board", "主线与支线"]];
+  if (meetsGate(gates.rescues)) tabs.push(["rescue", "解救伙伴"]);
+  if (meetsGate(gates.daily)) tabs.push(["daily", "日常委托"]);
+  const nav = tabs.length < 2 ? "" : '<div class="missionTabs">' + tabs.map(([id,name]) =>
+    `<button data-mission="${id}" aria-pressed="${view === id}" onclick="openMissions('${id}')">${name}${id === "daily" ? badge(dailyReadyCount()) : ""}</button>`).join("") + "</div>";
+  if (view !== "board" && tabs.some(([id]) => id === view)) {
+    show(`<section class="villageMissions"><h2>任务板</h2>${nav}
+      ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
+      <div class="commissionCards ${view}">${view === "rescue" ? rescueCards() : dailyCards()}</div></section>`, false, "missionsClose");
+    return;
+  }
   const q = currentQuest(), progress = g.meta.mainQuest;
   const tasks = Object.entries(errandLines).filter(([k]) => meetsGate(gates.sides)).map(([k,line]) => {
     if (k === "lantern") return lanternMissionLink();
@@ -14491,7 +14672,7 @@ function openMissions() {
     const s = g.meta.hunts[id];
     return missionLink(huntList[id].name, huntReady(id), s.reward != null, s.accepted, `openHunts('${id}')`);
   });
-  show(`<section class="villageMissions"><h2>任务板</h2>
+  show(`<section class="villageMissions"><h2>任务板</h2>${nav}
     ${q ? `<h3>主线 · ${q.name}</h3><p>${questGoal(q)}　${progress.defeated.length} / ${q.targets.length}</p>
       <div class="questPay">星芽 +${q.seeds}${q.organ != null ? icon(q.organ)+organs[q.organ].name : ""}</div>
       ${progress.body ? `<button class="go" onclick="claimQuest(${progress.index})">完成任务</button>` : questRouteHint(q)}
@@ -14717,7 +14898,12 @@ function catalogue(tab = "organs", entry = null) {
     const drop = e.target.closest("[data-loot]");
     if (drop) selectBook("organs", drop.dataset.loot);
     const source = e.target.closest("[data-source-mob]");
-    if (source) selectBook("enemies", source.dataset.sourceMob);
+    if (source) {
+      const { sourceMob, sourceBoss } = source.dataset;
+      const index = sourceBoss == null ? null : enemyProfiles(+sourceMob)
+        .findIndex((p) => p.boss && biomes[p.area].id === sourceBoss);
+      selectBook("enemies", sourceMob, index);
+    }
   });
   book.addEventListener("keydown", (e) => {
     const tile = e.target.closest(".bookTile");
@@ -14735,7 +14921,7 @@ function catalogue(tab = "organs", entry = null) {
   });
   selectBook(tab, entry);
 }
-function selectBook(tab, entryId = null) {
+function selectBook(tab, entryId = null, profile = null) {
   const enemies = tab === "enemies";
   $("organTab").setAttribute("aria-pressed", String(!enemies));
   $("enemyTab").setAttribute("aria-pressed", String(enemies));
@@ -14745,7 +14931,7 @@ function selectBook(tab, entryId = null) {
   const tile = grid.querySelector(entryId == null
     ? '[aria-pressed="true"]'
     : `[data-${enemies ? "mob" : "organ"}="${entryId}"]`);
-  readEntry(tile, true);
+  readEntry(tile, true, profile);
   if (entryId != null) tile.focus({ preventScroll: true });
 }
 function readEntry(tile, reveal = false, profile = null) {
@@ -14767,8 +14953,9 @@ function readEntry(tile, reveal = false, profile = null) {
 function portrait(art, text) {
   return `<div class="bookHero"><div class="bookPortrait">${art}</div><div>${text}</div></div>`;
 }
-function sourceMonster(id, name = monsters[id]) {
-  return `<button data-source-mob="${id}">${creature(monsterSprite(id))}${name}</button>`;
+function sourceMonster(id, name = monsters[id], bossRegion = null) {
+  const source = bossRegion ? ` data-source-boss="${bossRegion}"` : "";
+  return `<button data-source-mob="${id}"${source}>${creature(monsterSprite(id))}${name}</button>`;
 }
 function organEntry(id) {
   const o = organs[id], known = meetsGate(["known", id]);
@@ -14779,9 +14966,9 @@ function organEntry(id) {
   if (o.challengeBoss) {
     const area = biomes.findIndex((b) => b.id === o.challengeBoss);
     const boss = biomes[area].boss;
-    sources.push("挑战限定 " + sourceMonster(boss, encounterName(boss, true, area)));
+    sources.push("挑战限定 " + sourceMonster(boss, encounterName(boss, true, area), o.challengeBoss));
   }
-  for (const source of [huntSource(id), sideSource(id)]) if (source) sources.push(source);
+  for (const source of [huntSource(id), sideSource(id), dailySource(id)]) if (source) sources.push(source);
   if (id === 13) sources.push("孢子囊生长");
   const quest = mainQuests.find((q) => q.organ === id);
   if (quest) sources.push("主线 · " + quest.name);
@@ -14894,7 +15081,8 @@ function enemyEntry(id, selected = null) {
   const item = loot[id], { stat } = masteryReward(id);
   const goal = masterySteps.find((step) => !meetsGate(["kills", id, step])) ?? masterySteps.at(-1);
   const others = monsters.filter((_, i) => i !== id && loot[i] === item);
-  const elite = eliteDrops.get(id);
+  const elite = boss ? null : eliteDrops.get(id);
+  const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title, suffix = "") =>
     `<div class="bookDrop"><b>${title}</b><button data-loot="${k}">${icon(k)}${organs[k].name}</button>${suffix}</div>`;
   const discoveries = (extraDiscoveries[id] ?? []).map((k) =>
@@ -14906,7 +15094,7 @@ function enemyEntry(id, selected = null) {
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
     ${habitatBadge(profiles[active])}`);
   return `${hero}${variants}
-    <span class="entryLabel">图鉴基准 · ${boss ? "区域首领" : base.tenacity ? "入口精英" : "入口普通"} · 无挑战</span>
+    <span class="entryLabel">图鉴基准 · 第${regionRoutes[biomes[area].id].stage}层 · ${boss ? "区域首领" : base.tenacity ? "入口精英" : "入口普通"} · 无挑战</span>
     ${foeStatGrid(base)}
     <p class="bookTraits">${foeMoves(base, id).map(([, text]) => text).join("")}</p>
     ${formNotice(evolutions.find((f) => f.base === id && meetsGate(["main", f.unlock])))}
@@ -14914,7 +15102,7 @@ function enemyEntry(id, selected = null) {
     ${enemyProgress(id, count)}
     <div class="bookSource">${enemyDrops(id, count)}
       ${elite == null ? "" : special(elite, "精英追加")}
-      ${challengeItems(id).map((k) => special(k, challengeSource(organs[k].challengeBoss))).join("")}
+      ${challenge == null ? "" : special(challenge, challengeSource(biomes[area].id))}
       ${discoveries}
       ${others.length ? "<p>与" + others.join("、") + "的器官加成可叠加</p>" : ""}
     </div>`;
@@ -15453,8 +15641,9 @@ function firstChapterEnding(goHome = false) {
       },
       {
         name: "pursuit",
-        alt: "咕噜和桃桃沿山脊追去。火山和沙丘两条路都通向雪山。",
-        line: "快！在黑影开门前抢回星芽！",
+        picture: sprites.opening[3],
+        alt: "咕噜系紧红围巾，沿着星光继续追赶。",
+        line: "翻过火山，就能追到雪山！",
       },
     ],
     action: goHome ? "回家" : "选择下一站",
@@ -15516,7 +15705,7 @@ function playStory({ label, shots, opening = false, action, finish }) {
     frame.innerHTML =
       '<div class="storyPanel"><div class="storyCamera"></div></div>';
     const camera = frame.querySelector(".storyCamera");
-    const scene = pictures[index].cloneNode();
+    const scene = (shot.picture ?? pictures[index]).cloneNode();
     scene.alt = shot.alt;
     scene.className = "storyPicture";
     camera.append(scene);
@@ -16057,7 +16246,6 @@ function prizeNotice(art, content, kind = "") {
   return content ? `<div class="prizeNote ${kind}">${art}<div>${content}</div></div>` : "";
 }
 function prizeNotes(t, p, added, gift) {
-  const joined = p.form && companions.find(c => c.boss === t.mob);
   const notes = [];
   if (p.bonus != null) {
     const label = organs[p.bonus].challengeBoss ? "挑战限定" :
@@ -16070,10 +16258,8 @@ function prizeNotes(t, p, added, gift) {
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
     "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
     p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
-  for (const text of [p.hunt, p.errand])
+  for (const text of [p.daily, p.hunt, p.errand])
     if (text) notes.push(prizeNotice(villageArt(4), text));
-  if (joined) notes.push(prizeNotice(creature(joined.sprite),
-    joined.name + "加入旅团<small>" + joined.rescue + "</small>", "newCompanion"));
   if (p.advanced) notes.unshift(prizeNotice(icon("board"), "主线 · " + questSummary(), "mainGoal"));
   return notes.join("");
 }
@@ -16096,10 +16282,10 @@ function prizeScreen(added = []) {
   const { report, gift: savedGift } = prizePresentation();
   const gift = Number.isInteger(savedGift) && organs[savedGift] ? savedGift : null;
   const route = regionRoutes[biomes[t.area].id];
-  const final = t.boss && !route.side && route.stage === t.limit;
+  const final = t.boss && route.stage === t.limit;
   const completed = p.advanced && !!g.meta.mainQuest.body;
   const label = final ? "完成远征" : completed ? "继续冒险" :
-    !t.boss ? "继续探索" : route.side ? "返回主路" : chapterEndingDue() ? "继续剧情" : "选择下一站";
+    !t.boss ? "继续探索" : chapterEndingDue() ? "继续剧情" : "选择下一站";
   const home = completed && !final
     ? '<button id="prizeHome" onclick="confirmPrizeHome()">回家</button>' : "";
   const next = "continueTrip()";
