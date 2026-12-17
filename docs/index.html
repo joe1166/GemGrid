@@ -19129,6 +19129,26 @@ function showTitleScreen() {
 </script>
     <script>
 let shot = null;
+const flightTime = 260;
+// Sample the same scaled clock before every speed change and pause. Projectiles,
+// hit flashes and the next action then agree even halfway through a flight.
+let battleElapsed = 0, clockStamp = 0;
+function battleTime() {
+  const now = performance.now();
+  if (run && !paused && fast !== 99) battleElapsed += (now - clockStamp) * fast;
+  clockStamp = now;
+  return battleElapsed;
+}
+function syncDamageNumbers() {
+  for (const el of $("fx").querySelectorAll("[data-hit-side]")) {
+    if (fast === 99) el.remove();
+    else for (const animation of el.getAnimations()) {
+      animation.playbackRate = fast;
+      if (paused) animation.pause();
+      else if (animation.playState === "paused") animation.play();
+    }
+  }
+}
 function anim(t) {
   if (!world.hidden) {
     requestAnimationFrame(anim);
@@ -19159,10 +19179,10 @@ function anim(t) {
     requestAnimationFrame(anim);
     return;
   }
+  const time = battleTime();
   for (let i = 0; i < 2; i++) {
-    let time = performance.now(),
-      hit = time >= hits[i] && time - hits[i] < 180,
-      atk = time - hits[1 - i] < -100;
+    const hit = run && time - hits[i] < 100,
+      atk = shot && shot.i !== i && time - shot.start < 160;
     actor(
       (i ? 312 : 108) + (i ? -1 : 1) * (atk ? 20 : hit ? -6 : 0),
       104,
@@ -19173,15 +19193,13 @@ function anim(t) {
     );
   }
   if (shot) {
-    let f = (performance.now() - shot.start) / 320;
-    if (f < 1) {
-      for (let j = 0; j < 8; j++) {
-        let q = Math.max(0, f - j * 0.022),
-          x = shot.i ? 120 + 180 * q : 300 - 180 * q,
-          y = 78 - 18 * Math.sin(q * Math.PI) + Math.sin(j * 3 + t / 55) * 2;
-        dot(x, y, Math.max(1, 5 - Math.floor(j / 2)), shot.color);
-        dot(x, y, 1, white);
-      }
+    const f = Math.min(1, (time - shot.start) / flightTime);
+    for (let j = 0; j < 8; j++) {
+      let q = Math.max(0, f - j * 0.022),
+        x = shot.i ? 120 + 180 * q : 300 - 180 * q,
+        y = 78 - 18 * Math.sin(q * Math.PI) + Math.sin(j * 3 + t / 55) * 2;
+      dot(x, y, Math.max(1, 5 - Math.floor(j / 2)), shot.color);
+      dot(x, y, 1, white);
     }
   }
   requestAnimationFrame(anim);
@@ -19190,6 +19208,9 @@ let retreatRequested = false;
 function skipFight() {
   if (!run || paused) return;
   fast = 99;
+  shot = null;
+  hits.fill(-Infinity);
+  syncDamageNumbers();
   render();
 }
 function requestRetreat() {
@@ -19210,28 +19231,34 @@ function retreat(beforeFight) {
 }
 function pauseFight() {
   if (!run || retreatRequested || !current.life || !foe.life) return;
+  battleTime();
   if (fast === 99) fast = readSpeed();
   paused = !paused;
+  syncDamageNumbers();
   render();
 }
 function speed() {
+  battleTime();
   fast = fast === 1 ? 2 : fast === 2 ? 4 : 1;
+  syncDamageNumbers();
   localStorage.setItem(speedKey, String(fast));
   soundscape.play("tap");
   render();
 }
 async function delay(ms) {
-  while (!retreatRequested && (ms > 0 || paused)) {
+  const end = battleTime() + ms;
+  while (!retreatRequested) {
     if (!paused && fast === 99) return;
-    await new Promise((r) => setTimeout(r, 40));
-    if (!paused) ms -= 40 * fast;
+    const left = end - battleTime();
+    if (!paused && left < 1) return;
+    await new Promise(resolve => setTimeout(resolve, paused ? 40 : Math.min(16, left / fast)));
   }
 }
-function pop(i, h) {
+async function pop(i, h) {
   let s = i ? current : foe;
   shot = {
     i,
-    start: performance.now(),
+    start: battleTime(),
     color: s.fire
       ? "#ff8144"
       : s.ice
@@ -19240,7 +19267,10 @@ function pop(i, h) {
           ? "#f7df41"
           : "#fff4bf",
   };
-  hits[i] = performance.now() + 265;
+  await delay(flightTime);
+  if (!shot || retreatRequested || fast === 99) return;
+  shot = null;
+  hits[i] = battleTime();
   const effect =
     h.block && h.block === h.hurt
       ? "shield"
@@ -19257,18 +19287,15 @@ function pop(i, h) {
                 : i
                   ? "hit"
                   : "hurt";
-  const projectile = shot;
-  setTimeout(
-    () => {
-      if (run && fast !== 99 && shot === projectile) soundscape.play(effect);
-    },
-    Math.min(265, Math.floor(500 / fast)),
-  );
+  soundscape.play(effect);
+  $("fx").querySelector('[data-hit-side="' + i + '"]')?.remove();
   let el = document.createElement("span");
   el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt);
   el.style.left = i ? "72%" : "22%";
+  el.dataset.hitSide = i;
+  el.onanimationend = () => el.remove();
   $("fx").append(el);
-  setTimeout(() => el.remove(), 800);
+  syncDamageNumbers();
 }
 function showDefeat() {
   if (offerMiruGift()) return;
@@ -19318,6 +19345,7 @@ async function startBattleFromFooter() {
     // The saved prep state is unchanged until settlement. Never roll back a prize.
     if (g.phase !== "prep") return;
     run = paused = false;
+    shot = null;
     sel = null;
     const saved = loadSave();
     if (saved?.phase === "prep") g = saved;
@@ -19341,6 +19369,9 @@ async function fight() {
   const a = rest ? stagePreview() : calc(g.board, g.n, env, 1, g.lv);
   const d = rest ? rest.foe : enemy();
   tmp = rest ? stageBoard() : g.board.slice();
+  clockStamp = performance.now();
+  hits.fill(-Infinity);
+  shot = null;
   run = true;
   retreatRequested = paused = false;
   fast = readSpeed();
@@ -19376,7 +19407,7 @@ async function fight() {
     await delay(
       a.meters?.mana?.last === round || d.meters?.mana?.last === round
         ? 620
-        : 280,
+        : 160,
     );
     if (!alive) break;
     if (retreatRequested) return retreat(beforeFight);
@@ -19385,14 +19416,15 @@ async function fight() {
       if (fast !== 99) {
         $("report").textContent = msg;
         render();
-        pop(1 - i, h);
         if (!i)
           tmp.forEach((k, j) => {
             if ([0, 3, 4, 9, 12].includes(k) && a.cells[j][1])
               $("grid").children[j].classList.add("hot");
           });
+        await pop(1 - i, h);
       }
-      await delay(645);
+      // Leave room for the finishing hit before the result covers the stage.
+      await delay(!d.life || !a.life ? 385 : i ? 140 : 100);
       if (!d.life || !a.life) break;
       if (retreatRequested) return retreat(beforeFight);
     }
