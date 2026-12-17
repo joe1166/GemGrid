@@ -5271,19 +5271,19 @@ button:disabled {
   height: 3.6em;
   white-space: nowrap;
 }
-#modal .fieldBook :is(.bookTabs, .bookForms) button {
+#modal .fieldBook .bookTabs button {
   background: var(--goldbtn);
   color: #54230b;
   text-shadow: 0 1px #ffed98;
   filter: saturate(.4) brightness(.87);
 }
-#modal .fieldBook :is(.bookTabs, .bookForms) button:is(:hover, :focus-visible) {
+#modal .fieldBook .bookTabs button:is(:hover, :focus-visible) {
   filter: saturate(.8) brightness(1.03);
 }
-#modal .fieldBook :is(.bookTabs, .bookForms) button[aria-pressed="true"] {
+#modal .fieldBook .bookTabs button[aria-pressed="true"] {
   filter: saturate(1.12) brightness(1.05) drop-shadow(0 .1em .16em #bc611d80);
 }
-#modal .fieldBook :is(.bookTabs, .bookForms) button:focus-visible {
+#modal .fieldBook .bookTabs button:focus-visible {
   outline: none;
   filter: brightness(1.12) drop-shadow(0 0 .22em #984d0f);
 }
@@ -5507,12 +5507,13 @@ button:disabled {
   margin: .12em 0;
 }
 .bookHero .tag { font-size: .84em; }
+.bookHero strong + small { display: block; margin: .35em 0; }
 .bookHero small, .bookSource small {
   font-size: .88em;
   font-weight: bold;
   color: #834819;
 }
-.bookPrice, .bookTarget, .bookPoolTitle, .bookDrop, #modal button:is([data-loot],[data-source-mob]) {
+.bookPrice, .bookPoolTitle, .bookDrop, #modal button:is([data-loot],[data-source-mob]) {
   display: flex;
   align-items: center;
   gap: .4em;
@@ -5631,6 +5632,14 @@ button:disabled {
   font-size: .96rem;
   line-height: 1.65;
 }
+.bookGoal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4em;
+  margin-top: .65em;
+}
+.bookRewards small { color: #784524; font-size: .84em; }
 .bookTrack {
   margin: .22em 0 .45em;
   height: .46em;
@@ -5639,8 +5648,8 @@ button:disabled {
   overflow: hidden;
   box-shadow: inset 0 1px 2px #6d351d88;
 }
-.bookTrack i { height: 100%; background: #689536; }
-.bookTarget, .bookPoolTitle { margin-top: .65em; font-weight: bold; }
+.bookTrack i { display: block; height: 100%; background: #689536; }
+.bookPoolTitle { margin-top: .65em; font-weight: bold; }
 .bookDrop { flex-wrap: wrap; margin: .38em 0; }
 #modal button:is([data-loot],[data-source-mob]) {
   background: #fff3ce9e;
@@ -5659,21 +5668,24 @@ button:disabled {
   margin: .35em 0 .55em;
 }
 .bookPool b { margin-left: auto; }
-.bookTier span {
+.bookTier > div > span {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: .35em;
 }
 .bookPool button { min-width: 0; font-size: .95em; }
 .bookPool button b { white-space: nowrap; }
-.bookTier > div { display: grid; gap: .2em; }
+.bookTier > div { display: grid; gap: .25em; min-width: 0; }
+#modal .bookTier button[data-loot] { white-space: nowrap; padding: .16em .35em; }
 .bookTier > strong { min-width: 5.2em; white-space: nowrap; }
 .bookTier > small { white-space: nowrap; }
 #bookDetail > .foeStats { margin-top: .55em; }
 #bookDetail button canvas { width: 1.8em; flex: none; }
 .bookTiers { display: grid; gap: .26em; margin: .35em 0; }
 .bookTier {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: .52em;
   font-size: .9em;
@@ -5681,9 +5693,8 @@ button:disabled {
   border-radius: .35em;
   background: #ffedbf;
   color: #74451e;
-  flex-wrap: wrap;
 }
-.bookTier small { margin-left: auto; font-size: .94em; }
+.bookTier small { font-size: .88em; }
 .bookTier.next { background: #ffdc81; box-shadow: inset .22em 0 #b66b1c; }
 .bookTier.earned, #modal .bookTier.earned b { background: #d4e797; color: #33501b; }
 @media (max-height: 520px), (max-width: 760px) {
@@ -6059,12 +6070,6 @@ button:disabled {
   font-weight: 700;
   color: #923911;
   font-size: .92em;
-}
-.bookForms { display: flex; gap: .3em; margin-top: .6em; }
-#modal .bookForms button {
-  flex: 1;
-  font-size: .9em;
-  padding: .76em .25em;
 }
 @media (max-width: 480px) {
   .foeStats > div:nth-child(even) { margin-left: .5em; }
@@ -7470,7 +7475,7 @@ button:disabled {
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="9a0c3525bdf2191b491b.js"></script><script>
+    <script src="8c4bedd5143e7c71b0d7.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9384,7 +9389,8 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 18;
+// The former combined kill counter cannot identify which of the three foes was beaten.
+const SAVE_VERSION = 19;
 // Slot one keeps the existing browser keys. Opening the title never selects a slot.
 const saveSlotCount = 3;
 let activeSlot = null;
@@ -12340,10 +12346,7 @@ function organRarity(k) {
   return rarityConfig.organs[k];
 }
 
-function enemyRarity(id, area = null, boss = null) {
-  // A region can also use its boss prototype as a roaming enemy.
-  if (boss === true || (boss == null && area != null &&
-      rarityConfig.bosses[area] === id && !rarityConfig.roamingBossAreas.includes(area))) return 2;
+function enemyRarity(id) {
   return rarityConfig.enemies[id];
 }
 
@@ -12490,7 +12493,7 @@ const foeModifiers = {
   "volcano:11:boss": ["","","L",1,1,"none","burn","base"],
   "desert:45": ["L","","",1,1,"none","crit","base"],
   "desert:7": ["M","L","",0.8,1.25,"none","reflect","base"],
-  "desert:7:boss": ["","","L",0.8,1.25,"none","reflect","base"],
+  "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base"],
   "grove:22": ["L","","",0.94,1,"drain","poison","base"],
   "grove:51": ["M","M","",0.9,1,"heal","poison","base"],
   "grove:23:boss": ["","","M",0.9,1,"heal","poison","base"],
@@ -12499,7 +12502,7 @@ const foeModifiers = {
   "rift:25:boss": ["","","L",1,1,"none","stormReflect","base"],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base"],
   "snow:6": ["M","L","",0.9,1,"heal","plain","base"],
-  "snow:7:boss": ["","","L",0.72,1.25,"chill","reflect","base"],
+  "snow:69:boss": ["","","L",0.72,1.25,"chill","reflect","base"],
   "swamp:4": ["L","","",1,1,"none","poison","base"],
   "swamp:46": ["M","L","",0.8,1.25,"none","poison","base"],
   "swamp:10:boss": ["","","L",1,1,"none","poison","base"],
@@ -12733,7 +12736,7 @@ const biomes = [
     id: "snow",
     name: "永冻雪山",
     zone: 3,
-    boss: 7,
+    boss: 69,
     foes: [3, 6, 3, 6, 3, 6],
     rare: 6,
     description: ["山风吹过，体表覆上薄冰。", "外圈格子受到寒冷影响。"],
@@ -12760,7 +12763,7 @@ const biomes = [
     id: "desert",
     name: "琥珀沙丘",
     zone: 7,
-    boss: 7,
+    boss: 70,
     foes: [45, 7, 45, 7, 45, 7],
     rare: 7,
     description: ["晚风卷起一层金色的沙浪。", "沙暴扫过整列，风过后器官恢复。"],
@@ -13226,15 +13229,12 @@ const newcomers = {
   66: { name: "丝线蛛", sprite: 75, drop: 123, notes: ["紫线末端挂着一滴毒露。"] },
   67: { name: "缝星偶", sprite: 76, drop: 124, notes: ["针脚间闪烁着细小的电弧。"] },
   68: { name: "织巢之主", sprite: 77, drop: 125, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
+  69: { name: "霜甲王", sprite: 78, drop: 48, notes: ["冰甲下的长牙卷起寒气。"] },
+  70: { name: "沙丘王", sprite: 8, drop: 119, notes: ["它贴着沙脊疾行，披风掀起两道旋风。"] },
 };
 function monsterSprite(id, area, boss = false) {
-  // The desert has both the roaming beast (including elites) and its king.
-  if (id === 7) {
-    if (!boss) return 79;
-    return biomes[area]?.id === "snow" ? 78 : 8;
-  }
   const form = area == null || boss || !g ? null : evolvedForm(id, area);
-  return form?.sprite ?? newcomers[id]?.sprite ?? id + 1;
+  return form?.sprite ?? newcomers[id]?.sprite ?? (id === 7 ? 79 : id + 1);
 }
 const monsters = [
   "草帽菇",
@@ -13260,7 +13260,6 @@ for (const [id, foe] of Object.entries(newcomers)) {
 const specialtyItems = new Set(
   Object.values(newcomers).flatMap((m) => (m.supply == null || m.giftOnDiscovery ? [] : [m.supply])),
 );
-// Sand and snow share the rock-beast sprite and kill counter, but not access.
 const arrivalsByBoss = Object.fromEntries(
   biomes.map(({ id }) => [
     id,
@@ -13445,9 +13444,7 @@ function isGate(p) {
   return !!g.trip.gate && dist(p, g.trip.gate) === 0;
 }
 function encounterName(id, boss, area = g.trip.area) {
-  if (!boss) return evolvedForm(id, area)?.name ?? monsters[id];
-  if (biomes[area].id === "desert") return "沙丘王";
-  return area === 2 ? "霜甲王" : monsters[id];
+  return boss ? monsters[id] : evolvedForm(id, area)?.name ?? monsters[id];
 }
 // The reserved encounter and the seeded rare roll share one rank rule.
 function isElite(p) {
@@ -15168,7 +15165,7 @@ const mainQuests = [
     name: "雪线之上",
     region: "snow",
     boss: true,
-    targets: [7],
+    targets: [69],
     seeds: 8,
     organ: 22,
     arrivals: [14, 15],
@@ -15191,7 +15188,7 @@ const mainQuests = [
     name: "沙里有铃声",
     region: "desert",
     boss: true,
-    targets: [7],
+    targets: [70],
     seeds: 8,
     arrivals: [26, 27],
     opens: "琉璃峡谷",
@@ -16852,14 +16849,12 @@ function bookOrganRegions(profiles) {
     if (o.challengeBoss) set.add(o.challengeBoss);
     return set;
   });
-  profiles.forEach((forms, mob) => {
+  profiles.forEach(({ area, boss }, mob) => {
     const { drops, auraDrop } = masteryReward(mob);
     const items = [loot[mob], ...drops, auraDrop];
-    for (const { area, boss } of forms) {
-      const region = biomes[area].id;
-      for (const k of items) if (k != null) regions[k].add(region);
-      if (!boss && eliteDrops.has(mob)) regions[eliteDrops.get(mob)].add(region);
-    }
+    const region = biomes[area].id;
+    for (const k of items) if (k != null) regions[k].add(region);
+    if (!boss && eliteDrops.has(mob)) regions[eliteDrops.get(mob)].add(region);
   });
   return regions;
 }
@@ -16886,26 +16881,24 @@ function bookFilters() {
 }
 
 function bookRows() {
-  const profiles = monsters.map((_, id) => enemyProfiles(id));
+  const profiles = monsters.map((_, id) => enemyProfile(id));
   const regions = bookOrganRegions(profiles);
   const items = organs.map((o, id) => ({
     id, known: meetsGate(["known", id]),
-    forms: [{ name: o.name, grade: organRarity(id), regions: regions[id] }],
+    name: o.name, grade: organRarity(id), regions: regions[id],
   }));
-  const foes = profiles.map((forms, id) => ({
-    id, known: meetsGate(["kills", id, 1]),
-    forms: forms.map(({ name, area, boss }, index) => ({
-      name, index, area, boss, grade: enemyRarity(id, area, boss), regions: new Set([biomes[area].id]),
-    })),
+  const foes = profiles.map(({ name, area, boss }, id) => ({
+    id, known: meetsGate(["kills", id, 1]), name, area, boss,
+    grade: enemyRarity(id), regions: new Set([biomes[area].id]),
   }));
   return { organs: items, enemies: foes };
 }
 
-function bookTile({ id, name, known, grade, index, area, boss }, active) {
-  const enemy = index != null;
+function bookTile({ id, name, known, grade, area, boss }, active) {
+  const enemy = area != null;
   const mark = known && !enemy && hasMastery(id);
   return `<button class="bookTile${known ? "" : " undiscovered"}" data-rarity="${grade}"
-    data-${enemy ? "mob" : "organ"}="${id}" ${enemy ? `data-form-index="${index}"` : ""}
+    data-${enemy ? "mob" : "organ"}="${id}"
     aria-label="${name}，${rarityNames[grade]}${known ? "" : enemy ? "，未击败" : "，未发现"}"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">
     ${enemy ? creature(monsterSprite(id, area, boss)) : icon(id)}
@@ -16913,7 +16906,7 @@ function bookTile({ id, name, known, grade, index, area, boss }, active) {
   </button>`;
 }
 
-// Each page owns its own selection, filters and current enemy variant.
+// Each page owns its own selection, filters and sort order.
 function catalogue(tab = "organs", entry = null) {
   const rows = bookRows();
   const found = rows.organs.filter(r => r.known).length;
@@ -16935,7 +16928,7 @@ function catalogue(tab = "organs", entry = null) {
   const book = $("modal").querySelector(".fieldBook");
   book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
   for (const [key, grid] of [["organs", $("organBook")], ["enemies", $("enemyBook")]]) {
-    grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known", profiles: new Map() };
+    grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known" };
   }
   bindBookHints(book);
   const activeGrid = () => $("enemyBook").hidden ? $("organBook") : $("enemyBook");
@@ -16951,30 +16944,17 @@ function catalogue(tab = "organs", entry = null) {
   $("bookReset").onclick = () => {
     $("bookSort").value = "known";
     $("bookRarity").value = $("bookRegion").value = "";
-    activeGrid().bookState.profiles.clear();
     filters.onchange();
   };
   book.addEventListener("click", (e) => {
     const badge = e.target.closest(".bookRegion[data-tip]");
     if (badge) return explainTerm(badge);
-    const profile = e.target.closest("[data-profile]");
-    if (profile) {
-      const current = $("enemyBook").querySelector('[aria-pressed="true"]');
-      selectBook("enemies", current.dataset.mob, +profile.dataset.profile);
-      $("bookDetail").querySelector('[data-profile][aria-pressed="true"]')?.focus({preventScroll:true});
-      return;
-    }
     const tile = e.target.closest(".bookTile");
     if (tile) readEntry(tile);
     const drop = e.target.closest("[data-loot]");
     if (drop) selectBook("organs", drop.dataset.loot);
     const source = e.target.closest("[data-source-mob]");
-    if (source) {
-      const { sourceMob, sourceBoss } = source.dataset;
-      const index = enemyProfiles(+sourceMob).findIndex(p =>
-        sourceBoss ? p.boss && biomes[p.area].id === sourceBoss : !p.boss);
-      selectBook("enemies", sourceMob, index);
-    }
+    if (source) selectBook("enemies", source.dataset.sourceMob);
   });
   book.addEventListener("keydown", (e) => {
     const tile = e.target.closest(".bookTile");
@@ -16990,11 +16970,7 @@ function catalogue(tab = "organs", entry = null) {
       readEntry(next, true);
     }
   });
-  const inBattle = (g.phase === "prep" || g.phase === "prize") && tab === "enemies" &&
-    entry != null && +entry === g.trip.mob;
-  const profile = inBattle ? enemyProfiles(+entry)
-    .findIndex(p => p.area === g.trip.area && p.boss === !!g.trip.boss) : null;
-  selectBook(tab, entry, profile);
+  selectBook(tab, entry);
 }
 // The victory dialog is detached while its child book is open. Use the same
 // modal tooltip slot so inspect(), nested terms and the configured hint key work.
@@ -17044,7 +17020,7 @@ function bindBookHints(book) {
     };
   }
 }
-function selectBook(tab, entryId = null, profile = null) {
+function selectBook(tab, entryId = null) {
   const enemies = tab === "enemies";
   $("organTab").setAttribute("aria-pressed", String(!enemies));
   $("enemyTab").setAttribute("aria-pressed", String(enemies));
@@ -17055,14 +17031,8 @@ function selectBook(tab, entryId = null, profile = null) {
   const target = entryId == null ? null : state.rows[Number(entryId)];
   if (target) {
     state.id = target.id;
-    const form = target.forms[profile];
-    if (form) state.profiles.set(target.id, form.index);
-    // A source link or direct jump must win over incompatible saved filters.
-    const candidates = form ? [form] : target.forms;
-    if (!candidates.some(f => matchesBook(f, state))) {
-      if (!candidates.some(f => f.regions.has(state.region))) state.region = "";
-      if (!candidates.some(f => matchesBook(f, state))) state.grade = "";
-    }
+    if (!target.regions.has(state.region)) state.region = "";
+    if (state.grade !== String(target.grade)) state.grade = "";
   }
   $("bookSort").value = state.sort;
   $("bookRegion").value = state.region;
@@ -17071,20 +17041,11 @@ function selectBook(tab, entryId = null, profile = null) {
   else readEntry(grid.querySelector('[aria-pressed="true"]'));
   if (target) grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
-function matchesBook(form, state) {
-  return (!state.region || form.regions.has(state.region)) &&
-    (!state.grade || form.grade === +state.grade);
-}
 function refreshBook(grid) {
   const state = grid.bookState;
-  const rows = [];
-  for (const { id, known, forms } of state.rows) {
-    const options = forms.filter(f => matchesBook(f, state));
-    if (!options.length) continue;
-    const chosen = options.find(f => f.index === state.profiles.get(id)) ??
-      options.find(f => f.grade === enemyRarity(id)) ?? options[0];
-    rows.push({ id, known, ...chosen });
-  }
+  const rows = state.rows.filter(row =>
+    (!state.region || row.regions.has(state.region)) &&
+    (!state.grade || row.grade === +state.grade));
   const direction = { high: -1, low: 1, known: 0 }[state.sort];
   rows.sort((a, b) => direction * (a.grade - b.grade) || b.known - a.known || a.id - b.id);
   const active = rows.find(r => r.id === state.id) ?? rows[0];
@@ -17111,9 +17072,7 @@ function readEntry(tile, reveal = false) {
   if (reveal) tile.scrollIntoView({ block: "nearest" });
   const id = Number(tile.dataset.mob ?? tile.dataset.organ);
   grid.bookState.id = id;
-  detail.innerHTML = tile.dataset.mob == null
-    ? organEntry(id, grid.bookState.region)
-    : enemyEntry(id, +tile.dataset.formIndex);
+  detail.innerHTML = tile.dataset.mob == null ? organEntry(id) : enemyEntry(id);
   detail.scrollTop = 0;
   linkTerms(detail);
   drawIcons(detail);
@@ -17121,28 +17080,19 @@ function readEntry(tile, reveal = false) {
 function portrait(art, text) {
   return `<div class="bookHero"><div class="bookPortrait">${art}</div><div>${text}</div></div>`;
 }
-function sourceMonster(id, name = monsters[id], bossRegion = null, elite = false) {
-  const area = bossRegion ? biomes.findIndex(b => b.id === bossRegion) : undefined;
-  const source = bossRegion ? ` data-source-boss="${bossRegion}"` : "";
-  return `<button data-source-mob="${id}"${source}${elite ? " data-elite" : ""}>${creature(monsterSprite(id, area, !!bossRegion))}${name}</button>`;
+function sourceMonster(id) {
+  const { area, boss, name } = enemyProfile(id);
+  return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${name}</button>`;
 }
-function bookDropSource(mob, region) {
-  const forms = enemyProfiles(mob);
-  if (forms.length === 1) return sourceMonster(mob, forms[0].name);
-  const local = forms.filter(p => biomes[p.area].id === region);
-  return (local.length ? local : forms).map(p =>
-    sourceMonster(mob, p.name, p.boss ? biomes[p.area].id : null)
-  ).join("");
-}
-function organEntry(id, region = "") {
+function organEntry(id) {
   const o = organs[id], known = meetsGate(["known", id]);
   const sources = [];
   if (o.eliteSources.length)
-    sources.push("精英 " + o.eliteSources.map((m) => sourceMonster(m, monsters[m], null, true)).join(""));
+    sources.push("精英 " + o.eliteSources.map(sourceMonster).join(""));
   if (o.challengeBoss) {
     const area = biomes.findIndex((b) => b.id === o.challengeBoss);
     const boss = biomes[area].boss;
-    sources.push("挑战限定 " + sourceMonster(boss, encounterName(boss, true, area), o.challengeBoss));
+    sources.push("挑战限定 " + sourceMonster(boss));
   }
   if (id === 13) sources.push("孢子囊生长");
   const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
@@ -17154,7 +17104,7 @@ function organEntry(id, region = "") {
     drops.get(goal).push(mob);
   }
   const rows = [...drops].filter(([, ids]) => ids.length)
-    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(mob => bookDropSource(mob, region)).join("")}</div>`)
+    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(sourceMonster).join("")}</div>`)
     .join("");
   const status = !known ? "未发现" : hasMastery(id) ? "✦ 已强化" : "已收录";
   const shops = shopRegions(id);
@@ -17168,12 +17118,9 @@ function organEntry(id, region = "") {
       ${scope ? `<div class="sourceRow bookStores"><b>商店</b><small>收录后可能出售</small><div>${scope}</div></div>` : "<p>商店不售</p>"}${rows}
     </div>`;
 }
-// A shared kill counter can correspond to several encounters, e.g. the
-// roaming rock beast and the bosses of the desert and the mountain.
-function enemyProfiles(id) {
+function enemyProfile(id) {
   const habitat = lanternHabitat(id);
-  if (habitat) return [habitat];
-  const profiles = [];
+  if (habitat) return habitat;
   for (const [area, b] of biomes.entries()) {
     const quest = mainQuests.find((q) =>
       (q.habitat ?? q.region) === b.id && q.arrivals?.includes(id));
@@ -17186,12 +17133,11 @@ function enemyProfiles(id) {
           ? "下次远征开始出没"
           : "首次击败" + encounterName(b.boss, true, area) + "，下次远征开始出没";
       }
-      profiles.push({ area, boss: false, requirement, name: encounterName(id, false, area) });
+      return { area, boss: false, requirement, name: encounterName(id, false, area) };
     }
     if (b.boss === id)
-      profiles.push({ area, boss: true, name: encounterName(id, true, area) });
+      return { area, boss: true, name: encounterName(id, true, area) };
   }
-  return profiles;
 }
 function habitatBadge({ area, requirement }) {
   const { id, name } = biomes[area], route = regionRoutes[id];
@@ -17215,23 +17161,32 @@ function bookLoot(k, suffix = "") {
   return `<button data-loot="${k}">${icon(k)}${organs[k].name}${suffix}</button>`;
 }
 function enemyProgress(id, count) {
-  const { stat, values, drops } = masteryReward(id);
-  const next = masterySteps.find((step) => !meetsGate(["kills", id, step]));
-  const tiers = masterySteps
-    .map((step, i) => {
-      const earned = meetsGate(["kills", id, step]);
-      const bonus = i < values.length
-        ? `<b>${itemStats[stat] ?? attributes[stat]}${i ? "累计" : ""} +${fmt(values[i], stat)}</b>`
-        : "";
-      const unlock = i > 0
-        ? `<span>新增掉落 ${bookLoot(drops[i])}</span>` : "";
-      return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
-      <strong>击败 ${step} 次</strong><div>${bonus}${unlock}</div>
-      <small>${earned ? "已达成" : "差 " + (step - count) + " 次"}</small>
+  const k = loot[id], { stat, values, drops } = masteryReward(id);
+  const next = masterySteps.find(step => count < step);
+  const goal = next ?? masterySteps.at(-1);
+  const tiers = masterySteps.map((step, i) => {
+    const earned = count >= step;
+    let upgrade = "";
+    if (i < values.length) {
+      // Compare adjacent tiers with every other source held at its current level.
+      const gain = masteryBonus(k, stat, id, step) - masteryBonus(k, stat, id, step - 1);
+      const attr = itemStats[stat] ?? attributes[stat];
+      const effect = gain > 0 ? attr + " +" + fmt(gain, stat) : attr + "已由其他图鉴强化";
+      upgrade = `<span>${bookLoot(k)}<b>强化：${effect}</b></span>`;
+    }
+    const unlock = i > 0 ? `<span>新增掉落 ${bookLoot(drops[i])}</span>` : "";
+    return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
+      <strong>击败 ${step} 次</strong><div>${upgrade}${unlock}</div>
+      <small>${earned ? "已达成" : step === next ? "下一档" : ""}</small>
     </div>`;
-    })
-    .join("");
-  return `<div class="bookTiers">${tiers}</div>`;
+  }).join("");
+  const shared = masterySources[k].some(r => r.id !== id && r.stat === stat);
+  return `<section class="bookRewards">
+    <div class="bookGoal"><b>击败进度奖励</b><small>累计 ${count} 次 · ${next ? "下一档 " + next + " 次" : "全部达成"}</small></div>
+    <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
+    <div class="bookTiers">${tiers}</div>
+    ${shared ? "<small>多个敌人强化同一器官的同一属性时，取最高值。</small>" : ""}
+  </section>`;
 }
 function enemyDrops(id, count) {
   const pool = dropChoices(id, count)
@@ -17242,39 +17197,25 @@ function enemyDrops(id, count) {
     .join("");
   return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${pool}</div>`;
 }
-function enemyEntry(id, selected = null) {
-  const count = killCount(id), profiles = enemyProfiles(id);
-  const inBattle = (g.phase === "prep" || g.phase === "prize") && g.trip.mob === id;
-  const active = selected ?? (inBattle
-    ? Math.max(0, profiles.findIndex((p) => p.area === g.trip.area && p.boss === !!g.trip.boss))
-    : 0);
-  const { area, boss, name } = profiles[active];
+function enemyEntry(id) {
+  const count = killCount(id), profile = enemyProfile(id);
+  const { area, boss, name } = profile;
   const base = monsterStats(id, area, boss);
-  const variants = profiles.length < 2 ? "" :
-    '<div class="bookForms">' + profiles.map((p, i) =>
-      `<button data-profile="${i}" aria-pressed="${active === i}">${p.name}</button>`
-    ).join("") + '</div>';
-  const item = loot[id];
-  const goal = masterySteps.find((step) => !meetsGate(["kills", id, step])) ?? masterySteps.at(-1);
-  const others = monsters.filter((_, i) => i !== id && loot[i] === item);
   const elite = boss ? null : eliteDrops.get(id);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title) =>
     `<div class="bookDrop"><b>${title}</b>${bookLoot(k)}</div>`;
   const hero = portrait(creature(monsterSprite(id, area, boss)),
-    `<strong>${name}</strong><small>${gradeBadge(enemyRarity(id, area, boss))} · ${boss ? "首领 · " : ""}${meetsGate(["kills", id, 1]) ? "击败 " + count + " 次" : "未击败"}</small>
-    <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
-    ${habitatBadge(profiles[active])}`);
-  return `${hero}${variants}
+    `<strong>${name}</strong><small>${gradeBadge(enemyRarity(id))} ${boss ? "· 首领" : ""}</small>
+    ${habitatBadge(profile)}`);
+  return `${hero}
     ${foeStatGrid(base)}
     <p class="bookTraits">${foeMoves(base, id).map(([, text]) => text).join("")}</p>
     ${formNotice(evolutions.find((f) => f.base === id && meetsGate(["main", f.unlock])))}
-    <div class="bookTarget"><b>强化器官</b>${bookLoot(item)}</div>
     ${enemyProgress(id, count)}
     <div class="bookSource">${enemyDrops(id, count)}
       ${elite == null ? "" : special(elite, "精英追加")}
       ${challenge == null ? "" : special(challenge, challengeSource(biomes[area].id))}
-      ${others.length ? "<p>与" + others.join("、") + "的器官加成可叠加</p>" : ""}
     </div>`;
 }
 
