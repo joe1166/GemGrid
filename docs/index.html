@@ -2774,14 +2774,44 @@ button:disabled {
   stroke: #73502671;
   stroke-width: 0.6px;
 }
+.hex.blocked .mapSketch {
+  opacity: 0.33;
+}
 .hex.blocked .cross {
-  opacity: 0.55;
+  opacity: 0.84;
+}
+/* The fixed flag shares its cell with a returning companion or a boss gate. */
+.startFlag {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #74360e;
+  pointer-events: none;
+}
+.startFlag .mapSketch {
+  width: 72%;
+}
+.hex.origin + .cellLine {
+  stroke: #98521b;
+  stroke-dasharray: none;
+  stroke-width: 1.15px;
+}
+.hex:is(.here, .chief) ~ .startFlag {
+  inset: -5% auto auto -10%;
+  width: 53%;
+  aspect-ratio: 1;
+  z-index: 5;
+  filter: drop-shadow(0 0 1px #fff2bc) drop-shadow(0 0 1px #ffe09c);
+}
+.hex:is(.here, .chief) ~ .startFlag .mapSketch {
+  width: 100%;
 }
 .hex.fading {
   background: #73441833;
 }
 .hex.fading .mapSketch {
-  opacity: 0.24;
+  opacity: 0.33;
 }
 .plot:has(.walk, .here) {
   z-index: 1;
@@ -2794,7 +2824,7 @@ button:disabled {
   stroke: #86511b;
   stroke-width: 1.3px;
 }
-.hex:is(.walk, .chosen, :hover) .mapSketch {
+.hex:is(.walk, .chosen, :enabled:hover) .mapSketch {
   opacity: 1;
 }
 .hex.here {
@@ -12409,7 +12439,8 @@ function mapLegend() {
   );
 }
 
-// Both grid placement and jumps use axial coordinates in units of one tile width.
+// Project every tile from the fixed departure point, including the outer boss ring.
+// Only the hero's hop uses a displacement relative to the current position.
 function mapOffset([q, r]) {
   return [q + r / 2, (r * Math.sqrt(3)) / 2];
 }
@@ -12456,12 +12487,15 @@ function mapTile(p, justCleared) {
     active = g.phase === "map" && canWalk(p);
   const { kind, chief, here, seen, label, symbol } = tileData(p);
   // The starting point is visited from the outset, without an encounter.
-  const crossed = seen && norm(p) > 0;
+  const origin = norm(p) === 0;
+  const crossed = seen && !origin;
+  const showFlag = origin && g.trip.step > 0;
   const classes = [
     "hex",
     active && "walk",
-    available && (here ? "here" : seen ? "past" : kind),
-    available && !here && !seen && symbol === "elite" && "elite",
+    here ? "here" : seen ? "past" : kind,
+    showFlag && "origin",
+    !here && !seen && symbol === "elite" && "elite",
     chief && !here && "chief",
     !available && "blocked",
     here && crossed && justCleared && "writing",
@@ -12476,7 +12510,9 @@ function mapTile(p, justCleared) {
   const name = available
     ? 'data-tip="' + label + '" aria-label="' + label + " " + p + '"'
     : 'aria-hidden="true"';
-  const pin = here || !available || crossed ? "" : sketch(symbol);
+  // Running out of steps dims the existing drawing without erasing landmarks.
+  const pin = here || seen ? "" : sketch(symbol);
+  const flag = showFlag ? '<i class="startFlag">' + sketch("start") + "</i>" : "";
   const hero = here
     ? '<div class="mapHero" aria-hidden="true">' +
       creature(player().sprite) +
@@ -12488,7 +12524,7 @@ function mapTile(p, justCleared) {
   return `<div class="plot" style="left:${left}%;top:${top}%;width:${size}%;--tilt:${tilt}deg">
  <button class="${classes}" data-tile="${p}" data-kind="${kind}" ${name} ${action}>${pin}${mark}</button>
  <svg class="cellLine" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,25 100,75 50,100 0,75 0,25" vector-effect="non-scaling-stroke"/></svg>
- <i class="penRing" aria-hidden="true"></i>${hero}</div>`;
+ <i class="penRing" aria-hidden="true"></i>${flag}${hero}</div>`;
 }
 
 </script>
