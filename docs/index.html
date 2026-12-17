@@ -6422,6 +6422,21 @@ button:disabled {
 #modal #prizeBubble .entryLabel { color: #ffcf78; }
 #modal #prizeBubble .entry strong { color: #c1ed93; }
 #modal #prizeBubble .baseGrowth { color: #99ebbd; }
+
+.echoDuelResult {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  margin: .4em 0;
+  padding: .8em .5em;
+  border-block: 1px solid #b17a3a80;
+  background: #fff1bb88;
+}
+.echoDuelResult > div { display: grid; justify-items: center; gap: .25em; }
+.echoDuelResult .beast { width: 4.8em; height: 4.8em; }
+.echoDuelResult small { font-variant-numeric: tabular-nums; }
+.echoDuelResult > b { color: #854416; }
 </style>
     <style>#modal:has(.starTrial, .trialBook) {
   width: min(43rem, 90vw);
@@ -6512,6 +6527,365 @@ button:disabled {
   font-size: 0.82em;
 }
 </style>
+    <style>#modal:has(.echoHall) {
+  width: min(62rem, 94vw, 151dvh);
+  height: min(39rem, 90dvh);
+}
+#modal .scroll:has(.echoHall) {
+  height: 100%;
+  overflow: hidden;
+  padding: 2.15rem 2.65rem 2.55rem;
+  line-height: 1.35;
+}
+#modal .echoHall {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 33% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .85rem 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+#modal .echoHall header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5em;
+  padding: 0 2.5em .45em .2em;
+  border-bottom: .13em dashed #b6714266;
+}
+#modal .echoHall h2 { margin: 0; letter-spacing: .08em; }
+#modal .echoHall header strong { color: #745132; }
+#modal #echoCurrent {
+  width: auto;
+  margin: 0;
+  padding: .28em .9em;
+  font-size: .95em;
+  background: #ffe9a8;
+  border-width: .1em;
+}
+#modal .echoRoster, #modal .echoPane {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: .58rem;
+}
+#modal .echoRoster { grid-template-rows: repeat(5,minmax(0,1fr)); }
+#modal .echoHall[data-mode="arena"] .echoRoster { grid-template-rows: repeat(5,minmax(0,1fr)) 3.4rem; }
+#modal .echoSlot {
+  display: grid;
+  grid-template-columns: 1.6em 3.35em minmax(0,1fr) 3em;
+  gap: .45em;
+  margin: 0;
+  padding: 0 .6em;
+  border: .12em solid #bf8448;
+  color: #5b311e;
+  background: linear-gradient(#fff6cc, #ffe5a8);
+  box-shadow: inset 0 .16em #fffbdd, 0 .15em #975329;
+  font-size: .98rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#modal .echoSlot[aria-pressed="true"] {
+  color: #264819;
+  border-color: #5a812c;
+  background: linear-gradient(#f5ffb9,#bfdd7c);
+  box-shadow: inset 0 0 0 .15em #f5ffbf, 0 .15em #4e6529;
+}
+#modal .echoSlot:disabled {
+  color: #835637;
+  box-shadow: none;
+  background: #cd8c4521;
+  border-style: dashed;
+  cursor: default;
+}
+#modal .echoNumber {
+  color: #8e5024;
+  font-size: .93em;
+  font-weight: 900;
+  text-align: center;
+}
+#modal .echoFace {
+  padding: .14em;
+  border-radius: 50%;
+  background: #b5753940;
+  box-shadow: inset 0 .15em .15em #69381752, 0 .1em #fff9c9;
+}
+#modal .echoSlot .beast { width: 100%; }
+#modal .echoSlot img {
+  width: 100%;
+  height: 3em;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#modal .echoSlot em {
+  font: bold .73em/1.3 sans-serif;
+  margin-left: .45em;
+  padding: .12em .4em;
+  background: #376644;
+  border-radius: .28em;
+  color: #fffaca;
+}
+#modal .echoSlot small { color: #764726; font-size: .84em; }
+#modal .echoVacancy { grid-column: 2/-1; text-align: center; padding-right: 1.6em; }
+#modal .echoPane {
+  grid-template-rows: auto minmax(0, 1fr) auto 3.4rem;
+  padding-left: 1.35rem;
+  border-left: .13em dashed #b6714266;
+}
+#modal .echoProfile {
+  display: flex;
+  align-items: center;
+  gap: .72em;
+}
+#modal .echoProfile .beast { width: 3.3em; }
+#modal .echoProfile strong, #modal .echoPane label { font-size: 1.21em; font-weight: 900; }
+#modal .echoProfile small { display: block; color: #81512b; font-size: .91em; }
+#modal .echoPane[data-view="confirm"] strong { color: #a13a20; }
+#modal .echoMap {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 50% 60%,#538f78 0%,transparent 74%),
+    repeating-linear-gradient(45deg,#305650 0 5px,#325c53 5px 10px);
+  border: .2em solid #713e26;
+  border-radius: .65em;
+  box-shadow: inset 0 0 0 .16em #d79a54, inset 0 0 .85em .25em #1d272e99,0 .12em #fff4c3;
+}
+#modal .echoGrid {
+  --side: min(calc(94cqw / var(--cols)), calc(92cqh / var(--rows)));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--side));
+  grid-auto-rows: var(--side);
+}
+#modal .echoCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 1px;
+  background: #1939379c;
+  border: 1px solid #b8e2ad69;
+  border-radius: .28em;
+}
+#modal .echoCell:has(canvas) {
+  background: radial-gradient(#fcf4c8,#d5c390);
+  box-shadow: inset 0 -2px #8860397a, 0 1px 2px #102c32a6;
+  border-color: #f5dfa7;
+}
+#modal .echoCell canvas { position: absolute; width: 91%; height: 91%; }
+#modal .echoCell b {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: .03em .19em;
+  font-size: clamp(10px,calc(.28 * var(--side)),.86rem);
+  line-height: 1.08;
+  color: #fff6a3;
+  background: #64371bef;
+  border-radius: .23em;
+}
+#modal .echoMetrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  text-align: center;
+  font-size: .87em;
+  color: #80502c;
+}
+#modal .echoMetrics span + span { border-left: 1px dashed #bc804d; }
+#modal .echoMetrics b { display: block; font-size: 1.26em; }
+#modal .echoActions { display: flex; justify-content: center; gap: .35em; }
+#modal .echoActions button, #modal #echoImport {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 .7em;
+  white-space: nowrap;
+  font-size: 1em;
+}
+#modal .echoActions button { flex: 1; max-width: 16em; }
+#modal .echoActions button.go:not(#echoChallenge)::before { display: none; }
+#modal .echoActions button:disabled { opacity: .6; }
+#modal #echoCode {
+  min-height: 0;
+  height: 100%;
+  resize: none;
+  border: .12em solid #a96232;
+  border-radius: .45em;
+  padding: .9em;
+  color: #58341d;
+  font: .95rem/1.5 Consolas,monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#modal #echoFeedback { color: #87401c; font-weight: 700; }
+#modal .echoBlank { grid-row: 1/-1; place-self: center; }
+</style>
+    <style>#game:not(.echoEdit) #echoHead {
+  display: none;
+}
+.echoEdit #echoHead .stage {
+  left: 25%;
+  width: 17rem;
+  font-size: 1.54rem;
+  gap: .08em;
+}
+#echoHead .echoStand {
+  position: absolute;
+  top: 8%;
+  right: 5%;
+  width: 46%;
+  padding: .8rem 1.25rem .7rem;
+  color: #fff3c2;
+  border: .14rem solid #ffda81;
+  border-radius: .72rem;
+  background: linear-gradient(#242051f5, #112e53ed 57%, #221d48f5);
+  box-shadow: 0 0 0 .18rem #4d2936, 0 .32rem 0 .17rem #171531b3,
+    inset 0 0 0 .16rem #71456e, inset 0 .34rem #ad73838c;
+  text-shadow: 0 .12rem #170e32;
+}
+#echoHead .echoStandTitle,
+#echoHead .echoStandActions {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+#echoHead .echoStandTitle {
+  font-weight: 800;
+  color: #ffdd86;
+  letter-spacing: .05em;
+}
+#echoHead .echoStandTitle::before,
+#echoHead .echoStandTitle::after {
+  content: "";
+  height: .14rem;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #dba861);
+}
+#echoHead .echoStandTitle::after {
+  transform: scaleX(-1);
+}
+#echoHead h3 {
+  font-size: 1.18rem;
+  color: #ffedb7;
+}
+#echoHead .echoSpots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .38rem;
+  margin: .65rem 0 .5rem;
+}
+#echoHead .echoSpots button {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  min-width: 0;
+  border-radius: .4rem;
+  text-shadow: inherit;
+}
+#echoHead .echoPortrait {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(92%, 12dvh);
+  aspect-ratio: 1;
+  background: var(--slot) center/contain no-repeat;
+}
+#echoHead .echoPortrait b {
+  position: absolute;
+  left: -.12em;
+  top: -.16em;
+  width: 1.55em;
+  line-height: 1.55;
+  font-size: .86rem;
+  color: #552715;
+  background: #ffd887;
+  border-radius: .32em;
+  box-shadow: 0 0 0 .1em #643028;
+  text-shadow: none;
+}
+#echoHead .beast {
+  width: 70%;
+  filter: drop-shadow(0 .14em .1em #34132899);
+}
+#echoHead .echoPlus {
+  font-size: 2rem;
+  color: #efc79a;
+}
+#echoHead .echoChallenge {
+  position: absolute;
+  right: -3%;
+  bottom: 0;
+  width: 36%;
+  aspect-ratio: 1;
+  background: var(--swords) center/contain no-repeat;
+}
+#echoHead .echoSpots small {
+  font-size: .9rem;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+#echoHead .echoSpots [aria-current],
+#echoHead .echoStand:has([aria-current]) strong {
+  color: #9affc5;
+}
+#echoHead [aria-current] .echoPortrait,
+#echoHead .echoSpots button:is(:hover,:focus-visible) .echoPortrait {
+  filter: drop-shadow(0 0 .32rem #8afaff);
+}
+#echoHead .echoStandActions {
+  justify-content: space-between;
+  border-top: .08rem solid #fdd49359;
+  padding-top: .48rem;
+}
+#echoHead .echoStandActions strong {
+  padding-left: .35rem;
+  font-size: .98rem;
+}
+#echoHead #echoArena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  height: 2.85rem;
+  width: 11rem;
+  background: var(--goldbtn);
+  color: #592a10;
+  text-shadow: 0 .07em #fff0a6;
+}
+#echoArena::before {
+  content: "";
+  width: 1.45em;
+  aspect-ratio: 1;
+  background: var(--swords) center/contain no-repeat;
+}
+.echoEdit #foot {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: .28rem;
+}
+.echoEdit #foot button {
+  padding: 0;
+  height: min(8.4dvh, 3.7rem);
+  white-space: nowrap;
+  font-size: 1.02rem;
+}
+.echoEdit #foot #echoSaveOpen {
+  background: var(--green);
+  color: #244512;
+  text-shadow: 0 .07em #ebffab;
+  font-size: 1.14rem;
+}
+
+#echoHead .echoSpots button:disabled,
+.echoEdit #foot #echoSaveOpen:disabled {
+  filter: saturate(.3) brightness(.82);
+  cursor: default;
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -6522,6 +6896,7 @@ button:disabled {
     <main id="game" hidden>
       <section id="view">
         <canvas id="land" width="1680" height="480"></canvas>
+        <div id="echoHead"></div>
         <div id="heads"></div><div id="siteHead"></div><div id="siteNotice" role="status"></div>
         <div id="fx"></div>
         <div id="changes"></div>
@@ -7092,9 +7467,11 @@ function decodeFormation(code) {
     throw Error("挑战码格式错误");
   const data = JSON.parse(atob(code.slice(6)));
   const legacy = code.startsWith("GULU1-");
-  if (legacy && ![25, 45].includes(data.length)) throw Error("旧版尺寸错误");
+  if (legacy && (!Array.isArray(data) || ![25, 45].includes(data.length))) throw Error("旧版尺寸错误");
   const board = legacy ? data : data.board;
   const rows = legacy ? rectangle(5, board.length / 5) : data.rows;
+  if (!Array.isArray(rows) || rows.length > 32 || rows[0]?.length > 32)
+    throw Error("分身轮廓过大");
   if (!Array.isArray(board) || board.length > 1024) throw Error("分身尺寸错误");
   const shape = geometry(rows);
   if (
@@ -8495,7 +8872,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 17;
+const SAVE_VERSION = 18;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -8524,6 +8901,7 @@ function loadSave() {
     !Array.isArray(state.meta?.mainQuest?.defeated) ||
     !state.meta.hunts ||
     !state.meta.firstClears ||
+    !Array.isArray(state.meta.echoes) || state.meta.echoes.length !== 5 ||
     !Array.isArray(state.trip?.boosts) ||
     !Array.isArray(state.offers) ||
     !Object.keys(supplies).every((id) => {
@@ -8542,6 +8920,7 @@ function loadSave() {
       "map",
       "prep",
       "prize",
+      "echo",
       "home",
       "shop",
       "event",
@@ -8569,6 +8948,7 @@ let g = loadSave(),
   current,
   foe;
 function save() {
+  if (g.phase === "duel") return;
   syncFusionSlots();
   localStorage.setItem(key, JSON.stringify(g));
 }
@@ -9169,6 +9549,7 @@ function slot(k, i, body, cell = ["", 1]) {
   return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"}${rank ? " +" + rank : ""} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : sprout ? icon(13) : ""}${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}${rank ? `<span class="rankBadge">+${rank}</span>` : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
 }
 function bagSupplies() {
+  if (duel) return [];
   return Object.keys(supplies).flatMap((id) => {
     const count = g.meta.supplies[id] ?? 0;
     const length = supplies[id].rare ? count : Math.min(1, count);
@@ -9199,7 +9580,7 @@ function supplySlot({ id, copy }) {
 function renderBag() {
   $("bagTitle").textContent = run ? "战斗记录" : "背包";
   $("money").innerHTML =
-    (g.phase === "shop" || g.lv || g.meta?.runs) && !run
+    (g.phase === "shop" || g.lv || g.meta?.runs) && !run && !duel
       ? icon("coin") + g.cash
       : "";
   $("pager").innerHTML = "";
@@ -9302,7 +9683,11 @@ function render() {
   }
   previewBoard = battleBoard();
   prepared = run ? current : stagePreview();
-  theme = zone()[1];
+  const editing = echoEditing();
+  theme = editing ? 6 : zone()[1];
+  $("game").classList.toggle("echoEdit", editing);
+  $("heads").hidden = editing;
+  $("report").hidden = editing;
   $("game").dataset.site = atSite() ? g.phase : "";
   $("bodyPanel").setAttribute(
     "role",
@@ -9331,7 +9716,7 @@ function render() {
     .join("");
   if (irregular) drawRim(shape);
   paintForecast();
-  if (!atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
+  if (!editing && !atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
   renderBag();
   if (g.phase === "shop") renderShelf();
   showLinks(sel);
@@ -9343,6 +9728,14 @@ function render() {
     "</button>";
   const foot = $("foot");
   // Don't replace controls during a held press as the combat log refreshes.
+  if (editing) {
+    foot.dataset.mode = "echo";
+    foot.replaceChildren();
+    renderEchoView();
+    drawIcons(document);
+    document.dispatchEvent(new Event("layoutchange"));
+    return;
+  }
   const mode = [run, paused, fast, !!g.intermission].join("/");
   if (foot.dataset.mode !== mode) {
     foot.dataset.mode = mode;
@@ -10844,7 +11237,7 @@ function showStats(openKey = "") {
     '<h2 class="partyStats">' +
       creature(player().sprite) +
       player().name +
-      "　已结算 " + g.lv + " 步" +
+      (duel ? " · 分身属性" : "　已结算 " + g.lv + " 步") +
       "</h2>" +
       (activeSupplies().includes("feather")
         ? '<p class="circuitDetails">返生羽　' +
@@ -10888,7 +11281,7 @@ function summaryStats(a, old) {
   const compact = keys.length > 4;
   $("sheet").classList.toggle("dense", compact);
   $("statLink").innerHTML =
-    (changed ? "放置预览" : player().name + " · " + g.lv + " 步") +
+    (changed ? "放置预览" : player().name + (duel ? " · 分身" : " · " + g.lv + " 步")) +
     "<small>详情 ›</small>";
   $("stats").innerHTML = keys
     .map((key) => {
@@ -12262,6 +12655,7 @@ function profile() {
     errands: newErrands(),
     mainQuest: { index: 0, defeated: [], body: null },
     clears: 0,
+    echoes: Array(5).fill(null),
   };
 }
 function newJourney(meta, bodyId) {
@@ -12861,20 +13255,20 @@ function continueTrip(goHome = false) {
   resumeMap(true);
 }
 function finishTrip(clear = false) {
-  if (!g.trip || g.phase === "home") return;
-  let m = g.meta;
-  const trial = clear && !duel && g.trip.boss && g.trip.cleared === g.trip.limit
-    ? captureTrial() : null;
+  if (!g.trip || g.phase === "home" || g.phase === "duel" || echoEditing()) return;
   if (clear) {
-    m.clears++;
-    m.best = g.board.slice();
-    m.bestRanks = g.boardRanks?.slice() ?? [];
-    m.bestShape = bodyOf().rows.slice();
+    if (g.phase !== "prize" || !g.trip.boss || g.trip.cleared !== g.trip.limit) return;
+    g.meta.clears++;
   }
-  m.runs++;
+  g.meta.runs++;
   g.trip.complete = clear;
+  if (clear) {
+    g.phase = "echo";
+    delete g.prize;
+    save();
+    return editEcho();
+  }
   settleAtHome();
-  if (trial) offerTrial(trial);
 }
 function settleAtHome() {
   // Keep a debrief and the independent arena record. Never reuse a run inventory.
@@ -15385,16 +15779,8 @@ function selectTile(p) {
   );
 }
 function openDuel() {
-  g.snapshot = g.meta.best.slice();
-  g.board = g.snapshot.slice();
-  g.bodyId = "snapshot";
-  g.shape = g.meta.bestShape;
-  g.n = geometry(g.shape).width;
-  g.boardRanks = g.meta.bestRanks?.slice() ?? [];
-  g.lv = 0;
-  g.frost = Array(g.board.length).fill(0);
-  leaveWorld();
-  arena();
+  if (g.phase === "home" && echoSlots().some(Boolean))
+    openEchoes("arena", echoSlots().findIndex(Boolean));
 }
 function boot() {
   if (!g) {
@@ -15403,6 +15789,7 @@ function boot() {
     return enterHome();
   }
   if (g.phase === "home") return settleAtHome();
+  if (g.phase === "echo") return editEcho();
   if (g.phase === "regions") return openRegions();
   if (atSite()) return showSite();
   render();
@@ -15412,9 +15799,6 @@ function boot() {
 function travelMenu() {
   if (run || duel || g.intermission) return;
   openMap(true);
-}
-function backHome() {
-  settleAtHome();
 }
 
 </script>
@@ -15522,7 +15906,7 @@ function home() {
       <button onclick="showTraining()">${creature(person.sprite)}伙伴</button>
       <button onclick="openJournal()">${icon("guide")}手记</button>
       ${m.trialRecords ? '<button id="trialRecords" onclick="showTrialRecords()">' + creature(65) + '试炼纪录</button>' : ""}
-      ${m.best ? '<button onclick="openDuel()"><i class="arenaMark"></i>分身竞技场</button>' : ""}
+      ${m.echoes.some(Boolean) ? '<button onclick="openDuel()"><i class="arenaMark"></i>分身竞技场</button>' : ""}
       <button id="prepareTrip" class="go" onclick="prepareTrip()">${villageArt(6)}准备出发</button>
     </div>
   </div>`, 0);
@@ -16145,7 +16529,7 @@ function offerTrial(entry) {
     <small>${trialTitle(entry)} · 通关</small><h2>星穹守望者</h2>
     ${creature(65)}
     <p>「灯火已经到家。愿意陪我守一会儿夜吗？」</p>
-    <p>通关奖励和分身已保存。用通关阵容满血迎战，不带旅途增益和道具。<br>守望者会越来越强。试炼只记成绩，不发奖励。</p>
+    <p>用整备后的阵容满血迎战，不带旅途增益和道具。<br>守望者会越来越强。试炼只记成绩，不发奖励。</p>
     <div class="line"><button onclick="leaveTrial()">回家</button>
     <button class="go" onclick="startTrial()">开始试炼</button></div></section>`,
     true,
@@ -16853,6 +17237,7 @@ const soundscape = (() => {
     if (run) return theme(!duel && g.trip?.boss ? "crown" : "battle");
     const name = {
       home: "garden",
+      echo: "spring",
       regions: "trail",
       shop: "market",
       rest: "spring",
@@ -16926,7 +17311,7 @@ function prizeChild(open) {
   const scroll = parent.querySelector(".prizeBody");
   const top = scroll.scrollTop, focus = document.activeElement;
   const cancel = dialog.oncancel;
-  $("prizeBubble")?.dismiss();
+  $("prizeBubble")?.dismiss?.();
   open();
   const back = () => {
     hideTerm();
@@ -17084,10 +17469,6 @@ function victoryPanel(title, contents, buttons, report) {
   </section>`, true);
   prizeReport(report);
 }
-function arenaVictory(report) {
-  victoryPanel(report.name + "赢啦！", "",
-    '<button class="go" onclick="arena()">返回竞技场</button>', report);
-}
 function prizeScreen(added = []) {
   const t = g.trip, p = g.prize;
   const { report, gift: savedGift } = prizePresentation();
@@ -17095,7 +17476,7 @@ function prizeScreen(added = []) {
   const route = regionRoutes[biomes[t.area].id];
   const final = t.boss && route.stage === t.limit;
   const completed = p.advanced && !!g.meta.mainQuest.body;
-  const label = final ? "完成远征" : completed ? "继续冒险" :
+  const label = final ? "整备分身" : completed ? "继续冒险" :
     !t.boss ? "继续探索" : chapterEndingDue() ? "继续剧情" : "选择下一站";
   const home = completed && !final
     ? '<button id="prizeHome" onclick="confirmPrizeHome()">回家</button>' : "";
@@ -17112,6 +17493,410 @@ function prizeScreen(added = []) {
     ${prizeNotes(t, p, added, gift)}`,
     home + `<button id="prizeNext" class="go" onclick="${next}">${label}</button>`, report);
   bindPrizeLoot();
+}
+
+</script>
+    <script>
+// Editing is resumable. A match lives entirely in memory, never in the save.
+function echoEditing() {
+  return g?.phase === "echo";
+}
+function echoSlots() {
+  return g.meta.echoes;
+}
+function currentEcho() {
+  if (!echoEditing()) return null;
+  return {
+    board: g.board.slice(), rows: g.shape.slice(), ranks: ranksFor(g.board, g.boardRanks),
+    region: biomes[g.trip.area].id, challenge: !!g.trip.challenge,
+    runNumber: g.meta.runs,
+  };
+}
+function echoIndex() {
+  if (!echoEditing()) return -1;
+  const { board, rows, ranks, runNumber } = currentEcho();
+  const matches = e =>
+    e && e.runNumber === runNumber && e.rows.join("/") === rows.join("/") &&
+    e.board.length === board.length &&
+    board.every((k, i) => e.board[i] === k && e.ranks[i] === ranks[i]);
+  return matches(echoSlots()[g.lastEcho]) ? g.lastEcho : echoSlots().findIndex(matches);
+}
+function echoStats(entry) {
+  const prior = duel;
+  try {
+    // Match the battle formula, including individual silhouettes and fusion
+    // ranks, with no account bonuses or effects from the last expedition.
+    duel = { companion: snapshotCompanion(entry.rows) };
+    const shape = geometry(entry.rows);
+    return calc(entry.board, shape.width, "", 1, 0, null, shape, 0, entry.ranks);
+  } finally {
+    duel = prior;
+  }
+}
+function editEcho() {
+  if (!echoEditing()) return;
+  duel = { companion: player() };
+  closeBox();
+  cancelDrag();
+  sel = lastTap = null;
+  page = 0;
+  leaveWorld();
+  $("report").textContent = "";
+  $("changes").replaceChildren();
+  render();
+}
+function saveEcho(index) {
+  if (!echoEditing() || !Number.isInteger(index) || index < 0 || index >= echoSlots().length ||
+      !g.board.some(k => k != null)) return false;
+  const previous = echoSlots()[index], last = g.lastEcho;
+  echoSlots()[index] = currentEcho();
+  g.lastEcho = index;
+  try {
+    save();
+  } catch {
+    echoSlots()[index] = previous;
+    g.lastEcho = last;
+    return false;
+  }
+  sel = lastTap = null;
+  render();
+  soundscape.play("reward");
+  return true;
+}
+function finishEcho() {
+  if (!echoEditing() || drag || $("modal").open) return;
+  if (echoIndex() >= 0) return leaveEcho();
+  const canSave = g.board.some(k => k != null);
+  show(`<h2>${canSave ? "当前布局还没保存" : "体内还没有器官"}</h2>
+    <p>${canSave ? "离开后，这套布局将无法找回。已保存的分身会保留。" : "空布局不能保存或参加试炼。直接回家会结束本次整备。"}</p>
+    <div class="line">
+      <button id="echoLeave" onclick="leaveEcho()">${canSave ? "不保存，继续" : "直接回家"}</button>
+      ${canSave ? '<button class="go" id="echoKeep" onclick="openEchoes(\'save\')">保存分身</button>' :
+        '<button class="go" onclick="closeBox()">继续整备</button>'}
+    </div>`, false, "cancelEchoLeave");
+}
+function leaveEcho() {
+  if (!echoEditing()) return;
+  const entry = g.board.some(k => k != null) ? captureTrial() : null;
+  closeBox();
+  duel = null;
+  settleAtHome();
+  if (entry) offerTrial(entry);
+}
+
+// Reuse the fight renderer with a disposable copy. Refreshing or leaving
+// never writes a borrowed formation, inventory or combat effects to disk.
+let echoMatch = null;
+function launchEcho(own, enemyEntry) {
+  if (echoMatch || run || (!echoEditing() && g.phase !== "home")) return;
+  const read = e => decodeFormation(encodeFormation(e.board, e.rows, e.ranks));
+  const hero = read(own), rival = read(enemyEntry);
+  const selected = echoSlots().indexOf(enemyEntry);
+  echoMatch = { origin: g, hero, rival, selected, ownIndex: echoSlots().indexOf(own), bagPage: page };
+  playEcho();
+}
+async function playEcho() {
+  if (run || !echoMatch) return;
+  const { origin, hero, rival } = echoMatch;
+  closeBox();
+  cancelDrag();
+  sel = lastTap = null;
+  leaveWorld();
+  g = {
+    ...fresh(), phase: "duel", bodyId: "snapshot",
+    shape: hero.shape.rows, n: hero.shape.width, board: hero.board.slice(),
+    boardRanks: hero.ranks.slice(), bag: [], bagRanks: [], meta: origin.meta,
+    trip: { area: 6, boosts: [], blessed: [], restShield: 0 },
+    frost: hero.board.map(() => 0),
+  };
+  duel = rival;
+  try {
+    await fight();
+  } catch (error) {
+    console.error(error);
+    run = paused = false;
+    fast = readSpeed();
+    returnFromEcho();
+    show("<h2>切磋中断</h2><p>阵容已保留，可以重新挑战。</p>");
+  }
+}
+function echoResult(won, report) {
+  const title = won ? "切磋胜利" : current.life > 0 && foe.life > 0 ? "切磋超时" : "切磋落败";
+  const side = (person, actor) => `<div>${creature(person.sprite)}
+    <strong>${person.name}</strong><small>${Math.ceil(actor.life)} / ${Math.ceil(actor.hp)}</small></div>`;
+  victoryPanel(title,
+    `<div class="echoDuelResult">${side(player(), current)}
+      <b>第 ${round} 回合</b>${side(duel.companion, foe)}</div>`,
+    `<button id="echoMatchBack" onclick="returnFromEcho()">${echoMatch.origin.phase === "echo" ? "返回整备" : "返回竞技场"}</button>
+    <button id="echoAgain" class="go" onclick="playEcho()">再战一次</button>`, report);
+}
+function returnFromEcho() {
+  if (run || !echoMatch) return;
+  const { origin, selected, ownIndex, bagPage } = echoMatch;
+  echoMatch = duel = sel = null;
+  g = origin;
+  closeBox();
+  if (echoEditing()) {
+    page = bagPage;
+    duel = { companion: player() };
+    render();
+  } else {
+    home();
+    openEchoes("arena", selected < 0 ? ownIndex : selected, ownIndex);
+  }
+}
+
+</script>
+    <script>
+// Slot selection and imported opponents live only as long as this dialog.
+// Saving and launching battles are the only operations that leave this view.
+function echoFormation(entry) {
+  const { board, rows, ranks } = entry;
+  const shape = geometry(rows);
+  const cells = board.map((k, i) => {
+    if (!shape.live[i]) return "<span></span>";
+    const rank = ranks[i];
+    const name = k == null ? "" : organs[k].name + (rank ? " +" + rank : "");
+    return `<span class="echoCell"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</span>`;
+  });
+  return `<div class="echoMap">
+    <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
+  </div>`;
+}
+
+function openEchoes(mode = "arena", index, deployedIndex) {
+  const editing = echoEditing(), saving = mode === "save";
+  if (run || (saving && !editing) || (!editing && g.phase !== "home")) return;
+  const slots = echoSlots();
+  const current = editing ? currentEcho() : null;
+  const occupied = slots.findIndex(Boolean);
+  const empty = slots.indexOf(null);
+  const stored = editing ? echoIndex() : -1;
+  const specified = Number.isInteger(index) && index >= 0 && index < slots.length;
+  let selected = saving
+    ? specified ? index : Math.max(0, empty)
+    : specified && slots[index] ? index : occupied;
+  let own = editing ? -1 : slots[deployedIndex] ? deployedIndex : selected;
+  let view = "detail", imported = null, draft = "";
+  const number = i => String(i + 1).padStart(2, "0");
+  const ownEntry = () => editing ? current : slots[own];
+  const target = () => imported ?? (selected < 0 ? current : slots[selected]);
+  const ready = entry => entry?.board.some(k => k != null);
+  const title = entry => snapshotCompanion(entry.rows).name;
+  const region = entry => biomes.find(b => b.id === entry.region)?.name ?? "";
+  const action = (id, text, primary = false, disabled = false) =>
+    `<button id="${id}" type="button"${primary ? ' class="go"' : ""}${disabled ? " disabled" : ""}>${text}</button>`;
+  const back = action("echoBack", "返回");
+
+  function slotRow(entry, i) {
+    const active = selected === i && !imported && view !== "import";
+    const deployed = !saving && (editing ? stored === i : own === i);
+    const occupiedLabel = entry && `<span class="echoFace">${creature(snapshotCompanion(entry.rows).sprite)}</span>
+      <span><strong>${title(entry)}</strong>${deployed ? '<em>我方</em>' : ""}
+      <small>${entry.challenge ? "挑战 · " : ""}${region(entry)}</small></span>
+      <img src="${regionArt[entry.region]}" alt="" draggable="false">`;
+    return `<button type="button" class="card echoSlot" data-echo-slot="${i}"
+      aria-pressed="${active}" ${!saving && !entry ? "disabled" : ""}>
+      <span class="echoNumber">${number(i)}</span>
+      ${occupiedLabel ?? '<span class="echoVacancy">空位</span>'}
+    </button>`;
+  }
+
+  function detail(entry, label, actions) {
+    const { hp, atk, def, shield } = echoStats(entry);
+    const count = entry.board.filter(k => k != null).length;
+    const stats = [["生命", hp], ["攻击", atk], ["防御", def], ["护盾", shield]];
+    return `<div class="echoProfile">
+      ${creature(snapshotCompanion(entry.rows).sprite)}
+      <div><strong>${label}</strong><small>${title(entry)} · ${count} 件器官${entry.runNumber ? " · 第 " + entry.runNumber + " 次远征" : ""}</small></div>
+    </div>
+    ${echoFormation(entry)}
+    <div class="echoMetrics">${stats.map(([name, n]) =>
+      `<span>${name}<b>${Math.round(n ?? 0)}</b></span>`).join("")}</div>
+    <div class="echoActions">${actions}</div>`;
+  }
+
+  function pane() {
+    const entry = target();
+    if (view === "import" || view === "export") {
+      const out = view === "export";
+      const label = out ? "导出分身代码 · " + title(entry) : "导入挑战";
+      return `<label for="echoCode">${label}</label>
+        <textarea id="echoCode" spellcheck="false" autocomplete="off" autocapitalize="off"
+          ${out ? "readonly" : 'placeholder="粘贴分身分身代码"'}></textarea>
+        <div id="echoFeedback" role="status">${out ? "复制分身代码，与朋友切磋。" : "仅用于本次切磋，不占保存位置。"}</div>
+        <div class="echoActions">${back + (out ? action("echoCopy", "复制分身代码", true) : action("echoPreview", "预览对手", true))}</div>`;
+    }
+    if (saving) {
+      const slot = number(selected);
+      if (view === "confirm")
+        return detail(current, "确认覆盖 " + slot + " 号 · " + title(entry) + "？",
+          back + action("echoOverwrite", "确认覆盖", true));
+      const saveLabel = entry ? "替换 " + slot + " 号" : "保存到 " + slot + " 号";
+      return detail(entry ?? current, entry ? slot + " 号 · 已存分身" : "本次阵容 → " + slot + " 号",
+        action("echoSave", ready(current) ? saveLabel : "请先装备器官", true, !ready(current)));
+    }
+    if (!entry) return '<div class="echoBlank">暂无已保存的分身</div>';
+    const label = imported ? "导入的对手" : selected < 0 ? "本次阵容" : number(selected) + " 号分身";
+    const deploy = !editing && !imported && own !== selected
+      ? action("echoDeploy", "设为我方") : "";
+    const exportCode = imported ? back : action("echoExport", "导出分身代码", false, !ready(entry));
+    return detail(entry, label, deploy + exportCode +
+      action("echoChallenge", "挑战", true, !ready(ownEntry()) || !ready(entry)));
+  }
+
+  function draw() {
+    const hero = ownEntry();
+    const self = hero ? (saving ? "本次" : "我方") + " · " +
+      (editing ? title(hero) : number(own) + " 号 " + title(hero)) : "";
+    const head = editing && !saving
+      ? `<button class="card" id="echoCurrent">${self}　查看阵容</button>`
+      : `<strong>${self}</strong>`;
+    show(`<section class="echoHall" data-mode="${mode === "save" ? "save" : "arena"}">
+      <header><h2>${saving ? "保存分身" : "分身竞技场"}</h2>${head}</header>
+      <div class="echoRoster">${slots.map(slotRow).join("")}
+        ${saving ? "" : action("echoImport", "导入挑战")}
+      </div>
+      <div class="echoPane" data-view="${view}">${pane()}</div>
+    </section>`, false, "echoClose");
+    const hall = $("modal").querySelector(".echoHall");
+    hall.onclick = click;
+    const code = $("echoCode");
+    if (code) {
+      code.value = view === "export"
+        ? encodeFormation(target().board, target().rows, target().ranks)
+        : draft;
+      code.focus();
+      code.select();
+    }
+  }
+
+  async function copy() {
+    const field = $("echoCode"), note = $("echoFeedback");
+    field.select();
+    try {
+      await navigator.clipboard.writeText(field.value);
+      note.textContent = "分身代码已复制";
+    } catch {
+      if (!field.isConnected) return;
+      field.focus();
+      field.select();
+      note.textContent = "已选中分身代码，按 Ctrl+C 复制";
+    }
+  }
+
+  function click(e) {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled || !btn.isConnected) return;
+    if (view === "import") draft = $("echoCode").value;
+    if (btn.hasAttribute("data-echo-slot")) {
+      selected = +btn.dataset.echoSlot;
+      imported = null;
+      view = "detail";
+    } else switch (btn.id) {
+      case "echoCurrent":
+        selected = -1;
+        imported = null;
+        view = "detail";
+        break;
+      case "echoDeploy":
+        own = selected;
+        break;
+      case "echoImport":
+        imported = null;
+        view = "import";
+        break;
+      case "echoPreview":
+        try {
+          const { board, shape, ranks } = decodeFormation(draft.trim());
+          imported = { board, rows: shape.rows, ranks };
+          view = "detail";
+        } catch {
+          $("echoFeedback").textContent = "分身代码无效，请检查是否复制完整。";
+          $("echoCode").focus();
+          return;
+        }
+        break;
+      case "echoExport":
+        view = "export";
+        break;
+      case "echoCopy":
+        return copy();
+      case "echoBack":
+        view = imported ? "import" : "detail";
+        imported = null;
+        break;
+      case "echoSave":
+        if (slots[selected]) {
+          view = "confirm";
+          break;
+        }
+        return storeSelected();
+      case "echoOverwrite":
+        if (e.detail > 1 || view !== "confirm") return;
+        return storeSelected();
+      case "echoChallenge":
+        if (e.detail > 1 || saving || !ready(ownEntry()) || !ready(target())) return;
+        closeBox();
+        return launchEcho(ownEntry(), target());
+      default:
+        return;
+    }
+    draw();
+  }
+
+  function storeSelected() {
+    if (!saving || !echoEditing()) return;
+    if (saveEcho(selected)) return closeBox();
+    const profile = $("modal").querySelector(".echoProfile small");
+    profile.setAttribute("role", "alert");
+    profile.textContent = "保存失败，请检查浏览器存储空间后重试。";
+  }
+  draw();
+}
+
+</script>
+    <script>
+function renderEchoView() {
+  const entry = currentEcho(), saved = echoIndex(), slots = echoSlots();
+  const canSave = entry.board.some(k => k != null);
+  const region = (echo) => biomes.find((b) => b.id === echo.region)?.name ?? "";
+  const cards = slots.map((echo, i) => {
+    const person = echo && snapshotCompanion(echo.rows);
+    const selected = saved === i;
+    const caption = echo ? region(echo) : "空位";
+    const detail = echo
+      ? [person.name, caption, "第 " + echo.runNumber + " 次远征", echo.challenge && "挑战", selected && "当前布局"].filter(Boolean).join(" · ")
+      : "空位 · 保存分身";
+    return `<button type="button" data-echo-spot="${i}" aria-label="${i + 1} 号 · ${detail}"
+      ${!echo && !canSave ? "disabled" : ""} ${selected ? 'aria-current="true"' : ""}
+      onclick="openEchoes('${echo ? "arena" : "save"}',${i})">
+      <span class="echoPortrait">
+        ${person ? creature(person.sprite) : '<span class="echoPlus">+</span>'}
+        <b>${i + 1}</b>${echo?.challenge ? '<i class="echoChallenge"></i>' : ""}
+      </span>
+      <small>${caption}</small>
+    </button>`;
+  }).join("");
+  const head = $("echoHead");
+  const markup = `<h2 class="stage">分身整备<small>${entry.challenge ? "挑战" : "通关"} · ${region(entry)}</small></h2>
+    <section class="echoStand" aria-label="我的分身">
+      <div class="echoStandTitle"><h3>我的分身</h3><span>${slots.filter(Boolean).length} / ${slots.length}</span></div>
+      <div class="echoSpots">${cards}</div>
+      <div class="echoStandActions">
+        <strong role="status">${!canSave ? "请先放入器官" : saved < 0 ? "当前布局未保存" : "当前布局已存入 " + (saved + 1) + " 号位"}</strong>
+        <button type="button" id="echoArena" onclick="openEchoes('arena')">分身竞技场</button>
+      </div>
+    </section>`;
+  // Keep a focused slot in place while inspecting the board or changing bag pages.
+  if (!head.firstElementChild || head.markup !== markup) {
+    head.innerHTML = markup;
+    head.markup = markup;
+  }
+  const foot = $("foot");
+  foot.innerHTML = `<button type="button" id="echoSaveOpen" onclick="openEchoes('save')">保存分身</button>
+      <button type="button" id="echoFinish" onclick="finishEcho()">完成整备</button>`;
+  $("echoSaveOpen").disabled = !canSave;
 }
 
 </script>
@@ -17136,6 +17921,11 @@ function anim(t) {
       1,
       env === "snow" ? white : theme === 2 ? "#ffb249" : "#fffbb893",
     );
+  }
+  if (echoEditing()) {
+    actor(105, 104, player().sprite, t, false);
+    requestAnimationFrame(anim);
+    return;
   }
   if (site) {
     actor(g.phase === "rest" ? 85 : 101, 104, player().sprite, t, false);
@@ -17229,21 +18019,13 @@ function pop(i, h) {
   setTimeout(() => el.remove(), 800);
 }
 function showDefeat() {
-  const opponent = duel;
-  duel = null;
-  if (!opponent && offerMiruGift()) return;
+  if (offerMiruGift()) return;
   show(
     '<h2>战斗失败</h2><div class="line defeatActions"><button id="retryBattle" class="go">重试</button><button id="returnHome">回家</button></div>',
     true,
   );
-  $("retryBattle").onclick = () => {
-    closeBox();
-    if (opponent) {
-      duel = opponent;
-      fight();
-    } else render();
-  };
-  $("returnHome").onclick = () => (opponent ? backHome() : finishTrip());
+  $("retryBattle").onclick = () => { closeBox(); render(); };
+  $("returnHome").onclick = () => finishTrip();
 }
 // Touch targets stay bound to the element where the gesture began. Require
 // release on the same button, and suppress the synthetic click on the new HUD.
@@ -17291,7 +18073,7 @@ async function startBattleFromFooter() {
   }
 }
 async function fight() {
-  if (run || (!duel && g.phase !== "prep")) return;
+  if (run || (duel ? g.phase !== "duel" : g.phase !== "prep")) return;
   cancelDrag();
   // A failed attempt must not change the expedition, including persistent cell effects.
   const rest = !duel && g.intermission;
@@ -17373,14 +18155,9 @@ async function fight() {
     save();
   }
   soundscape.play(won ? "victory" : "defeat");
-  if (!won) return showDefeat();
+  if (!won && !duel) return showDefeat();
   const report = { name: a.name, rounds: round, life: a.life, hp: a.hp, lines: log.slice() };
-  if (duel) {
-    g.wins++;
-    duel = null;
-    save();
-    return arenaVictory(report);
-  }
+  if (duel) return echoResult(won, report);
   const grown = [];
   tmp.forEach((k, i) => {
     if (k === 11 && a.cells[i][1]) {
@@ -17398,58 +18175,23 @@ async function fight() {
   return expeditionWin(report, grown, a.triggers, bars);
 }
 function guide() {
+  if (echoEditing())
+    return show('<h2>分身整备</h2><p>可以使用这一轮背包里的器官，包括最后的首领掉落。拖动交换，双击装备或取下。</p><p>点「保存分身」选择一个位置。分身保留器官的强化等级，切磋时双方都不带训练、图鉴加成或旅途效果。</p><p>完成整备后，可以带着当前布局参加守夜试炼。</p>', false, "echoGuideClose");
   show(
     "<h2>旅团冒险手册</h2><div id=guideOptions></div><p>在背包和体内之间拖动器官，放在有器官的格子上可交换。双击背包器官装备，双击体内器官取下。也可依次点选器官和目标格。右键取下，Esc 取消拖动。战斗自动进行，我方先手。战败重试会恢复开战前的状态。</p>" +
-      (g.lv
+      (!duel && g.lv
         ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。首领限 60 回合，其余限 40 回合。</p><p>留意毒素、燃烧与寒气。可在战前或整备时解冻。</p>"
         : "") +
       (g.trip.blessed.length && !duel
         ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
         : "") +
       "<p>点击格子查看地形与器官，轻触下划线词语查看说明。</p>" +
-      (g.lv >= 3
+      (!duel && g.lv >= 3
         ? "<p>冰晶腺能阻止同行格子着火。离开区域后，地形效果消失。</p>"
         : "") +
       "<p>进度自动保存在当前浏览器。战斗中刷新会回到最近的整备或战前。</p>" +
       (!run && !duel ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
   );
-}
-function arena() {
-  g.board = g.snapshot.slice();
-  // Use the saved companion for the preview, without restoring a former map enemy.
-  g.boardRanks = ranksFor(g.snapshot, g.meta.bestRanks);
-  duel = { board: g.snapshot, ranks: g.boardRanks.slice(), shape: bodyOf(), companion: player() };
-  save();
-  render();
-  show(
-    "<h2>分身竞技场</h2><p>" +
-      player().name +
-      "的分身已赢得 " +
-      g.wins +
-      ' 场切磋。复制下方挑战码给朋友，或换成对方的码。</p><textarea id="code" onclick="this.select()">' +
-      encodeFormation(g.snapshot, bodyOf().rows, duel.ranks) +
-      '</textarea><p id="error"></p><div class="line"><button onclick="copyCode()">复制</button><button class="go" onclick="challenge()">挑战分身</button><button onclick="backHome()">返回</button></div><p>保留原码即可挑战自己的分身。仅本地模拟，无在线排名。</p>',
-    true,
-  );
-}
-async function copyCode() {
-  $("code").select();
-  try {
-    await navigator.clipboard.writeText($("code").value);
-    $("error").textContent = "已复制";
-  } catch {
-    $("error").textContent = "请按 Ctrl+C 复制";
-  }
-}
-function challenge() {
-  try {
-    let code = $("code").value.trim();
-    duel = decodeFormation(code);
-    closeBox();
-    fight();
-  } catch {
-    $("error").textContent = "挑战码无效，请检查是否复制完整。";
-  }
 }
 beginGame();
 
