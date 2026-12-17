@@ -2701,6 +2701,10 @@ button:disabled {
 }
 </style>
     <style>/* Use the route's region ID both on the paper and in the map key. */
+[data-chart="glass"]   { --dye:#e899a8; --pigment:#905a59; --nib:#61344e; --glint:#fff18e; }
+[data-chart="garden"]  { --dye:#d7a9c2; --pigment:#886043; --nib:#643252; --glint:#edffbb; }
+[data-chart="port"]    { --dye:#83cde2; --pigment:#336781; --nib:#173954; --glint:#fff5c8; }
+[data-chart="loom"]    { --dye:#ab83da; --pigment:#70438c; --nib:#381b59; --glint:#f5c6ff; }
 [data-chart="plain"]   { --dye:#a5c65a; --pigment:#697128; --nib:#384713; --glint:#ffed87; }
 [data-chart="volcano"] { --dye:#e66b42; --pigment:#a43c1b; --nib:#692211; --glint:#ffc45e; }
 [data-chart="snow"]    { --dye:#81beeb; --pigment:#366591; --nib:#173c68; --glint:#e0fcff; }
@@ -3770,6 +3774,28 @@ button:disabled {
   background: var(--goldbtn);
   width: 10em;
 }
+.amberVisit .springBody {
+  background: radial-gradient(ellipse, #975424, #392239);
+}
+.amberVisit .springCell[aria-pressed="true"] {
+  background-color: #ffae35;
+  box-shadow: 0 0 .7em #ffb02e;
+}
+.amberVisit .springCell[aria-pressed="true"]::after {
+  content: "◆";
+}
+.amberVisit .springOffer {
+  gap: .85dvh;
+}
+.amberVisit .springOffer strong {
+  color: #933d10;
+}
+.amberVisit #springHint {
+  line-height: 1.35;
+  min-height: 2.7em;
+  display: grid;
+  place-items: center;
+}
 @media (orientation: portrait) {
   .springVisit {
     position: static;
@@ -4495,9 +4521,6 @@ button:disabled {
   --ink: #864725;
   --paper: #ffe9ab;
 }
-.routeCanvas .routeEdge.passage {
-  --ink: #8c477b;
-}
 .routeCanvas .routeEdge.faded {
   opacity: .28;
 }
@@ -4572,6 +4595,90 @@ button:disabled {
     margin: 0 0 0.15em;
   }
 }
+</style>
+    <style>#forecast {
+  position: absolute;
+  bottom: 2dvh;
+  left: 50%;
+  translate: -50%;
+  max-width: 58%;
+  font-size: .94rem;
+  padding: .38em 1.05em;
+  color: #ffefbb;
+  background: #372019ed;
+  border: 2px solid #cc9c58;
+  box-shadow: 0 0 0 2px #361817, inset 0 1px #ffe5ab52;
+  border-radius: .48rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#report:not(:empty) + #forecast { display: none; }
+.mechanicHint { border-left: .23em solid #a16c36; padding: .25em .7em; background: #fff7ce66; }
+#grid .fixedOrgan { cursor: pointer; }
+#grid .lockMark {
+  width: 32%;
+  height: 32%;
+  object-fit: contain;
+  position: absolute;
+  bottom: 3%;
+  left: 3%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 1px #301709);
+}
+#grid .fixedOrgan:has(.frost) .lockMark { bottom: 28%; }
+#grid .tempOrgan::after { content: none; }
+#turnChart {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  background: #f8e3a6a6;
+  box-shadow: inset 0 0 0 1px #b27836;
+  border-radius: .5em;
+  padding: .72em;
+  margin: .6em auto;
+}
+.miniLayout {
+  flex: 0 0 45%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 2px;
+}
+.miniTile {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--tint);
+  border-radius: 9%;
+  box-shadow: inset 0 0 0 1px #36141184;
+}
+.miniTile canvas { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.miniTile.blockedTile { box-shadow: inset 0 0 0 2px #ffbd67, inset 0 0 .9em #9c2912; }
+.miniTile.boostedTile { box-shadow: inset 0 0 0 2px #beff95, inset 0 0 .9em #60962c; }
+.miniTile b {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 0 .11em;
+  color: #fff6ba;
+  background: #291316d9;
+  font-size: .65em;
+}
+.turnSelect { display: flex; align-items: center; gap: .45em; justify-content: space-between; }
+#turnChart button { font-size: 1em; padding: .2em .78em; }
+.turnNote { font-size: .85em; margin: .6em 0 0; min-height: 3em; }
+#grid .tempOrgan canvas { opacity: .62; }
+#grid .incoming .field::after,
+#grid .threadLine .field::after,
+#grid .threadTarget .field::after {
+  position: absolute;
+  content: "";
+  inset: 4%;
+  border: max(1px, .12rem) dashed #ffe398;
+  box-shadow: inset 0 0 .65rem #efb53680;
+}
+#grid .threadLine .field::after { border: 1px solid #e1bbff; background: #b769ff55; }
+#grid .threadTarget .field::after { border: .21rem solid #ffe5ff; box-shadow: inset 0 0 1.2rem #b016ff; }
 </style>
     <style>.questBoard header .errandEntry {
   margin-left: auto;
@@ -6419,6 +6526,7 @@ button:disabled {
         <div id="fx"></div>
         <div id="changes"></div>
         <div id="report"></div>
+        <button id="forecast" hidden onclick="zoneDetails()"></button>
         <nav>
           <button id="travel" hidden onclick="travelMenu()">地图</button>
           <button aria-label="冒险手册" title="冒险手册" onclick="guide()">
@@ -6514,7 +6622,7 @@ button:disabled {
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="1603b5fc762f0b857927.js"></script><script>
+    <script src="7f512f238648021652cf.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -6646,17 +6754,11 @@ const gates = (() => {
     challenge: snow,
     hunt: id => ["all", snow, ["boss", id]],
     companions: { sprout: start, heart: ["rescued", "heart"], triangle: ["rescued", "triangle"] },
-    // The bridge and its destination have separate requirements.
-    links: {
-      "volcano/works": { name: "熔岩索桥", task: 3 },
-      "desert/grove": { name: "风沙升降机", task: 4 },
-      "grove/rift": { name: "孢光地道", task: 5 },
-    },
     regions: {
       plain: free, volcano: free, snow: free, swamp: free, sea: free,
       desert: { show: start, open: snow },
       well: branch("mana", 1), works: branch("steam", 1),
-      grove: branch("mana", 2), rift: branch("steam", 2),
+      grove: branch("mana", 1), rift: branch("steam", 2),
     },
   };
 })();
@@ -6668,14 +6770,9 @@ function regionGate(id, route) {
   const open = ["main", route.afterMain];
   return { show: open, open };
 }
-function routeLink(parent, id) {
-  return gates.links[parent + "/" + id] ?? null;
-}
-function routePass(parent, id, meta = g.meta) {
-  const link = routeLink(parent, id);
+function routePass(parent, id) {
   return !!regionRoutes[id]?.from.includes(parent) &&
-    regionRoutes[parent]?.stage + 1 === regionRoutes[id].stage &&
-    (!link || meetsGate(["main", link.task], meta));
+    regionRoutes[parent]?.stage + 1 === regionRoutes[id].stage;
 }
 // Follow only adjacent layers. A chosen stop replaces every other stop in its column.
 function routeReach(meta, start = null) {
@@ -6683,7 +6780,7 @@ function routeReach(meta, start = null) {
   const first = start ? regionRoutes[start].stage + 1 : 1;
   for (const [id, route] of Object.entries(regionRoutes).sort((a,b) => a[1].stage - b[1].stage)) {
     if (route.stage < first || !route.visible(meta) || !route.unlocked(meta)) continue;
-    if (route.stage === 1 || route.from.some(key => reachable.has(key) && routePass(key, id, meta)))
+    if (route.stage === 1 || route.from.some(key => reachable.has(key) && routePass(key, id)))
       reachable.add(id);
   }
   return reachable;
@@ -7031,6 +7128,8 @@ const patterns = {
   10: "square",
   11: "cross",
   12: "cross",
+  119: "below",
+  128: "cross",
 };
 const elementTags = { 火: "火焰", 冰: "冰霜" };
 function hasTag(k, tag) {
@@ -7046,6 +7145,8 @@ function covers(k, from, to, shape = bodyOf()) {
     dx = Math.abs((from % n) - x),
     dy = Math.abs(Math.floor(from / n) - y);
   switch (patterns[k]) {
+    case "below":
+      return to === from + n;
     case "row":
       return dy === 0;
     case "square":
@@ -7132,7 +7233,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   if (run || !source) return;
   const shape = bodyOf(),
     n = shape.width,
-    board = result?.board ?? g.board,
+    board = battleBoard(result?.board ?? g.board),
     cells = stats.cells,
     grid = $("grid").children;
   const pos = result ? to.pos : source.pos,
@@ -7160,7 +7261,17 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   }
   const spore = k === 11 && pos != null ? sporeTarget(board, pos, shape) : -1;
   // Keep range and tag hints visible, but only light working circuits.
+  const targetOfWeather = (from, to) => {
+    if (board[to] == null) return false;
+    const o = organs[board[from]];
+    if (o?.windGuide) return zone()[2] === "sand" && to === from + n;
+    if (o?.stabilizer && zone()[2] === "mutant")
+      return board.findIndex((v, j) => v != null && j % 3 === 0 &&
+        frostAt(j) < 3 && covers(board[from], from, j, shape)) === to;
+    return false;
+  };
   const activeLink = (from, to) =>
+    targetOfWeather(from, to) ||
     linkedAt(board, cells, from, to, shape) ||
     (stats.engines[organs[board[from]]?.engine]?.active &&
       engineLink(board, cells, from, to, shape));
@@ -7197,7 +7308,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
             if (!unprotected) {
               const without = board.slice();
               without[pos] = null;
-              unprotected = calc(without, n, zone()[2], 1, g.lv).cells;
+              unprotected = calc(without, n, zone()[2], stageRound(), g.lv).cells;
             }
             const before = unprotected[i];
             bonus = before[1] < m;
@@ -7362,8 +7473,11 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       else missing = "四周还需留空 " + (4 - hits.size) + " 格才能加盾";
       break;
     }
+    case "splitRay":
     case "sight": {
-      tags.push("飞禽");
+      const ray = o.layout === "splitRay";
+      const tag = ray ? "火焰" : "飞禽";
+      tags.push(tag);
       let count = 0;
       for (const dir of [-1, 1]) {
         const gaps = [];
@@ -7372,23 +7486,46 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
           if (j < 0) break;
           if (empty(j)) gaps.push(j);
           if (!active(j)) continue;
-          if (tagged(j, "飞禽") && gaps.length) {
-            mark(gaps);
+          if (tagged(j, tag) && (ray || gaps.length)) {
+            if (!ray) mark(gaps);
             hits.add(j);
-            count += gaps.length;
+            count += ray ? 1 : gaps.length;
           }
           break;
         }
       }
-      add("crit", Math.min(count, 4));
-      missing = "需隔空格望见飞禽";
+      add(ray ? "fire" : "crit", Math.min(count, 4));
+      missing = ray ? "左右首件缺火焰" : "需隔空格望见飞禽";
       break;
     }
+    case "hanging": {
+      const above = at(i, 0, -1);
+      const below = [-1, 0, 1].map(dx => at(i, dx, 1)).filter(active);
+      if (!empty(above)) missing = "正上方需留空";
+      else if (!below.length) missing = "下方三格缺生效器官";
+      else {
+        mark([above, ...below]);
+        add("ice", below.length);
+      }
+      break;
+    }
+    case "windward": {
+      const row = line().filter(j => j !== i && active(j));
+      if (!row.length) missing = "同行缺其他生效器官";
+      else if (row[0] < i && row.at(-1) > i) missing = "需留出一侧";
+      else {
+        mark(row);
+        add("atk");
+      }
+      break;
+    }
+    case "threadCross":
     case "rings":
     case "poles": {
       const rings = o.layout === "rings",
-        a = rings ? "肾脏" : "雷电",
-        b = rings ? "肾脏" : "囊体";
+        thread = o.layout === "threadCross",
+        a = rings ? "肾脏" : thread ? "腺体" : "雷电",
+        b = rings ? "肾脏" : thread ? "眼睛" : "囊体";
       tags.push(a);
       if (!rings) tags.push(b);
       const row = line().filter((j) => j !== i && tagged(j, a));
@@ -7398,7 +7535,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       else {
         mark(row);
         mark(col);
-        if (rings) add("heal");
+        if (thread) add("trueDamage");
+        else if (rings) add("heal");
         else add("thunder", Math.min(row.length, col.length, 3));
       }
       break;
@@ -7585,7 +7723,7 @@ function engineNote(o, i, s) {
       (o.engine === "mana"
         ? "星落 · " + rule.blast + " 点雷电伤害"
         : "铸盾 · 护盾 +" + rule.guard) +
-      (run ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
+      (run || g.intermission ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
     );
   if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
   if (o.tag)
@@ -7758,7 +7896,7 @@ const supplies = {
     name: "琥珀铃",
     price: 1,
     weight: 6,
-    get bonus() { return supplyTier([80, 120, 180, 260, 480]); },
+    get bonus() { return supplyTier([80, 120, 180, 260, 480, 800]); },
     get description() {
       return "这场战斗的初始护盾 +" + this.bonus + "。重试时仍然有效。";
     },
@@ -7802,7 +7940,7 @@ const supplies = {
     price: 3,
     weight: 3,
     stat: "thunder",
-    get bonus() { return supplyTier([8, 12, 18, 40, 100]); },
+    get bonus() { return supplyTier([8, 12, 18, 40, 100, 200]); },
     get description() {
       return "本场每次攻击额外造成 " + this.bonus + " 点雷伤。每场限用一次。";
     },
@@ -7880,6 +8018,7 @@ function rememberStep() {
 function supplyBlock(id) {
   if (!Object.hasOwn(supplies, id) || !g.meta.supplies[id]) return "已用完";
   if (duel || run || g.phase !== "prep") return "远征备战时可用";
+  if (g.intermission && id === "ward") return "仅开战前可用";
   if (id === "rewind" && !g.checkpoint) return "没有可回溯的脚印";
   if (g.trip.boosts.includes(id)) return "本场已使用";
   if (id === "ember" && !g.frost.some(Boolean)) return "体内没有寒气";
@@ -8011,7 +8150,7 @@ function applyFusionEffect(s, k, rank, linked, layout) {
   s[stat] += rank * step;
 }
 function fusionPreview(source) {
-  if (!source || run || duel || !["prep", "event", "shop", "rest"].includes(g.phase))
+  if (!source || run || duel || g.intermission || !["prep", "event", "shop", "rest"].includes(g.phase))
     return null;
   const { k, pos, bag } = source, index = pos ?? bag;
   if (!organs[k] || !Number.isInteger(index) || (pos == null ? g.bag : g.board)[index] !== k)
@@ -8080,16 +8219,260 @@ function previewFusion(source) {
 
 </script>
     <script>
+// Positions, not item ids, identify a physical organ. This ledger is local to one trip.
+// Combat snapshots include it. Duel and guardian snapshots intentionally do not.
+const amberFactor = 3;
+const lockDurations = Object.freeze({
+  battle: "战斗结束", region: "离开本区", run: "远征结束",
+});
+function cellLock(i) {
+  if (!Number.isInteger(i) || duel || !g?.trip || g.phase === "home") return null;
+  return g.trip.locks?.[i] ?? null;
+}
+function sealMultiplier(i) {
+  return cellLock(i)?.multiplier ?? 1;
+}
+function canSeal(i) {
+  return !duel && !!g?.trip && g.phase !== "home" &&
+    Number.isInteger(i) && !!bodyOf().live[i] && g.board[i] != null &&
+    !cellLock(i) && !g.trip.blessed.includes(i) &&
+    !g.trip.borrowed?.some(slot => slot.pos === i);
+}
+function lockCell(i, scope, source, multiplier = 1) {
+  if (duel || !g?.trip || g.phase === "home" || !Number.isInteger(i) ||
+      !bodyOf().live[i] || g.board[i] == null || cellLock(i) ||
+      !Object.hasOwn(lockDurations, scope) || !Number.isFinite(multiplier) ||
+      multiplier < 1 || (multiplier !== 1 && !canSeal(i))) return false;
+  (g.trip.locks ??= {})[i] = { scope, source, multiplier };
+  return true;
+}
+function clearCellLocks(scope) {
+  const ledger = g.trip?.locks;
+  if (!ledger) return;
+  for (const [i, lock] of Object.entries(ledger))
+    if (lock.scope === scope) delete ledger[i];
+  if (!Object.keys(ledger).length) delete g.trip.locks;
+}
+function lockReason(pos) {
+  const lock = cellLock(pos);
+  return lock ? lock.source + " · 锁定至" + lockDurations[lock.scope] : "";
+}
+
+</script>
+    <script>
+// Forecasts are pure. Only commitEnvironment records a turn on the combatant.
+function terrainActors() {
+  if (g.intermission) return [g.intermission.hero, g.intermission.foe];
+  return run ? [current, foe] : [];
+}
+function terrainFrame(b, env, r, shape, hero, enemy) {
+  const n = shape.width, trip = g.trip;
+  const live = b.flatMap((_, i) => shape.live[i] ? [i] : []);
+  const frozen = i => frostAt(i) >= 3;
+  const bound = i => typeof stageSuppressed === "function" && stageSuppressed(i, r);
+  const marks = {}, targets = [];
+  const mark = (i, tag, factor = 1) => {
+    if (i == null || !shape.live[i] || marks[i]?.[1] === 0) return;
+    marks[i] = [tag, factor];
+    if (!targets.includes(i)) targets.push(i);
+  };
+  for (const i of live) {
+    if (bound(i)) mark(i, "缚", 0);
+    else if (frozen(i)) mark(i, "冻", 0);
+  }
+  targets.length = 0;
+  const open = live.filter(i => !marks[i]);
+  const filled = open.filter(i => b[i] != null);
+  const row = i => Math.floor(i / n);
+  const col = i => i % n;
+  const near = (a, i) => Math.max(Math.abs(row(i) - row(a)), Math.abs(col(i) - col(a))) === 1;
+  const state = hero?.terrainState ?? {};
+  const boss = trip.boss;
+  let hint = "";
+  if (env === "sand") {
+    const cols = [...new Set(open.map(col))].sort((a, b) => a - b);
+    if (trip.elite && !boss) cols.reverse();
+    const half = state.half ?? (enemy?.life <= enemy?.hp / 2 ? (state.turn ?? 0) + 1 : null);
+    const width = cols.length;
+    const pairs = Math.floor((width - 1) / 2);
+    const twin = boss && half != null && r >= half && width >= 4;
+    // Two quiet turns separate a closing pair from the next single sweep.
+    const phase = twin ? (r - half - 1) % (pairs + 2 + width + 2) : 0;
+    const double = twin && phase >= 0 && phase < pairs;
+    const index = twin ? phase - pairs - 2 : (r - 2) % (width + 2);
+    const swept = double ? [cols[phase], cols[width - 1 - phase]] : [cols[index]];
+    for (const i of open) if (swept.includes(col(i))) {
+      const guide = open.includes(i - n) && organs[b[i - n]]?.windGuide;
+      mark(i, guide ? "翼" : "沙", guide ? 1 : 0);
+    }
+    hint = double ? "双风向中间合拢，中央风眼安全" :
+      twin && phase === -1 ? "风停，下一回合两侧起风" :
+      (trip.elite && !boss ? "沙暴向左" : "沙暴向右") +
+        (targets.length ? " · 扫过列停用一回合" : " · 本回合无风");
+  } else if (env === "toxic") {
+    // Two rooted vines, each travelling from an edge to the centre.
+    const kidneys = filled.filter(i => b[i] === 7);
+    const depth = Math.min(Math.ceil(n / 2), 1 + Math.floor((r - 1) / 2));
+    for (const reverse of [false, true]) {
+      const y = reverse ? shape.rows.length - 2 : 1;
+      const path = live.filter(i => row(i) === y);
+      if (reverse) path.reverse();
+      for (const i of path.slice(0, depth)) {
+        if (kidneys.some(j => covers(7, j, i, shape))) break;
+        mark(i, "毒", 0);
+      }
+    }
+    hint = "根蔓每两回合向内延伸，净化肾可截断";
+  } else if (env === "glass") {
+    const columns = [...new Set(live.map(col))].sort((a, b) => a - b);
+    const x = columns[(r - 1) % columns.length];
+    const beam = filled.filter(i => col(i) === x);
+    const mirror = beam.find(i => hasTag(b[i], elementTags.火));
+    const left = boss && r % 2 === 0;
+    const reflected = mirror == null ? beam.at(-1) : left
+      ? filled.findLast(i => row(i) === row(mirror) && i < mirror)
+      : filled.find(i => row(i) === row(mirror) && i > mirror);
+    mark(mirror, "折");
+    mark(reflected, "折", 2);
+    hint = "第 " + (x + 1) + " 列光束 · 遇火向" + (left ? "左" : "右") + "折射，落点翻倍";
+  } else if (env === "garden") {
+    const centers = [0.25, 0.75].map(part => {
+      const x = Math.floor(n * part), y = Math.floor(shape.rows.length / 2);
+      const distance = i => Math.abs(col(i) - x) + Math.abs(row(i) - y);
+      return live.reduce((a, i) => distance(i) < distance(a) ? i : a);
+    });
+    const buds = centers.map((center, j) => {
+      const ring = open.filter(i => near(center, i));
+      const gaps = ring.filter(i => b[i] == null).length;
+      const mushroom = ring.find(i => b[i] === 13);
+      const wait = Math.max(1, 10 - gaps - (mushroom != null ? 1 : 0) - (boss && j === 0 ? 1 : 0));
+      return { center, ring, mushroom, wait };
+    });
+    const elapsed = (r - 1) % (buds[0].wait + buds[1].wait);
+    const second = elapsed >= buds[0].wait;
+    const bud = buds[Number(second)];
+    const until = bud.wait - 1 - (second ? elapsed - buds[0].wait : elapsed);
+    mark(bud.center, "苞");
+    if (!until) for (const i of bud.ring) mark(i, "花", i === bud.mushroom ? 0 : 1.5);
+    hint = until ? "花苞还有 " + until + " 回合盛开，周围一格留空可催花" :
+      "盛开 · 周围一格 ×1.5，借用的小蘑菇本回合休息";
+  } else if (env === "port") {
+    const left = Math.floor((r - 1) / (boss ? 1 : 2)) % 2 === 0;
+    for (let y = 0; y < shape.rows.length; y++) {
+      const line = filled.filter(i => row(i) === y);
+      if (line.length < 2) continue;
+      if (!left) line.reverse();
+      mark(line[0], "风", 0);
+      mark(line[1], "翼", 1.5);
+    }
+    hint = (left ? "左侧" : "右侧") + "来风 · 首件挡风，第二件 ×1.5，独件不受影响";
+  } else if (env === "loom") {
+    const cycle = Math.floor((r - 1) / 3);
+    const point = live[(cycle + Math.floor(live.length / 2)) % live.length];
+    const phase = (r - 1) % 3;
+    if (phase < 2) {
+      for (const i of live) if (phase ? col(i) === col(point) : row(i) === row(point)) mark(i, "丝");
+    }
+    mark(point, "丝", phase === 2 ? 0 : 1);
+    hint = "星丝 · " + (row(point) + 1) + " 行 " + (col(point) + 1) + " 列" +
+      ["，先标行", "，下回合收紧", "，交点停用一回合"][phase];
+  } else if (env === "fungus") {
+    const next = live.find(i => b[i] == null);
+    if (next != null) targets.push(next);
+    hint = "每两回合在首个空格长出临时小蘑菇";
+  }
+  const sails = [];
+  for (const i of targets) {
+    if (!["沙", "风"].includes(marks[i]?.[0]) || !organs[b[i]]?.windSail) continue;
+    // Future previews before combat must not reuse the first wind immunity.
+    const first = env === "sand"
+      ? 2 + [...new Set(open.map(col))].sort((a,b) => trip.elite && !boss ? b-a : a-b).indexOf(col(i))
+      : filled.find(j => row(j) === row(i)) === i ? 1 : boss ? 2 : 3;
+    if (state.sails?.[i] === r || (state.sails?.[i] == null && (hero || r === first))) {
+      sails.push(i);
+      marks[i] = ["翼", 1];
+    }
+  }
+  let saved = [];
+  if (env === "mutant") {
+    const pending = new Set(state.pending ?? []);
+    if ((hero?.triggers?.steam ?? 0) > (state.steam ?? 0)) {
+      for (const coil of state.coils ?? []) {
+        const target = filled.find(i => i % 3 === 0 &&
+          Math.abs(row(i) - row(coil)) + Math.abs(col(i) - col(coil)) === 1 && !pending.has(i));
+        if (target != null) pending.add(target);
+      }
+    }
+    saved = state.turn === r ? state.saved : [...pending];
+    for (const i of open) if (i % 3 === 0) {
+      if (mutationActive(r)) mark(i, "变", 2);
+      else if (saved.includes(i)) mark(i, "稳");
+      else mark(i, "变", 0);
+    }
+    hint = mutationActive(r) ? "异变格翻倍" : "异变格暂停，稳相格正常生效";
+  }
+  return { marks, targets, hint, sails, saved };
+}
+
+function environmentPreview(b, env, r = 1, shape = bodyOf()) {
+  if (duel || !b.length) return { hint: "", targets: [], next: [], boost: [], disabled: [] };
+  const [hero, enemy] = terrainActors();
+  const now = terrainFrame(b, env, r, shape, hero, enemy);
+  const after = terrainFrame(b, env, r + 1, shape, hero, enemy);
+  return {
+    hint: now.hint, targets: now.targets, next: after.targets,
+    boost: now.targets.filter(i => now.marks[i]?.[1] > 1),
+    disabled: now.targets.filter(i => now.marks[i]?.[1] === 0),
+  };
+}
+
+// This snapshot is JSON-safe and travels with the hero through intermissions.
+// A preview never spends a wing or a stored stabilization.
+function commitEnvironment(a, d, turn) {
+  if (duel || !a.terrain) return;
+  const state = a.terrainState ??= {};
+  if (state.turn === turn) return;
+  const { env, sails, saved, coils } = a.terrain;
+  state.turn = turn;
+  if (env === "sand" && g.trip.boss && d.life <= d.hp / 2) state.half ??= turn;
+  state.sails ??= {};
+  for (const i of sails) state.sails[i] ??= turn;
+  if (env === "mutant") {
+    state.steam = a.triggers?.steam ?? 0;
+    state.coils = coils;
+    state.saved = saved;
+    state.pending = mutationActive(turn) ? saved : [];
+  }
+}
+
+function restoreEnvironmentPanel(a, s, env) {
+  s.baseShield = s.shield;
+  if (["sand", "port", "garden", "glass", "loom", "toxic", "mutant"].includes(env)) {
+    // Only return life actually displaced by a lower cap. An upward swing
+    // never heals damage or reissues an opening shield.
+    const held = a.heldLife ?? 0;
+    const released = Math.min(held, Math.max(0, s.hp - a.hp));
+    s.life = a.life > 0 ? Math.min(s.hp, a.life + released) : 0;
+    s.heldLife = a.life > 0 ? held - released + Math.max(0, a.life - s.hp) : 0;
+    s.shield = a.shield;
+    return;
+  }
+  s.life = Math.min(s.hp, a.life + Math.max(0, s.hp - a.hp));
+  s.shield = Math.max(0, a.shield - Math.max(0, (a.baseShield ?? s.baseShield) - s.baseShield));
+}
+
+</script>
+    <script>
 const lavaInterval = 3;
 const zones = [
   ["嫩芽草甸", 0, "", "草帽菇", "无特殊环境。"],
   ["蜜糖林地", 0, "", "橘尾狐", "触须与狼牙同行。商店可补充器官。"],
   ["熔火浅滩", 2, "fire", "火帽菇", "每列最下方的格子着火。"],
   ["极寒山麓", 1, "snow", "雪耳兔", "外圈格子受到寒冷影响。"],
-  ["剧毒沼泽", 3, "toxic", "毒雾团", "紫色格子受到污染。"],
+  ["剧毒沼泽", 3, "toxic", "毒雾团", "两条毒蔓每两回合向内延伸一格，净化肾可截断。"],
   ["雷鸣工坊", 7, "bolt", "铜轮鼠", "第 2 列通电。"],
   ["星辉泉谷", 6, "spring", "月露蛙", "部分格子涌出泉眼。"],
-  ["琥珀沙丘", 4, "sand", "沙丘王", "每列最上方的格子干缩。"],
+  ["琥珀沙丘", 4, "sand", "沙丘王", "沙暴逐列扫过，停用一回合。沙丘王半血后交替双风与单风。"],
   ["深海裂隙", 5, "deep", "深海王", "每行两端的格子受到水压影响。"],
   [
     "孢光菌林",
@@ -8100,6 +8483,10 @@ const zones = [
   ],
   ["异变矿坑", 9, "mutant", "磁牙鼹", "部分格子发生异变。"],
   ["沸腾火山", 2, "boss", "熔岩王", `熔岩每 ${lavaInterval} 回合从底部向上蔓延一格，每列上半部安全。`],
+  ["琉璃峡谷", 10, "glass", "砂镜蝎", "光束逐列向右移动，遇火折射到同行下一件，落点翻倍。棱镜蜥王在偶数回合向左折射。"],
+  ["倒悬花园", 11, "garden", "花苞蜗", "花苞盛开时周围一格 ×1.5，留空或借用小蘑菇可催花。"],
+  ["逐风空港", 12, "port", "风帆鸥", "每行迎风首件暂停，第二件 ×1.5。孤立器官不受影响。每两回合换向，首领战每回合换向。"],
+  ["悬星织巢", 13, "loom", "丝线蛛", "星丝先标行再标列，第三回合交点暂停一回合。"],
 ];
 
 const speedKey = "gulu-speed";
@@ -8108,7 +8495,7 @@ function readSpeed() {
   return [1, 2, 4].includes(value) ? value : 1;
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
-const SAVE_VERSION = 16;
+const SAVE_VERSION = 17;
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
@@ -8204,36 +8591,21 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     env = "";
     winding = 0;
   }
-  const frozen = (i) => b.length && !duel && frostAt(i) >= 3;
-  let base = b.map((v, i) => {
-    if (!shape.live[i] || frozen(i)) return null;
-    let x = i % n,
-      y = Math.floor(i / n);
-    if (
-      (env === "sand" && y === shape.top[x]) ||
-      (env === "mutant" && i % 3 === 0 && !mutationActive(r))
-    )
-      return null;
-    if (
-      env === "toxic" &&
-      (x + y) % 3 === 1 &&
-      !b.some((k, j) => k === 7 && !frozen(j) && covers(7, j, i, shape))
-    )
-      return null;
-    return v;
-  });
+  const terrain = b.length && !duel
+    ? terrainFrame(b, env, r, shape, ...terrainActors()) : null;
+  const base = b.map((v, i) =>
+    !shape.live[i] || terrain?.marks[i]?.[1] === 0 ? null : v);
   const coldGuard = [];
   const cells = b.map((k, i) => {
     if (!shape.live[i]) return ["", 0];
-    if (frozen(i)) return ["冻", 0];
+    const effect = terrain?.marks[i];
+    if (effect?.[1] === 0) return effect;
     let x = i % n,
       y = Math.floor(i / n),
       edge = shape.edge[i],
       t = "",
       m = 1;
     let near = (v) => base.some((a, j) => a === v && covers(v, j, i, shape));
-    if (env === "sand" && y === shape.top[x]) return ["沙", 0];
-    if (env === "toxic" && (x + y) % 3 === 1 && !near(7)) return ["毒", 0];
     let cold = near(4),
       heat = near(12);
     if (!near(10)) {
@@ -8261,9 +8633,9 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       t += "泉";
       m *= 2;
     }
-    if (env === "mutant" && i % 3 === 0) {
-      t += "变";
-      m *= mutationActive(r) ? 2 : 0;
+    if (effect) {
+      t += effect[0];
+      m *= effect[1];
     }
     if ((env === "bolt" && x === 1) || near(9)) {
       t += "电";
@@ -8272,7 +8644,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     if (!duel && g.trip.blessed.includes(i)) {
       t += "★";
       m *= 1.5;
-    }
+    } else if (!duel && typeof sealMultiplier === "function") m *= sealMultiplier(i);
     return [t, m];
   });
   cells.forEach(([t, m], i) => {
@@ -8356,6 +8728,11 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       active: b.some((k, i) => isWindHeart(k) && cells[i][1] > 0),
     };
   if (env === "snow") s.coldGuard = coldGuard;
+  if (terrain) s.terrain = {
+    env, sails: terrain.sails, saved: terrain.saved,
+    rates: Object.fromEntries(terrain.targets.map(i => [i, terrain.marks[i]?.[1] ?? 1])),
+    coils: b.flatMap((k, i) => organs[k]?.stabilizer && cells[i][1] ? [i] : []),
+  };
   s.engines = engineStats(b, cells, shape);
   return s;
 }
@@ -8474,6 +8851,182 @@ function closeBox() {
 
 </script>
     <script>
+// Optional encounter mechanics, keyed by "region:mob:normal|elite|boss".
+// No live enemy has a plan yet. Configure one event per completed round:
+// [{after:4, pause:false, targets:[7], scope:"region", source:"铆钉"},
+//  {after:6, cross:true, count:1, source:"紫线"},
+//  {after:12, cross:true, count:2, drain:true, source:"紫线", maxLocks:3}]
+// after: round end, only while both survive and there is a next turn.
+// pause defaults to true; omit targets/count for a plain equipment break.
+// targets are fixed zero-based cells. count selects distinct seeded live cells.
+// scope: battle (default), region or run. maxLocks counts existing locks too.
+// cross: show row & column, lock their intersection or lower defence on a miss.
+// drain: cycle all announced thread lines from the next turn. hint is optional.
+const stagePlans = {};
+
+function stageRound() {
+  return run ? round : g.intermission ? g.intermission.round + 1 : 1;
+}
+function stagePlan() {
+  if (duel || g.phase !== "prep") return [];
+  const t = g.trip, rank = t.boss ? "boss" : t.elite ? "elite" : "normal";
+  return stagePlans[biomes[t.area].id + ":" + t.mob + ":" + rank] ?? [];
+}
+function stageTargets(event) {
+  const live = bodyOf().live.flatMap((ok, i) => ok ? [i] : []);
+  const unlocked = live.filter(i => !cellLock(i));
+  const room = Math.max(0, (event.maxLocks ?? 3) - (live.length - unlocked.length));
+  const previous = event.cross && run ? foe?.weave?.targets : null;
+  const free = previous ? unlocked.filter(i => !previous.includes(i)) : unlocked;
+  if (event.targets)
+    return [...new Set(event.targets)].filter(i => free.includes(i)).slice(0, room);
+  if (!event.count) return [];
+  const score = i => siteRoll([i, event.after], 17);
+  return free.sort((i, j) => score(i) - score(j)).slice(0, Math.min(room, event.count));
+}
+function threadLines(targets) {
+  const shape = bodyOf(), n = shape.width;
+  const cells = shape.live.flatMap((ok, i) => ok ? [i] : []);
+  const lines = new Map();
+  for (const i of targets) {
+    const row = Math.floor(i / n), col = i % n;
+    lines.set("r" + row, cells.filter(j => Math.floor(j / n) === row));
+    lines.set("c" + col, cells.filter(j => j % n === col));
+  }
+  return [...lines.values()];
+}
+function stageNotice() {
+  if (g.intermission) return g.intermission;
+  const limit = !duel && g.trip.boss ? 60 : 40;
+  const pending = stagePlan().filter(e => e.after >= stageRound() && e.after < limit)
+    .sort((a, b) => a.after - b.after);
+  const event = pending[0];
+  if (!event) {
+    const weave = run && !duel && foe?.weave;
+    const lines = weave?.start ? drainLine(weave, round + 1) : [];
+    return { hint: lines.length ? "下回合抽取亮线，丝线固定的器官除外" : "",
+      targets: [], lines };
+  }
+  const targets = stageTargets(event);
+  const lines = event.cross ? [...new Set(threadLines(targets).flat())] : [];
+  const breaks = pending.filter(e => e.pause !== false).map(e => e.after);
+  const notes = [];
+  if (breaks.length) notes.push("第" + breaks.join("、") + "回合末整备");
+  if (targets.length) {
+    const time = event.pause === false ? "第" + event.after + "回合末" : "整备后";
+    notes.push(time + (event.source ?? (event.cross ? "紫线" : "机关")) +
+      "锁定标记格至" + lockDurations[event.scope ?? "battle"]);
+    if (event.cross) notes.push("交点留空，敌方防御降低 20% 一回合");
+  }
+  if (pending.some(e => e.drain))
+    notes.push("抽取时线上器官停用一回合，丝线固定的器官除外");
+  if (event.hint) notes.push(event.hint);
+  return { event, targets, lines, hint: notes.join(" · ") };
+}
+
+function drainLine(weave, turn) {
+  if (!weave?.start || turn < weave.start || !weave.lines.length) return [];
+  return weave.lines[(turn - weave.start) % weave.lines.length];
+}
+// The drag preview may place an organ on a previously empty intersection.
+// Only the proposed permanent items are eligible, never battle mushrooms.
+let stagePlacement = null;
+// Only a successful thread lock grants immunity. A separate lock, even one
+// with the same duration, cannot be used to evade the rotating drain.
+function stageSuppressed(i, turn) {
+  if (duel || !g || g.phase !== "prep") return false;
+  const rest = g.intermission;
+  const weave = rest?.forecast ?? (run ? foe?.weave : null);
+  if (!drainLine(weave, turn).includes(i) || weave.fixed.includes(i)) return false;
+  return !(rest?.event.cross && rest.targets.includes(i) && (stagePlacement ?? g.board)[i] != null);
+}
+function nextWeave(d, event, targets) {
+  if (!event.cross) return d.weave;
+  const all = [...new Set([...(d.weave?.targets ?? []), ...targets])];
+  return { targets: all, lines: threadLines(all), fixed: [...(d.weave?.fixed ?? [])],
+    start: event.drain ? event.after + 1 : d.weave?.start };
+}
+function resolveStage(d, event, targets) {
+  const source = event.source ?? (event.cross ? "紫线" : "机关");
+  const weave = event.cross && (d.weave = nextWeave(d, event, targets));
+  let missed = false;
+  for (const i of targets) {
+    if (g.board[i] == null) {
+      missed = true;
+      continue;
+    }
+    if (!lockCell(i, event.scope ?? "battle", source)) continue;
+    if (weave) weave.fixed.push(i);
+    eventLog("end", source + "锁定第" + (Math.floor(i / g.n) + 1) +
+      "行第" + (i % g.n + 1) + "列");
+  }
+  if (weave && missed) {
+    // Several misses grant just one round of vulnerability, without stacking.
+    d.stageDefense = d.def;
+    d.def = Math.max(1, d.def * .8);
+    eventLog("end", source + "落空 · 下一回合敌方防御降低 20%");
+  }
+}
+
+// Temporary mushrooms never become inventory. Covering one removes it only
+// when the player commits the layout. A preview always starts from the snapshot.
+function stageBoard(board = g.board) {
+  const result = board.slice();
+  for (const i of g.intermission?.temporary ?? [])
+    if (result[i] == null) result[i] = 13;
+  return result;
+}
+function growBattleMushroom(board, env, turn) {
+  if (env !== "fungus" || turn % 2 !== 0) return;
+  const shape = bodyOf();
+  const i = board.findIndex((k, j) => k == null && shape.live[j]);
+  if (i >= 0) board[i] = 13;
+}
+function stagePreview(board = g.board, ranks = g.boardRanks) {
+  const rest = g.intermission;
+  const env = zone()[2], turn = stageRound();
+  if (!rest) return calc(board, g.n, env, turn, g.lv, null, bodyOf(), windLevel(), ranks);
+  const next = stageBoard(board);
+  growBattleMushroom(next, env, turn);
+  const previous = stagePlacement;
+  stagePlacement = board;
+  let s;
+  try {
+    s = calc(next, g.n, env, turn, g.lv, null, bodyOf(), windLevel(), ranks);
+  } finally {
+    stagePlacement = previous;
+  }
+  const a = rest.hero;
+  // Never refill HP, issue initial shields or advance a meter during editing.
+  return { ...a, ...s, life: Math.min(a.life, s.hp), baseShield: s.shield,
+    shield: a.shield, shieldMax: a.shieldMax, terrainState: a.terrainState };
+}
+
+function finishStage(a, d, beforeFight) {
+  if (d.stageDefense != null) {
+    d.def = d.stageDefense;
+    delete d.stageDefense;
+  }
+  if (!stagePlan().some(e => e.after === round)) return false;
+  const notice = stageNotice();
+  if (notice.event.pause === false) {
+    resolveStage(d, notice.event, notice.targets);
+    return false;
+  }
+  const temporary = tmp.flatMap((k, i) => k === 13 && g.board[i] == null ? [i] : []);
+  const forecast = nextWeave(d, notice.event, notice.targets);
+  g.intermission = { ...notice, beforeFight, hero: a, foe: d, log, round, temporary, forecast };
+  run = paused = false;
+  fast = readSpeed();
+  sel = null;
+  $("report").textContent = "";
+  save();
+  render();
+  return true;
+}
+
+</script>
+    <script>
 const skinNames = [
   "frame",
   "paper",
@@ -8501,6 +9054,9 @@ const perPage = 20;
 let page = 0,
   prepared;
 const envColors = {
+  折: "#337998ed", 苞: "#627929ec", 花: "#b8376be6",
+  风: "#396496ec", 翼: "#14796dea", 丝: "#833799ed",
+  缚: "#542567ed", 稳: "#0f747aea", 锁: "#995017ee",
   冻: "#296899ee",
   火: "#da3717cc",
   冰: "#4fa6dad9",
@@ -8594,7 +9150,7 @@ function heads(a, d) {
   root.querySelector(".stage").innerHTML =
     "<small>" +
     (!duel && g.trip.challenge ? "挑战 · " : "") +
-    (run ? "第 " + round + " 回合" : duel ? "分身切磋" : stageText()) +
+    (run ? "第 " + round + " 回合" : g.intermission ? "第 " + g.intermission.round + " 回合 · 整备" : duel ? "分身切磋" : stageText()) +
     "</small>" +
     zone()[0];
 }
@@ -8605,8 +9161,12 @@ function slot(k, i, body, cell = ["", 1]) {
   let cls =
     (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
   const frost = body && frostAt(i);
+  const lock = body && cellLock(i);
+  const sprout = body && !full && g.intermission && previewBoard[i] === 13;
+  if (lock) cls += " fixedOrgan";
+  if (sprout) cls += " tempOrgan";
   const rank = full && (body ? g.boardRanks : g.bagRanks)?.[i];
-  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"}${rank ? " +" + rank : ""} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : ""}${rank ? `<span class="rankBadge">+${rank}</span>` : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
+  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name : "空格"}${rank ? " +" + rank : ""} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${full ? icon(k) : sprout ? icon(13) : ""}${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}${rank ? `<span class="rankBadge">+${rank}</span>` : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
 }
 function bagSupplies() {
   return Object.keys(supplies).flatMap((id) => {
@@ -8695,6 +9255,35 @@ function info(source = sel, preview = null) {
   showBubble(preview ? sel : source);
   if (g.phase === "shop") tradeHint(source, preview);
 }
+// The ghost layer has no item identity in the inventory.
+let previewBoard;
+function battleBoard(board = g.board) {
+  if (run) return tmp;
+  if (!g.intermission) return board;
+  const next = stageBoard(board);
+  growBattleMushroom(next, zone()[2], stageRound());
+  return next;
+}
+function paintForecast() {
+  const label = $("forecast");
+  label.hidden = true;
+  if (duel || g.phase !== "prep") return;
+  const stage = stageNotice(), env = zone()[2];
+  const weather = environmentPreview(previewBoard, env, stageRound());
+  const slots = $("grid").children;
+  for (const i of weather.next)
+    if (!weather.targets.includes(i)) slots[i].classList.add("incoming");
+  if (env === "fungus" && stageRound() % 2 === 1 && weather.targets.length)
+    slots[weather.targets[0]].classList.add("incoming");
+  for (const i of stage.lines) slots[i].classList.add("threadLine");
+  for (const i of stage.targets) slots[i].classList.add("threadTarget");
+  const notes = stage.hint.split(" · ");
+  const hint = g.intermission ? notes[1] || "中场整备" : stage.hint ? notes[0] : weather.hint;
+  if (hint && (!run || stage.hint)) {
+    label.textContent = hint;
+    label.hidden = false;
+  }
+}
 function render() {
   if (world.hidden) soundscape.scene();
   drawPortrait(player());
@@ -8711,14 +9300,15 @@ function render() {
         ? { pos: sel.pos, k }
         : null;
   }
-  prepared = run ? current : calc(b, n, zone()[2], 1, g.lv);
+  previewBoard = battleBoard();
+  prepared = run ? current : stagePreview();
   theme = zone()[1];
   $("game").dataset.site = atSite() ? g.phase : "";
   $("bodyPanel").setAttribute(
     "role",
     g.phase === "shop" ? "tabpanel" : "region",
   );
-  $("travel").hidden = run || !!duel || atSite();
+  $("travel").hidden = run || !!duel || !!g.intermission || atSite();
   $("travel").textContent = "地图";
   $("freezeTools").innerHTML =
     !run && !duel && !atSite() && g.frost?.some(Boolean)
@@ -8740,7 +9330,8 @@ function render() {
     )
     .join("");
   if (irregular) drawRim(shape);
-  if (!atSite()) heads(prepared, run ? foe : enemy());
+  paintForecast();
+  if (!atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
   renderBag();
   if (g.phase === "shop") renderShelf();
   showLinks(sel);
@@ -8752,7 +9343,7 @@ function render() {
     "</button>";
   const foot = $("foot");
   // Don't replace controls during a held press as the combat log refreshes.
-  const mode = [run, paused, fast].join("/");
+  const mode = [run, paused, fast, !!g.intermission].join("/");
   if (foot.dataset.mode !== mode) {
     foot.dataset.mode = mode;
     foot.innerHTML = run
@@ -8762,7 +9353,7 @@ function render() {
         pace +
         '<button onclick="fast=99;paused=false">跳过</button>'
       : pace +
-        '<button type="button" class="go" id="startBattle">开始战斗</button>';
+        '<button type="button" class="go" id="startBattle">' + (g.intermission ? "继续战斗" : "开始战斗") + '</button>';
   }
   if (!run) $("startBattle").disabled = !g.board.some((k) => k != null);
   drawIcons(document);
@@ -8934,7 +9525,16 @@ const glossary = {
   泉眼: "格内器官效果翻倍。" + terrainGrowthNote,
   水压: "格内器官效果减半。",
   污染: "格内器官失效，可用净化肾清除。",
-  干缩: "格内器官失效，仍可取出。",
+  沙暴: "风经过的一列停用一回合。精英战时反向移动，沙丘王半血后还会从两侧起风。",
+  折射: "光束照亮列底的器官。遇到火焰器官时转向同行，落点效果翻倍。" + terrainGrowthNote,
+  花苞: "周围一格的空位越多，越早盛开。小蘑菇也能催花。",
+  盛开: "周围一格的器官效果 ×1.5，催花的小蘑菇本回合失效。" + terrainGrowthNote,
+  迎风: "每行第一件器官挡风并停用一回合，第二件借风。独件不受影响。",
+  借风: "空港第二件器官效果 ×1.5。抵挡风沙时，受保护的器官正常生效。",
+  星丝: "先标记一行，再标记一列，第三回合交点停用一回合。",
+  抽丝: "亮线上的器官本回合失效，已被丝线固定的器官除外。",
+  稳相: "抵消异变格下一次停用，不消耗翻倍效果。",
+  琥珀封存: "器官锁定至远征结束，地格倍率再乘 3。失效时仍为 0。" + terrainGrowthNote,
   异变: "每两回合切换一次，格内器官在效果翻倍和失效之间交替。" + terrainGrowthNote,
   寒气: "格子累积 3 层后，下回合起冻结。换下器官不会清除寒气。",
   冻结: "格内器官失效，直到解冻。换区后仍保留。",
@@ -9257,7 +9857,8 @@ const terrainTerms = {
   泉: "泉眼",
   压: "水压",
   毒: "污染",
-  沙: "干缩",
+  沙: "沙暴", 折: "折射", 苞: "花苞", 花: "盛开",
+  风: "迎风", 翼: "借风", 丝: "星丝", 缚: "抽丝", 稳: "稳相",
   变: "异变",
   冻: "冻结格",
 };
@@ -9265,7 +9866,9 @@ function cellPanels(pos, stats = prepared) {
   if (pos == null || !stats?.cells[pos]) return [];
   const [tags] = stats.cells[pos],
     frost = frostAt(pos);
-  const k = (run ? tmp : g.board)[pos];
+  const k = battleBoard()[pos], lock = cellLock(pos);
+  const factor = stats.terrain?.rates?.[pos] ?? 1;
+  const effect = factor === 0 ? "本回合失效" : factor > 1 ? "×" + factor : "正常生效";
   const values = {
     "★": "×1.5",
     电: "×1.5",
@@ -9274,9 +9877,10 @@ function cellPanels(pos, stats = prepared) {
     火: k == null ? "" : hasTag(k, "火焰") ? "×2" : "失效",
     冰: hasTag(k, "冰霜") ? "×2" : stats.coldGuard?.[pos] ? "减益已免除" : k == null ? "" : "×0.5",
     毒: "失效",
-    沙: "失效",
+    沙: "本回合失效", 折: effect, 苞: "周围留空可催花", 花: effect,
+    风: "本回合失效", 翼: effect, 丝: effect, 缚: "本回合失效", 稳: "正常生效",
     冻: "3/3 · 失效",
-    变: mutationActive(run ? round : 1) ? "本回合 ×2" : "本回合失效",
+    变: mutationActive(stageRound()) ? "本回合 ×2" : "本回合失效",
   };
   const panel = (tag, title, value) =>
     '<div class="cellRule"><strong style="--tile:' +
@@ -9293,6 +9897,10 @@ function cellPanels(pos, stats = prepared) {
     blocks.push(
       panel("冻", "冻结进度", frost + "/3" + (frost === 3 ? " · 下回合冻结" : "")),
     );
+  if (lock) blocks.push(panel("锁", lock.source,
+    (lock.multiplier > 1 ? "×" + lock.multiplier + " · " : "") + "锁定至" + lockDurations[lock.scope]));
+  if (g.intermission && k === 13 && g.board[pos] == null)
+    blocks.push(panel("苞", "临时小蘑菇", "可覆盖，战后消失"));
   return blocks;
 }
 function resultLine(text) {
@@ -9317,7 +9925,7 @@ function adjusted(value, m, key = "", prefix = "", printed = value) {
 function effectNotes(k, pos, stats, m) {
   const o = organs[k],
     notes = {},
-    board = run ? tmp : g.board;
+    board = battleBoard();
   if (isWindHeart(k) && !duel && g.phase !== "home") {
     const level = windLevel();
     notes.wind = "动能 " + level + "/" + windCap;
@@ -9357,7 +9965,7 @@ function effectNotes(k, pos, stats, m) {
   if ([4, 7, 9, 10, 12].includes(k)) {
     const before = board.slice();
     before[pos] = null;
-    const old = calc(before, g.n, zone()[2], run ? round : 1, g.lv).cells;
+    const old = calc(before, g.n, zone()[2], stageRound(), g.lv).cells;
     const targets = stats.cells.flatMap(([terrain, mult], i) =>
       i !== pos && board[i] != null && covers(k, pos, i) && mult !== old[i][1]
         ? [{ was: old[i][0], terrain, up: mult > old[i][1] }]
@@ -9459,6 +10067,7 @@ function card(k, action = "", text = "") {
     <script>
 // Preview and commit share the same swap so placement cannot diverge from the displayed stats.
 function exchange(from, to) {
+  if (cellLock(from.pos) || cellLock(to.pos)) return null;
   if (from.sell != null || to.stock != null) return null;
   if (from.stock != null || to.sell != null) return tradeQuote(from, to);
   let board = g.board.slice(),
@@ -9492,6 +10101,13 @@ function exchange(from, to) {
   return { board, bag, back, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
 }
 function commit(from, to) {
+  const reason = lockReason(from.pos) || lockReason(to.pos);
+  if (reason) {
+    sel = null;
+    render();
+    flashNotice(reason, "drop");
+    return;
+  }
   let next = exchange(from, to);
   if (next?.error) {
     sel = null;
@@ -9539,6 +10155,7 @@ function selectOrMove(to) {
   }
   if (sel?.offer) sel = null;
   if (to.stock != null && sel?.stock !== to.stock) sel = null;
+  if (cellLock(sel?.pos)) sel = null;
   if (sel?.k != null) return commit(sel, to);
   if (to.sell != null) return;
   if (to.k == null) {
@@ -9558,19 +10175,19 @@ function place(i) {
 }
 function take(from) {
   if (run || from.pos == null || from.k == null) return;
+  if (cellLock(from.pos)) return flashNotice(lockReason(from.pos), "drop");
   const j = freePocket(g.bag);
   page = Math.floor(j / perPage);
   commit(from, { bag: j });
 }
 function equip(from) {
   const board = g.board.slice(),
-    shape = bodyOf(),
-    env = zone()[2];
+    shape = bodyOf();
   for (let pos = 0; pos < board.length; pos++) {
     if (!shape.live[pos] || board[pos] != null) continue;
     // A burning cell may be inactive until a fire organ is placed in it.
     board[pos] = from.k;
-    const active = calc(board, g.n, env, 1, g.lv).cells[pos][1] > 0;
+    const active = stagePreview(board).cells[pos][1] > 0;
     board[pos] = null;
     if (!active) continue;
     if (g.phase === "shop") fitting = true;
@@ -9630,8 +10247,14 @@ function preview(from, el) {
     showLinks(from);
     return;
   }
-  let to = address(el),
-    result = exchange(from, to);
+  let to = address(el);
+  if (cellLock(from.pos) || cellLock(to.pos)) {
+    if (cellLock(to.pos) && !cellLock(from.pos)) el.classList.add("target", "bad");
+    clearLights();
+    info(cellLock(to.pos) ? to : from);
+    return;
+  }
+  const result = exchange(from, to);
   if (result?.error) {
     el.classList.add("target", "bad");
     info(null);
@@ -9644,7 +10267,8 @@ function preview(from, el) {
     showLinks(from);
     return;
   }
-  let stats = calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
+  const stats = g.intermission ? stagePreview(result.board, result.boardRanks)
+    : calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
   let blocked = to.pos != null && !stats.cells[to.pos][1];
   el.classList.add("target");
   if (blocked) el.classList.add("bad");
@@ -9782,7 +10406,7 @@ desk.addEventListener("pointermove", (e) => {
   let { el, from } = drag;
   if (!drag.moving) {
     if (
-      (from.k == null && !from.offer) ||
+      cellLock(from.pos) || (from.k == null && !from.offer) ||
       Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5
     )
       return;
@@ -10151,8 +10775,8 @@ function showStats(openKey = "") {
   const playing = run && !paused;
   if (playing) pauseFight();
   const sources = [],
-    board = run ? tmp : g.board;
-  const totals = calc(board, g.n, zone()[2], run ? round : 1, g.lv, sources);
+    board = battleBoard();
+  const totals = calc(board, g.n, zone()[2], stageRound(), g.lv, sources);
   const base = baseline(), raw = roleBase(g.lv, g.bodyId);
   const list = Object.keys(attributes)
     .map((key) => {
@@ -10224,7 +10848,7 @@ function showStats(openKey = "") {
       "</h2>" +
       (activeSupplies().includes("feather")
         ? '<p class="circuitDetails">返生羽　' +
-          (run && current.revived
+          ((run ? current : g.intermission?.hero)?.revived
             ? "本场已触发"
             : supplies.feather.description) +
           "</p>"
@@ -10374,7 +10998,8 @@ function bossRules(z, s) {
     boss: "熔岩上涨",
     snow: "山巅寒流",
     toxic: "毒雾",
-    sand: "流沙",
+    sand: "移动沙暴",
+    glass: "琉璃折射", garden: "花苞轮开", port: "迎风", loom: "星丝交织",
     deep: "深海水压",
     spring: "泉眼",
     bolt: "工坊电流",
@@ -10390,14 +11015,14 @@ function bossRules(z, s) {
         ...shape.bottom.map((v, i) => Math.floor((v - shape.top[i] + 1) / 2)),
       );
       const next =
-        (Math.floor((run ? round : 1) / lavaInterval) + 1) * lavaInterval;
+        (Math.floor((stageRound()) / lavaInterval) + 1) * lavaInterval;
       text +=
         next / lavaInterval < height
           ? "下次上涨在第 " + next + " 回合开始时。"
           : "熔岩已达各列上限。";
     }
     if (env === "mutant")
-      text += mutationActive(run ? round : 1) ? "当前效果翻倍。" : "当前失效。";
+      text += mutationActive(stageRound()) ? "当前效果翻倍。" : "当前失效。";
     field = rule(names[env], text);
   }
   return (
@@ -10425,7 +11050,7 @@ function foeSheet(z, s) {
   if (duel) return circuitDetails(s) + foeStatGrid({ ...s, shield: s.baseShield ?? s.shield });
   const t = g.trip, base = monsterStats(t.mob, t.area, t.boss);
   const reward = challengeReward(t);
-  const { bonus, pounce } = attackBonuses(s, run ? round : 1);
+  const { bonus, pounce } = attackBonuses(s, stageRound());
   const panel = { ...s, shield: s.baseShield ?? s.shield, physical: s.physical + bonus + pounce };
   const context = [
     z[0], t.boss ? "首领" : "第 " + t.step + " 步",
@@ -10450,31 +11075,78 @@ function foeSheet(z, s) {
     </p>`;
 }
 
+// Static layout projection before combat. Calling terrainFrame without actors
+// never advances a meter, rolls a hit or consumes a one-time wind guard.
+function forecastPane(env) {
+  if (run || duel || g.intermission || g.phase !== "prep" ||
+      !["sand","toxic","glass","garden","port","loom"].includes(env)) return "";
+  return `<section id="turnChart">
+    <div class="miniLayout" role="img" style="--cols:${g.n}"></div>
+    <div><div class="turnSelect">
+      <button aria-label="上一回合" onclick="chartTurn(-1)">‹</button>
+      <strong></strong>
+      <button aria-label="下一回合" onclick="chartTurn(1)">›</button>
+    </div><div class="turnNote"></div></div></section>`;
+}
+function chartTurn(delta = 0) {
+  const chart = $("turnChart");
+  if (!chart) return;
+  const limit = g.trip.boss ? 60 : 40;
+  const turn = Math.max(1, Math.min(limit, Number(chart.dataset.turn || 1) + delta));
+  chart.dataset.turn = turn;
+  const shape = bodyOf(), env = zone()[2];
+  const { marks, hint } = terrainFrame(g.board, env, turn, shape);
+  const grid = chart.querySelector(".miniLayout");
+  grid.innerHTML = g.board.map((k, i) => {
+    if (!shape.live[i]) return "<span></span>";
+    const [tag, rate] = marks[i] ?? ["", 1];
+    const note = rate === 0 ? "停" : rate > 1 ? "×" + rate : tag;
+    return `<span class="miniTile${rate === 0 ? " blockedTile" : rate > 1 ? " boostedTile" : ""}" style="--tint:${envColors[tag] ?? "#744328"}">
+      ${k == null ? "" : icon(k)}${note ? "<b>" + note + "</b>" : ""}
+    </span>`;
+  }).join("");
+  const title = "第 " + turn + " 回合";
+  grid.setAttribute("aria-label", title + " · " + hint);
+  chart.querySelector("strong").textContent = title;
+  const [prev, next] = chart.querySelectorAll("button");
+  prev.disabled = turn === 1;
+  next.disabled = turn === limit;
+  const note = chart.querySelector(".turnNote");
+  note.textContent = (env === "sand" && g.trip.boss ? "半血前 · " : "") + hint;
+  linkTerms(note);
+  drawIcons(grid);
+}
+
 // Closing an info panel restores the previous pace, including a manual pause.
 function battleInfo(kind) {
   if (drag || $("modal").open || (kind === "boss" && (duel || !g.trip.boss)))
     return;
   const playing = run && !paused;
   if (playing) pauseFight();
-  const s = run ? foe : enemy(),
+  const s = run ? foe : g.intermission?.foe ?? enemy(),
     z = zone();
   const portrait = duel
     ? duel.companion.sprite
     : monsterSprite(g.trip.mob, g.trip.area);
+  const forecast = kind === "zone" || kind === "boss" ? forecastPane(z[2]) : "";
   show(
     (kind === "zone"
       ? "<h2>" + z[0] + "</h2><p>" + (z[2] ? z[4] : "无特殊环境") + "</p>"
       : "") +
+      forecast +
       '<h2 class="foeTitle">' +
       creature(portrait) +
       z[3] +
       (kind === "boss" ? " · 机制说明" : "") +
       (duel ? "" : '<button id="viewEnemyBook" onclick="catalogue(\'enemies\',g.trip.mob)">查看图鉴</button>') +
       "</h2>" +
-      (kind === "boss" ? bossRules(z, s) : foeSheet(z, s)),
+      (kind === "boss" ? bossRules(z, s) : foeSheet(z, s)) +
+      (duel ? "" : [stageNotice().hint, !forecast && environmentPreview(battleBoard(), z[2], stageRound()).hint]
+        .filter(Boolean).map(hint => '<p class="mechanicHint">' + hint + "</p>").join("")),
     false,
     "infoClose",
   );
+  chartTurn();
   if (playing)
     $("modal").addEventListener(
       "close",
@@ -10717,9 +11389,13 @@ const foeRegions = {
   "snow": ["main2End","","snowEnd",0.95],
   "works": ["main2End","","snowEnd",1],
   "grove": ["main2End","","snowEnd",1],
+  "glass": ["main2End","","snowEnd",1],
   "swamp": ["snowEnd","swampMid","swampEnd",0.9],
   "rift": ["snowEnd","swampMid","swampEnd",0.95],
+  "garden": ["snowEnd","swampMid","swampEnd",1],
   "sea": ["swampEnd","seaMid","seaEnd",0.9],
+  "port": ["swampEnd","seaMid","seaEnd",0.9],
+  "loom": ["seaEnd","loomMid","loomEnd",0.95],
 };
 const foeBudgets = {
   "tutorialL": [240,240,150,10],
@@ -10747,6 +11423,12 @@ const foeBudgets = {
   "seaEndL": [6500,6500,24000,275,31200,308,38400,286],
   "seaEndM": [6500,6500,30000,325,39000,364,48000,338],
   "seaEndH": [6500,6500,38000,390,49400,440,60800,405],
+  "loomMidL": [9000,9000,35200,350,45760,392],
+  "loomMidM": [9000,9000,44000,420,57200,470],
+  "loomMidH": [9000,9000,55000,505,71500,565],
+  "loomEndL": [12000,12000,48000,450,62400,504,76800,470],
+  "loomEndM": [12000,12000,60000,540,78000,605,96000,560],
+  "loomEndH": [12000,12000,75000,650,97500,728,120000,675],
 };
 const foeModifiers = {
   "plain:0": ["L","","",1,1,"none","plain","base"],
@@ -10810,6 +11492,18 @@ const foeModifiers = {
   "snow:53": ["","M","",1,1,"none","plain","reserve"],
   "swamp:56": ["M","","",1,1,"none","suppress","reserve"],
   "sea:55": ["","M","",0.92,1,"iceGuard","plain","reserve"],
+  "glass:57": ["L","M","",1,1,"none","crit","base"],
+  "glass:58": ["M","","",1,1,"none","fire","base"],
+  "glass:59:boss": ["","","M",1,1,"none","fireReflect","base"],
+  "garden:60": ["L","M","",0.8,1.25,"none","plain","base"],
+  "garden:61": ["M","","",1,1,"none","poison","base"],
+  "garden:62:boss": ["","","M",0.9,1,"heal","ice","base"],
+  "port:63": ["L","M","",1,1,"none","crit","base"],
+  "port:64": ["M","","",0.85,1,"shield","ice","base"],
+  "port:65:boss": ["","","M",1,1,"none","stormReflect","base"],
+  "loom:66": ["L","M","",1,1,"none","poison","base"],
+  "loom:67": ["M","","",0.9,1,"regen","thunder","base"],
+  "loom:68:boss": ["","","M",0.85,1,"shield","poisonCrit","base"],
 };
 
 </script>
@@ -11007,7 +11701,7 @@ const biomes = [
     boss: 10,
     foes: [4, 46, 4, 46, 4, 46],
     rare: 46,
-    description: ["紫色雾气在水面打转。", "净化肾可以清除污染。"],
+    description: ["污染沿根蔓蔓延。", "净化肾可以清除污染。"],
   },
   {
     id: "sea",
@@ -11025,7 +11719,7 @@ const biomes = [
     boss: 7,
     foes: [45, 7, 45, 7, 45, 7],
     rare: 7,
-    description: ["晚风卷起一层金色的沙浪。", "每列最上方的格子会干缩。"],
+    description: ["晚风卷起一层金色的沙浪。", "沙暴扫过整列，风过后器官恢复。"],
   },
   {
     id: "well",
@@ -11080,6 +11774,26 @@ const biomes = [
     fallback: 99,
     core: 31,
     description: ["矿车的铜铃在裂隙深处回荡。", "部分格子发生异变。"],
+  },
+  {
+    id: "glass", name: "琉璃峡谷", zone: 12, boss: 59,
+    foes: [57, 58], rare: 57,
+    description: ["熔砂凝成一片彩色峡谷。", "光束遇到火焰器官会折向同行。"],
+  },
+  {
+    id: "garden", name: "倒悬花园", zone: 13, boss: 62,
+    foes: [60, 61], rare: 60,
+    description: ["花园悬在云底，根须垂入雾中。", "为花苞留出空格，等它绽放。"],
+  },
+  {
+    id: "port", name: "逐风空港", zone: 14, boss: 65,
+    foes: [63, 64], rare: 63,
+    description: ["港口的风向标忽然转了半圈。", "迎风的器官为身后挡风。"],
+  },
+  {
+    id: "loom", name: "悬星织巢", zone: 15, boss: 68,
+    foes: [66, 67], rare: 66,
+    description: ["悬在星空中的巢穴轻轻颤动。", "留意紫线交点，收紧时器官会暂时失效。"],
   },
 ];
 // New encounters define their artwork, primary growth organ and combat traits.
@@ -11456,6 +12170,18 @@ const newcomers = {
     name: "枯露蛾", sprite: 64, drop: 110, lantern: "swamp",
     notes: ["翅膀轻轻一扇，灯焰就矮了。", "存活时削弱治疗，吸血和护盾仍然有效。"],
   },
+  57: { name: "砂镜蝎", sprite: 66, drop: 111, notes: ["砂镜上映出数十根蝎尾。"] },
+  58: { name: "璃翼蛾", sprite: 67, drop: 112, notes: ["薄翼在日光里燃起一线火光。"] },
+  59: { name: "棱镜蜥王", sprite: 68, drop: 113, notes: ["棱镜折回炽热的火光。"] },
+  60: { name: "花苞蜗", sprite: 69, drop: 115, notes: ["它把整朵花当作盔甲。"] },
+  61: { name: "垂铃蜂", sprite: 70, drop: 116, notes: ["尾针上沾着苦涩的花蜜。"] },
+  62: { name: "垂冠鹿", sprite: 71, drop: 117, notes: ["枝杈间垂下盛满露水的花冠。"] },
+  63: { name: "风帆鸥", sprite: 72, drop: 119, notes: ["它展开双翼贴着甲板掠过。"] },
+  64: { name: "云螺", sprite: 73, drop: 120, notes: ["螺壳里卷着冰冷的云雾。"] },
+  65: { name: "帆翼巨鳐", sprite: 74, drop: 121, notes: ["雷电在帆翼之间跳动。"] },
+  66: { name: "丝线蛛", sprite: 75, drop: 123, notes: ["紫线末端挂着一滴毒露。"] },
+  67: { name: "缝星偶", sprite: 76, drop: 124, notes: ["针脚间闪烁着细小的电弧。"] },
+  68: { name: "织巢之主", sprite: 77, drop: 125, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
 };
 function monsterSprite(id, area) {
   const form = area == null ? null : evolvedForm(id, area);
@@ -11585,6 +12311,8 @@ function enterBiome(area) {
   if (!biomes[area] || regionStatus(biomes[area].id) !== "ready") return;
   const b = biomes[area],
     seed = Math.floor(Math.random() * 999);
+  clearCellLocks("battle");
+  clearCellLocks("region");
   g.trip.path.push(b.id);
   // Freeze the reserved targets for this visit. Claiming one must not reroll its neighbours.
   const sought = huntTarget(b.id);
@@ -11865,6 +12593,7 @@ const siteChances = [
   { id: "chest", chance: 1, minRadius: 3, limit: 1 },
   { id: "rest", chance: springChance - initialSpringChance },
   { id: "blessing", chance: 2, limit: 1 },
+  { id: "amber", region: "desert", chance: 2, minRadius: 2, limit: 1 },
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
@@ -11905,6 +12634,7 @@ function rollSites() {
     if (rollPercent(p, 1) < fogChance) fog.add(coord);
     let roll = rollPercent(p);
     for (const rule of siteChances) {
+      if (rule.region && rule.region !== biomes[g.trip.area].id) continue;
       roll -= rule.chance;
       if (roll >= 0) continue;
       const count = counts.get(rule.id) ?? 0;
@@ -12039,6 +12769,7 @@ function discoveryNotes(ids) {
 }
 function expeditionWin(report, grown = [], triggers = {}, bars) {
   if (g.phase !== "prep") return;
+  clearCellLocks("battle");
   delete g.checkpoint;
   g.trip.restShield = 0;
   // Unused winding stays in the bag. Equipping the heart spends it on victory.
@@ -12192,7 +12923,7 @@ function upgrade(stat) {
   soundscape.play("upgrade");
 }
 function storyGoal() {
-  return currentQuest() ? questSummary() : "星核已归位，家园再次亮起。";
+  return currentQuest() ? questSummary() : "丝线已解开，星芽照亮了家园。";
 }
 
 </script>
@@ -12431,6 +13162,7 @@ const atlasNames = [
   "cherry",
   "sun",
   "blessing",
+  "amber",
 ];
 atlasNames.forEach(
   (key, i) =>
@@ -12450,6 +13182,14 @@ function siteIcon(kind) {
   );
 }
 const encounters = {
+  amber: {
+    rare: true,
+    name: "琥珀封存",
+    notes: [
+      "蜜色的树脂里，藏着一整片森林。",
+      `本轮将一件器官锁在原位，格内效果 ×${amberFactor}，也可离开。`,
+    ],
+  },
   blessing: {
     rare: true,
     name: "星落之泉",
@@ -12495,7 +13235,7 @@ const siteScenes = {
   rest: sprites.sites[2],
 };
 const eventScenes = Object.fromEntries(
-  ["satchel", "spirit", "forge", "shrine", "blessing"].map((id, i) => [
+  ["satchel", "spirit", "forge", "shrine", "blessing", "amber"].map((id, i) => [
     id,
     sprites.encounters[i],
   ]),
@@ -12530,7 +13270,7 @@ function showSite() {
   render();
 }
 function eventChoices(e) {
-  if (e.id === "blessing") return blessingChoices(e);
+  if (e.id === "blessing" || e.id === "amber") return blessingChoices(e);
   const cards = e.options
     .map((o, i) => {
       const locked = o.cost > g.cash,
@@ -12599,6 +13339,9 @@ function giftOptions() {
     seeds: count,
   });
   switch (e.id) {
+    case "amber":
+      e.options = [{ amber: true }, { leave: true }];
+      break;
     case "blessing":
       e.options = [{ blessing: true }, seeds(2)];
       break;
@@ -12663,43 +13406,48 @@ function giftOptions() {
   return e;
 }
 // The highlighted cell belongs to the current screen only. No reward before confirmation.
-function blessingCells() {
-  const shape = bodyOf();
-  const cells = calc(g.board, shape.width, zone()[2], 1, g.lv).cells;
-  return shape.live.map(
-    (live, i) =>
-      live && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0,
-  );
+function eventCells() {
+  return calc(g.board, g.n, zone()[2], 1, g.lv).cells;
+}
+function blessingCells(cells = eventCells()) {
+  return bodyOf().live.map((live, i) =>
+    live && !cellLock(i) && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0);
 }
 function blessingChoices(e) {
-  const { width, rows, live } = bodyOf(),
-    allowed = blessingCells();
+  const { width, rows, live } = bodyOf();
+  const amber = e.id === "amber";
+  const cells = eventCells();
+  const allowed = amber ? live.map((on, i) => on && canSeal(i)) : blessingCells(cells);
+  const hint = amber
+    ? (allowed.some(Boolean) ? "选择器官预览，不能与★叠加" : "没有可封存的器官")
+    : (allowed.some(Boolean) ? "点选一格，可选空格" : "没有可强化的格子");
   const slots = live
     .map((on, i) => {
       if (!on) return "<span></span>";
       const k = g.board[i],
         star = g.trip.blessed.includes(i);
       const name = k == null ? "空格" : organs[k].name;
-      const status = star
-        ? "已强化"
-        : frostAt(i) >= 3
-          ? "冻结"
-          : allowed[i]
-            ? ""
-            : "失效";
+      const status = star ? "已强化" : cellLock(i) ? "已锁定" :
+        allowed[i] ? "" : amber ? "不可封存" : frostAt(i) >= 3 ? "冻结" : "失效";
+      const mark = star ? "★" : status === "已锁定" ? "锁" :
+        status === "冻结" ? "冰" : status && (!amber || k != null) ? "×" : "";
       const label = `${Math.floor(i / width) + 1}行${(i % width) + 1}列 · ${name}`;
-      return `<button class="springCell" data-cell="${i}" aria-label="${label} ${status}" aria-pressed="false" ${allowed[i] ? "" : "disabled"} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${status ? `<b>${star ? "★" : status === "冻结" ? "冰" : "×"}</b>` : ""}</button>`;
+      const m = cells[i][1];
+      const preview = amber && allowed[i]
+        ? ` · 首回合 ×${fmt(m)} → ×${fmt(m * amberFactor)}${m ? "" : "（暂时失效）"}` : "";
+      return `<button class="springCell" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "disabled"} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
     })
     .join("");
-  return `<section class="springVisit">
+  return `<section class="springVisit${amber ? " amberVisit" : ""}">
     <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
-      <strong>本轮格内器官效果 ×1.5</strong>
-      <span id="springHint" aria-live="polite">${allowed.some(Boolean) ? "点选一格，可选空格" : "没有可强化的格子"}</span>
-      <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认强化</button>
+      <strong>${amber ? "本轮锁定原位 · 格内效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
+      ${amber ? "<small>回家前不能移动或卖出，失效时仍为零。</small>" : ""}
+      <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
+      <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
       <button id="springReset" disabled onclick="selectBlessing(null)">取消</button></div>
-      <button class="springSeeds" onclick="takeGift(1)">改领 ${e.options[1].seeds} 星芽</button>
+      <button class="springSeeds" onclick="takeGift(1)">${amber ? "直接离开" : "改领 " + e.options[1].seeds + " 星芽"}</button>
     </div></section>`;
 }
 function selectedBlessing() {
@@ -12713,7 +13461,7 @@ function selectBlessing(cell) {
   if (cell) cell.setAttribute("aria-pressed", "true");
   $("springHint").textContent = cell
     ? cell.getAttribute("aria-label")
-    : "点选一格，可选空格";
+    : $("springHint").dataset.hint;
   $("springReset").disabled = $("springConfirm").disabled = !cell;
 }
 function takeGift(choice) {
@@ -12724,6 +13472,11 @@ function takeGift(choice) {
   const cost = item.cost ?? 0;
   if (cost > g.cash || drag || g.trip.visited.includes(g.trip.pos.join(",")))
     return;
+  if (item.leave) return leaveSite();
+  if (item.amber) {
+    const i = Number(selectedBlessing()?.dataset.cell);
+    if (!Number.isInteger(i) || !canSeal(i) || !lockCell(i, "run", "琥珀封存", amberFactor)) return;
+  }
   if (item.blessing) {
     const index = Number(selectedBlessing()?.dataset.cell);
     if (!Number.isInteger(index) || !blessingCells()[index]) return;
@@ -12894,6 +13647,7 @@ function freePocket(bag) {
   return index < 0 ? bag.length : index;
 }
 function tradeQuote(from, to) {
+  if (cellLock(from.pos) || cellLock(to.pos)) return null;
   if (g.phase !== "shop" || from.k == null || !organs[from.k]) return null;
   const board = g.board.slice(),
     bag = g.bag.slice(),
@@ -12994,8 +13748,9 @@ function tradeHint(source, preview) {
     else if (preview?.trade?.stock && preview.trade.cash >= g.cash)
       text = name + "　出售 +" + resalePrice + " 金" + (preview.trade.windNotice ?? "");
   }
+  if (cellLock(source?.pos)) text = lockReason(source.pos);
   $("sellSlot").textContent =
-    source?.stock == null && source?.k != null
+    source?.stock == null && source?.k != null && !cellLock(source.pos)
       ? "出售 +" + organs[source.k].resale + " 金"
       : "拖入出售";
   if (!source && shopReceiptTimer) return;
@@ -13022,25 +13777,31 @@ function buy(i, k) {
 
 </script>
     <script>
-// Side commissions govern admission only. All ten regions occupy a full layer.
+// Each region owns one layer. Completing quests exposes destinations, never individual edges.
 const regionRoutes = {
   plain:   { stage: 1, from: [] },
   well:    { stage: 2, from: ["plain"], lane: -1, side: true },
   volcano: { stage: 2, from: ["plain"] },
   desert:  { stage: 2, from: ["plain"], lane: 1 },
-  grove:   { stage: 3, from: ["well", "desert"], lane: -1, side: true },
-  snow:    { stage: 3, from: ["volcano", "desert", "well"] },
-  works:   { stage: 3, from: ["desert", "volcano"], lane: 1, side: true },
-  swamp:   { stage: 4, from: ["snow", "grove", "works"], lane: -0.5 },
-  rift:    { stage: 4, from: ["works", "grove"], lane: 0.5, side: true },
-  sea:     { stage: 5, from: ["swamp", "rift"] },
+  glass:   { stage: 3, from: ["volcano"], lane: -1, afterMain: 4 },
+  grove:   { stage: 3, from: ["well"], lane: -2, side: true },
+  snow:    { stage: 3, from: ["volcano", "desert"] },
+  works:   { stage: 3, from: ["desert"], lane: 1, side: true },
+  garden:  { stage: 4, from: ["grove", "glass"], lane: -1, afterMain: 3 },
+  swamp:   { stage: 4, from: ["snow", "grove", "works"] },
+  rift:    { stage: 4, from: ["works"], lane: 1, side: true },
+  port:    { stage: 5, from: ["garden"], lane: -1, afterMain: 5 },
+  sea:     { stage: 5, from: ["swamp", "rift", "garden"] },
+  loom:    { stage: 6, from: ["sea", "port"], afterMain: 6 },
 };
 for (const [id, route] of Object.entries(regionRoutes)) {
   const rule = regionGate(id, route);
   route.visible = meta => meetsGate(rule.show, meta);
   route.unlocked = meta => meetsGate(rule.open, meta);
   if (!route.side && rule.open[0] === "main")
-    route.condition = "回家交付主线「" + rule.open[1] + "」。";
+    route.condition = typeof rule.open[1] === "number"
+      ? "交付第 " + rule.open[1] + " 项主线后开放。"
+      : "回家交付主线「" + rule.open[1] + "」。";
 }
 const regionArt = Object.fromEntries(
   [
@@ -13055,7 +13816,7 @@ const regionArt = Object.fromEntries(
     "well",
     "works",
     "grove",
-    "rift",
+    "rift", "glass", "garden", "port", "loom",
   ].map((id, i) => [id, sprites.regions[i].src]),
 );
 function regionStatus(id) {
@@ -13064,6 +13825,7 @@ function regionStatus(id) {
   if (t.path.includes(id)) return route.stage <= t.cleared ? "cleared" : "current";
   if (!route.unlocked(g.meta)) return "locked";
   const last = t.path.at(-1);
+  if (!last && !routeReach(g.meta).has(id)) return "locked";
   if (route.stage > t.limit || !routeReach(g.meta, last).has(id)) return "missed";
   if (g.phase === "regions" && route.stage === t.cleared + 1 &&
       (last ? routePass(last, id) : route.stage === 1)) return "ready";
@@ -13089,12 +13851,6 @@ function regionDirections(id) {
   const outgoing = children.filter(k => routePass(id, k));
   if (incoming.length) notes.push("来路 · " + names(incoming));
   if (outgoing.length) notes.push("通往 · " + names(outgoing));
-  for (const [from, to] of [...parents.map(k => [k, id]), ...children.map(k => [id, k])]) {
-    const link = routeLink(from, to);
-    if (link && !routePass(from, to))
-      notes.push(link.name + " · " + names([from]) + " → " + names([to]) +
-        "<br>交付「" + mainQuests[link.task - 1].name + "」后开放");
-  }
   return notes.length ? '<p class="branchStep">' + notes.join("<br>") + "</p>" : "";
 }
 function chooseRegion(id) {
@@ -13105,7 +13861,9 @@ function chooseRegion(id) {
   if (status === "ready") return enterBiome(index);
   const route = regionRoutes[id];
   let hint = "";
-  if (status === "locked") {
+  if (status === "locked" && route.unlocked(g.meta)) {
+    hint = "<h3>来路尚未开放</h3><p>接取魔法委托，从星辉泉谷经孢光菌林进入。也可交付第四项主线，从琉璃峡谷进入。</p>";
+  } else if (status === "locked") {
     hint = route.side ? sideUnlockHint(id) : "<h3>解锁条件</h3><p>" + route.condition + "</p>";
   } else {
     const objective = status === "missed" || status === "cleared" ? "" : routeObjective(id);
@@ -13119,11 +13877,11 @@ function chooseRegion(id) {
 
 </script>
     <script>
-function routePath(a, b, parent, id, kind, link) {
+function routePath(a, b, parent, id, kind) {
   const mid = (a.x + b.x) / 2;
   const d = `M${a.x},${a.y} C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}`;
   // The pale underlay separates crossing routes without a false junction.
-  return `<g data-from="${parent}" data-to="${id}" class="routeEdge ${kind}${link ? " passage" : ""}">
+  return `<g data-from="${parent}" data-to="${id}" class="routeEdge ${kind}">
     <path class="routeRim" d="${d}"/><path class="${kind}" d="${d}"/></g>`;
 }
 
@@ -13140,7 +13898,7 @@ function openRegions() {
     rows = Math.max(rows, group.length);
     group.forEach(({ id }, i) => coords.set(id, {
       x: columns === 1 ? 500 : 100 + (stage - 1) * 800 / (columns - 1),
-      y: 238 + (i - (group.length - 1) / 2) * (group.length === 2 ? 220 : 164),
+      y: 238 + (i - (group.length - 1) / 2) * (group.length === 2 ? 220 : 492 / Math.max(3, group.length)),
     }));
   }
   const statesText = {
@@ -13153,16 +13911,15 @@ function openRegions() {
     const status = states.get(id), point = coords.get(id);
     for (const parent of regionRoutes[id].from) {
       if (!coords.has(parent) || !routePass(parent, id)) continue;
-      const link = routeLink(parent, id);
       const visit = t.path.indexOf(parent);
       let kind = "future";
       if (visit >= 0 && t.path[visit + 1] === id) kind = "taken";
       else if (status === "ready" && t.path.at(-1) === parent) kind = "next";
       else if (t.path.includes(id) || [states.get(parent), status].some(s => s === "missed" || s === "locked"))
         kind = "faded";
-      paths[kind].push(routePath(coords.get(parent), point, parent, id, kind, link));
+      paths[kind].push(routePath(coords.get(parent), point, parent, id, kind));
       if (kind !== "faded")
-        hints.get(parent).push((link ? link.name + "至" : "") + name);
+        hints.get(parent).push(name);
     }
     const badge = status === "locked" ? "lock" : status === "cleared" ? "flag" : "";
     const label = name + " · " + statesText[status];
@@ -13240,8 +13997,8 @@ const mainQuests = [
     arrivals: [16, 17],
     habitat: "snow",
     organ: 21,
-    passage: "熔岩索桥 · 火山 → 工坊",
-    story: "咕噜：炉火一烤，铃里漏出一把金砂。沙丘那头也响了一声！",
+    opens: "倒悬花园",
+    story: "咕噜：熔岩王掌心有颗暖烘烘的种子。埋进花盆，天上的花园就醒了！叶尖还挂着一粒琥珀。",
   },
   {
     name: "沙里有铃声",
@@ -13250,8 +14007,8 @@ const mainQuests = [
     targets: [7],
     seeds: 8,
     arrivals: [26, 27],
-    passage: "风沙升降机 · 沙丘 → 菌林",
-    story: "咕噜：沙底的铃铛拴着紫线。一拉，沼泽里的芦苇全都点了点头。",
+    opens: "琉璃峡谷",
+    story: "咕噜：透过沙丘王的琥珀，火山背后亮起一条峡谷！花根缠住的那根紫线，一直垂到沼泽里。",
   },
   {
     name: "松开那根线",
@@ -13260,8 +14017,8 @@ const mainQuests = [
     targets: [10],
     seeds: 11,
     arrivals: [28, 29],
-    passage: "孢光地道 · 菌林 → 矿坑",
-    story: "咕噜：跟蘑菇王手上是同一个结！结一松，黑影抱着星芽溜回海底了。",
+    opens: "逐风空港",
+    story: "咕噜：解开异变王身上的结，缆绳也松了！云里升起一座空港。快看，黑影抱着星芽钻进海里啦！",
   },
   {
     name: "留一盏灯",
@@ -13270,7 +14027,16 @@ const mainQuests = [
     targets: [8],
     seeds: 14,
     arrivals: [30, 31],
-    story: "咕噜：王冠落地，紫线断啦！星芽点亮了全村。村口这盏，留给还在赶路的朋友吧。",
+    opens: "悬星织巢",
+    story: "咕噜：星芽回来啦！村口的灯一亮，天顶竟浮出一张网。那些牵着大家的紫线，全系在一个结上！",
+  },
+  {
+    name: "系在天上的结",
+    region: "loom",
+    boss: true,
+    targets: [68],
+    seeds: 16,
+    story: "咕噜：最后的线结松开了！织巢之主打了个哈欠，收起了网。瞧，星星又能自己眨眼睛了。",
   },
 ];
 function currentQuest() {
@@ -13334,9 +14100,31 @@ function questGoal(q) {
     q.targets.map((id) => encounterName(id, q.boss, area)).join("和")
   );
 }
+function questAccessHint(q) {
+  if (q.region === "desert") {
+    if (!sideOpen("well"))
+      return "去花园有两条路。接「泉底的小星星」走泉谷、菌林，或交付本项后走火山、峡谷。";
+    return "从泉谷经菌林可去花园。要找沙丘王，第二层选沙丘。";
+  }
+  if (q.region === "sea") return "第五层选深海。走空港也能通关，但见不到深海王。";
+  if (q.region === "loom") return "从深海或空港登上第六层。织巢之主与守望者试炼分开记录。";
+  return "";
+}
 function questRouteHint(q) {
   if (!q || g.meta.mainQuest.body) return "";
-  return "<small>首领战绩永久保留 · 回家依次交付</small>";
+  return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 回家依次交付") + "</small>";
+}
+function questOpening(q) {
+  if (!q.opens) return "";
+  const paths = {
+    volcano: "泉谷 → 菌林 → 花园",
+    desert: "火山 → 峡谷 → 花园",
+    swamp: "花园 → 空港",
+    sea: "深海或空港 → 第六层织巢",
+  };
+  const help = q.region === "volcano" && !sideOpen("well")
+    ? "<br>先接魔法委托「泉底的小星星」，或交付下一项从火山出发。" : "";
+  return `<div class="errandNotice">下轮开放 · ${q.opens}<br><small>${paths[q.region]}${help}</small></div>`;
 }
 function questSummary() {
   const q = currentQuest(),
@@ -13369,7 +14157,7 @@ function questBoard() {
         .map((task) => task.arrivals[0])
         .map((id) => creature(monsterSprite(id)))
         .join("") +
-      "</div><p>六地都迎来了新住客。<br>村口的灯为旅人亮着。</p></aside>"
+      "</div><p>天上的结解开了。<br>村口的灯为旅人亮着。</p></aside>"
     );
   const recipient = companionById(progress.body);
   const ready = !!recipient;
@@ -13418,7 +14206,7 @@ function claimQuest(index) {
       : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已解锁${scope ? " · " + scope + "有机会出售" : ""}</small></div></div>`;
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
- <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${q.passage ? `<div class="errandNotice">新通路 · ${q.passage}<br><small>两地均已开放时可通行</small></div>` : ""}${errandNotice(index + 1)}${villageReward(index + 1)}
+ <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${questOpening(q)}${errandNotice(index + 1)}${villageReward(index + 1)}
  <p>${currentQuest() ? (meta.mainQuest.body ? "已达成 · " : "下一项 · ") + currentQuest().name + "<br>" + questGoal(currentQuest()) : "全部主线任务已完成"}</p>
  <div class="line"><button onclick="closeBox()">收好啦</button>
  ${meta.mainQuest.body ? `<button class="go" onclick="claimQuest(${index + 1})">领取下一项</button>` : ""}</div></section>`,
@@ -13498,17 +14286,18 @@ function sidePreview(id, meta = g.meta) {
   return entry;
 }
 function sideUnlockSteps(id, meta = g.meta) {
-  const { line, state, i } = sideEntry(id, meta);
+  const { line, state } = sideEntry(id, meta);
   const pending = mainQuests
     .slice(meta.mainQuest.index, line.unlock)
     .map((q) => "「" + q.name + "」")
     .join("、");
   const title = "「" + line.titles[0] + "」";
   const steps = [];
+  const needsDelivery = id === "rift";
   if (!meetsGate(gates.sides,meta)) steps.push("回家交付主线" + pending);
   if (state.stage === 0)
-    steps.push("在任务板接取" + (i === 1 ? "并交付" : "") + line.label + "委托" + title);
-  else if (i === 1)
+    steps.push("在任务板接取" + (needsDelivery ? "并交付" : "") + line.label + "委托" + title);
+  else if (needsDelivery && state.stage === 1)
     steps.push((state.body ? "回家交付" : "完成并回家交付") + title);
   return steps;
 }
@@ -13538,7 +14327,15 @@ function errandGoals(line, state) {
   if (!state.fired) goals.push("触发" + line.effect + "并获胜");
   return goals;
 }
+// The first objective can span runs, but the extra whale victory must follow
+// its completion in that same expedition. The later delivery survives going home.
+function canRecordWhale(t) {
+  const state = g.meta.errands.mana;
+  return t.manaReady && state.stage === 1 && state.body && !state.whaleBody;
+}
 function sideSummary(id) {
+  if (id === "grove" && canRecordWhale(g.trip))
+    return "魔法委托 · 本轮击败菌伞鲸王可连交两篇";
   for (const [key, line] of Object.entries(errandLines)) {
     const state = g.meta.errands[key];
     if (line.regions[state.stage - 1] !== id) continue;
@@ -13554,6 +14351,10 @@ function sideSummary(id) {
 function recordSideVictory(t, triggers = {}) {
   if (!meetsGate(gates.sides)) return "";
   const id = biomes[t.area].id;
+  if (id === "grove" && t.boss && t.mob === errandLines.mana.targets[1] && canRecordWhale(t)) {
+    g.meta.errands.mana.whaleBody = t.bodyId;
+    return "已击败菌伞鲸王 · 回家依次交付两篇";
+  }
   for (const [key, line] of Object.entries(errandLines)) {
     const state = g.meta.errands[key],
       i = state.stage - 1;
@@ -13573,6 +14374,10 @@ function recordSideVictory(t, triggers = {}) {
         );
     } else if (!hit) return "";
     state.body = t.bodyId;
+    if (key === "mana" && i === 0) {
+      t.manaReady = true;
+      return "泉谷目标达成 · 本轮再胜菌伞鲸王可连交两篇";
+    }
     return line.label + "委托达成 · 回家交付";
   }
   return "";
@@ -13629,6 +14434,7 @@ function openErrands(key, receipt = "") {
       <div class="questPay">${line.rewards.map((k) => icon(k) + organs[k].name).join("　")}</div>`
         : `<h3>${region} · ${line.paths[i]}</h3>
       <div>${state.body ? "✓ 目标达成" : errandGoals(line, state).join(" · ")}</div>
+      ${key === "mana" && !i ? `<small>${state.whaleBody ? "菌伞鲸王已击败 · 可依次交付两篇" : state.body ? "交付后可继续菌林委托" : "接取即开放泉谷和菌林 · 泉谷达标后同轮击败菌伞鲸王可连交两篇"}</small>` : ""}
       ${i && !state.body ? "<small>进区赠送" + organs[line.rewards[0]].name + "，已携带则不重复赠送。</small>" : ""}
       ${!i && !state.body ? `<small>入区试用${organs[reward].name}，装上后${line.charge}<br>首步向东找${monsters[line.targets[0]]} · 两项目标可分轮完成</small>` : ""}
       <div class="questPay">${speaker}星芽 +${errandSeeds[i]}　解锁 ${icon(reward)}${organs[reward].name}</div>`
@@ -13662,17 +14468,21 @@ function advanceErrand(key, stage) {
     if (!meetsGate(["known", k], meta)) meta.pool.push(k);
     receipt = `${companionById(state.body).name} · 星芽 +${count} · 已解锁${organs[k].name}`;
   }
+  const whale = key === "mana" && stage === 1 ? state.whaleBody : null;
   Object.assign(state, {
     stage: stage + 1,
     hunted: false,
     fired: false,
-    body: null,
+    body: whale ?? null,
   });
-  if (stage < 2)
-    receipt +=
-      (receipt ? "<br>" : "") +
-      "已接取 · 开放" +
-      biomes.find((b) => b.id === line.regions[stage]).name;
+  if (key === "mana") {
+    delete state.whaleBody;
+    if (stage === 0) receipt = "已接取 · 星辉泉谷、孢光菌林同时开放";
+    if (stage === 1) receipt += whale ? "<br>鲸王战绩已记下 · 可交付下篇" : "<br>已接取 · 鲸背上的灯";
+  } else if (stage < 2) {
+    receipt += (receipt ? "<br>" : "") + "已接取 · 开放" +
+      biomes.find(b => b.id === line.regions[stage]).name;
+  }
   save();
   home();
   if (stage) soundscape.play("reward");
@@ -14107,6 +14917,8 @@ function sketch(id) {
 }
 
 function chartOrnaments(id) {
+  const motifs = { glass: "desert", garden: "grove", port: "well", loom: "rift" };
+  id = motifs[id] ?? id;
   const positions = ["northwest", "southeast", "northeast", "southwest"];
   const art = marginNames.flatMap((name, i) =>
     name.startsWith(id + "-") ? [sprites.margins[i]] : []);
@@ -14124,7 +14936,7 @@ function mapLabel(id) {
 }
 const exploredMark = '<i class="cross" aria-hidden="true"><i></i><i></i></i>';
 function mapLegend() {
-  const events = Object.keys(encounters);
+  const events = Object.keys(encounters).filter(id => id !== "amber" || biomes[g.trip.area].id === "desert");
   const rows = [
     ["战斗", Object.keys(battleRanks)],
     ["地点", Object.keys(siteNames)],
@@ -14598,7 +15410,7 @@ function boot() {
   else if (g.phase === "prize") prizeScreen();
 }
 function travelMenu() {
-  if (run || duel) return;
+  if (run || duel || g.intermission) return;
   openMap(true);
 }
 function backHome() {
@@ -14690,7 +15502,7 @@ function openJournal() {
     <h2>${t.complete ? "远征归来" : "旅团手记"}</h2>
     ${g.meta.runs ? `<p>${companionById(t.bodyId).name} · 通过 ${t.cleared} 区 · 星芽 +${t.earned}</p>
     <div class="questFaces">${t.found.map(k => icon(k)).join("")}</div>` : ""}
-    <b>${t.complete ? "星核已归位，家园再次亮起。" : storyGoal()}</b>
+    <b>${t.complete ? "远征归来 · " + questSummary() : storyGoal()}</b>
     <p>远征 ${g.meta.runs} 次　通关 ${g.meta.clears} 次</p></section>`, false, "journalClose");
 }
 function home() {
@@ -15024,7 +15836,10 @@ function habitatBadge({ area, requirement }) {
   // Adjacency and visited tiles only restrict this trip, not the habitat.
   const steps = [];
   if (route.side && !sideOpen(id)) steps.push(...sideUnlockSteps(id));
-  if (!route.side && !route.unlocked(g.meta)) steps.push(route.condition);
+  if (!route.side && !route.unlocked(g.meta)) {
+    const quest = mainQuests[route.afterMain - 1];
+    steps.push(quest ? "回家交付主线「" + quest.name + "」" : route.condition);
+  }
   if (requirement) steps.push(requirement);
   const tip = steps.length
     ? ` tabindex="0" data-tip="${steps.join("&#10;")}"` : "";
@@ -15158,23 +15973,14 @@ function gainShield(s, amount, phase, label = "") {
   s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
   eventLog(phase, s.name + label + " 护盾 +" + combatNumber(amount));
 }
-function beginTurn(a, d, env) {
-  if (round > 1) {
-    if (env === "fungus" && round % 2 === 0) {
-      const shape = bodyOf();
-      const empty = tmp.findIndex((v, i) => v === null && shape.live[i]);
-      if (empty >= 0) tmp[empty] = 13;
-    }
+function beginTurn(a, d, env, preparedTurn = false) {
+  if (round > 1 && !preparedTurn) {
+    growBattleMushroom(tmp, env, round);
     const s = calc(tmp, g.n, env, round, g.lv);
-
-    s.life = Math.min(s.hp, a.life + Math.max(0, s.hp - a.hp));
-    s.baseShield = s.shield;
-    s.shield = Math.max(
-      0,
-      a.shield - Math.max(0, (a.baseShield ?? s.baseShield) - s.baseShield),
-    );
+    restoreEnvironmentPanel(a, s, env);
     Object.assign(a, s);
   }
+  if (!duel && g.phase === "prep") commitEnvironment(a, d, round);
   statusDamage(a, d);
   statusDamage(d, a);
   reviveIfNeeded(a, "before");
@@ -15271,7 +16077,8 @@ function frostAt(i) {
   return !duel && g.frost && bodyOf().live[i] ? g.frost[i] || 0 : 0;
 }
 function thawPanel() {
-  if (run || duel || !g.frost) return;
+  if (run || duel || g.phase !== "prep" || !g.frost) return;
+  const board = stageBoard();
   const cost = g.thawUsed ? 1 : 0;
   const rows = g.frost
     .map((v, i) =>
@@ -15282,7 +16089,7 @@ function thawPanel() {
           ')" ' +
           (g.cash < cost ? "disabled" : "") +
           ">" +
-          (g.board[i] != null ? icon(g.board[i]) : "") +
+          (board[i] != null ? icon(board[i]) : "") +
           (1 + Math.floor(i / g.n)) +
           "行 " +
           (1 + (i % g.n)) +
@@ -15296,7 +16103,7 @@ function thawPanel() {
   show("<h2>解冻</h2><p>选择要清除寒气的格子。</p>" + rows);
 }
 function thaw(i) {
-  if (run || duel || !frostAt(i) || (g.thawUsed && !g.cash)) return;
+  if (run || duel || g.phase !== "prep" || !frostAt(i) || (g.thawUsed && !g.cash)) return;
   if (g.thawUsed) g.cash--;
   g.thawUsed = true;
   g.frost[i] = 0;
@@ -16037,6 +16844,10 @@ const soundscape = (() => {
     swamp: "mist",
     sea: "frost",
     desert: "cinder",
+    glass: "cinder",
+    garden: "spring",
+    port: "trail",
+    loom: "mist",
   };
   function scene() {
     if (run) return theme(!duel && g.trip?.boss ? "crown" : "battle");
@@ -16483,34 +17294,45 @@ async function fight() {
   if (run || (!duel && g.phase !== "prep")) return;
   cancelDrag();
   // A failed attempt must not change the expedition, including persistent cell effects.
-  const beforeFight = duel ? null : structuredClone(g);
+  const rest = !duel && g.intermission;
+  const beforeFight = duel ? null : rest?.beforeFight ?? structuredClone(g);
   $("changes").replaceChildren();
   // Heads persist across battles. The same round can trigger the next fight's first pulse.
   for (const bar of $("heads").querySelectorAll(".chargeBar"))
     delete bar.dataset.last;
+  const env = zone()[2];
+  // Calculate the committed layout while the preview still has the original
+  // hero, terrain and next-turn threat. Neither actor is recreated on resume.
+  const a = rest ? stagePreview() : calc(g.board, g.n, env, 1, g.lv);
+  const d = rest ? rest.foe : enemy();
+  tmp = rest ? stageBoard() : g.board.slice();
   run = true;
   paused = false;
   fast = readSpeed();
-  log = [];
+  log = rest ? rest.log : [];
   sel = null;
-  tmp = g.board.slice();
-  let env = zone()[2],
-    a = calc(tmp, g.n, env, 1, g.lv),
-    d = enemy();
   current = a;
   foe = d;
-  a.baseShield = a.shield;
-  a.shieldMax = a.shield;
-  d.shieldMax = d.baseShield = d.shield;
-  a.name = player().name;
-  d.name = zone()[3];
-  eventLog("enter", a.name + " 对阵 " + d.name);
-  a.life = a.hp;
-  d.life = d.hp;
+  if (rest) {
+    round = rest.round;
+    delete g.intermission;
+    resolveStage(d, rest.event, rest.targets);
+    growBattleMushroom(tmp, env, round + 1);
+  } else {
+    a.baseShield = a.shield;
+    a.shieldMax = a.shield;
+    d.shieldMax = d.baseShield = d.shield;
+    a.name = player().name;
+    d.name = zone()[3];
+    eventLog("enter", a.name + " 对阵 " + d.name);
+    a.life = a.hp;
+    d.life = d.hp;
+  }
   const limit = !duel && g.trip.boss ? 60 : 40;
-  for (round = 1; round <= limit; round++) {
+  const start = rest ? rest.round + 1 : 1;
+  for (round = start; round <= limit; round++) {
     $("report").textContent = "";
-    const alive = beginTurn(a, d, env);
+    const alive = beginTurn(a, d, env, !!rest && round === start);
     render();
     await delay(
       a.meters?.mana?.last === round || d.meters?.mana?.last === round
@@ -16535,6 +17357,7 @@ async function fight() {
     }
     if (!d.life || !a.life) break;
     endTurn(a, d);
+    if (!duel && round < limit && finishStage(a, d, beforeFight)) return;
   }
   // Paint the final turn (including turn-limit effects) before restoring prep.
   // The result dialog keeps this frame until the next screen or a retry.
@@ -16578,7 +17401,7 @@ function guide() {
   show(
     "<h2>旅团冒险手册</h2><div id=guideOptions></div><p>在背包和体内之间拖动器官，放在有器官的格子上可交换。双击背包器官装备，双击体内器官取下。也可依次点选器官和目标格。右键取下，Esc 取消拖动。战斗自动进行，我方先手。战败重试会恢复开战前的状态。</p>" +
       (g.lv
-        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。首领限 60 回合，其余限 40 回合。</p><p>留意毒素、燃烧与寒气。可在战前解冻。</p>"
+        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。首领限 60 回合，其余限 40 回合。</p><p>留意毒素、燃烧与寒气。可在战前或整备时解冻。</p>"
         : "") +
       (g.trip.blessed.length && !duel
         ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
@@ -16587,7 +17410,7 @@ function guide() {
       (g.lv >= 3
         ? "<p>冰晶腺能阻止同行格子着火。离开区域后，地形效果消失。</p>"
         : "") +
-      "<p>进度自动保存在当前浏览器。战斗中刷新会回到战前。</p>" +
+      "<p>进度自动保存在当前浏览器。战斗中刷新会回到最近的整备或战前。</p>" +
       (!run && !duel ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
   );
 }
