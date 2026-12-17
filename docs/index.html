@@ -5908,22 +5908,32 @@ button:disabled {
 .foeCaption small { color: #814726; }
 .foeStats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .22em 1.1em;
+  /* The delta track collapses when its entire side has no changes. */
+  --stat-columns: minmax(min-content, 1fr) max-content max-content;
+  grid-template-columns: repeat(2, var(--stat-columns));
+  row-gap: .22em;
   margin: .35em 0 .65em;
+  font-variant-numeric: tabular-nums;
 }
-.foeStats div {
-  display: flex;
-  flex-wrap: wrap;
+.foeStats > div {
+  display: grid;
+  grid-column: span 3;
+  grid-template-columns: subgrid;
   align-items: baseline;
   border-bottom: 1px dashed #97521660;
 }
+.foeStats > div:nth-child(even) { margin-left: 1.1em; }
+.foeStats > div > span { text-align: left; }
+.foeStats strong,
+.foeStats small {
+  justify-self: end;
+  white-space: nowrap;
+}
 .foeStats strong {
   color: #923911;
-  margin-left: auto;
   padding-left: .35em;
 }
-.foeStats small { color: #487310; white-space: nowrap; }
+.foeStats small { color: #487310; }
 #modal .foeStats small b { color: inherit; }
 .bookTraits {
   font-weight: 700;
@@ -5940,8 +5950,9 @@ button:disabled {
   background: var(--green);
 }
 @media (max-width: 480px) {
-  .foeStats { gap: .2em .5em; }
-  #modal:has(.foeContext) .foeStats { grid-template-columns: 1fr; }
+  .foeStats > div:nth-child(even) { margin-left: .5em; }
+  #modal:has(.foeContext) .foeStats { grid-template-columns: var(--stat-columns); }
+  #modal:has(.foeContext) .foeStats > div { margin-left: 0; }
 }
 @media (pointer: coarse) {
   #foeInfo::after {
@@ -5990,8 +6001,6 @@ button:disabled {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-#modal .foeStats div { column-gap: .2em; }
-#modal .foeStats small { margin-left: auto; }
 #modal .foeStats small b.loss { color: #a02c20; }
 #modal .foeCaption { flex-wrap: wrap; }
 #modal .foeVitals { overflow-wrap: anywhere; }
@@ -11764,7 +11773,7 @@ function foeStatGrid(s, base = null) {
       const value = s[k] ?? 0;
       const delta = base ? value - (base[k] ?? 0) : 0;
       const extra = Math.abs(delta) >= 0.005 ? `<small>（${diff(delta, k)}）</small>` : "";
-      return `<div data-stat="${k}">${labels[k]}<strong>${fmt(value, k)}</strong>${extra}</div>`;
+      return `<div data-stat="${k}"><span>${labels[k]}</span><strong>${fmt(value, k)}</strong>${extra}</div>`;
     });
   return '<div class="foeStats">' + rows.join("") + '</div>';
 }
