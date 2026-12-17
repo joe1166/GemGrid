@@ -5140,8 +5140,80 @@ button:disabled {
 }
 .sourceRow .beast { width: 2em; }
 .sourceRow b { margin-right: .25em; }
-.bookRegion, .bookSource {
-  font-size: .93em;
+.bookSource { font-size: .93em; }
+/* Reuse each route's illustrated island as the crest on its own enamel plaque. */
+.bookRegion[data-habitat="plain"]   { --rim: #c6e775; --base: #608733; --shade: #34571b; }
+.bookRegion[data-habitat="volcano"] { --rim: #ffac48; --base: #b54221; --shade: #721c19; }
+.bookRegion[data-habitat="snow"]    { --rim: #ccf9ff; --base: #397eb0; --shade: #1a406f; }
+.bookRegion[data-habitat="desert"]  { --rim: #ffdf77; --base: #b0651e; --shade: #794019; }
+.bookRegion[data-habitat="swamp"]   { --rim: #f3a4ff; --base: #8650a4; --shade: #492658; }
+.bookRegion[data-habitat="sea"]     { --rim: #84f4ee; --base: #216f8d; --shade: #14325c; }
+.bookRegion[data-habitat="well"]    { --rim: #97ffe8; --base: #268576; --shade: #165450; }
+.bookRegion[data-habitat="works"]   { --rim: #ffbc61; --base: #945036; --shade: #522621; }
+.bookRegion[data-habitat="grove"]   { --rim: #ffb2e1; --base: #a34871; --shade: #672551; }
+.bookRegion[data-habitat="rift"]    { --rim: #99beff; --base: #5f57a8; --shade: #30246d; }
+.bookRegion {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  isolation: isolate;
+  min-height: 3em;
+  padding: 0 2.1em 0 .08em;
+  gap: .32em;
+  color: #fff7d7;
+  font-size: .95em;
+  font-weight: 800;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 .1em var(--shade), 1px 0 var(--shade), -1px 0 var(--shade);
+  filter: drop-shadow(0 2px 0 #67311957);
+}
+.bookRegion::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: .35em 0 .35em 1.1em;
+  background: linear-gradient(to bottom, var(--rim), var(--base) 21%, var(--shade) 94%);
+  border: .11em solid #673718;
+  box-shadow: inset 0 0 0 .1em #ffdc79, inset 0 0 0 .18em var(--shade);
+  border-radius: .32em .8em .8em .32em;
+}
+.bookRegion img {
+  width: 3.15em;
+  height: 3.15em;
+  object-fit: contain;
+  filter: drop-shadow(1px 1px 0 #422411aa);
+  pointer-events: none;
+}
+.bookRegion:not([data-tip])::after {
+  content: "";
+  position: absolute;
+  right: .74em;
+  width: .42em;
+  height: .42em;
+  rotate: 45deg;
+  border: 1px solid var(--shade);
+  background: linear-gradient(115deg, #fffad0 40%, var(--rim) 41% 70%, #df9521 71%);
+}
+.bookRegion[data-tip] {
+  cursor: help;
+  filter: grayscale(1) drop-shadow(0 2px 0 #6731194d);
+}
+.bookRegion .bookLock {
+  width: 1.24em;
+  right: .52em;
+  bottom: 50%;
+  transform: translateY(50%);
+}
+.bookRegion:focus-visible { outline: 2px solid #175877; border-radius: .5em; }
+#modal:has(.bookRegion) #termTip.shortTip {
+  max-width: min(25em, 85vw);
+  padding: .6em .85em;
+  white-space: pre-line;
+  text-wrap: balance;
+  font-size: .96rem;
+  line-height: 1.65;
 }
 .bookTrack {
   margin: .22em 0 .45em;
@@ -8329,7 +8401,7 @@ function linkTerms(root) {
     const node = walker.currentNode;
     if (
       !node.parentElement.closest(
-        ".term, .tag, .itemTitle, .entryLabel, .siteButton, textarea, button:not(.gift, .itemCard), #termTip",
+        ".term, .tag, .itemTitle, .entryLabel, .siteButton, [role=img], textarea, button:not(.gift, .itemCard), #termTip",
       )
     )
       nodes.push(node);
@@ -12360,33 +12432,38 @@ function sideOpen(id, meta = g.meta) {
     return i >= 0 && meta.errands[key].stage > i;
   });
 }
-// Preview the next island without granting entry or advancing the commission.
-function sidePreview(id, meta = g.meta) {
+function sideEntry(id, meta = g.meta) {
   for (const [key, line] of Object.entries(errandLines)) {
     const i = line.regions.indexOf(id);
     if (i < 0) continue;
-    const state = meta.errands[key];
-    if (i === 0 ? killCount(9, meta) === 0 : state.stage < 1) return null;
-    return { line, state, i };
+    return { line, state: meta.errands[key], i };
   }
   return null;
 }
-function sideUnlockHint(id) {
-  const { line, state, i } = sidePreview(id);
-  const meta = g.meta;
+// The book can explain a hidden island without revealing it on the route.
+function sidePreview(id, meta = g.meta) {
+  const entry = sideEntry(id, meta);
+  if (!entry || (entry.i === 0 ? killCount(9, meta) === 0 : entry.state.stage < 1)) return null;
+  return entry;
+}
+function sideUnlockSteps(id, meta = g.meta) {
+  const { line, state, i } = sideEntry(id, meta);
   const pending = mainQuests
     .slice(meta.mainQuest.index, line.unlock)
     .map((q) => "「" + q.name + "」")
     .join("、");
   const title = "「" + line.titles[0] + "」";
-  const step =
-    i === 1
-      ? (state.body ? "回家交付" : "完成并回家交付") + title
-      : (pending ? "回家交付主线" + pending + "<br>" : "") +
-        "任务板 → 支线 → " +
-        line.label +
-        "，接取" +
-        title;
+  const steps = [];
+  if (pending) steps.push("回家交付主线" + pending);
+  if (state.stage === 0)
+    steps.push("在任务板接取" + (i === 1 ? "并交付" : "") + line.label + "委托" + title);
+  else if (i === 1)
+    steps.push((state.body ? "回家交付" : "完成并回家交付") + title);
+  return steps;
+}
+function sideUnlockHint(id) {
+  const { line, i } = sidePreview(id);
+  const step = sideUnlockSteps(id).join("<br>");
   return `<p>${line.leads[i]}</p><p class="branchStep">${step}</p>`;
 }
 function sideSource(k) {
@@ -13510,6 +13587,8 @@ function catalogue(tab = "organs", entry = null) {
   const book = $("modal").querySelector(".fieldBook");
   book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
   book.addEventListener("click", (e) => {
+    const badge = e.target.closest(".bookRegion[data-tip]");
+    if (badge) return explainTerm(badge);
     const profile = e.target.closest("[data-profile]");
     if (profile) {
       const current = $("enemyBook").querySelector('[aria-pressed="true"]');
@@ -13620,21 +13699,34 @@ function enemyProfiles(id) {
       (q.habitat ?? q.region) === b.id && q.arrivals?.includes(id));
     const later = newcomers[id]?.afterBoss === b.id;
     if (b.foes.includes(id) || b.rare === id || quest || later) {
-      let place = b.name;
-      if (later) {
-        const condition = regionalFoes(b.id).includes(id)
-          ? "已出没"
-          : bossCleared(b.id)
-            ? "下轮起出没"
-            : "首次击败" + encounterName(b.boss, true, area) + "后的下一轮起";
-        place += "（" + condition + "）";
-      } else if (quest) place += "（交付「" + quest.name + "」后）";
-      profiles.push({ area, boss: false, place, name: encounterName(id, false, area) });
+      let requirement = "";
+      if ((quest || later) && !unlockedFoes(b.id).includes(id)) {
+        if (quest) requirement = "回家交付主线「" + quest.name + "」";
+        else requirement = bossCleared(b.id)
+          ? "下次远征开始出没"
+          : "首次击败" + encounterName(b.boss, true, area) + "，下次远征开始出没";
+      }
+      profiles.push({ area, boss: false, requirement, name: encounterName(id, false, area) });
     }
     if (b.boss === id)
-      profiles.push({ area, boss: true, place: b.name + " · 首领", name: encounterName(id, true, area) });
+      profiles.push({ area, boss: true, name: encounterName(id, true, area) });
   }
   return profiles;
+}
+function habitatBadge({ area, requirement }) {
+  const { id, name } = biomes[area], route = regionRoutes[id];
+  // Adjacency and visited tiles only restrict this trip, not the habitat.
+  const steps = [];
+  if (route.side && !sideOpen(id)) steps.push(...sideUnlockSteps(id));
+  if (route.unlocked && !route.unlocked(g.meta)) steps.push(route.condition);
+  if (requirement) steps.push(requirement);
+  const tip = steps.length
+    ? ` tabindex="0" data-tip="${steps.join("&#10;")}"` : "";
+  return `<span class="bookRegion" data-habitat="${id}" role="img"
+      aria-label="${name}${steps.length ? "，未解锁，" + steps.join(" ") : ""}"${tip}>
+      <img src="${regionArt[id]}" alt="" draggable="false">${name}
+      ${steps.length ? '<i class="bookLock"></i>' : ""}
+    </span>`;
 }
 function enemyProgress(id, count) {
   const { stat, values, drops } = masteryReward(id);
@@ -13674,7 +13766,7 @@ function enemyEntry(id, selected = null) {
   const active = selected ?? (inBattle
     ? Math.max(0, profiles.findIndex((p) => p.area === g.trip.area && p.boss === !!g.trip.boss))
     : 0);
-  const { area, boss, name, place } = profiles[active];
+  const { area, boss, name } = profiles[active];
   const base = monsterStats(id, area, boss);
   const form = !boss && evolvedForm(id, area);
   if (form) {
@@ -13697,9 +13789,9 @@ function enemyEntry(id, selected = null) {
       newcomers[id]?.supply === k ? "首胜供货" : "首胜收录", shopScope(k)),
   ).join("");
   const hero = portrait(creature(monsterSprite(id, area)),
-    `<strong>${name}</strong><small>${count ? "击败 " + count + " 次" : "未击败"}</small>
+    `<strong>${name}</strong><small>${boss ? "首领 · " : ""}${count ? "击败 " + count + " 次" : "未击败"}</small>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
-    <div class="bookRegion">${place}</div>`);
+    ${habitatBadge(profiles[active])}`);
   return `${hero}${variants}
     <span class="entryLabel">基础属性</span>
     ${foeStatGrid(base)}
@@ -13712,7 +13804,6 @@ function enemyEntry(id, selected = null) {
       ${challengeItems(id).map((k) => special(k, challengeSource(organs[k].challengeBoss))).join("")}
       ${discoveries}
       ${others.length ? "<p>与" + others.join("、") + "的器官加成可叠加</p>" : ""}
-      <small>普通与精英合计 · 全队共享</small>
     </div>`;
 }
 
