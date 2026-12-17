@@ -1414,6 +1414,9 @@ dialog b.loss {
   white-space: nowrap;
 }
 #coach button {
+  background: none;
+  padding: 0;
+  text-shadow: none;
   margin-left: 0.75rem;
   font: 900 1.18em Arial;
   color: #98502c;
@@ -1752,6 +1755,15 @@ dialog b.loss {
   stroke-width: 2px;
   filter: drop-shadow(0 0 .27rem #ffbc32);
 }
+#coach:has(button[hidden]) { padding-inline: .95em; }
+.springSeeds[inert] { display: none; }
+.springCell[inert]:not([aria-pressed="true"]), #prizeNext[inert], #springReset[inert] {
+  opacity: .45;
+}
+#confirmPrizeHome.coached,
+#prizeNext.coached,
+#prizeHome.coached,
+#claimQuest.coached,
 #world .locationAction .coached,
 .springVisit .coached,
 .cell.introSlot {
@@ -3211,49 +3223,49 @@ button:disabled {
 }
 
 /* First journey: keep the whole chase on a single strip of parchment. */
-.introTrail .chartOrnament.northwest {
+.trailMap .chartOrnament.northwest {
   width: 36%;
   height: 29%;
   top: 3%;
   left: 1%;
 }
-.introTrail .chartOrnament.southeast {
+.trailMap .chartOrnament.southeast {
   width: 31%;
   height: 25%;
   bottom: 6%;
   right: 4%;
 }
-.introTrail .chartOrnament.northeast,
-.introTrail .chartOrnament.southwest {
+.trailMap .chartOrnament.northeast,
+.trailMap .chartOrnament.southwest {
   width: 17%;
   height: 15%;
 }
-.introTrail .chartOrnament.northeast {
+.trailMap .chartOrnament.northeast {
   top: 8%;
   right: 12%;
 }
-.introTrail .chartOrnament.southwest {
+.trailMap .chartOrnament.southwest {
   bottom: 10%;
   left: 16%;
 }
-.introTrail .hex:disabled:not(.here) {
+.trailMap .hex:disabled:not(.here) {
   background: #75644525;
   color: #76674b;
 }
-.introTrail .hex:disabled:not(.here) + .cellLine {
+.trailMap .hex:disabled:not(.here) + .cellLine {
   stroke: #7964419c;
   stroke-width: 1.4px;
 }
-.introTrail .hex.walk {
+.trailMap .hex.walk {
   background: #ffe270;
 }
-.introTrail .hex.walk + .cellLine {
+.trailMap .hex.walk + .cellLine {
   stroke-width: 2.5px;
 }
-.introTrail .hex.here {
+.trailMap .hex.here {
   background: #edf9a2b5;
 }
-.introTrail .hex.walk .mapSketch {
+.trailMap .hex.walk .mapSketch {
   filter: drop-shadow(0 .1rem .06rem #fff8af);
 }
 </style>
@@ -11867,16 +11879,18 @@ function battleInfo(kind) {
 
 </script>
     <script>
-// Optional overlays. No game state or input depends on this module.
+// Guidance only narrows the interactive controls. Their original handlers own every action.
 (() => {
   const prefs = { on: true, seen: [] };
   document.addEventListener("slotselected", ({ detail }) => {
+    prefs.firstJourney = introTrail();
     if (detail.fresh) return;
     try {
       const saved = JSON.parse(localStorage.getItem(slotKey("gulu-hints-v2")));
       if (Array.isArray(saved?.seen)) {
         prefs.on = saved.on !== false;
         prefs.seen = saved.seen;
+        prefs.firstJourney ||= !!saved.firstJourney;
       }
     } catch { /* Corrupt hint preferences do not invalidate the adventure. */ }
   });
@@ -11895,28 +11909,74 @@ function battleInfo(kind) {
     hide();
   });
   function trailHint() {
-    const step = g.trip.step;
+    const { step, pos } = g.trip;
     if (g.phase === "map" && step < 2) {
-      const tile = '.hex.walk[data-tile="' + introPath[step + 1].pos + '"]';
-      if (world.querySelector(tile + ".chosen"))
-        return [step ? "springGo" : "trailGo", "#destination .go", step ? "前往星落之泉" : "点这里，追上蘑菇王"];
-      return [step ? "springMap" : "trailMap", tile, step ? "点选星落之泉" : "点一下前面的爪印"];
+      const chosen = world.querySelector(".hex.walk.chosen");
+      const tile = chosen || world.querySelector(".hex.walk");
+      if (!tile) return null;
+      const id = locationAt(tile.dataset.tile.split(",").map(Number));
+      if (id === "blessing")
+        return chosen
+          ? ["springGo", "#destination .go", "前往星落之泉"]
+          : ["springMap", ".hex.walk", "点选星落之泉"];
+      if (id === "battle")
+        return chosen
+          ? ["trailGo", "#destination .go", "点这里，追上蘑菇王"]
+          : ["trailMap", ".hex.walk", "点一下前面的爪印"];
     }
-    if (g.phase === "prep" && step === 1)
-      return g.board.includes(0)
-        ? ["battle", "#startBattle:enabled", "准备好了，开始战斗！"]
-        : ["fang", '.pocket[data-k="0"]', "把赤狼牙拖到体内左上第一格"];
-    if (g.phase === "event" && step === 2)
-      return $("springConfirm")?.disabled
-        ? ["springCell", '.springCell[data-cell="0"]:enabled', "点选左上第一格"]
-        : ["springConfirm", "#springConfirm:enabled", "确认强化，格内效果 ×1.5"];
+    if (g.phase === "prep" && world.hidden && step === 1) {
+      if (g.board[0] === 0) return ["battle", "#startBattle:enabled", "准备好了，开始战斗！"];
+      // An existing save may already have the tooth in another cell.
+      const fang = '.pocket[data-k="0"], .cell[data-k="0"]';
+      return ["fang", fang, "把赤狼牙放进左上第一格"];
+    }
+    if (g.phase === "event" && step <= 2 && locationAt(pos) === "blessing") {
+      if (!selectedBlessing())
+        return ["springCell", '.springCell[data-cell="0"]:enabled', "点选左上第一格"];
+      return ["springConfirm", "#springConfirm:enabled", "点这里确认强化"];
+    }
     return null;
   }
-  function choose() {
+  function requiredStep() {
+    const quest = g.meta.mainQuest;
+    const reward = prefs.firstJourney && quest.index === 0 && quest.body;
+    if ($("modal").open) {
+      if (g.phase !== "prize") return null;
+      if (reward && chapterEndingDue()) {
+        if ($("confirmPrizeHome")) return ["confirmHome", "#confirmPrizeHome", "确认回家"];
+        return ["firstHome", "#prizeHome", "回家领取主线奖励吧！"];
+      }
+      if (introTrail() && g.trip.step === 1)
+        return ["firstWin", "#prizeNext", "继续探索，前往星落之泉"];
+      return null;
+    }
+    if (g.phase === "home" && reward)
+      return ["firstReward", "#claimQuest", "点这里，领取任务奖励"];
+    return introTrail() && !giftPrompt ? trailHint() : null;
+  }
+  // Inert buttons also disappear from drag hit testing and keyboard navigation.
+  // Release only restrictions owned by the guide, including detached dialog nodes.
+  const blocked = [];
+  function release() {
+    for (const el of blocked) el.inert = false;
+    blocked.length = 0;
+  }
+  function restrict(target, slot) {
+    const root = target.closest("dialog, #world, #game");
+    if (!root) return;
+    for (const el of root.querySelectorAll("button, [onclick], [tabindex]")) {
+      if (el.inert || el.contains(target) || target.contains(el) ||
+          (slot && (el.contains(slot) || slot.contains(el))) || hint.contains(el)) continue;
+      el.inert = true;
+      blocked.push(el);
+    }
+  }
+  function optionalHints() {
+    if (!world.hidden || g.phase !== "prep" || $("modal").open) return [];
     const bag = (k) => '.pocket[data-k="' + k + '"]';
     const board = (k) => '.cell[data-k="' + k + '"]';
     const equipped = g.board.some((k) => k != null);
-    const rules = introTrail() ? [trailHint()] : [
+    const rules = introTrail() ? [] : [
       !equipped && ["fang", ".pocket[data-k]", "把器官拖进左侧体内"],
       equipped && ["battle", "#foot .go", "准备好了，开始战斗！"],
       (g.board.includes(0) || g.bag.includes(0)) && [
@@ -11933,7 +11993,17 @@ function battleInfo(kind) {
     ];
     if (giftPrompt)
       rules.unshift(["miru", '[data-supply="rewind"]', "点开沙漏，看看弥露留下的礼物"]);
-    for (const rule of rules) {
+    return rules;
+  }
+  function choose() {
+    const step = requiredStep();
+    if (step) {
+      const [id, selector, text] = step;
+      const target = document.querySelector(selector);
+      if (target?.getClientRects().length) return { id, target, text, required: true };
+    }
+    if (!prefs.on || sel || drag || !$("bubble").hidden) return null;
+    for (const rule of optionalHints()) {
       if (!rule) continue;
       const [id, selector, text] = rule;
       if (prefs.seen.includes(id) && currentHint?.id !== id) continue;
@@ -11943,7 +12013,9 @@ function battleInfo(kind) {
     return null;
   }
   function hide() {
+    release();
     hint.hidden = true;
+    if (hint.parentNode !== document.body) document.body.append(hint);
     currentHint?.target.classList.remove("coached");
     currentHint?.slot?.classList.remove("introSlot");
     currentHint = null;
@@ -11953,31 +12025,29 @@ function battleInfo(kind) {
   }
   function update() {
     if (run || g?.phase !== "prep") giftPrompt = false;
-    if (
-      !prefs.on ||
-      !g ||
-      duel ||
-      (!world.hidden && g.phase !== "map") ||
-      run ||
-      sel ||
-      drag ||
-      (g.phase !== "prep" && !(introTrail() && ["map", "event"].includes(g.phase))) ||
-      $("modal").open ||
-      !$("bubble").hidden
-    )
-      return hide();
+    if (!g || duel || run) return hide();
+    if (prefs.firstJourney && g.phase === "home" && (g.meta.mainQuest.index || !g.meta.mainQuest.body)) {
+      delete prefs.firstJourney;
+      save();
+    }
     const rule = choose();
     if (!rule) return hide();
-    const { id, target, text } = rule;
+    const { id, target, text, required } = rule;
     if (currentHint?.target !== target) hide();
     const slot = id === "fang" && introTrail() && document.querySelector('.cell[data-index="0"]');
     if (slot) slot.classList.add("introSlot");
-    currentHint = { target, id, slot: slot || null };
+    currentHint = { target, id, slot: slot || null, required };
+    release();
+    if (required) restrict(target, slot);
+    hint.querySelector("button").hidden = !!required;
+    // A native modal lives above the document, so its hint belongs in that layer.
+    const host = target.closest("dialog") || document.body;
+    if (hint.parentNode !== host) host.append(hint);
     target.classList.add("coached");
     hint.querySelector("span").textContent = text;
     linkTerms(hint);
     hint.hidden = false;
-    // A visible tip counts even if the player acts on it without closing it.
+    // Only optional tips use "seen" to decide visibility. Required steps follow the screen.
     if (!prefs.seen.includes(id)) {
       prefs.seen.push(id);
       save();
@@ -11990,10 +12060,12 @@ function battleInfo(kind) {
         : 6,
       Math.min(innerWidth - hint.offsetWidth - 6, mid - hint.offsetWidth / 2),
     );
-    let y = r.top - hint.offsetHeight - 12;
+    // Leave the selected cell label visible.
+    const top = id === "springConfirm" ? $("springHint").getBoundingClientRect().top : r.top;
+    let y = top - hint.offsetHeight - 12;
     const below =
       y < 5 ||
-      ((id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm")) &&
+      ((id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
         r.bottom + hint.offsetHeight + 20 < innerHeight);
     if (below) y = r.bottom + 12;
     hint.classList.toggle("below", below);
@@ -12024,6 +12096,7 @@ function battleInfo(kind) {
   document.addEventListener("dialogopen", () => {
     hide();
     menu();
+    if (g?.phase === "prize") queueMicrotask(update);
   });
   $("modal").addEventListener("close", update);
   window.addEventListener("resize", update);
@@ -12031,7 +12104,7 @@ function battleInfo(kind) {
   document.addEventListener(
     "pointerdown",
     (e) => {
-      if (e.target.closest("[data-area], [data-supply]")) hide();
+      if (!currentHint?.required && e.target.closest("[data-area], [data-supply]")) hide();
     },
     true,
   );
@@ -12998,6 +13071,16 @@ const introPath = [
 function introTrail(t = g?.trip) {
   return t?.intro === true && t.area === 0;
 }
+function canReturnHome(t = g?.trip) {
+  return !!t && !introTrail(t);
+}
+function mapLayout(t) {
+  if (introTrail(t)) {
+    const path = t.gate ? introPath : introPath.slice(0, -1);
+    return { cells: path.map(node => node.pos), end: introPath.at(-1).pos };
+  }
+  return { cells: t.gate && norm(t.gate) > 6 ? [...atlas, t.gate] : atlas };
+}
 function introTile(p) {
   return introPath.find(node => !dist(node.pos, p));
 }
@@ -13510,7 +13593,6 @@ function resumeMap(justCleared = false) {
 }
 function leaveSite() {
   if (!atSite() || drag || g.trip.giftResult) return;
-  if (introTrail() && g.trip.step === 2 && !g.trip.blessed.includes(0)) return;
   sel = null;
   fitting = false;
   clearPreview();
@@ -13632,7 +13714,7 @@ function chapterEndingDue() {
   );
 }
 function continueTrip(goHome = false) {
-  if (g.phase !== "prize" || (goHome && introTrail())) return;
+  if (g.phase !== "prize" || (goHome && !canReturnHome())) return;
   const t = g.trip;
   closeBox();
   sel = null;
@@ -13650,7 +13732,7 @@ function continueTrip(goHome = false) {
   resumeMap(true);
 }
 function finishTrip(clear = false) {
-  if (!g.trip || introTrail() || g.phase === "home" || g.phase === "duel" || echoEditing()) return;
+  if (!canReturnHome() || g.phase === "home" || g.phase === "duel" || echoEditing()) return;
   if (clear) {
     if (g.phase !== "prize" || !g.trip.boss || g.trip.cleared !== g.trip.limit) return;
     g.meta.clears++;
@@ -13684,7 +13766,7 @@ function enterHome(wins = 0) {
   home();
 }
 function leaveTrip() {
-  if (introTrail()) return;
+  if (!canReturnHome()) return;
   show(
     '<h2>返回家园？</h2><p>星芽、图鉴和任务进度会保留。本轮器官、道具和金币都会清空。</p><div class="line"><button onclick="finishTrip()">确认回家</button></div>',
   );
@@ -13990,7 +14072,7 @@ const encounters = {
     name: "星落之泉",
     notes: [
       "泉底的小星星游到了你的倒影上。",
-      "选一格，本轮格内器官效果 ×1.5，或带走 2 星芽。",
+      "选一格，本轮格内器官效果 ×1.5。",
     ],
   },
   satchel: {
@@ -14022,11 +14104,6 @@ const encounters = {
 function eventAt(p) {
   const location = locationAt(p),
     id = Object.hasOwn(encounters, location) ? location : "satchel";
-  if (id === "blessing" && introTrail())
-    return { id, ...encounters[id], notes: [
-      "一颗小星星停在倒影的左上角。",
-      "点亮左上第一格，本轮格内器官效果 ×1.5。",
-    ] };
   return { id, ...encounters[id] };
 }
 const siteScenes = {
@@ -14149,7 +14226,7 @@ function giftOptions() {
       e.options = [{ amber: true }, { leave: true }];
       break;
     case "blessing":
-      e.options = introTrail() ? [{ blessing: true }] : [{ blessing: true }, seeds(2)];
+      e.options = [{ blessing: true }, seeds(2)];
       break;
     case "forge":
       e.options = [
@@ -14231,17 +14308,15 @@ function eventCells() {
   return calc(g.board, g.n, zone()[2], 1, g.lv).cells;
 }
 function blessingCells(cells = eventCells()) {
-  const intro = introTrail();
   return bodyOf().live.map((live, i) =>
-    live && (!intro || i === 0) && !cellLock(i) && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0);
+    live && !cellLock(i) && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0);
 }
 function blessingChoices(e) {
   const { width, rows, live } = bodyOf();
   const amber = e.id === "amber";
-  const intro = !amber && introTrail();
   const cells = eventCells();
   const allowed = amber ? live.map((on, i) => on && canSeal(i)) : blessingCells(cells);
-  const hint = intro ? "点选左上第一格" : amber
+  const hint = amber
     ? (allowed.some(Boolean) ? "选择器官预览，不能与★叠加" : "没有可封存的器官")
     : (allowed.some(Boolean) ? "点选一格，可选空格" : "没有可强化的格子");
   const slots = live
@@ -14250,7 +14325,7 @@ function blessingChoices(e) {
       const k = g.board[i],
         star = g.trip.blessed.includes(i);
       const name = k == null ? "空格" : organs[k].name;
-      const status = intro && i !== 0 ? "" : star ? "已强化" : cellLock(i) ? "已锁定" :
+      const status = star ? "已强化" : cellLock(i) ? "已锁定" :
         allowed[i] ? "" : amber ? "不可封存" : frostAt(i) >= 3 ? "冻结" : "失效";
       const mark = star ? "★" : status === "已锁定" ? "锁" :
         status === "冻结" ? "冰" : status && (!amber || k != null) ? "×" : "";
@@ -14265,13 +14340,12 @@ function blessingChoices(e) {
     <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
-      <strong>${intro ? "左上第一格 · 本轮器官效果 ×1.5" :
-        amber ? "本轮锁定原位 · 格内效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
+      <strong>${amber ? "本轮锁定原位 · 格内效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
       ${amber ? "<small>回家前不能移动或卖出，失效时仍为零。</small>" : ""}
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
       <button id="springReset" disabled onclick="selectBlessing(null)">取消</button></div>
-      ${intro ? "" : `<button class="springSeeds" onclick="takeGift(1)">${amber ? "直接离开" : "改领 " + e.options[1].seeds + " 星芽"}</button>`}
+      <button class="springSeeds" onclick="takeGift(1)">${amber ? "直接离开" : "改领 " + e.options[1].seeds + " 星芽"}</button>
     </div></section>`;
 }
 function selectedBlessing() {
@@ -14752,7 +14826,6 @@ function routePath(a, b, parent, id, kind) {
 }
 
 function openRegions() {
-  if (introTrail()) return;
   const t = g.trip, browsing = g.phase !== "regions";
   const states = new Map(biomes.map(({ id }) => [id, regionStatus(id)]));
   const nodes = biomes.filter(({ id }) => states.get(id) !== "hidden");
@@ -15872,11 +15945,11 @@ async function hopTo(target) {
   if (hero.isConnected && !world.hidden && g.trip === trip) moveTo(target);
 }
 
-function mapTile(p, justCleared, intro = false) {
+function mapTile(p, justCleared, end) {
   // Reserve the last plot before it appears. A shared translation preserves hop deltas.
   const [x, y] = mapOffset(p),
-    [endX, endY] = intro ? mapOffset(introPath.at(-1).pos) : [0, 0],
-    size = 100 / (intro ? endX + 1.6 : 15.35);
+    [endX, endY] = end ? mapOffset(end) : [0, 0],
+    size = 100 / (end ? endX + 1.6 : 15.35);
   const left = 50 + size * (x - endX / 2),
     top = 50 + size * (y - endY / 2) * 1.14;
   const available = reachable(p),
@@ -15899,7 +15972,7 @@ function mapTile(p, justCleared, intro = false) {
     .filter(Boolean)
     .join(" ");
   const action =
-    !available || here || g.phase !== "map" || (intro && !active)
+    !available || here || g.phase !== "map" || (end && !active)
       ? "disabled"
       : `onclick="selectTile([${p}])"` +
         (active ? ` ondblclick="hopTo([${p}])"` : "");
@@ -16142,17 +16215,14 @@ function openMap(preview = false, justCleared = false) {
     z = biomes[t.area],
     steps = 6 - t.step;
   chosen = g.phase === "map" ? t.gate : null;
-  const intro = introTrail(t);
-  const cells = intro
-    ? (t.gate ? introPath : introPath.slice(0, -1)).map(({ pos }) => pos)
-    : t.gate && norm(t.gate) > 6 ? [...atlas, t.gate] : atlas;
-  const tiles = cells.map((p) => mapTile(p, justCleared, intro)).join("");
+  const { cells, end } = mapLayout(t);
+  const tiles = cells.map((p) => mapTile(p, justCleared, end)).join("");
   const cover = t.restShield
     ? '<span class="campShield">护盾 +' + pointText(t.restShield) + "</span>"
     : "";
   displayWorld(
-    `<div class="mapTitle"><b>${intro ? "序章" : (t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
-    <div class="hexView"><div class="hexes${intro ? " introTrail" : ""}">${chartOrnaments(z.id)}${tiles}</div></div>
+    `<div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
+    <div class="hexView"><div class="hexes${end ? " trailMap" : ""}">${chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
         <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b>${g.lv ? "　历练 +" + g.lv + "%" : ""}</span>
@@ -16160,7 +16230,7 @@ function openMap(preview = false, justCleared = false) {
       </header>
       <section class="worldPanel paper" aria-label="地点介绍">
         <div id="destination" aria-live="polite"></div>
-        <div class="line">${intro ? "" : '<button onclick="openRegions()">远征路线</button>'}<button onclick="mapLegend()" aria-label="地图图例">图例</button><button onclick="catalogue()">图鉴</button>${intro ? "" : '<button onclick="leaveTrip()">回家</button>'}<button onclick="$('full').click()">全屏</button></div>
+        <div class="line"><button onclick="openRegions()">远征路线</button><button onclick="mapLegend()" aria-label="地图图例">图例</button><button onclick="catalogue()">图鉴</button>${canReturnHome(t) ? '<button onclick="leaveTrip()">回家</button>' : ""}<button onclick="$('full').click()">全屏</button></div>
       </section>
     </aside>`,
     zones[z.zone][1],
@@ -16173,16 +16243,7 @@ function openMap(preview = false, justCleared = false) {
     return;
   }
   if (chosen) selectTile(chosen);
-  else if (intro) {
-    showDestination({
-      name: "追上蘑菇王",
-      art: `<img class="islandPreview" src="${regionArt[z.id]}" alt="">`,
-      notes: [
-        "蘑菇王带着星芽逃进了风铃平原。",
-        t.step < 3 ? "草丛里还闪着星芽落下的光点。" : "风铃响了，前面传来蘑菇王的笑声。",
-      ],
-    }, "");
-  } else {
+  else {
     showDestination(
       {
         name: z.name,
@@ -16206,8 +16267,8 @@ function selectTile(p) {
   if (g.phase !== "map" || !reachable(p) || !dist(p, g.trip.pos)) return;
   const { kind, chief, seen, rank, label, symbol } = tileData(p),
     walk = canWalk(p);
-  const intro = introTrail();
-  if (intro && !walk) return;
+  const { end } = mapLayout(g.trip);
+  if (end && !walk) return;
   if (!chosen || dist(p, chosen)) soundscape.play("paper");
   chosen = p;
   for (const el of world.querySelectorAll(".hex")) {
@@ -16215,7 +16276,7 @@ function selectTile(p) {
     el.classList.toggle("chosen", !dist(p, other));
     el.classList.toggle(
       "fading",
-      walk && !intro &&
+      walk && !end &&
         !g.trip.gate &&
         reachable(other) &&
         dist(other, p) > 5 - g.trip.step,
@@ -17764,11 +17825,11 @@ function showMiruGift() {
           <img src="${sprites.supplies[0].src}" alt="">
           <div><b>获得回溯沙漏 ×1</b><br>本轮在背包里使用，退回上一步。</div>
         </div>
-        <p>${introTrail() ? "「换个位置再试试吧。今晚我替你守着灯。」" : "「再试一次，或是回家歇歇，都好。今晚我替你守着灯。」"}</p>
+        <p>「再试一次吧。今晚我替你守着灯。」</p>
         <div class="miruActions">
           <button onclick="finishMiruGift('bag')">看看背包</button>
           <button onclick="finishMiruGift('retry')">重试</button>
-          ${introTrail() ? "" : `<button onclick="finishMiruGift('home')">回家</button>`}
+          ${!canReturnHome() ? "" : `<button onclick="finishMiruGift('home')">回家</button>`}
         </div>
       </div>
     </section>`,
@@ -17814,6 +17875,7 @@ function prizeChild(open) {
     dialog.replaceChildren(parent);
     dialog.oncancel = cancel;
     scroll.scrollTop = top;
+    document.dispatchEvent(new Event("layoutchange"));
     if (parent.contains(focus)) focus.focus({ preventScroll: true });
     hideTerm();
   };
@@ -18722,7 +18784,7 @@ function pop(i, h) {
 }
 function showDefeat() {
   if (offerMiruGift()) return;
-  const home = introTrail() ? "" : '<button id="returnHome">回家</button>';
+  const home = !canReturnHome() ? "" : '<button id="returnHome">回家</button>';
   show(
     '<h2>战斗失败</h2><div class="line defeatActions"><button id="retryBattle" class="go">重试</button>' + home + '</div>',
     true,
@@ -18897,7 +18959,7 @@ function guide() {
         ? "<p>冰晶腺能阻止同行格子着火。离开区域后，地形效果消失。</p>"
         : "") +
       "<p>进度自动保存在当前浏览器。战斗中刷新会回到最近的整备或战前。</p>" +
-      (!run && !duel && !introTrail() ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
+      (!run && !duel && canReturnHome() ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
   );
 }
 showTitleScreen();
