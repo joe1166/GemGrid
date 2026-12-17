@@ -5256,7 +5256,8 @@ button:disabled {
 .bookIndex {
   display: grid;
   min-height: 0;
-  grid-template-rows: auto minmax(0,1fr);
+  min-width: 0;
+  grid-template-rows: auto auto minmax(0,1fr);
   gap: .5em;
   padding-right: .35em;
 }
@@ -5278,6 +5279,59 @@ button:disabled {
 .bookTabs small {
   margin-left: .25em;
   font-size: .83em;
+}
+.bookFilters {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 1.18fr auto;
+  gap: .35em;
+  padding: 0 .38em;
+}
+.bookFilters select, #modal #bookReset {
+  min-width: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: .88em;
+  color: #633916;
+  cursor: pointer;
+  border: 1px solid #b98140;
+  border-radius: .48em;
+  height: 2.45em;
+  padding: 0 .5em;
+  background: #fff2cc;
+  box-shadow: inset 0 -.17em #ecc283;
+  text-shadow: none;
+}
+#modal #bookReset { background: #ffdc80; padding-inline: .9em; }
+.bookFilters select:focus-visible, #modal #bookReset:focus-visible {
+  outline: 2px solid #175877;
+}
+.bookEmpty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding-top: 3em;
+  color: #834819;
+}
+.fieldBook [data-rarity="0"] { --gem: #ffedc4; --grade: #745433; }
+.fieldBook [data-rarity="1"] { --gem: #51d4ff; --grade: #155d83; }
+.fieldBook [data-rarity="2"] { --gem: #d699ff; --grade: #763e96; }
+.bookTile::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 11%;
+  border-radius: 5%;
+  border: max(1px, .1em) solid var(--gem);
+  background: linear-gradient(135deg, var(--gem) 50%, transparent 51%) top left / 18% 18% no-repeat;
+  box-shadow: 0 0 0 1px #48271088;
+  pointer-events: none;
+}
+.bookGrade {
+  display: inline-block;
+  padding: .08em .58em;
+  color: #fff;
+  background: var(--grade);
+  border: .12em solid var(--gem);
+  border-radius: .48em;
 }
 .bookSpine {
   display: flex;
@@ -5334,6 +5388,7 @@ button:disabled {
 }
 .bookLock, .bookStar {
   position: absolute;
+  z-index: 2;
   right: 1%;
   bottom: 2%;
   pointer-events: none;
@@ -5446,6 +5501,17 @@ button:disabled {
 }
 .sourceRow .beast { width: 2em; }
 .sourceRow b { margin-right: .25em; }
+.bookStores > div {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em;
+  font-size: .9em;
+}
+.bookRegion[data-habitat="glass"]  { --rim: #94faf6; --base: #38879d; --shade: #245078; }
+.bookRegion[data-habitat="garden"] { --rim: #ffdfb6; --base: #be658b; --shade: #933a61; }
+.bookRegion[data-habitat="port"]   { --rim: #ffe5a1; --base: #6286c1; --shade: #3d5789; }
+.bookRegion[data-habitat="loom"]   { --rim: #f7befd; --base: #6652ae; --shade: #422f70; }
 .bookSource { font-size: .93em; }
 /* Reuse each route's illustrated island as the crest on its own enamel plaque. */
 .bookRegion[data-habitat="plain"]   { --rim: #c6e775; --base: #608733; --shade: #34571b; }
@@ -5531,7 +5597,6 @@ button:disabled {
 }
 .bookTrack i { height: 100%; background: #689536; }
 .bookTarget, .bookPoolTitle { margin-top: .65em; font-weight: bold; }
-.bookPoolTitle { justify-content: space-between; flex-wrap: wrap; }
 .bookDrop { flex-wrap: wrap; margin: .38em 0; }
 #modal button:is([data-loot],[data-source-mob]) {
   background: #fff3ce9e;
@@ -5550,6 +5615,17 @@ button:disabled {
   margin: .35em 0 .55em;
 }
 .bookPool b { margin-left: auto; }
+.bookTier span {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+}
+.bookPool button { min-width: 0; font-size: .95em; }
+.bookPool button b { white-space: nowrap; }
+.bookTier > div { display: grid; gap: .2em; }
+.bookTier > strong { min-width: 5.2em; white-space: nowrap; }
+.bookTier > small { white-space: nowrap; }
+#bookDetail > .foeStats { margin-top: .55em; }
 #bookDetail button canvas { width: 1.8em; flex: none; }
 .bookTiers { display: grid; gap: .26em; margin: .35em 0; }
 .bookTier {
@@ -7347,7 +7423,7 @@ button:disabled {
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="7f512f238648021652cf.js"></script><script>
+    <script src="c45ab08aa40ad277fe19.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -7655,6 +7731,7 @@ for (const [id, o] of organs.entries()) {
 }
 function effectText(o, text, format) {
   return text.replace(/\{(\w+)\}/g, (_, key) =>
+    key === "auraPct" ? Number((o.aura.rate * 100 - 100).toFixed(2)) :
     key === "hpRatio"
       ? format(o.hpRatio * 100, "crit")
       : key === "perAlly"
@@ -7859,7 +7936,7 @@ const patterns = {
   4: "row",
   ...Object.fromEntries(
     organs.flatMap((o, k) =>
-      o.link || o.pattern ? [[k, o.link?.pattern ?? o.pattern]] : [],
+      o.link || o.pattern || o.aura ? [[k, o.link?.pattern ?? o.pattern ?? o.aura.pattern]] : [],
     ),
   ),
   7: "square",
@@ -7877,13 +7954,17 @@ function hasTag(k, tag) {
 }
 function covers(k, from, to, shape = bodyOf()) {
   if (!shape.live[from] || !shape.live[to]) return false;
-  if (from === to && organs[k]?.link) return false;
+  if (from === to && (organs[k]?.link || organs[k]?.aura)) return false;
   const n = shape.width;
   const x = to % n,
     y = Math.floor(to / n),
     dx = Math.abs((from % n) - x),
     dy = Math.abs(Math.floor(from / n) - y);
   switch (patterns[k]) {
+    case "left":
+      return dy === 0 && to === from - 1;
+    case "right":
+      return dy === 0 && to === from + 1;
     case "below":
       return to === from + n;
     case "row":
@@ -7897,6 +7978,25 @@ function covers(k, from, to, shape = bodyOf()) {
     default:
       return false;
   }
+}
+function auraStat(key) {
+  return key !== "venom" && key !== "fireLevel";
+}
+// Index all providers for previews, but apply only one rate to each printed base.
+function auraTargets(board, cells, shape) {
+  const targets = {};
+  board.forEach((k, from) => {
+    const aura = organs[k]?.aura;
+    if (!aura || !cells[from][1]) return;
+    board.forEach((id, to) => {
+      if (id == null || !cells[to][1] || !covers(k, from, to, shape)) return;
+      if (aura.tag && !hasTag(id, aura.tag)) return;
+      if (!Object.entries(organs[id].base).some(([key, value]) => value && auraStat(key))) return;
+      const hit = targets[to] ??= { k: id, rate: aura.rate, from: [] };
+      hit.from.push(from);
+    });
+  });
+  return targets;
 }
 function sporeTarget(board, from, shape = bodyOf()) {
   return board.findIndex((v, j) => v === null && covers(11, from, j, shape));
@@ -7990,6 +8090,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   const enabled = pos == null || cells[pos][1] > 0;
   if (!enabled) return;
   if (matchTag) lightTags(matchTag, pos, board);
+  if (organs[k]?.aura?.tag) lightTags(organs[k].aura.tag, pos, board, cells, source.bag);
   if (organs[k]?.needsCore) {
     const engine = organs[k].engine;
     board.forEach((v, i) => {
@@ -8010,6 +8111,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
     return false;
   };
   const activeLink = (from, to) =>
+    stats.auras?.[to]?.from.includes(from) ||
     targetOfWeather(from, to) ||
     linkedAt(board, cells, from, to, shape) ||
     (stats.engines[organs[board[from]]?.engine]?.active &&
@@ -8024,7 +8126,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
     if (hasTag(k, elementAt(terrain))) light(el, "fitGlow");
     if (pos == null) continue;
     const target = covers(k, pos, i, shape);
-    if (target) {
+    if (target && (m || !organs[k]?.aura)) {
       area.add(i);
       let bonus = activeLink(pos, i);
       switch (k) {
@@ -9347,6 +9449,13 @@ const zone = () =>
 function mutationActive(turn) {
   return Math.floor((turn - 1) / 2) % 2 === 0;
 }
+function auraBonus(key, printed, m, aura) {
+  return aura && auraStat(key) ? printed * (aura.rate * 100 - 100) / 100 * Math.min(1, m) : 0;
+}
+function scaledBase(value, printed, m, key, aura) {
+  const terrain = m > 1 ? value + printed * (m - 1) : value * m;
+  return terrain + auraBonus(key, printed, m, aura);
+}
 function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), winding = windLevel(), ranks = g.boardRanks) {
   if (duel) {
     env = "";
@@ -9432,6 +9541,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       regenShield: 0,
       ...(b.length ? roleBase(duel ? 0 : l, bodyId) : {}),
       cells,
+      auras: auraTargets(b, cells, shape),
     },
     titan = 0;
   b.forEach((k, i) => {
@@ -9442,7 +9552,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     const rank = ranks?.[i] ?? 0;
     for (const [stat, amount] of Object.entries(fusionBase(k, rank))) {
       // Positive terrain and permanent upgrades each use the printed value.
-      s[stat] += m > 1 ? amount + (organ.base[stat] ?? 0) * (m - 1) : amount * m;
+      s[stat] += scaledBase(amount, organ.base[stat] ?? 0, m, stat, s.auras[i]);
     }
     const linked = organ.link && linkBonus(b, cells, i, shape);
     if (linked) s[organ.link.stat] += linked.value;
@@ -10295,6 +10405,7 @@ const hints = (() => {
 // Descriptions use ordinary text. Match longer names before their short forms.
 const terrainGrowthNote = "图鉴和强化增加的基础数值不受有利地形加成。";
 const glossary = {
+  属性增幅: "提高生效器官的初始基础属性，不叠加。不放大图鉴、强化和地形的额外加成，不增加施毒层数与火焰等级。",
   动能: "持有发条心时，每卖一件器官积攒 1 点，最多 3 点。多颗心共用进度。装备获胜后清空，放在背包里可以留到下场。",
   魔力核心: "泉星心、月泉鹿心。可积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心。可积攒蒸压，触发铸盾。",
@@ -10675,17 +10786,17 @@ function cellPanels(pos, stats = prepared) {
 function resultLine(text) {
   return text ? '<span class="effectResult">' + text + "</span>" : "";
 }
-function adjusted(value, m, key = "", prefix = "", printed = value) {
+function adjusted(value, m, key = "", prefix = "", printed = value, aura = null) {
   const sign = value < 0 ? "" : prefix;
   const start = sign + fmt(value, key);
-  if (m === 1) return start;
-  const scaled = m > 1 ? value + printed * (m - 1) : value * m;
+  const scaled = scaledBase(value, printed, m, key, aura);
+  if (m === 1 && scaled === value) return start;
   const end = m ? sign + fmt(scaled, key) : fmt(0, key);
   return (
     '<span class="scaledValue">' +
     start +
     ' → <b class="' +
-    (m > 1 ? "better" : "worse") +
+    (scaled > value ? "better" : "worse") +
     '">' +
     end +
     "</b></span>"
@@ -10703,6 +10814,12 @@ function effectNotes(k, pos, stats, m) {
       notes.windBonus = "攻击 +" + fmt(bonus.atk, "atk") +
         (bonus.shield ? " · 初始护盾 +" + fmt(bonus.shield, "shield") : "");
     }
+  }
+  if (o.aura && pos != null) {
+    const hits = Object.values(stats.auras ?? {}).filter(hit => hit.from.includes(pos));
+    const names = hits.slice(0, 3).map(hit => organs[hit.k].name).join("、");
+    notes.aura = !hits.length ? "未生效" :
+      "已生效 · " + names + (hits.length > 3 ? "等 " + hits.length + " 件" : "");
   }
   if (pos == null || !m) return notes;
   if (o.layout) notes.layout = layoutBonus(board, stats.cells, pos).note;
@@ -10783,7 +10900,7 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
           "</small>"
         : "") +
       "</span><strong>" +
-      adjusted(v, m, key, "+", o.base[key] ?? 0) +
+      adjusted(v, m, key, "+", o.base[key] ?? 0, stats?.auras?.[pos]) +
       "</strong>",
   );
   const notes = effectNotes(k, pos, stats, m);
@@ -11567,6 +11684,13 @@ function showStats(openKey = "") {
         "</strong><span>" +
         diff(value - initial, key) +
         "</span>";
+      const auraPart = row => {
+        const aura = totals.auras[row.i];
+        if (!aura) return "";
+        const bonus = auraBonus(key, organs[row.k].base[key] ?? 0, totals.cells[row.i][1], aura);
+        const source = aura.from.length > 1 ? "同类增益" : organs[board[aura.from[0]]].name;
+        return bonus ? " · 含" + source + " +" + fmt(bonus, key) : "";
+      };
       const lines = parts
         .map(
           (row) =>
@@ -11577,7 +11701,7 @@ function showStats(openKey = "") {
             (1 + Math.floor(row.i / g.n)) +
             " 行 " +
             (1 + (row.i % g.n)) +
-            " 列</small><b>" +
+            " 列" + auraPart(row) + "</small><b>" +
             diff(row[key], key) +
             "</b></div>",
         )
@@ -12161,12 +12285,23 @@ function battleInfo(kind) {
 
 </script>
     <script>
+const rarityNames = ["普通", "稀有", "史诗"];
+const rarityConfig = (typeof organConfig !== "undefined" && organConfig.rarity) ||
+  (typeof require === "function" && require("../data/rarity.json"));
+
+function organRarity(k) {
+  return rarityConfig.organs[k];
+}
+
+function enemyRarity(id, area = null, boss = null) {
+  // A region can also use its boss prototype as a roaming enemy.
+  if (boss === true || (boss == null && area != null &&
+      rarityConfig.bosses[area] === id && !rarityConfig.roamingBossAreas.includes(area))) return 2;
+  return rarityConfig.enemies[id];
+}
+
 function rarityName(k) {
-  const price = organs[k].price;
-  if (price <= 3) return "普通";
-  if (price <= 5) return "精良";
-  if (price <= 7) return "稀有";
-  return "传说";
+  return rarityNames[organRarity(k)];
 }
 
 function priceWeight(k) {
@@ -12228,6 +12363,8 @@ function drawStock(pool, previous = [], rand = Math.random) {
   }
   return stock;
 }
+
+if (typeof module !== "undefined") module.exports = { rarityName, rarityNames, organRarity, enemyRarity };
 
 </script>
     <script>
@@ -13105,7 +13242,7 @@ for (let q = -6; q <= 6; q++)
 // movement, opponents and rewards, even when reloading or rewinding a step.
 const introPath = [
   { pos: [0, 0], id: "start" },
-  { pos: [1, 0], id: "battle", mob: 0, drop: 2 },
+  { pos: [1, 0], id: "battle", mob: 0, drop: 2, bonus: 129 },
   { pos: [2, -1], id: "blessing" },
   { pos: [3, -1], id: "battle", mob: 1, drop: 1 },
   { pos: [3, 0], id: "shop" },
@@ -13434,17 +13571,14 @@ function tripEnemy(s) {
 // meta.pool tracks the permanent catalogue. Each shop draws a subset of it.
 function shopRegions(k) {
   const ids = organs[k].shopRegions;
-  return ids == null
-    ? biomes
-    : biomes.filter((region) => ids.includes(region.id));
+  return biomes.filter(region => ids.includes(region.id));
 }
 function shopPool(area = g.trip.area) {
-  return g.meta.pool.filter((k) => shopRegions(k).includes(biomes[area]));
+  return g.meta.pool.filter(k => organs[k].shopRegions.includes(biomes[area].id));
 }
 function shopScope(k) {
   const regions = shopRegions(k);
   if (!regions.length) return "";
-  if (regions.length === biomes.length) return "各地商店";
   return "仅" + regions.map((region) => region.name).join("、") + "商店";
 }
 function rollShop(pool = shopPool(), previous = null) {
@@ -13692,6 +13826,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
     m = g.meta,
     drop = rollDrop(t, rollPercent(t.pos, 7) / 100),
     bonus =
+      introBattleDrop(t)?.bonus ??
       challengeReward(t) ??
       (currentElite()
         ? eliteDrops.get(t.mob)
@@ -13926,7 +14061,7 @@ function masteryTier(count, id = 0) {
 // receive their missing main item after the normal roll in expeditionWin.
 function dropChoices(id, count) {
   const main = loot[id],
-    { drops } = masteryReward(id),
+    { drops, auraDrop } = masteryReward(id),
     tier = masteryTier(count, id);
   const weights = tier < 2
     ? masteryConfig.initialWeights
@@ -13934,17 +14069,23 @@ function dropChoices(id, count) {
       ? masteryConfig.expandedWeights
       : masteryConfig.weights;
   const sum = weights.reduce((n, w) => n + w, 0);
-  return [main, ...drops]
+  // Keep the first two slots stable for the plains repeat adjustment.
+  const auraPercent = auraDrop == null ? 0 : 20;
+  const choices = [main, ...drops]
     .slice(0, weights.length)
-    .map((k, i) => ({ k, chance: weights[i] / sum }));
+    .map((k, i) => ({ k, chance: weights[i] * (100 - auraPercent) / (sum * 100) }));
+  if (auraDrop != null) choices.push({ k: auraDrop, chance: auraPercent / 100 });
+  return choices;
+}
+function introBattleDrop(t) {
+  if (!introTrail(t) || t.boss) return null;
+  const tile = introPath[t.step];
+  return tile?.mob === t.mob ? tile : null;
 }
 // The encounter preview and the settlement must see the same pre-win pool.
 function encounterDrops(t) {
-  if (introTrail(t) && !t.boss) {
-    const tile = introPath[t.step];
-    if (tile?.mob === t.mob && tile.drop != null)
-      return [{ k: tile.drop, chance: 1 }];
-  }
+  const tile = introBattleDrop(t);
+  if (tile?.drop != null) return [{ k: tile.drop, chance: 1 }];
   const choices = dropChoices(t.mob);
   if (!t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
     // The first fang came from the starter bag. Later, compare only the
@@ -13983,7 +14124,8 @@ function dropSummary(t) {
       organs[other.k].name
     );
   }
-  return encounterDrops(t)
+  const bonus = introBattleDrop(t)?.bonus;
+  const odds = encounterDrops(t)
     .map(
       ({ k, chance }) =>
         '<span class="dropOdds">' +
@@ -13993,6 +14135,9 @@ function dropSummary(t) {
         "%</span>",
     )
     .join(" · ");
+  return bonus != null
+    ? odds + ' · <span class="dropOdds">额外必得 ' + organs[bonus].name + "</span>"
+    : odds;
 }
 function hasMastery(k) {
   return masterySources[k].some(({ id }) => meetsGate(["kills", id, masterySteps[0]]));
@@ -14318,7 +14463,9 @@ function giftOptions() {
         (k) => !specialtyItems.has(k) && !organs[k].challengeBoss,
       );
       e.options = [
-        organ(gifts[roll % gifts.length], "收下器官"),
+        // A newly reached region may not have any local organs on record yet.
+        gifts.length ? organ(gifts[roll % gifts.length], "收下器官") :
+          e.id === "spirit" ? gold(3) : seeds(2),
         e.id === "spirit" ? seeds(2) : gold(3),
       ];
       if (e.id === "spirit") {
@@ -14560,8 +14707,10 @@ function renderShelf() {
   $("wares").innerHTML =
     Array.from({ length: 3 }, (_, i) => {
       const k = g.shop[i];
-      if (k == null)
-        return '<div class="emptyWare"><i></i><span>售罄</span></div>';
+      if (k == null || !shopRegions(k).includes(biomes[g.trip.area])) {
+        const label = i >= g.shop.length || k != null ? "暂无供货" : "售罄";
+        return '<div class="emptyWare"><i></i><span>' + label + '</span></div>';
+      }
       const purchasePrice = organs[k].price;
       return (
         '<button class="ware ' +
@@ -14647,6 +14796,7 @@ function tradeQuote(from, to) {
     if (
       !Number.isInteger(from.stock) ||
       stock[from.stock] !== k ||
+      !shopRegions(k).includes(biomes[g.trip.area]) ||
       (to.bag == null && to.pos == null)
     )
       return null;
@@ -16637,47 +16787,129 @@ function departHome() {
 
 </script>
     <script>
-// Only draw the selected entry. Each tab keeps its own position until close.
+function gradeBadge(grade) {
+  return `<span class="bookGrade" data-rarity="${grade}">${rarityNames[grade]}</span>`;
+}
+
+// Permanent and future drops belong to the encounter's region, independently
+// of current mastery. Only region-limited shops contribute a shop location.
+function bookOrganRegions(profiles) {
+  const regions = organs.map((o, id) => {
+    const shops = shopRegions(id);
+    const set = new Set(shops.length < biomes.length ? shops.map(b => b.id) : []);
+    if (o.challengeBoss) set.add(o.challengeBoss);
+    return set;
+  });
+  profiles.forEach((forms, mob) => {
+    const { drops, auraDrop } = masteryReward(mob);
+    const items = [loot[mob], ...drops, auraDrop];
+    for (const { area, boss } of forms) {
+      const region = biomes[area].id;
+      for (const k of items) if (k != null) regions[k].add(region);
+      if (!boss && eliteDrops.has(mob)) regions[eliteDrops.get(mob)].add(region);
+    }
+  });
+  return regions;
+}
+
+function bookFilters() {
+  const regions = biomes.filter(b => regionRoutes[b.id].visible(g.meta))
+    .sort((a, b) => regionRoutes[a.id].stage - regionRoutes[b.id].stage);
+  return `<div class="bookFilters" role="group" aria-label="排序和筛选">
+    <select id="bookSort" aria-label="排序">
+      <option value="known">已知优先</option>
+      <option value="high">稀有度 ↓</option>
+      <option value="low">稀有度 ↑</option>
+    </select>
+    <select id="bookRarity" aria-label="稀有度">
+      <option value="">全部稀有度</option>
+      ${rarityNames.map((name, i) => `<option value="${i}">${name}</option>`).join("")}
+    </select>
+    <select id="bookRegion" aria-label="来源地区">
+      <option value="">全部地区</option>
+      ${regions.map(b => `<option value="${b.id}">${b.name}</option>`).join("")}
+    </select>
+    <button id="bookReset" aria-label="恢复全部，已知优先">重置</button>
+  </div>`;
+}
+
+function bookRows() {
+  const profiles = monsters.map((_, id) => enemyProfiles(id));
+  const regions = bookOrganRegions(profiles);
+  const items = organs.map((o, id) => ({
+    id, known: meetsGate(["known", id]),
+    forms: [{ name: o.name, grade: organRarity(id), regions: regions[id] }],
+  }));
+  const foes = profiles.map((forms, id) => ({
+    id, known: meetsGate(["kills", id, 1]),
+    forms: forms.map(({ name, area, boss }, index) => ({
+      name, index, grade: enemyRarity(id, area, boss), regions: new Set([biomes[area].id]),
+    })),
+  }));
+  return { organs: items, enemies: foes };
+}
+
+function bookTile({ id, name, known, grade, index }, active) {
+  const enemy = index != null;
+  const mark = known && !enemy && hasMastery(id);
+  return `<button class="bookTile${known ? "" : " undiscovered"}" data-rarity="${grade}"
+    data-${enemy ? "mob" : "organ"}="${id}" ${enemy ? `data-form-index="${index}"` : ""}
+    aria-label="${name}，${rarityNames[grade]}${known ? "" : enemy ? "，未击败" : "，未发现"}"
+    tabindex="${active ? 0 : -1}" aria-pressed="${active}">
+    ${enemy ? creature(monsterSprite(id)) : icon(id)}
+    ${!known ? '<i class="bookLock"></i>' : mark ? '<span class="bookStar">✦</span>' : ""}
+  </button>`;
+}
+
+// Each page owns its own selection, filters and current enemy variant.
 function catalogue(tab = "organs", entry = null) {
-  const found = new Set(organs.map((_, id) => id).filter(id => meetsGate(["known", id])));
-  const entries = (enemy) => {
-    const rows = enemy
-      ? monsters.map((name, id) => ({ id, name, known: meetsGate(["kills", id, 1]) }))
-      : organs.map(({ name }, id) => ({ id, name, known: found.has(id) }));
-    rows.sort((a, b) => Number(b.known) - Number(a.known));
-    return rows.map(({ id, name, known }, index) => {
-      const mark = known && !enemy && hasMastery(id);
-      return `<button class="bookTile${known ? "" : " undiscovered"}"
-        data-${enemy ? "mob" : "organ"}="${id}"
-        aria-label="${name}${known ? "" : enemy ? "，未击败" : "，未发现"}"
-        tabindex="${index ? -1 : 0}" aria-pressed="${!index}">
-        ${enemy ? creature(monsterSprite(id)) : icon(id)}
-        ${!known ? '<i class="bookLock"></i>' : mark ? '<span class="bookStar">✦</span>' : ""}
-      </button>`;
-    }).join("");
-  };
-  const seen = monsters.filter((_, id) => meetsGate(["kills", id, 1])).length;
+  const rows = bookRows();
+  const found = rows.organs.filter(r => r.known).length;
+  const seen = rows.enemies.filter(r => r.known).length;
   show(`<div class="fieldBook" role="group" aria-label="旅团图鉴">
     <div class="bookIndex">
       <div class="bookTabs" role="group" aria-label="图鉴分类">
-        <button id="organTab" aria-controls="organBook" onclick="selectBook('organs')">器官图鉴 <small>${found.size}/${organs.length}</small></button>
+        <button id="organTab" aria-controls="organBook" onclick="selectBook('organs')">器官图鉴 <small>${found}/${organs.length}</small></button>
         <button id="enemyTab" aria-controls="enemyBook" onclick="selectBook('enemies')">敌人图鉴 <small>${seen}/${monsters.length}</small></button>
       </div>
-      <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden>${entries(false)}</div>
-      <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden>${entries(true)}</div>
+      ${bookFilters()}
+      <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden></div>
+      <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden></div>
     </div>
     <div class="bookSpine" aria-hidden="true"><i></i><i></i><i></i></div>
+    <aside id="prizeBubble" class="bookHint" hidden></aside>
     <section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section>
   </div>`, false, "bookClose");
   const book = $("modal").querySelector(".fieldBook");
   book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
+  for (const [key, grid] of [["organs", $("organBook")], ["enemies", $("enemyBook")]]) {
+    grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known", profiles: new Map() };
+  }
+  bindBookHints(book);
+  const activeGrid = () => $("enemyBook").hidden ? $("organBook") : $("enemyBook");
+  const filters = book.querySelector(".bookFilters");
+  filters.onchange = () => {
+    const grid = activeGrid();
+    Object.assign(grid.bookState, {
+      sort: $("bookSort").value, grade: $("bookRarity").value, region: $("bookRegion").value, id: null,
+    });
+    refreshBook(grid);
+    grid.scrollTop = 0;
+  };
+  $("bookReset").onclick = () => {
+    $("bookSort").value = "known";
+    $("bookRarity").value = $("bookRegion").value = "";
+    activeGrid().bookState.profiles.clear();
+    filters.onchange();
+  };
   book.addEventListener("click", (e) => {
     const badge = e.target.closest(".bookRegion[data-tip]");
     if (badge) return explainTerm(badge);
     const profile = e.target.closest("[data-profile]");
     if (profile) {
       const current = $("enemyBook").querySelector('[aria-pressed="true"]');
-      readEntry(current, false, +profile.dataset.profile);
+      selectBook("enemies", current.dataset.mob, +profile.dataset.profile);
+      $("bookDetail").querySelector('[data-profile][aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
     const tile = e.target.closest(".bookTile");
@@ -16687,8 +16919,8 @@ function catalogue(tab = "organs", entry = null) {
     const source = e.target.closest("[data-source-mob]");
     if (source) {
       const { sourceMob, sourceBoss } = source.dataset;
-      const index = sourceBoss == null ? null : enemyProfiles(+sourceMob)
-        .findIndex((p) => p.boss && biomes[p.area].id === sourceBoss);
+      const index = enemyProfiles(+sourceMob).findIndex(p =>
+        sourceBoss ? p.boss && biomes[p.area].id === sourceBoss : !p.boss);
       selectBook("enemies", sourceMob, index);
     }
   });
@@ -16706,7 +16938,59 @@ function catalogue(tab = "organs", entry = null) {
       readEntry(next, true);
     }
   });
-  selectBook(tab, entry);
+  const inBattle = (g.phase === "prep" || g.phase === "prize") && tab === "enemies" &&
+    entry != null && +entry === g.trip.mob;
+  const profile = inBattle ? enemyProfiles(+entry)
+    .findIndex(p => p.area === g.trip.area && p.boss === !!g.trip.boss) : null;
+  selectBook(tab, entry, profile);
+}
+// The victory dialog is detached while its child book is open. Use the same
+// modal tooltip slot so inspect(), nested terms and the configured hint key work.
+function bindBookHints(book) {
+  const bubble = book.querySelector(".bookHint");
+  const selector = "[data-loot], .bookTile[data-organ]";
+  let active, timer, panelTop;
+  function dismiss() {
+    clearTimeout(timer);
+    active = null;
+    showStack(null, [], bubble);
+  }
+  function preview(button) {
+    clearTimeout(timer);
+    if (!button || !hints.visible || !$("modal").open) return dismiss();
+    active = button;
+    panelTop = button.closest(".bookGrid, #bookDetail").scrollTop;
+    showStack(button, [inspect(Number(button.dataset.loot ?? button.dataset.organ), null)], bubble);
+  }
+  function leave(e) {
+    if (!active || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
+        active.contains(e.relatedTarget)) return;
+    clearTimeout(timer);
+    timer = setTimeout(dismiss, 150);
+  }
+  book.onpointerover = e => {
+    const button = e.target.closest(selector);
+    if (button && button !== active && e.pointerType !== "touch" && !readingTerms(bubble))
+      preview(button);
+    else if (button && button === active) clearTimeout(timer);
+  };
+  book.onpointerout = leave;
+  book.onfocusin = e => {
+    if (e.target.matches(selector) && e.target.matches(":focus-visible")) preview(e.target);
+  };
+  book.onfocusout = leave;
+  bubble.dismiss = dismiss;
+  bubble.refreshHint = () => preview(book.querySelector("[data-loot]:hover, .bookTile[data-organ]:hover"));
+  bubble.onpointerenter = () => clearTimeout(timer);
+  bubble.addEventListener("termsclosed", () => {
+    if (!active?.matches(":hover")) dismiss();
+  });
+  for (const panel of book.querySelectorAll(".bookGrid, #bookDetail")) {
+    // Scrolling a button into view can deliver its scroll event after hover.
+    panel.onscroll = () => {
+      if (active && (!panel.contains(active) || panel.scrollTop !== panelTop)) dismiss();
+    };
+  }
 }
 function selectBook(tab, entryId = null, profile = null) {
   const enemies = tab === "enemies";
@@ -16715,24 +16999,69 @@ function selectBook(tab, entryId = null, profile = null) {
   $("organBook").hidden = enemies;
   $("enemyBook").hidden = !enemies;
   const grid = enemies ? $("enemyBook") : $("organBook");
-  const tile = grid.querySelector(entryId == null
-    ? '[aria-pressed="true"]'
-    : `[data-${enemies ? "mob" : "organ"}="${entryId}"]`);
-  readEntry(tile, true, profile);
-  if (entryId != null) tile.focus({ preventScroll: true });
+  const state = grid.bookState;
+  const target = entryId == null ? null : state.rows[Number(entryId)];
+  if (target) {
+    state.id = target.id;
+    const form = target.forms[profile];
+    if (form) state.profiles.set(target.id, form.index);
+    // A source link or direct jump must win over incompatible saved filters.
+    const candidates = form ? [form] : target.forms;
+    if (!candidates.some(f => matchesBook(f, state))) {
+      if (!candidates.some(f => f.regions.has(state.region))) state.region = "";
+      if (!candidates.some(f => matchesBook(f, state))) state.grade = "";
+    }
+  }
+  $("bookSort").value = state.sort;
+  $("bookRegion").value = state.region;
+  $("bookRarity").value = state.grade;
+  if (target || !grid.childElementCount) refreshBook(grid);
+  else readEntry(grid.querySelector('[aria-pressed="true"]'));
+  if (target) grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
-function readEntry(tile, reveal = false, profile = null) {
-  const old = tile.parentElement.querySelector('[aria-pressed="true"]');
+function matchesBook(form, state) {
+  return (!state.region || form.regions.has(state.region)) &&
+    (!state.grade || form.grade === +state.grade);
+}
+function refreshBook(grid) {
+  const state = grid.bookState;
+  const rows = [];
+  for (const { id, known, forms } of state.rows) {
+    const options = forms.filter(f => matchesBook(f, state));
+    if (!options.length) continue;
+    const chosen = options.find(f => f.index === state.profiles.get(id)) ??
+      options.find(f => f.grade === enemyRarity(id)) ?? options[0];
+    rows.push({ id, known, ...chosen });
+  }
+  const direction = { high: -1, low: 1, known: 0 }[state.sort];
+  rows.sort((a, b) => direction * (a.grade - b.grade) || b.known - a.known || a.id - b.id);
+  const active = rows.find(r => r.id === state.id) ?? rows[0];
+  grid.innerHTML = rows.length
+    ? rows.map(r => bookTile(r, r === active)).join("")
+    : '<p class="bookEmpty">没有符合条件的条目</p>';
+  drawIcons(grid);
+  readEntry(grid.querySelector('[aria-pressed="true"]'), true);
+}
+function readEntry(tile, reveal = false) {
+  const detail = $("bookDetail");
+  $("prizeBubble")?.dismiss?.();
+  hideTerm();
+  if (!tile) {
+    detail.innerHTML = '<p class="bookEmpty">试试其他稀有度或地区，也可以重置筛选。</p>';
+    return;
+  }
+  const grid = tile.parentElement;
+  const old = grid.querySelector('[aria-pressed="true"]');
   old.setAttribute("aria-pressed", "false");
   old.tabIndex = -1;
   tile.setAttribute("aria-pressed", "true");
   tile.tabIndex = 0;
   if (reveal) tile.scrollIntoView({ block: "nearest" });
-  const detail = $("bookDetail");
-  hideTerm();
+  const id = Number(tile.dataset.mob ?? tile.dataset.organ);
+  grid.bookState.id = id;
   detail.innerHTML = tile.dataset.mob == null
-    ? organEntry(+tile.dataset.organ)
-    : enemyEntry(+tile.dataset.mob, profile);
+    ? organEntry(id, grid.bookState.region)
+    : enemyEntry(id, +tile.dataset.formIndex);
   detail.scrollTop = 0;
   linkTerms(detail);
   drawIcons(detail);
@@ -16740,45 +17069,50 @@ function readEntry(tile, reveal = false, profile = null) {
 function portrait(art, text) {
   return `<div class="bookHero"><div class="bookPortrait">${art}</div><div>${text}</div></div>`;
 }
-function sourceMonster(id, name = monsters[id], bossRegion = null) {
+function sourceMonster(id, name = monsters[id], bossRegion = null, elite = false) {
   const source = bossRegion ? ` data-source-boss="${bossRegion}"` : "";
-  return `<button data-source-mob="${id}"${source}>${creature(monsterSprite(id))}${name}</button>`;
+  return `<button data-source-mob="${id}"${source}${elite ? " data-elite" : ""}>${creature(monsterSprite(id))}${name}</button>`;
 }
-function organEntry(id) {
+function bookDropSource(mob, region) {
+  const forms = enemyProfiles(mob);
+  if (forms.length === 1) return sourceMonster(mob, forms[0].name);
+  const local = forms.filter(p => biomes[p.area].id === region);
+  return (local.length ? local : forms).map(p =>
+    sourceMonster(mob, p.name, p.boss ? biomes[p.area].id : null)
+  ).join("");
+}
+function organEntry(id, region = "") {
   const o = organs[id], known = meetsGate(["known", id]);
   const sources = [];
-  if (starterOrgans.includes(id)) sources.push("初始收录");
   if (o.eliteSources.length)
-    sources.push("精英 " + o.eliteSources.map((m) => sourceMonster(m)).join(""));
+    sources.push("精英 " + o.eliteSources.map((m) => sourceMonster(m, monsters[m], null, true)).join(""));
   if (o.challengeBoss) {
     const area = biomes.findIndex((b) => b.id === o.challengeBoss);
     const boss = biomes[area].boss;
     sources.push("挑战限定 " + sourceMonster(boss, encounterName(boss, true, area), o.challengeBoss));
   }
-  for (const source of [huntSource(id), sideSource(id), dailySource(id)]) if (source) sources.push(source);
   if (id === 13) sources.push("孢子囊生长");
-  const quest = mainQuests.find((q) => q.organ === id);
-  if (quest) sources.push("主线 · " + quest.name);
   const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
   for (const mob of monsters.keys()) {
-    if (extraDiscoveries[mob]?.includes(id))
-      sources.push((newcomers[mob]?.giftOnDiscovery ? "首次收录赠送 " : "首胜收录 ") + sourceMonster(mob));
-    const slot = masteryReward(mob).drops.indexOf(id);
-    if (loot[mob] !== id && slot === -1) continue;
-    const goal = slot > 0 ? masterySteps[slot] : 0;
-    drops.get(!goal || meetsGate(["kills", mob, goal]) ? 0 : goal).push(mob);
+    const { drops: pool, auraDrop } = masteryReward(mob);
+    const slot = pool.indexOf(id);
+    if (loot[mob] !== id && slot === -1 && auraDrop !== id) continue;
+    const goal = auraDrop !== id && loot[mob] !== id && slot > 0 ? masterySteps[slot] : 0;
+    drops.get(goal).push(mob);
   }
   const rows = [...drops].filter(([, ids]) => ids.length)
-    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map((mob) => sourceMonster(mob)).join("")}</div>`)
+    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(mob => bookDropSource(mob, region)).join("")}</div>`)
     .join("");
   const status = !known ? "未发现" : hasMastery(id) ? "✦ 已强化" : "已收录";
-  const scope = shopScope(id);
+  const shops = shopRegions(id);
+  const scope = shops.length === biomes.length ? "各地" :
+    shops.map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
   const price = known ? `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>` : "";
-  return portrait(icon(id), `<small>${rarityName(id)} · ${status}</small>${itemTitle(o)}${price}`) +
+  return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
     (known ? itemDescription(id) : "") +
     `<div class="bookSource"><span class="entryLabel">获取途径</span>
       ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
-      <p>${scope || "商店不售"}</p>${rows}
+      ${scope ? `<div class="sourceRow bookStores"><b>商店</b><small>收录后可能出售</small><div>${scope}</div></div>` : "<p>商店不售</p>"}${rows}
     </div>`;
 }
 // A shared kill counter can correspond to several encounters, e.g. the
@@ -16824,20 +17158,22 @@ function habitatBadge({ area, requirement }) {
       ${steps.length ? '<i class="bookLock"></i>' : ""}
     </span>`;
 }
+function bookLoot(k, suffix = "") {
+  return `<button data-loot="${k}">${icon(k)}${organs[k].name}${suffix}</button>`;
+}
 function enemyProgress(id, count) {
   const { stat, values, drops } = masteryReward(id);
   const next = masterySteps.find((step) => !meetsGate(["kills", id, step]));
   const tiers = masterySteps
     .map((step, i) => {
       const earned = meetsGate(["kills", id, step]);
-      const bonus =
-        i < values.length
-          ? `<b>${i ? "累计" : "强化"} +${fmt(values[i], stat)}</b>`
-          : "";
-      const unlock =
-        i > 0 ? `<span>新增掉落 · ${organs[drops[i]].name}</span>` : "";
+      const bonus = i < values.length
+        ? `<b>${itemStats[stat] ?? attributes[stat]}${i ? "累计" : ""} +${fmt(values[i], stat)}</b>`
+        : "";
+      const unlock = i > 0
+        ? `<span>新增掉落 ${bookLoot(drops[i])}</span>` : "";
       return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
-      <strong>${step} 次</strong>${bonus}${unlock}
+      <strong>击败 ${step} 次</strong><div>${bonus}${unlock}</div>
       <small>${earned ? "已达成" : "差 " + (step - count) + " 次"}</small>
     </div>`;
     })
@@ -16848,13 +17184,10 @@ function enemyDrops(id, count) {
   const pool = dropChoices(id, count)
     .map(
       ({ k, chance }) =>
-        `<button data-loot="${k}">${icon(k)}${organs[k].name} <b>${Number((chance * 100).toFixed(2))}%</b></button>`,
+        bookLoot(k, `<b>${Number((chance * 100).toFixed(2))}%</b>`),
     )
     .join("");
-  const guarantee = biomes.some((b) => b.signature === id)
-    ? `<small>首胜保底 · ${organs[loot[id]].name}${count ? "（已领取）" : ""}</small>`
-    : "";
-  return `<div class="bookPoolTitle"><b>当前掉率</b>${guarantee}</div><div class="bookPool">${pool}</div>`;
+  return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${pool}</div>`;
 }
 function enemyEntry(id, selected = null) {
   const count = killCount(id), profiles = enemyProfiles(id);
@@ -16868,32 +17201,26 @@ function enemyEntry(id, selected = null) {
     '<div class="bookForms">' + profiles.map((p, i) =>
       `<button data-profile="${i}" aria-pressed="${active === i}">${p.name}</button>`
     ).join("") + '</div>';
-  const item = loot[id], { stat } = masteryReward(id);
+  const item = loot[id];
   const goal = masterySteps.find((step) => !meetsGate(["kills", id, step])) ?? masterySteps.at(-1);
   const others = monsters.filter((_, i) => i !== id && loot[i] === item);
   const elite = boss ? null : eliteDrops.get(id);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
-  const special = (k, title, suffix = "") =>
-    `<div class="bookDrop"><b>${title}</b><button data-loot="${k}">${icon(k)}${organs[k].name}</button>${suffix}</div>`;
-  const discoveries = (extraDiscoveries[id] ?? []).map((k) =>
-    special(k, newcomers[id]?.giftOnDiscovery ? "首次收录赠送" :
-      newcomers[id]?.supply === k ? "首胜供货" : "首胜收录", shopScope(k)),
-  ).join("");
+  const special = (k, title) =>
+    `<div class="bookDrop"><b>${title}</b>${bookLoot(k)}</div>`;
   const hero = portrait(creature(monsterSprite(id, area)),
-    `<strong>${name}</strong><small>${boss ? "首领 · " : ""}${meetsGate(["kills", id, 1]) ? "击败 " + count + " 次" : "未击败"}</small>
+    `<strong>${name}</strong><small>${gradeBadge(enemyRarity(id, area, boss))} · ${boss ? "首领 · " : ""}${meetsGate(["kills", id, 1]) ? "击败 " + count + " 次" : "未击败"}</small>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
     ${habitatBadge(profiles[active])}`);
   return `${hero}${variants}
-    <span class="entryLabel">图鉴基准 · 第${regionRoutes[biomes[area].id].stage}层 · ${boss ? "区域首领" : base.tenacity ? "入口精英" : "入口普通"} · 无挑战</span>
     ${foeStatGrid(base)}
     <p class="bookTraits">${foeMoves(base, id).map(([, text]) => text).join("")}</p>
     ${formNotice(evolutions.find((f) => f.base === id && meetsGate(["main", f.unlock])))}
-    <div class="bookTarget"><button data-loot="${item}">${icon(item)}${organs[item].name}</button> · ${itemStats[stat] ?? attributes[stat]}</div>
+    <div class="bookTarget"><b>强化器官</b>${bookLoot(item)}</div>
     ${enemyProgress(id, count)}
     <div class="bookSource">${enemyDrops(id, count)}
       ${elite == null ? "" : special(elite, "精英追加")}
       ${challenge == null ? "" : special(challenge, challengeSource(biomes[area].id))}
-      ${discoveries}
       ${others.length ? "<p>与" + others.join("、") + "的器官加成可叠加</p>" : ""}
     </div>`;
 }
