@@ -710,13 +710,54 @@ dialog.paper {
 dialog::backdrop {
   background: #071c25ac;
 }
+.paintViewport {
+  min-height:0;
+  min-width:0;
+  position:relative;
+  padding-right:1.06em;
+}
+.paintViewport .paintRail:not([hidden]) {
+  position:absolute;
+  inset:.28em 0 .28em auto;
+  width:.91em;
+  touch-action:none;
+  cursor:pointer;
+}
+.paintRail::before {
+  content: "";
+  position: absolute;
+  inset: 0 27%;
+  /* Scale both ends of the 38 × 401 rail by its visible width (.91em × 46%). */
+  border-image: var(--shelf-track) 16 fill / .176em stretch;
+  pointer-events: none;
+}
+.paintRail i {
+  display:block;
+  pointer-events:auto;
+  position:absolute;
+  width:100%;
+  background:var(--shelf-handle) center/100% 100% no-repeat;
+  cursor:grab;
+}
+
+.paintRail:active i { cursor:grabbing; }
+/* Scroll areas that own their layout (logs, tooltips, dialog bodies) keep
+   native scrolling with the same painted track and handle. */
+::-webkit-scrollbar { width:.91rem; height:.91rem; }
+::-webkit-scrollbar-track:vertical {
+  border-image:var(--shelf-track) 16 fill / .176rem stretch;
+  margin-block:.28rem;
+}
+::-webkit-scrollbar-thumb:vertical {
+  background:var(--shelf-handle) center / contain no-repeat;
+  min-height:2.7rem;
+}
+::-webkit-scrollbar-corner { background:transparent; }
 .scroll {
   max-height: 91dvh;
   overflow: auto;
   padding: 2.75rem;
   line-height: 1.6;
-  scrollbar-width: thin;
-  scrollbar-color: #a96336 transparent;
 }
 dialog h2 {
   font-size: 1.45rem;
@@ -1106,8 +1147,6 @@ dialog b.loss {
   max-height: calc(100dvh - 10px);
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #cd9046 transparent;
   padding: 6px;
   color: #fff2cb;
   line-height: 1.5;
@@ -1160,8 +1199,6 @@ dialog b.loss {
   padding: 6px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #9fe3dd #172737;
   max-width: calc(100vw - 4px);
 }
 .termRail.above { flex-direction: column-reverse; }
@@ -1438,7 +1475,6 @@ dialog b.loss {
   justify-content: space-evenly;
   gap: 0;
   overflow: auto;
-  scrollbar-width: thin;
   border: 0;
   padding: 0;
   font-size: 1rem;
@@ -3498,7 +3534,7 @@ button:disabled {
 #game[data-site="shop"]:not(.fitting) .bodyPanel {
   display: none;
 }
-#shopTabs button {
+:is(#shopTabs,#spliceTabs) button {
   position: relative;
   width: var(--tab-width);
   height: var(--tab-height);
@@ -3511,27 +3547,27 @@ button:disabled {
   isolation: isolate;
   touch-action: manipulation;
 }
-#shopTabs button::before {
+:is(#shopTabs,#spliceTabs) button::before {
   content: "";
   position: absolute;
   inset: 0 -.48rem 0 .25rem;
   background: var(--shelf-page) center/100% 100% no-repeat;
   z-index: -1;
 }
-#shopTabs button[aria-selected="true"] {
+:is(#shopTabs,#spliceTabs) button[aria-selected="true"] {
   color: #632e13;
   text-shadow: 0 1px #ffec9b;
 }
-#shopTabs button[aria-selected="true"]::before {
+:is(#shopTabs,#spliceTabs) button[aria-selected="true"]::before {
   left: 0;
   background-image: var(--shelf-active);
 }
-#shopTabs span {
+:is(#shopTabs,#spliceTabs) span {
   writing-mode: vertical-rl;
   letter-spacing: 0.17em;
   padding-top: 0.17em;
 }
-#shopTabs .tabHover::before {
+:is(#shopTabs,#spliceTabs) .tabHover::before {
   filter: brightness(1.22) drop-shadow(0 0 0.45rem #ffd963);
 }
 #game[data-site="shop"] #shopActions {
@@ -4176,8 +4212,8 @@ button:disabled {
 #spliceYield canvas { display:block; width:4.9em; height:auto; filter:drop-shadow(0 0 .45em #102e36) drop-shadow(0 0 .62em var(--metal)); }
 #spliceYield span { top:99%; }
 #spliceDesk {
-  display:grid; grid-template-columns:1.1fr 1fr 1.1fr; grid-template-rows:minmax(0,1fr);
-  height:100%; width:100%; min-height:0; gap:1.5vw;
+  display:grid; grid-template-columns:1.38fr .92fr 1.18fr; grid-template-rows:minmax(0,1fr);
+  height:100%; width:100%; min-height:0; gap:1vw;
   font-size:min(1rem,2.13dvh); color:var(--cream); line-height:1.36;
   text-shadow:0 .06em .1em #0f2528;
 }
@@ -4196,19 +4232,36 @@ button:disabled {
 #spliceDesk h3, #spliceDesk h4 { margin:0; color:var(--gold); }
 #spliceDesk h3 { font:700 1.32em var(--script); }
 #spliceDesk h4 { font-size:.87em; color:var(--subtle); padding:.28em 0; }
-.spliceScroll { min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#789d94 transparent; overscroll-behavior:contain; }
-.spliceGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.44em; padding:.22em .4em .3em .12em; }
-#spliceDesk .splicePick { touch-action:none; cursor:grab; }
-#spliceDesk .splicePick:is(:hover,:focus-visible) i { filter:brightness(1.2); }
-#spliceDesk .splicePick[aria-pressed="true"] { cursor:pointer; }
-#spliceDesk .splicePick[aria-pressed="true"] i { box-shadow:0 0 .45em #ffe4859c; border-color:var(--gold); }
+#spliceDesk > section > .paintViewport { flex:1; }
+#spliceDesk > section .spliceScroll { height:100%; }
+.spliceScroll { min-height:0; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:none; }
+#spliceDesk .spliceMaterials {
+  --tab-width: min(3.65vw, 7dvh);
+  --tab-height: min(7.5rem, 16dvh);
+  display:grid; grid-template-columns:var(--tab-width) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  padding-left:0;
+  background:none;
+}
+#spliceTabs { grid-row:1 / span 2; display:grid; gap:.18rem; align-self:center; }
+#spliceInventory { display:grid; container-type:size; place-items:center; }
+#spliceInventory .matrix { width:min(100cqw,calc(100cqh * var(--n) / var(--rows))); }
+#splicePage { display:flex; align-items:center; gap:.5em; font-size:.92em; }
+#splicePage button { background:var(--green); width:2.4em; height:1.8em; color:var(--cream); }
+#spliceInventory :is(.supplySlot,.cell[data-k],.pocket[data-k]):disabled { opacity:.5; cursor:default; }
+#spliceInventory button:disabled:not([data-k],.supplySlot) { opacity:1; filter:none; cursor:default; }
+#spliceInventory .splicePick:is(:hover,:focus-visible) { filter:brightness(1.2); }
+#spliceInventory .splicePick[aria-pressed="true"] {
+  cursor:pointer; filter:brightness(1.2) drop-shadow(0 0 .22rem #ffca65);
+}
 #spliceTags label:has(:checked) { background:#245957; border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
 #spliceDesk .splicePick[aria-disabled="true"] { opacity:.64; cursor:default; }
-#spliceDesk .spliceResult:hover { background:#285654; }
-#spliceDesk .splicePick[aria-pressed="true"] .spliceIcon::before {
+#spliceDesk .spliceResult[data-product]:hover { background:#285654; }
+#spliceDesk .splicePick[aria-pressed="true"]::after {
   content: "✓";
   position: absolute;
-  top: -.25em;
+  z-index:3;
+  top: -.13em;
   right: -.15em;
   background: var(--gold);
   color: var(--ocean);
@@ -4260,7 +4313,8 @@ button:disabled {
 #spliceMore { background:var(--green); color:var(--cream); padding:.52em 1.3em; align-self:center; }
 #spliceDesk p { margin: .45em 0; text-align: center; }
 #spliceDesk .spliceRules p { margin: .8em .35em; line-height: 1.6; text-align: left; }
-#splicePool { flex: 1; }
+.spliceResult.fogged .spliceIcon { background-image:var(--paint-empty); }
+.spliceResult.fogged { color:var(--subtle); }
 .spliceResult { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: .6em; padding: .38em; border-bottom: 1px solid var(--hairline); }
 .spliceResult .spliceIcon { width: 2.95em; }
 .spliceResult .bookGrade { font-size: .75em; }
@@ -4280,14 +4334,17 @@ button:disabled {
 #spliceTitle { margin-bottom: .5em; text-align: center; }
 #spliceList { max-height: 65dvh; padding-right: .35em; }
 #spliceList:has(table) { max-height: 69dvh; }
-#splicePool h3 { padding-top: .4em; border-top: 1px solid var(--hairline); }
+#splicePool .spliceCertain { float:right; font:normal .68em "Microsoft YaHei",sans-serif; }
+#splicePool h3 { font-size:1.17em; padding-top: .18em; border-top: 1px solid var(--hairline); }
+.spliceGroup { display:grid; grid-template-columns: 2.5em 1fr; align-items:baseline; margin-top:.2em; }
 #splicePool h4 { padding: .15em 0; font-size: .9em; }
-.spliceChances { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .18em .65em; }
+#splicePool .spliceChances { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.32em; }
+#splicePool .spliceChances div { flex-direction:column; padding:.12em 0; line-height:1.28; }
+.spliceChances { display:grid; }
 .spliceChances div { display: flex; justify-content: space-between; align-items: center;
   padding: .09em .32em; background: #47767430; border-radius: .3em; font-size: .87em; }
 .spliceChances b { font-variant-numeric: tabular-nums; color: var(--cream); }
 #splicePool .kept, #splicePool .kept b, #splicePool .spliceCertain { color: var(--gold); }
-#splicePool .spliceChances ~ p { font-size: .81em; }
 </style>
     <style>/* The art stays inside a narrow range of aspect ratios to keep both ends of a shot readable. */
 #prologue {
@@ -5118,7 +5175,7 @@ button:disabled {
 #report:not(:empty) + #forecast { display: none; }
 .mechanicHint { border-left: .23em solid #a16c36; padding: .25em .7em; background: #fff7ce66; }
 #grid .fixedOrgan { cursor: pointer; }
-#grid .lockMark {
+:is(#grid,#spliceInventory) .lockMark {
   width: 32%;
   height: 32%;
   object-fit: contain;
@@ -5129,7 +5186,7 @@ button:disabled {
   image-rendering: auto;
   filter: drop-shadow(0 1px 1px #301709);
 }
-#grid .fixedOrgan:has(.frost) .lockMark { bottom: 28%; }
+:is(#grid,#spliceInventory) .fixedOrgan:has(.frost) .lockMark { bottom: 28%; }
 #grid .tempOrgan::after { content: none; }
 #turnChart {
   display: flex;
@@ -5694,37 +5751,7 @@ button:disabled {
 #modal #bookOptions button[data-rarity] { color:var(--metal); }
 #modal #bookOptions button[data-rarity][aria-selected=true] { text-decoration:underline; text-underline-offset:.22em; }
 #modal #bookOptions button:is(:hover,:focus-visible) { background: var(--green); outline: none; }
-.bookViewport {
-  min-height:0;
-  min-width:0;
-  position:relative;
-  padding-right:1.06em;
-}
-.bookViewport .bookRail:not([hidden]) {
-  position:absolute;
-  inset:.28em 0 .28em auto;
-  width:.91em;
-  touch-action:none;
-  cursor:pointer;
-}
-.bookRail::before {
-  content: "";
-  position: absolute;
-  inset: 0 27%;
-  /* Scale both ends of the 38 × 401 rail by its visible width (.91em × 46%). */
-  border-image: var(--shelf-track) 16 fill / .176em stretch;
-  pointer-events: none;
-}
-.bookRail i {
-  display:block;
-  pointer-events:auto;
-  position:absolute;
-  width:100%;
-  background:var(--shelf-handle) center/100% 100% no-repeat;
-  cursor:grab;
-}
-.bookViewport:has(#bookDetail) .bookRail { top: 2em; }
-.bookRail:active i { cursor:grabbing; }
+.paintViewport:has(#bookDetail) .paintRail { top: 2em; }
 .bookEmpty {
   grid-column: 1 / -1;
   text-align: center;
@@ -6070,7 +6097,7 @@ button:disabled {
   width: 76%;
   aspect-ratio: 1;
 }
-.fieldBook .enemyShadow :is(.beast,canvas) {
+:is(.fieldBook,#spliceList) .enemyShadow :is(.beast,canvas) {
   width: 100%;
   height:auto;
   filter: brightness(0) opacity(.78);
@@ -6903,8 +6930,6 @@ button:disabled {
 .prizeBody, .reportLines {
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--subtle) transparent;
 }
 .prizeBody {
   display: grid;
@@ -8006,24 +8031,24 @@ button:disabled {
 #game.painted .pack {background-image:var(--paint-bag)}
 #game.painted #money,#game.painted #size {font-size:1.07rem;font-weight:500;color:inherit;gap:.6rem}
 #game.painted #money canvas {width:1.25rem;height:1.25rem}
-#game:is(.painted,[data-site="shop"]) #desk canvas {image-rendering:auto}
-#game:is(.painted,[data-site="shop"]) #desk .matrix {gap:.22rem; background:none;box-shadow:none}
-#game:is(.painted,[data-site="shop"]) #grid .bodyRim {visibility:hidden}
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket,.supplySlot) {
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk canvas {image-rendering:auto}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk .matrix {gap:.22rem; background:none;box-shadow:none}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #grid .bodyRim {visibility:hidden}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell,.pocket,.supplySlot) {
   background:var(--paint-empty) center / 100% 100% no-repeat;
   border-radius:10%;box-shadow:none
 }
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell[data-k],.pocket[data-k],.supplySlot,.tempOrgan) {background-image:var(--slot)}
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket,.supplySlot).sel:not(.target) {
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell[data-k],.pocket[data-k],.supplySlot,.tempOrgan) {background-image:var(--slot)}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell,.pocket,.supplySlot).sel:not(.target) {
   filter:brightness(1.2) drop-shadow(0 0 .26rem #ffca65);outline:none
 }
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket)::before {
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell,.pocket)::before {
   background:transparent;inset:3%;border-radius:9%;box-shadow:none
 }
-#game:is(.painted,[data-site="shop"]) #desk .cell:not([data-k])::after {display:none}
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket) canvas {width:79%;max-height:79%}
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket):not(.off,.lossGlow,.linkGlow,.tagGlow) canvas {filter:none}
-#game:is(.painted,[data-site="shop"]) .supplySlot img {image-rendering:auto;object-fit:contain}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk .cell:not([data-k])::after {display:none}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell,.pocket) canvas {width:79%;max-height:79%}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) #desk :is(.cell,.pocket):not(.off,.lossGlow,.linkGlow,.tagGlow) canvas {filter:none}
+#game:is(.painted,[data-site="shop"],[data-site="event"]) .supplySlot img {image-rendering:auto;object-fit:contain}
 #game.painted #sheet {color:inherit}
 #game.painted #statLink {padding:0;border:0;justify-content:start;gap:.62rem;text-align:left}
 #game.painted #statLink::before {content:"";background-image:var(--paint-slime)}
@@ -8299,7 +8324,6 @@ dialog.paper::before {filter:drop-shadow(0 .42rem .72rem #04191d77)}
 .paper::before, .panel::before {border-image-slice:65 76 fill}
 dialog.paper::before {border-width:2rem 2.15rem}
 dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
-dialog .scroll {scrollbar-color:#78a49b #102e32}
 :is(#modal,#settings,#spliceDetail) button.cornerClose {
   position:absolute;z-index:2;top:1.2rem;right:1.4rem;
   width:max(34px,1.88rem);height:max(34px,1.88rem);
@@ -8329,7 +8353,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
 </style>
     <style>/* Replace both the empty socket and the filled socket. Only the outside
    silhouette clips the terrain. The rim is painted over it for an organ. */
-#game #desk #grid .cell:has(.tileArt),
+#game #desk :is(#grid,#spliceInventory) .cell:has(.tileArt),
 #modal .miniTile:has(.tileArt) {
   background: none;
   box-shadow: none;
@@ -11685,6 +11709,49 @@ buttonPartNames.forEach((part, i) =>
 shelfNames.forEach((name,i) =>
   document.documentElement.style.setProperty("--shelf-" + name, 'url("' + assetPaths.shelf[i] + '")')
 );
+function scrollPane(html) {
+  return '<div class="paintViewport">' + html + '<div class="paintRail" aria-hidden="true" hidden><i></i></div></div>';
+}
+// Reuse the actual scroll container for touch, wheel and keyboard navigation.
+function bindPaintScroll(root) {
+  for (const view of root.querySelectorAll(".paintViewport")) {
+    const track = view.querySelector(".paintRail"), thumb = track.firstElementChild;
+    const pane = () => view.querySelector(":scope > :not([hidden],.paintRail)");
+    const sync = () => {
+      const p = pane();
+      if (!p || !p.clientHeight) return;
+      const range = p.scrollHeight - p.clientHeight;
+      track.hidden = range <= 1;
+      if (track.hidden) return;
+      const size = Math.min(track.clientHeight * .82, track.clientWidth * 3);
+      thumb.style.height = size+"px";
+      thumb.style.top = (track.clientHeight-size)*p.scrollTop/range+"px";
+    };
+    view.addEventListener("scroll", sync, true);
+    view.sync = sync;
+    sync();
+    let offset;
+    track.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      track.setPointerCapture(e.pointerId);
+      offset = thumb.contains(e.target) ? e.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2;
+      track.onpointermove(e);
+    };
+    track.onpointermove = e => {
+      if (!track.hasPointerCapture(e.pointerId)) return;
+      const p = pane();
+      const top = e.clientY - track.getBoundingClientRect().top - offset;
+      p.scrollTop = top / Math.max(1,track.clientHeight-thumb.offsetHeight) * (p.scrollHeight-p.clientHeight);
+    };
+    track.onwheel = e => { e.preventDefault(); pane().scrollTop += e.deltaY; };
+  }
+}
+function refreshPaintScroll() {
+  document.querySelectorAll(".paintViewport").forEach(v => v.sync?.());
+}
+window.addEventListener("resize",refreshPaintScroll);
+
 const perPage = 20;
 let page = 0,
   prepared;
@@ -11901,7 +11968,6 @@ function renderBag() {
   }
   const slots = bagSupplies(),
     size = g.bag.length + slots.length;
-  const firstSupply = supplyStart(slots);
   const placing = [sel, drag?.from].some(
     (s) => s?.stock != null || (s?.pos != null && s.k != null),
   );
@@ -11912,15 +11978,19 @@ function renderBag() {
   if (count > 1)
     $("pager").innerHTML =
       `<button data-page="-1" ${page ? "" : "disabled"}>◀</button>${page + 1} / ${count}<button data-page="1" ${page + 1 < count ? "" : "disabled"}>▶</button>`;
-  $("list").innerHTML =
-    '<div class="matrix">' +
-    Array.from({ length: perPage }, (_, j) => {
-      let i = j + page * perPage;
-      const supply = slots[i - firstSupply];
-      if (supply) return supplySlot(supply);
-      return slot(g.bag[i], i, false);
-    }).join("") +
-    "</div>";
+  $("list").innerHTML = '<div class="matrix">' + bagTiles(page, slots) + "</div>";
+}
+function bagTiles(index, slots) {
+  const start = supplyStart(slots);
+  return Array.from({ length: perPage }, (_, j) => {
+    const i = j + index * perPage;
+    return slots[i - start] ? supplySlot(slots[i - start]) : slot(g.bag[i], i, false);
+  }).join("");
+}
+function bodyTiles(board, cells, shape) {
+  return board.map((k, i) => shape.live[i]
+    ? slot(k, i, true, cells[i])
+    : '<span class="void" aria-hidden="true"></span>').join("");
 }
 function statsFor(a) {
   return {
@@ -12017,13 +12087,7 @@ function render() {
   // Rendering replaces the buttons between attacks. Keep the animation phase continuous.
   const grid = $("grid");
   syncTileClock(grid, run && paused);
-  grid.innerHTML = b
-    .map((k, i) =>
-      shape.live[i]
-        ? slot(k, i, true, prepared.cells[i])
-        : '<span class="void" aria-hidden="true"></span>',
-    )
-    .join("");
+  grid.innerHTML = bodyTiles(b, prepared.cells, shape);
   if (irregular) drawRim(shape);
   paintForecast();
   if (!editing && !atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
@@ -16608,8 +16672,13 @@ function spliceSources() {
     (s.pos == null || (shape.live[s.pos] && !cellLock(s.pos))) &&
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
 }
+// Each organ has one type, one source and zero or one element. A missing
+// element votes for "无" but is not a lockable tag.
+function spliceLabels(k) {
+  return Object.values(tagGroups).map(names => organs[k].tags.find(t => names.includes(t)) ?? "无");
+}
 function splicePreview(pair, locks = []) {
-  const empty = { tags: [], copies: {}, tagChances: {}, cost: 0, options: [], rates: rarityNames.map(() => 0) };
+  const empty = { tags: [], copies: {}, groups: [], cost: 0, options: [], rates: rarityNames.map(() => 0) };
   if (pair.length !== 2 || !pair[0] || !pair[1] || sameOrgan(pair[0], pair[1]))
     return { ...empty, error: "请选择两件器官" };
   const available = spliceSources();
@@ -16625,39 +16694,56 @@ function splicePreview(pair, locks = []) {
     return { ...empty, tags, error: "最多锁定三个不同的母本标签" };
   const cost = spliceFees[locks.length];
   const base = spliceRates(...pair.map(s => organRarity(s.k)));
-  const totals = base.map(() => 0), candidates = [];
+  const parents = pair.map(s => spliceLabels(s.k));
+  const groups = Object.keys(tagGroups).map((name, i) => ({
+    name, chances: Object.fromEntries([...parents.map(p => p[i]), "其他"].map(t => [t, 0])),
+  }));
+  const pools = base.map(() => new Map());
   for (const [k, o] of organs.entries()) {
     if (!locks.every(tag => o.tags.includes(tag)) || !canSpliceResult(k)) continue;
-    // One ticket per matching occurrence, including repeated tags on both parents.
-    const weight = inherited.filter(tag => o.tags.includes(tag)).length;
-    if (!weight) continue;
-    const tier = organRarity(k);
-    totals[tier] += weight;
-    candidates.push({ k, tier, weight });
+    // Matched parent labels define a bucket. Adding a new non-parent label
+    // must not make "other" more likely, nor dilute the parents' tickets.
+    const tier = organRarity(k), labels = spliceLabels(k);
+    const row = labels.map((t,i) => Object.hasOwn(groups[i].chances,t) ? t : "其他");
+    const key = row.join(), pool = pools[tier];
+    if (!pool.has(key)) {
+      // Each axis has two votes per parent and one for "other". Condition
+      // the joint draw on combinations that actually exist in this tier.
+      const weight = row.reduce((w, tag, i) => w * (tag === "其他" ? 1 :
+        2 * parents.filter(labels => labels[i] === tag).length), 1);
+      pool.set(key, { row, weight, ids: [] });
+    }
+    pool.get(key).ids.push(k);
   }
+  const totals = pools.map(pool => [...pool.values()].reduce((sum, b) => sum + b.weight, 0));
   const rates = spliceShares(base, totals);
   if (!rates.some(Boolean)) {
     const allowed = rarityNames.filter((_, t) => base[t]).join("、");
-    const error = candidates.length ? "品质不符，母本只能合出" + allowed :
+    const error = totals.some(Boolean) ? "品质不符，母本只能合出" + allowed :
       "没有符合这些标签的器官";
     return { ...empty, tags, copies, cost, error };
   }
-  const options = candidates.filter(o => rates[o.tier] > 0)
-    .map(({ k, tier, weight }) => ({ k, chance: rates[tier] * weight / totals[tier] / 100 }))
-    .sort((a, b) => b.chance - a.chance || a.k - b.k);
-  // Tags overlap. Sum actual outcome probabilities, not ticket counts across tiers.
-  const tagChances = Object.fromEntries(tags.map(tag => [tag, 0]));
-  for (const { k, chance } of options) {
-    for (const tag of organs[k].tags) tagChances[tag] = (tagChances[tag] ?? 0) + chance;
+  const options = [], buckets = [];
+  for (const [tier, rate] of rates.entries()) {
+    if (!rate) continue;
+    for (const {row, weight, ids} of pools[tier].values()) {
+      const share = rate / 100 * weight / totals[tier];
+      row.forEach((label, i) => { groups[i].chances[label] += share; });
+      // Once all three buckets are known, every organ in the bucket is equiprobable.
+      buckets.push({ ids, share });
+      for (const k of ids) options.push({ k, chance: share / ids.length });
+    }
   }
-  return { tags, copies, tagChances, cost, options, rates, error: g.cash < cost ? "金币不足" : "" };
+  options.sort((a,b) => b.chance - a.chance || a.k - b.k);
+  return { tags, copies, groups, cost, buckets, options, rates, error: g.cash < cost ? "金币不足" : "" };
 }
 
 function commitSplice(pair, locks) {
-  const { options, cost, error } = splicePreview(pair, locks);
+  const { buckets, cost, error } = splicePreview(pair, locks);
   if (error) return { error };
   let roll = Math.random();
-  const { k } = options.find(o => (roll -= o.chance) < 0) ?? options.at(-1);
+  const { ids } = buckets.find(b => (roll -= b.share) < 0) ?? buckets.at(-1);
+  const k = ids[Math.floor(Math.random() * ids.length)];
   // Preserve the physical positions of everything else, including loans.
   const before = g, oldPage = page;
   g = {
@@ -16824,13 +16910,17 @@ function resetSpliceView() {
 }
 function spliceView() {
   return `<section id="spliceDesk">
-    <section>
-      <div class="spliceBar"><h3>挑选母本</h3><span id="spliceCash"></span></div>
-      <div id="spliceInventory" class="spliceScroll"></div>
+    <section class="spliceMaterials">
+      <div id="spliceTabs" role="tablist" aria-label="母本位置" aria-orientation="vertical">
+        <button role="tab" data-inventory="bag" aria-controls="spliceInventory"><span>背包</span></button>
+        <button role="tab" data-inventory="pos" aria-controls="spliceInventory"><span>体内</span></button>
+      </div>
+      <div class="spliceBar"><h3 id="spliceFrom"></h3><span id="splicePage"></span><span id="spliceCash"></span></div>
+      <div id="spliceInventory" role="tabpanel" aria-labelledby="spliceFrom"></div>
     </section>
     <section class="spliceAnvil">
       <div class="spliceBar"><h3>锁定标签</h3><small id="spliceCount"></small></div>
-      <div id="spliceTags" class="spliceScroll"></div>
+      ${scrollPane('<div id="spliceTags" class="spliceScroll"></div>')}
       <small>勾选必留 · 共有标签 ×2，权重加倍</small>
       <div id="spliceNote" role="status"></div>
       <button id="spliceCommit"></button>
@@ -16839,13 +16929,13 @@ function spliceView() {
       <div class="spliceBar"><h3 id="spliceHeading"></h3>
         <button id="spliceHelp" aria-haspopup="dialog">品质概率表</button></div>
       <div id="spliceRates"></div>
-      <div id="splicePool" class="spliceScroll"></div>
+      ${scrollPane('<div id="splicePool" class="spliceScroll"></div>')}
       <button id="spliceMore" aria-haspopup="dialog" hidden>查看详情</button>
     </section>
     <dialog class="paper" id="spliceDetail" aria-labelledby="spliceTitle">
       <button class="cornerClose" id="spliceBack" aria-label="关闭详情" autofocus>×</button>
       <h2 id="spliceTitle"></h2>
-      <div class="spliceScroll" id="spliceList"></div>
+      ${scrollPane('<div class="spliceScroll" id="spliceList"></div>')}
     </dialog>
     <aside id="spliceBubble" hidden></aside>
   </section>`;
@@ -16868,22 +16958,48 @@ function bindSpliceView() {
   function selected(s) {
     return splicePair.findIndex(x => x.bag === s.bag && x.pos === s.pos);
   }
+  let inventoryTab = spliceSources().some(s => s.bag != null) ? "bag" : "pos", inventoryPage = 0;
+  const tabs = Array.from($("spliceTabs").children);
   function inventory() {
     sources = spliceSources();
-    $("spliceInventory").innerHTML = ["bag", "pos"].map((key, i) => {
-      const available = sources.flatMap((s, index) => s[key] != null ? [index] : []);
-      if (!available.length) return "";
-      return `<h4>${i ? "体内" : "背包"} · ${available.length}</h4><div class="spliceGrid">` +
-        available.map(index => {
-          const s = sources[index];
-          const rank = fusionRank(s), name = organs[s.k].name;
-          const location = i ? "体内第" + (s.pos + 1) + "格" : "背包第" + (s.bag + 1) + "格";
-          return `<button class="splicePick" data-source="${index}" aria-label="${location} ${name} ${rarityNames[organRarity(s.k)]} +${rank}">
-            ${art(s.k, rank)}</button>`;
-        }).join("") + "</div>";
-    }).join("") || '<p>没有可用的器官</p>';
-    drawIcons($("spliceInventory"));
+    const body = inventoryTab === "pos", panel = $("spliceInventory"), shape = bodyOf();
+    const slots = bagSupplies(), pages = Math.max(1, Math.ceil((g.bag.length + slots.length) / perPage));
+    inventoryPage = Math.min(Math.max(0, inventoryPage), pages - 1);
+    for (const tab of tabs) {
+      const active = tab.dataset.inventory === inventoryTab;
+      tab.setAttribute("aria-selected", active);
+      tab.tabIndex = active ? 0 : -1;
+    }
+    $("spliceFrom").textContent = body ? "体内布局" : "背包";
+    $("splicePage").innerHTML = body || pages === 1 ? "" :
+      `<button data-shift="-1" aria-label="上一页" ${inventoryPage ? "" : "disabled"}>◀</button>
+        ${inventoryPage + 1} / ${pages}
+       <button data-shift="1" aria-label="下一页" ${inventoryPage + 1 < pages ? "" : "disabled"}>▶</button>`;
+    const cols = body ? g.n : 5, rows = body ? g.board.length / g.n : 4;
+    panel.innerHTML = `<div class="matrix" style="--n:${cols};--rows:${rows}">${body
+      ? bodyTiles(g.board, prepared.cells, shape) : bagTiles(inventoryPage, slots)}</div>`;
+    // Same slots as the battlefield, but only the workshop owns these inputs.
+    for (const el of panel.querySelectorAll("button")) {
+      const index = sources.findIndex(s => s[inventoryTab] === Number(el.dataset.index));
+      el.removeAttribute("data-area");
+      el.removeAttribute("data-supply");
+      if (index < 0) {
+        el.disabled = true;
+        if (el.hasAttribute("data-k")) el.setAttribute("aria-label", el.getAttribute("aria-label") + "，不可融合");
+      } else {
+        el.classList.add("splicePick");
+        el.dataset.source = index;
+      }
+    }
+    drawIcons(panel);
   }
+  $("spliceTabs").onkeydown = e => {
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const tab = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[1] : tabs.find(t => t !== e.target);
+    tab.click();
+    tab.focus();
+  };
   function percent(chance) {
     if (chance > 0 && chance < .0001) return "&lt;0.01%";
     if (chance < .999999999 && chance > .9999) return "&gt;99.99%";
@@ -16891,6 +17007,9 @@ function bindSpliceView() {
   }
   function result({k, chance}) {
     const probability = chance == null ? "" : percent(chance);
+    if (chance != null && !meetsGate(["known", k]))
+      return `<div class="spliceResult fogged"><i class="spliceIcon">${organShadow(k)}</i>
+        <span>未知器官</span><b>${probability}</b></div>`;
     return `<div tabindex="0" class="spliceResult" data-product="${k}">${art(k)}
       <span>${organs[k].name}<br>${gradeBadge(organRarity(k))}</span><b>${probability}</b></div>`;
   }
@@ -16917,6 +17036,7 @@ function bindSpliceView() {
     drawIcons(list);
     detail.showModal();
     list.scrollTop = 0;
+    list.parentElement.sync();
   }
   detail.onclose = () => {
     bubble.dismiss();
@@ -16924,18 +17044,21 @@ function bindSpliceView() {
     $("spliceList").replaceChildren();
   };
   function tagSummary() {
-    const { tagChances, copies } = preview;
-    return Object.entries(tagGroups).map(([group, names]) => {
-      const rows = names.filter(name => name in tagChances)
-        .sort((a,b) => tagChances[b] - tagChances[a])
-        .map(tag => {
-          const suffix = copies[tag] === 2 ? " ×2" : "";
-          const mark = spliceLocks.includes(tag) ? "✓ " : "";
-          return `<div data-chance="${tag}" class="${mark ? "kept" : ""}">
-            <span>${mark}${tag}${suffix}</span><b>${percent(tagChances[tag])}</b></div>`;
-        }).join("");
-      return rows ? `<h4>${group}</h4><div class="spliceChances">${rows}</div>` : "";
-    }).join("") + "<p>同一件器官可带多个标签。</p>";
+    return preview.groups.map(({ name, chances }) => {
+      // Apportion rounding remainders so the three displayed rows each total 100%.
+      const entries = Object.entries(chances).map(([tag, p]) => ({
+        tag, units: Math.floor(p * 10000), remainder: p * 10000 % 1,
+      }));
+      const left = 10000 - entries.reduce((sum, e) => sum + e.units, 0);
+      for (const e of [...entries].sort((a,b) => b.remainder-a.remainder).slice(0,left)) e.units++;
+      const rows = entries.map(({tag, units}) => {
+        const suffix = preview.copies[tag] === 2 ? " ×2" : "";
+        const mark = spliceLocks.includes(tag) ? "✓ " : "";
+        return `<div data-chance="${tag}" class="${mark ? "kept" : ""}">
+          <span>${mark}${tag}${suffix}</span><b>${units / 100}%</b></div>`;
+      }).join("");
+      return `<div class="spliceGroup"><h4>${name}</h4><div class="spliceChances">${rows}</div></div>`;
+    }).join("");
   }
   function refresh(error = "") {
     bubble.dismiss();
@@ -16983,14 +17106,15 @@ function bindSpliceView() {
     $("spliceMore").hidden = !options.length;
     $("spliceMore").textContent = "查看详情 · " + options.length + " 种产物";
     pool.innerHTML = ready ? options.length
-      ? (options.length === 1 ? '<p class="spliceCertain">产物已确定</p>' : "") + '<h3>标签概率</h3>' + tagSummary()
+      ? '<h3>标签概率' + (options.length === 1 ? '<small class="spliceCertain">产物已确定</small>' : "") + '</h3>' + tagSummary()
       : "<p>请调整勾选的标签或更换母本</p>" :
       spliceProduct != null ? result(spliceProduct) + "<p>" + (spliceProduct.novel ? "新收录 · " : "") + "已放入背包</p>" :
       `<div class="spliceRules"><p>母本品质决定能合出的品质。锁定标签不能突破品质限制。</p>
-       <p>勾选的标签全部保留。不勾选也会继承至少一个标签。同品质下匹配越多越容易出现，重复标签各算一次。</p>
-       <p>只会产出主线已开放的可售器官，无需提前收录。</p></div>`;
+       <p>先抽品质，再抽类型、元素和来源组合。只抽有产物的组合。</p>
+       <p>每项母本各占 2 票，「其他」占 1 票。抽中组合后，符合的器官等概率。</p></div>`;
     pool.scrollTop = 0;
     drawIcons(desk);
+    refreshPaintScroll();
   }
   $("spliceTags").onchange = e => {
     const input = e.target, tag = preview.tags[input.dataset.lock];
@@ -17004,7 +17128,14 @@ function bindSpliceView() {
     const button = e.target.closest("button");
     if (!button || button.disabled || desk.inert || !atSplice()) return;
     if (button.id === "spliceLeave") return leaveSite();
-    const {source, remove} = button.dataset;
+    const {source, remove, inventory: tab, shift} = button.dataset;
+    if (tab || shift) {
+      if (tab) inventoryTab = tab;
+      if (shift) inventoryPage += Number(shift);
+      inventory();
+      refresh();
+      return;
+    }
     if (button.id === "spliceBack") return detail.close();
     if (button.id === "spliceHelp" || button.id === "spliceMore")
       return showSpliceDetail(button.id === "spliceHelp");
@@ -17047,10 +17178,12 @@ function bindSpliceView() {
       resetSpliceView();
       spliceProduct = outcome;
       soundscape.play("reward");
+      prepared = stagePreview();
+      inventoryTab = "bag";
+      inventoryPage = page;
       inventory();
       refresh();
       if (!reduceMotion()) furnace.reveal();
-      $("spliceInventory").scrollTop = 0;
     }
   };
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17143,7 +17276,9 @@ function bindSpliceView() {
     bubble.dismiss();
   };
   for (const root of [desk, stage]) {
-    root.onpointermove = root.onpointerover = e => {
+    // Repainting a selected cell can fire pointerover under a stationary mouse.
+    // Only a deliberate move should reopen the hint over the pager.
+    root.onpointermove = e => {
       if (e.pointerType !== "touch" && !bubble.contains(e.target)) hint(itemHintTarget(find(e.target)));
     };
     root.onpointerleave = root.onfocusout = bubble.dismiss;
@@ -17154,6 +17289,7 @@ function bindSpliceView() {
       bubble.dismiss();
       bubble.refreshHint();
     }});
+  bindPaintScroll(desk);
   inventory();
   refresh();
 }
@@ -19934,45 +20070,6 @@ function bindBookFilters(book) {
   });
 }
 
-// Reuse the actual scroll container for touch, wheel and keyboard navigation.
-function bindBookScroll(book) {
-  for (const view of book.querySelectorAll(".bookViewport")) {
-    const track = view.querySelector(".bookRail"), thumb = track.firstElementChild;
-    const pane = () => view.querySelector(".bookGrid:not([hidden]),#bookDetail");
-    const sync = () => {
-      const p = pane();
-      if (!p || !p.clientHeight) return;
-      const range = p.scrollHeight - p.clientHeight;
-      track.hidden = range <= 1;
-      if (track.hidden) return;
-      const size = Math.min(track.clientHeight * .82, track.clientWidth * 3);
-      thumb.style.height = size+"px";
-      thumb.style.top = (track.clientHeight-size)*p.scrollTop/range+"px";
-    };
-    view.addEventListener("scroll", sync, true);
-    view.sync = sync;
-    let offset;
-    track.onpointerdown = e => {
-      if (!e.isPrimary || e.button !== 0) return;
-      e.preventDefault();
-      track.setPointerCapture(e.pointerId);
-      offset = thumb.contains(e.target) ? e.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2;
-      track.onpointermove(e);
-    };
-    track.onpointermove = e => {
-      if (!track.hasPointerCapture(e.pointerId)) return;
-      const p = pane();
-      const top = e.clientY - track.getBoundingClientRect().top - offset;
-      p.scrollTop = top / Math.max(1,track.clientHeight-thumb.offsetHeight) * (p.scrollHeight-p.clientHeight);
-    };
-    track.onwheel = e => { e.preventDefault(); pane().scrollTop += e.deltaY; };
-  }
-}
-function refreshBookScroll() {
-  document.querySelectorAll(".fieldBook .bookViewport").forEach(v => v.sync?.());
-}
-window.addEventListener("resize",refreshBookScroll);
-
 const bookPages = { organs: "organ", enemies: "enemy", supplies: "supply" };
 function bookRows() {
   const profiles = monsters.map((_, id) => killCount(id) > 0 ? enemyProfile(id) : null);
@@ -20025,16 +20122,15 @@ function catalogue(tab = "organs", entry = null) {
         <button id="supplyTab" aria-controls="supplyBook" onclick="selectBook('supplies')">道具图鉴</button>
       </div>
       ${bookFilters()}
-      <div class="bookViewport">
+      ${scrollPane(`
         <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden></div>
         <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden></div>
         <div id="supplyBook" class="bookGrid" aria-labelledby="supplyTab" hidden></div>
-        <div class="bookRail" aria-hidden="true" hidden><i></i></div>
-      </div>
+      `)}
     </div>
     <div class="bookSpine" aria-hidden="true"><i></i><i></i><i></i></div>
     <aside id="prizeBubble" class="bookHint" hidden></aside>
-    <div class="bookViewport"><section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section><div class="bookRail" aria-hidden="true" hidden><i></i></div></div>
+    ${scrollPane('<section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section>')}
   </div>`, false, "bookClose");
   const book = $("modal").querySelector(".fieldBook");
   book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
@@ -20044,7 +20140,7 @@ function catalogue(tab = "organs", entry = null) {
   }
   bindBookHints(book);
   bindBookFilters(book);
-  bindBookScroll(book);
+  bindPaintScroll(book);
   const activeGrid = () => book.querySelector(".bookGrid:not([hidden])");
   const filters = book.querySelector(".bookFilters");
   filters.onchange = () => {
@@ -20203,7 +20299,7 @@ function refreshBook(grid) {
 }
 function readEntry(tile, reveal = false) {
   const detail = $("bookDetail");
-  requestAnimationFrame(refreshBookScroll);
+  requestAnimationFrame(refreshPaintScroll);
   $("prizeBubble")?.dismiss?.();
   hideTerm();
   if (!tile) {
