@@ -4399,6 +4399,7 @@ button:disabled {
 #spliceRates:empty { display: none; }
 #spliceDesk .spliceResult:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 #spliceList table { width: 100%; text-align: center; font-variant-numeric: tabular-nums; font-size: .91em; }
+#spliceList caption { color: var(--gold); padding-bottom: .4em; }
 #spliceList :is(td,th) { padding: .11em 0; border-bottom: 1px solid var(--hairline); }
 #spliceList th[data-rarity] { color: var(--metal); }
 #spliceList .currentPair { color: var(--gold); background: #38635d; }
@@ -16986,28 +16987,19 @@ function claimSpoil(k) {
 
 </script>
     <script>
-// Unordered parents. Columns: common, uncommon, rare, epic, legendary.
-// Never use a price, estimate, level, or hidden combat attribute to select a result.
-const spliceOdds = {
-  "00": [75, 25,  0,  0,  0],
-  "01": [44, 49,  7,  0,  0],
-  "02": [20, 50, 29,  1,  0],
-  "03": [ 8, 31, 50, 10,  1],
-  "04": [ 3, 17, 44, 32,  4],
-  "11": [15, 65, 20,  0,  0],
-  "12": [ 5, 39, 52,  4,  0],
-  "13": [ 0, 16, 63, 20,  1],
-  "14": [ 0,  8, 32, 55,  5],
-  "22": [ 0, 15, 75, 10,  0],
-  "23": [ 0,  5, 39, 52,  4],
-  "24": [ 0,  0, 16, 70, 14],
-  "33": [ 0,  0, 15, 75, 10],
-  "34": [ 0,  0,  5, 62, 33],
-  "44": [ 0,  0,  0, 35, 65],
-};
+const spliceOdds = [15, 60, 25]; // One tier down, unchanged, one tier up.
 const spliceFees = [0, 2, 5, 10];
 function spliceRates(a, b) {
-  return spliceOdds[[a, b].sort().join("")].slice();
+  const rates = rarityNames.map(() => 0);
+  const middle = (a + b) / 2;
+  // Split half tiers evenly. At either end, overflow stays in the end tier.
+  for (const center of [Math.floor(middle), Math.ceil(middle)]) {
+    spliceOdds.forEach((weight, i) => {
+      const tier = Math.max(0, Math.min(rates.length - 1, center + i - 1));
+      rates[tier] += weight / 2;
+    });
+  }
+  return rates;
 }
 
 // Candidate counts only decide eligibility. Preserve the parents' tier odds.
@@ -17277,7 +17269,7 @@ function spliceView() {
     <section class="spliceAnvil">
       <div class="spliceBar"><h3>锁定标签</h3><small id="spliceCount"></small></div>
       ${scrollPane('<div id="spliceTags" class="spliceScroll"></div>')}
-      <small>勾选必留 · 共有标签 ×2，权重加倍</small>
+      <small>选中的标签一定会出现。</small>
       <div id="spliceNote" role="status"></div>
       <button id="spliceCommit"></button>
     </section>
@@ -17336,7 +17328,8 @@ function bindSpliceView() {
         name + '＋' + other + '</th>' +
         spliceRates(a, a + i).map(n => '<td>' + (n ? n + '%' : '—') + '</td>').join('') + '</tr>';
     }));
-    return '<table><thead><tr><th>母本</th>' +
+    const [down, same, up] = spliceOdds;
+    return `<table><caption>按平均品质　降档 ${down}% · 不变 ${same}% · 升档 ${up}%</caption><thead><tr><th>母本</th>` +
       rarityNames.map((name, i) => '<th data-rarity="' + i + '">' + name + '</th>').join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
       '<p>只在能合出的品质中，按原比例抽取。</p>';
@@ -17371,10 +17364,9 @@ function bindSpliceView() {
     return preview.groups.map(({ name, chances }) => {
       const rates = displayRates(Object.values(chances).map(p => p * 100));
       const rows = Object.keys(chances).map((tag,i) => {
-        const suffix = preview.copies[tag] === 2 ? " ×2" : "";
         const mark = spliceLocks.includes(tag) ? "✓ " : "";
         return `<div data-chance="${tag}" class="${mark ? "kept" : ""}">
-          <span>${mark}${tag}${suffix}</span><b>${rates[i]}%</b></div>`;
+          <span>${mark}${tag}</span><b>${rates[i]}%</b></div>`;
       }).join("");
       return `<div class="spliceGroup"><h4>${name}</h4><div class="spliceChances">${rows}</div></div>`;
     }).join("");
@@ -17428,9 +17420,8 @@ function bindSpliceView() {
       ? '<h3>标签概率' + (options.length === 1 ? '<small class="spliceCertain">产物已确定</small>' : "") + '</h3>' + tagSummary()
       : "<p>请调整勾选的标签或更换母本</p>" :
       spliceProduct != null ? result(spliceProduct) + "<p>" + (spliceProduct.novel ? "新收录 · " : "") + "已放入背包</p>" :
-      `<div class="spliceRules"><p>母本品质决定能合出的品质。锁定标签不能突破品质限制。</p>
-       <p>先抽品质，再抽类型、元素和来源组合。只抽有产物的组合。</p>
-       <p>每项母本各占 2 票，「其他」占 1 票。抽中组合后，符合的器官等概率。</p></div>`;
+      `<div class="spliceRules"><p>放入两件器官，就能看到可能的结果和概率。</p>
+       <p>两件器官都有的标签更容易出现。</p></div>`;
     pool.scrollTop = 0;
     drawIcons(desk);
     refreshPaintScroll();
