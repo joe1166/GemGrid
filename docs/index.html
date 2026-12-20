@@ -1013,25 +1013,34 @@ textarea {
 #grid .cell.rangeGlow:not([data-k]):after {
   color: #bdffffc9;
 }
-#grid .cell.fitGlow:before,
-#grid .cell.tagGlow:before,
-.pocket.tagGlow:before {
-  box-shadow: inset 0 0 1rem #ffad13;
+/* Light the painted bevel itself. Keep the centre and the blue range independent. */
+@property --rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
-#desk .tagGlow canvas,
-#desk .linkGlow canvas {
-  filter: drop-shadow(0 0 2px #fffcc5) drop-shadow(0 0 0.4rem #ffb710);
+#desk :is(.tagGlow,.fitGlow,.linkGlow,.lossGlow) {
+  --rim-gold: #ffbb3d;
+  --rim-flare: #fff6b8;
+  --rim-low: .38;
+  --rim-high: .72;
 }
-#grid .cell.linkGlow .field,
-#grid .cell.lossGlow .field {
-  background: var(--lit, #ffcb3588);
-  border-radius: 10%;
-  box-shadow: inset 0 0 1rem var(--lit, #ffb608);
-  animation: glimmer 0.85s ease-in-out infinite alternate;
+#desk :is(.linkGlow,.lossGlow) { --rim-low: .62; --rim-high: 1; }
+#desk .lossGlow { --rim-gold: #ff4934; --rim-flare: #ffb18d; }
+#game #desk :is(#grid,#list) :is(.tagGlow,.fitGlow,.linkGlow,.lossGlow)::before {
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  background: repeating-conic-gradient(from var(--rim-angle),
+    var(--rim-gold) 0deg, var(--rim-flare) 34deg, var(--rim-gold) 68deg,
+    transparent 124deg, var(--rim-gold) 180deg);
+  mask: var(--socket-rim, linear-gradient(transparent,transparent)) center / 100% 100% no-repeat;
+  opacity: var(--rim-high);
+  animation: rimLight 3.2s linear infinite;
 }
-#grid .cell.lossGlow {
-  --lit: #ff271698;
-}
+#desk .tagGlow canvas { filter: drop-shadow(0 0 .15rem #ffd87688); }
+#desk .linkGlow canvas { filter: drop-shadow(0 0 .24rem #ffc344d9); }
 #grid .cell.lossGlow canvas {
   filter: grayscale(0.75);
   opacity: 0.65;
@@ -1052,15 +1061,16 @@ textarea {
 .dragging #grid .cell.target canvas {
   opacity: 0.25;
 }
-@keyframes glimmer {
-  to {
-    filter: brightness(1.28);
-  }
+@keyframes rimLight {
+  0%, 100% { opacity: var(--rim-high); }
+  50% { opacity: var(--rim-low); }
+  100% { --rim-angle: 180deg; }
+}
+.stillEnvironment #game #desk :is(#grid,#list) :is(.cell,.pocket)::before {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  #grid .cell .field {
-    animation: none !important;
-  }
+  #game #desk :is(#grid,#list) :is(.cell,.pocket)::before { animation: none; }
 }
 #statLink {
   font-size: 0.92rem;
@@ -1639,11 +1649,6 @@ dialog b.loss {
 
 #sheet .stat:focus-visible {
   outline-color: #99541c;
-}
-#list .tagGlow {
-  outline: 2px solid #fff989;
-  box-shadow: 0 0 0.9em #ffcd3e;
-  border-radius: 10%;
 }
 .itemTitle {
   display: flex;
@@ -7993,9 +7998,8 @@ button:disabled {
   filter:brightness(1.2) drop-shadow(0 0 .26rem #ffca65);outline:none
 }
 #game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket)::before {
-  background:transparent;inset:3%;border-radius:9%;
+  background:transparent;inset:3%;border-radius:9%;box-shadow:none
 }
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket):not(.fitGlow,.tagGlow)::before {box-shadow:none}
 #game:is(.painted,[data-site="shop"]) #desk .cell:not([data-k])::after {display:none}
 #game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket) canvas {width:79%;max-height:79%}
 #game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket):not(.off,.lossGlow,.linkGlow,.tagGlow) canvas {filter:none}
@@ -8292,8 +8296,9 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
 #modal .history div:first-child {color:var(--gold)}
 #coach,.tipCard,.tipCard:has(.cellRule),.termCard,#termTip.shortTip {
   color:var(--cream);background:#103237fa;
-  box-shadow:0 0 0 1px #c6ac72,0 .28em .85em #041a2288;
+  box-shadow:0 0 0 1px var(--tip-line,#c6ac72),0 .28em .85em #041a2288;
 }
+.tipCard[data-rarity] {--tip-line:color-mix(in srgb,var(--metal) 77%,#103237)}
 .tipCard:has(.cellRule),.termCard {background:#123d44fa;box-shadow:0 0 0 1px #76adac,0 .28em .85em #041a2288}
 .termCard.pinnedTerm {box-shadow:0 0 0 2px var(--gold),0 .28em .85em #041a2288}
 #coach button {color:var(--gold)}
@@ -8488,7 +8493,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="f1835d3b6908ab8816e4.js"></script><script>
+    <script src="6bd052d7133bb83ef5ca.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -13129,6 +13134,9 @@ function showStack(el, panels, bubble = $("bubble")) {
   if (bubble.hidden || bubble.markup !== html) {
     if (termAnchor && bubble.contains(termAnchor)) hideTerm();
     bubble.innerHTML = html;
+    for (const heading of bubble.querySelectorAll(".hintHeading[data-rarity]")) {
+      heading.closest(".tipCard").dataset.rarity = heading.dataset.rarity;
+    }
     bubble.markup = html;
     bubble.scrollTop = 0;
     linkTerms(bubble);
