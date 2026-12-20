@@ -3030,6 +3030,15 @@ button:disabled {
   gap:clamp(.5rem,3vw,3rem);
   margin-bottom:.25rem;
 }
+.chimePending {
+  display: inline-flex;
+  align-items: center;
+  gap: .25em;
+  font-size: min(.94rem, 1.32vw);
+  font-weight: bold;
+  color: #814517;
+}
+.chimePending .siteIcon { width: 1.7em; height: 1.7em; }
 #tide {
   display:flex;
   position:relative;
@@ -7226,6 +7235,16 @@ button:disabled {
   text-shadow: none;
 }
 #modal .spoilCard .spoilName:hover { color: var(--gold); }
+.prizeSlots .siteIcon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: 38%;
+  height: 38%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #08212a);
+}
 .prizeSlots .bookNew {
   position: absolute;
   z-index: 5;
@@ -15820,6 +15839,7 @@ function enterBiome(area, display = true) {
     tide: 0,
     tideFrom: 0,
     eventId: null,
+    chime: null,
     visited: ["0,0"],
     rescue: null,
     workshopPos: null,
@@ -16228,14 +16248,15 @@ function tileKind(p) {
 }
 // Teaching nodes have a fixed cadence, so the existing route ends exactly at high tide.
 const trailTide = [0, 15, 30, 50, 60, 75, maxTide];
-const tideGains = { past: 5, site: 10, normal: 10, elite: 20 };
+const tideGains = { past: 5, site: 10, normal: 10, elite: 20, chime: 10 };
 function tideGain(p) {
   const t = g.trip;
   if (isGate(p)) return 0;
   if (introTrail(t)) return trailTide[t.step + 1] - trailTide[t.step];
   if (t.visited.includes(p.join(","))) return tideGains.past;
   const id = locationAt(p);
-  if (id === "battle") return isElite(p) ? tideGains.elite : tideGains.normal;
+  if (id === "battle") return (isElite(p) ? tideGains.elite : tideGains.normal) +
+    (t.chime === "pending" ? tideGains.chime : 0);
   return tideGains.site;
 }
 function tidePreview(p) {
@@ -16285,6 +16306,12 @@ function moveTo(p) {
     t.step++;
     if (t.tide === maxTide)
       t.gate = introTrail(t) ? introPath.at(-1).pos.slice() : gateAfter(p, t.pos);
+  }
+  // The checkpoint predates the trigger. A fight that causes high tide still qualifies.
+  if (t.eventId === "chime") t.chime = "found";
+  if (t.chime === "pending") {
+    if (encounter && !t.boss && t.tideFrom < maxTide) t.chime = "active";
+    else if (t.boss || t.tide === maxTide) t.chime = "spent";
   }
   t.pos = p.slice();
   if (!t.boss && !fresh) return resumeMap(false, true);
@@ -16382,6 +16409,17 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
     spoils = victorySpoils(t, m),
     added = discoverOrgans(grown, "growth");
   const gift = firstGift(t, m);
+  // Issue the extra copy independently, even when the elite choice is still open.
+  if (t.chime === "active" && !t.boss) {
+    const pool = chimePool(t.area, m);
+    const k = pool[Math.floor(siteRoll(t.pos, 18) / 2 ** 32 * pool.length)];
+    if (k != null) {
+      spoils.chimeDrop = k;
+      storeOrgan(k);
+      added.push(...discoverOrgans([k], "region:" + t.area));
+    }
+    t.chime = "spent";
+  }
   if (gift != null) revealDrops(t.mob, [gift], m);
   const advanced = recordQuestVictory(t);
   // Roll drops using the pre-victory record. Reopening a prize never settles it again.
@@ -17071,6 +17109,9 @@ function regionSpoils(area, meta = g.meta) {
     for (const { k, chance } of dropChoices(mob, killCount(mob, meta), meta))
       if (chance > 0) items.add(k);
   return [...items];
+}
+function chimePool(area, meta = g.meta) {
+  return regionSpoils(area, meta).filter(k => organRarity(k) >= 2);
 }
 function firstGift(t, meta) {
   return extraDiscoveries[t.mob]?.find(k => !meetsGate(["known", k], meta)) ?? null;
@@ -18422,6 +18463,7 @@ function enemyMark() {
 }
 const storyActors = { wolf: monsterSprite(17), bird: monsterSprite(13) };
 function siteIcon(id) {
+  if (id === "chime") return `<img class="siteIcon" src="${sprites.supplies[supplies.ward.sprite].src}" alt="">`;
   if (id === "pact") return `<img class="siteIcon" src="${sprites.icons[0].src}" alt="">`;
   if (storyActors[id] != null)
     return `<img class="siteIcon" src="${sprites.actors[storyActors[id]].src}" alt="">`;
@@ -18471,6 +18513,7 @@ const specialPlaces = {
 };
 const randomEvents = {
   rest: { name: "温泉" },
+  chime: { name: "逆流的风铃", notes: ["檐下的风铃逆着风摇晃，星潮也跟着起伏。"] },
   satchel: {
     name: "旅人的行囊",
     notes: ["旅人把行囊挂在驿站的墙上，留了张纸条。", "「给下一位旅人留两样吧！」"],
@@ -18499,6 +18542,9 @@ function drawEvent(roll = Math.random()) {
   const spring = springChance();
   if (roll < spring) return "rest";
   const choices = g.trip.pactClaimed ? ["satchel", "wolf", "bird"] : ["satchel", "wolf", "bird", "pact"];
+  if (!g.trip.chime && !introTrail() && tideValue(g.trip) + tideGains.site < maxTide &&
+      chimePool(g.trip.area).length)
+    choices.push("chime");
   return choices[Math.floor((roll - spring) / (1 - spring) * choices.length)];
 }
 function eventAt(p) {
@@ -18516,6 +18562,7 @@ const eventScenes = {
   wolf: sprites.encounters[1],
   bird: sprites.encounters[1],
   pact: sprites.sites[1],
+  chime: sprites.encounters[1],
   forge: sprites.encounters[2],
   shrine: sprites.encounters[3],
   blessing: sprites.encounters[4],
@@ -18694,6 +18741,17 @@ function giftOptions() {
         provision(),
       ];
       break;
+    case "chime": {
+      const tide = tideValue(g.trip);
+      e.options = [
+        { art: siteIcon(e.id), title: "星潮 −20", detail: `按住铃舌，星潮从 ${tide}% 降至 ${Math.max(0, tide - 20)}%。`,
+          action: "平息星潮" },
+        { art: siteIcon(e.id), title: "下场战斗星潮额外 +10",
+          detail: "普通或精英战胜利，额外获得一件本区稀有及以上器官。战前满潮失效。",
+          action: "引发星潮" },
+      ];
+      break;
+    }
     case "pact":
       e.options = pactOptions();
       break;
@@ -18784,6 +18842,11 @@ function selectBlessing(cell) {
   document.dispatchEvent(new Event("layoutchange"));
 }
 function giftReceipt(e, result) {
+  if (e.id === "chime") return `<section class="paper giftReceipt" role="status">
+    <p>${result.choice ? "铃声追着你的脚步，越响越近。" : "铃声渐歇，星潮退去。"}</p>
+    <div>${siteIcon(e.id)}<strong>${result.choice ? "下场战斗星潮额外 +10 · 胜利加赠器官" : "星潮降至 " + tideValue(g.trip) + "%"}</strong></div>
+    <button class="siteButton" id="giftContinue" onclick="continueGift()">继续</button>
+  </section>`;
   if (e.id === "pact") return pactReceipt(result);
   const { choice, id, supply, cash, cost } = result;
   let art, reward;
@@ -18832,6 +18895,10 @@ function takeGift(choice, source) {
   if (cost > g.cash || drag || g.trip.visited.includes(g.trip.pos.join(",")))
     return;
   if (e.id === "pact") return takePact(choice, item);
+  if (e.id === "chime") {
+    g.trip.chime = choice ? "pending" : "spent";
+    if (!choice) g.trip.tide = Math.max(0, tideValue(g.trip) - 20);
+  }
   if (item.leave) return leaveSite();
   if (item.smith || item.copy) {
     if (!source || !craftSources(e.id).some(s => sameOrgan(s, source))) return;
@@ -20695,7 +20762,8 @@ function openMap(preview = false, justCleared = false, rose = false) {
     : "";
   displayWorld(
     `<header class="chartHeading"><div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}</div>
-      ${tideMeter(t, rose)}</header>
+      ${tideMeter(t, rose)}
+      ${t.chime === "pending" ? `<span class="chimePending" data-tip="下场普通或精英战星潮额外 +10，胜利加赠本区稀有及以上器官。战前满潮失效。">${siteIcon("chime")}下战 +10 · 胜利加赠</span>` : ""}</header>
     <div class="hexView"><div class="hexes${end ? " trailMap" : ""}">${chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
@@ -22936,15 +23004,16 @@ function confirmPrizeHome() {
   });
 }
 
-function prizeLoot(drop, bonus, gift, added) {
-  const items = [drop, bonus, gift].filter(k => k != null);
+function prizeLoot(drop, bonus, gift, added, chimeDrop) {
+  const items = [drop, bonus, gift, chimeDrop].filter(k => k != null);
   const slots = Array.from({ length: 6 }, (_, i) => {
     const k = items[i];
+    const chime = chimeDrop != null && i === items.length - 1;
     const fresh = added.includes(k) && items.indexOf(k) === i;
     return k == null
       ? '<span class="pocket" aria-hidden="true"></span>'
-      : `<button class="pocket" data-rarity="${organRarity(k)}" data-reward="${k}" aria-label="${organs[k].name}，${rarityNames[organRarity(k)]}${fresh ? "，图鉴新增" : ""}"
-          aria-expanded="false">${icon(k)}${fresh ? `<span class="bookNew" aria-hidden="true">${villageArt(5)}新</span>` : ""}</button>`;
+      : `<button class="pocket" data-rarity="${organRarity(k)}" data-reward="${k}" aria-label="${chime ? "风铃加赠，" : ""}${organs[k].name}，${rarityNames[organRarity(k)]}${fresh ? "，图鉴新增" : ""}"
+          aria-expanded="false">${icon(k)}${chime ? siteIcon("chime") : ""}${fresh ? `<span class="bookNew" aria-hidden="true">${villageArt(5)}新</span>` : ""}</button>`;
   });
   return `<div class="prizeSlots">${slots.join("")}</div>`;
 }
@@ -23025,7 +23094,7 @@ function prizeNotice(art, content, kind = "") {
 }
 function prizeNotes(t, p, added, gift) {
   const notes = [];
-  for (const k of added.filter(k => ![p.drop, p.bonus, gift].includes(k)))
+  for (const k of added.filter(k => ![p.drop, p.bonus, gift, p.chimeDrop].includes(k)))
     notes.push(prizeNotice(villageArt(5), "图鉴新增 · " + organs[k].name, "found"));
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
     "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
@@ -23079,7 +23148,7 @@ function prizeScreen(added = []) {
         <span>${icon("coin")}金币 +${p.gold}</span>
         <span>星芽 +${p.gained}</span>
       </div>
-      ${prizeLoot(p.drop, p.bonus, gift, added)}
+      ${prizeLoot(p.drop, p.bonus, gift, added, p.chimeDrop)}
     </div>
     <div class="prizeMastery">${masteryProgress(t)}</div>
     ${prizeNotes(t, p, added, gift)}`,
