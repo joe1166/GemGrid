@@ -18324,7 +18324,7 @@ const mainQuests = [
     targets: [9],
     seeds: seedShare(20),
     arrivals: [12, 13],
-    story: "咕噜：蘑菇王的手腕上还缠着半截紫线。线头上沾着火山灰，快去赤焰火山！",
+    story: "蘑菇王：我拼命想松手，那根紫线却拽着我去抢星芽。瞧，线头上还沾着赤焰火山的灰。",
   },
   {
     name: "山巅的余烬",
@@ -18334,7 +18334,7 @@ const mainQuests = [
     seeds: seedShare(30),
     arrivals: [14, 15],
     organ: 21,
-    story: "咕噜：熔岩王攥着一枚发烫的铃铛。铃铛一响，雪山的冰门里也传来一声回响。",
+    story: "咕噜：熔岩王摇响铃铛，雪山的冰门也响了。紫线一绷，连火帽菇都能举起熔岩王的锤子！",
   },
   {
     name: "雪线之上",
@@ -18344,7 +18344,7 @@ const mainQuests = [
     seeds: seedShare(40),
     organ: 22,
     arrivals: [16, 17],
-    story: "咕噜：冰门后面全是紫线！最粗的那一根顺着融雪，一直伸进沼泽的雾里。",
+    story: "咕噜：冰门背面刻着一幅画。有人用紫线替小鸟缝好了翅膀。门后的线顺着融雪流向了沼泽。",
   },
   {
     name: "松开那根线",
@@ -18354,7 +18354,7 @@ const mainQuests = [
     seeds: seedShare(55),
     arrivals: [28, 29],
     opens: ["琉璃峡谷", "倒悬花园"],
-    story: "咕噜：异变王身上的结一松，峡谷上方露出了一座倒悬的花园。快看，黑影抱着星芽钻进海里啦！",
+    story: "咕噜：异变王身上的结一松，鸟儿才各自飞开。刚才，它们连扇翅膀都得一起扇！快追，黑影带着星芽潜进了深海！",
   },
   {
     name: "留一盏灯",
@@ -18364,7 +18364,7 @@ const mainQuests = [
     seeds: seedShare(70),
     arrivals: [30, 31],
     opens: ["逐风空港", "悬星织巢"],
-    story: "咕噜：星芽点亮了空港的引航灯。灯光照出天顶的一张网，那些紫线全系在一个结上！",
+    story: "咕噜：星芽回家了！空港的灯一亮，我才看清，黑影是织巢之主从天上投下的影子。它手里的线还牵着大家！",
   },
   {
     name: "系在天上的结",
@@ -18372,7 +18372,7 @@ const mainQuests = [
     boss: true,
     targets: [68],
     seeds: seedShare(80),
-    story: "咕噜：最后的线结松开了！织巢之主打了个哈欠，收起了网。瞧，星星又能自己眨眼睛了。",
+    story: "织巢之主：我想让星芽做这张网的心。只要还有一双翅膀能飞，就没有一只鸟会掉下来。<br>咕噜：可它们想飞去的地方不一样呀。<br>织巢之主沉默了很久，终于松开了线。",
   },
 ];
 function currentQuest() {
@@ -20953,13 +20953,21 @@ function trialTitle(entry) {
     (entry.challenge ? " · 挑战" : " · 普通")
   );
 }
+function guardianGreeting(entry) {
+  const chapter = g.meta.mainQuest.index;
+  if (chapter >= mainQuests.length || (entry.region === "loom" && currentQuest()?.region === "loom"))
+    return "「当年，我把缝补生命的本领交给了织巢之主。它也像你一样，带着许多生命的力量走到我面前。<br>小家伙，你想成为怎样的生命？」";
+  if (chapter >= 3)
+    return "「我能剪断所有的线。可有些鸟儿，还靠着那几针才能飞。你愿意陪我守一会儿夜吗？」";
+  return "「你一路上长出了许多新的本领。来，让我看看，你打算怎样用它们？」";
+}
 function offerTrial(entry) {
   activeTrial = { entry };
   show(
     `<section class="starTrial">
     <small>${trialTitle(entry)} · 通关</small><h2>星穹守望者</h2>
     ${creature(65)}
-    <p>「灯火已经到家。愿意陪我守一会儿夜吗？」</p>
+    <p>${guardianGreeting(entry)}</p>
     <p>用整备后的阵容满血迎战，不带旅途增益和道具。<br>守望者会越来越强。试炼只记成绩，不发奖励。</p>
     <div class="line"><button onclick="leaveTrial()">回家</button>
     <button class="go" onclick="startTrial()">开始试炼</button></div></section>`,
