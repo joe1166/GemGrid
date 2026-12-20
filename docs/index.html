@@ -4148,7 +4148,7 @@ button:disabled {
   height:4.8rem; padding-top:1.05rem; width:14rem;
 }
 #siteHead:has(.brewing, #spliceYield > div) .stage { transform:translate(-50%,-110%); }
-#game[data-site="event"] #desk:has(#spliceDesk) {
+#game[data-site="event"] #desk:has(#spliceDesk:not(.singleCraft)) {
   background-image:radial-gradient(ellipse 34% 45% at 91% 0%,#ef9a4936,transparent),
     radial-gradient(ellipse 29% 40% at 16% 0%,#edab4930,transparent),var(--site-ground);
   box-shadow:inset 0 .55rem .82rem -.65rem #170e0b;
@@ -4345,6 +4345,21 @@ button:disabled {
   padding: .09em .32em; background: #47767430; border-radius: .3em; font-size: .87em; }
 .spliceChances b { font-variant-numeric: tabular-nums; color: var(--cream); }
 #splicePool .kept, #splicePool .kept b, #splicePool .spliceCertain { color: var(--gold); }
+
+#spliceDesk.singleCraft { grid-template-columns:1.38fr 1.12fr .98fr; }
+#spliceDesk .craftAction { text-align:center; }
+.craftAction .spliceBar { justify-content:center; }
+.craftAction > div:nth-child(2) {
+  display:flex; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center;
+}
+.craftAction strong { font-size:1.25em; color:var(--cream); }
+.craftAction > div > :is(.siteIcon,canvas,img) {
+  display:block; width:5.2em; height:5.2em; margin:0 0 .7em; object-fit:contain;
+}
+.craftAction .siteButton { align-self:center; min-width:12em; padding:.75em 1.4em; }
+#craftOther { background:var(--green); color:var(--cream); }
+#craftConfirm { background:var(--goldbtn); color:#452817; text-shadow:none; }
+#craftConfirm:disabled { filter:saturate(.5); opacity:.66; }
 </style>
     <style>/* The art stays inside a narrow range of aspect ratios to keep both ends of a shot readable. */
 #prologue {
@@ -8537,7 +8552,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="b6a1a2e9adeeefbca608.js"></script><script>
+    <script src="7835324e182b351a7e86.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9486,7 +9501,7 @@ function decodeFormation(code) {
     throw Error("分身器官位置错误");
   const ranks = data.ranks === undefined ? board.map(() => 0) : data.ranks;
   if (!Array.isArray(ranks) || ranks.length !== board.length ||
-      !ranks.every((r, i) => [0, 1, 2].includes(r) && (!r || board[i] != null)))
+      !ranks.every((r, i) => validRank(r) && (!r || board[i] != null)))
     throw Error("分身强化等级错误");
   return { board, ranks, shape, companion: snapshotCompanion(rows) };
 }
@@ -10573,8 +10588,23 @@ function onSupplyRead(id) {
     <script>
 // Grades travel with physical slots. Inventory IDs remain compatible with all
 // tag, placement and drop rules. Empty slots and new awards always start at 0.
+// The low bits hold normal reinforcement. A smith's star travels with the same
+// item, independently of the two ranks paid for with duplicates.
+const smithStar = 4;
+function validRank(r) {
+  return [0, 1, 2, smithStar, smithStar + 1, smithStar + 2].includes(r);
+}
+function rankLevel(r) {
+  return r & (smithStar - 1);
+}
+function rankSteps(r) {
+  return rankLevel(r) + (r & smithStar ? 2 : 0);
+}
+function rankSuffix(r) {
+  return (r & smithStar ? "★" : "") + (rankLevel(r) ? " +" + rankLevel(r) : "");
+}
 function ranksFor(items, ranks) {
-  return items.map((k, i) => k != null && [1, 2].includes(ranks?.[i]) ? ranks[i] : 0);
+  return items.map((k, i) => k != null && validRank(ranks?.[i]) ? ranks[i] : 0);
 }
 function syncFusionSlots() {
   g.boardRanks = ranksFor(g.board, g.boardRanks);
@@ -10625,7 +10655,7 @@ function fusionTerm(k) {
 function fusionBase(k, rank = 0, base = organBase(k)) {
   if (!rank || fusionConditions[k]) return base;
   const [stat, step] = fusionTerm(k);
-  return { ...base, [stat]: base[stat] + rank * step };
+  return { ...base, [stat]: base[stat] + rankSteps(rank) * step };
 }
 function applyFusionEffect(s, k, rank, linked, layout) {
   if (!fusionConditions[k]) return;
@@ -10633,7 +10663,7 @@ function applyFusionEffect(s, k, rank, linked, layout) {
   if (k === 53 && !layout.stats.venom) return;
   if (k === 63 && !layout.stats.def) return;
   const [stat, step] = fusionConditions[k];
-  s[stat] += rank * step;
+  s[stat] += rankSteps(rank) * step;
 }
 function fusionPreview(source) {
   if (!source || run || duel || g.intermission || !["prep", "event", "shop", "rest"].includes(g.phase))
@@ -10644,7 +10674,7 @@ function fusionPreview(source) {
   const borrowed = g.trip.borrowed ?? [];
   if (borrowed.some(slot => sameOrgan(slot, source))) return null;
   const rank = fusionRank(source);
-  if (rank >= 2) return null;
+  if (rankLevel(rank) >= 2) return null;
   const material = g.bag.findIndex((item, i) =>
     item === k && i !== bag && !g.bagRanks?.[i] &&
     !borrowed.some(slot => slot.bag === i));
@@ -10676,9 +10706,9 @@ function previewFusion(source) {
   if (!preview) return;
   const { k, rank, material } = preview;
   const [stat, step, condition] = fusionTerm(k);
-  const value = condition ? rank * step : fusionBase(k, rank)[stat];
+  const value = condition ? rankSteps(rank) * step : fusionBase(k, rank)[stat];
   const name = organs[k].name;
-  show("<h2>" + name + " +" + rank + " → +" + (rank + 1) + "</h2>" +
+  show("<h2>" + name + (rank & smithStar ? "★" : "") + " +" + rankLevel(rank) + " → +" + (rankLevel(rank) + 1) + "</h2>" +
     "<p>消耗背包第 " + (material + 1) + " 格的 " + name + " +0</p>" +
     "<p>" + (condition ? condition + "时，额外" : "") + attributes[stat] +
     " " + fmt(value, stat) + " → " + fmt(value + step, stat) + "</p>" +
@@ -11908,14 +11938,14 @@ function slot(k, i, body, cell = ["", 1]) {
   const rank = full && (body ? g.boardRanks : g.bagRanks)?.[i];
   const item = sprout ? 13 : k;
   const grade = item == null ? null : organRarity(item);
-  const label = item == null ? "空格" : (sprout ? "临时" : "") + organs[item].name + "，" + rarityNames[grade];
-  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${label}${rank ? " +" + rank : ""} ${t}"
+  const label = item == null ? "空格" : (sprout ? "临时" : "") + organs[item].name + rankSuffix(rank) + "，" + rarityNames[grade];
+  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${label} ${t}"
     data-area="${body ? "pos" : "bag"}" data-index="${i}"
     ${full ? 'data-k="' + k + '"' : ""} ${grade == null ? "" : 'data-rarity="' + grade + '"'}
     ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
     ${body && t ? terrainArt(t, i) : ""}${item == null ? "" : icon(item)}
     ${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}
-    ${rank ? `<span class="rankBadge">+${rank}</span>` : ""}
+    ${rank ? `<span class="rankBadge">${rankSuffix(rank).trim()}</span>` : ""}
     ${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}
     ${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}
   </button>`;
@@ -12385,7 +12415,7 @@ function itemTag(t) {
   return `<span class="tag" style="--tag:${tagColors[t] || tagColors[tagGroup[t]]}">${t}</span>`;
 }
 function itemTitle(o, rank = 0, grade = null) {
-  const name = o.name + (rank ? " +" + rank : "");
+  const name = o.name + (rank ? rankSuffix(rank) : "");
   const tags = (o.tags ?? []).map(itemTag).join("");
   const labels = grade == null ? tags :
     gradeBadge(grade) + (tags ? `<span class="hintTags">${tags}</span>` : "");
@@ -12615,7 +12645,7 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
   if (rank && typeof fusionTerm === "function") {
     const [key, step, condition] = fusionTerm(k);
     if (condition)
-      effects.push(`<span class="effectText">强化 · ${condition}时，${attributes[key]} +${fmt(step * rank, key)}。</span>`);
+      effects.push(`<span class="effectText">强化 · ${condition}时，${attributes[key]} +${fmt(step * rankSteps(rank), key)}。</span>`);
   }
   return section("基础属性", primary) + section("特殊效果", effects);
 }
@@ -15652,6 +15682,7 @@ const siteChances = [
   { id: "rest", chance: springChance - initialSpringChance },
   { id: "blessing", chance: 2, limit: 1 },
   { id: "amber", region: "desert", chance: 2, minRadius: 2, limit: 1 },
+  { id: "smith", chance: 2, minRadius: 2, limit: 1 },
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
@@ -15822,9 +15853,9 @@ function resumeMap(justCleared = false) {
 function leaveSite() {
   if (!atSite() || drag || g.trip.giftResult) return;
   if ($("spliceDesk")) {
-    if ($("spliceDesk").inert || $("spliceDetail").open) return;
+    if ($("spliceDesk").inert || $("spliceDetail")?.open) return;
     $("spliceDesk").remove();
-    $("spliceStage").remove();
+    $("spliceStage")?.remove();
     resetSpliceView();
   }
   sel = null;
@@ -16662,15 +16693,17 @@ function canSpliceResult(k) {
 function atSplice() {
   return g?.phase === "event" && !g.trip.giftResult && eventAt(g.trip.pos).id === "forge";
 }
-function spliceSources() {
-  if (!atSplice()) return [];
+function carriedOrgans() {
   const shape = bodyOf();
   return [
     ...g.bag.map((k, bag) => ({ k, bag })),
     ...g.board.map((k, pos) => ({ k, pos })),
   ].filter(s => organs[s.k] &&
-    (s.pos == null || (shape.live[s.pos] && !cellLock(s.pos))) &&
+    (s.pos == null || shape.live[s.pos]) &&
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
+}
+function spliceSources() {
+  return atSplice() ? carriedOrgans().filter(s => s.pos == null || !cellLock(s.pos)) : [];
 }
 // Each organ has one type, one source and zero or one element. A missing
 // element votes for "无" but is not a lockable tag.
@@ -16910,14 +16943,7 @@ function resetSpliceView() {
 }
 function spliceView() {
   return `<section id="spliceDesk">
-    <section class="spliceMaterials">
-      <div id="spliceTabs" role="tablist" aria-label="母本位置" aria-orientation="vertical">
-        <button role="tab" data-inventory="bag" aria-controls="spliceInventory"><span>背包</span></button>
-        <button role="tab" data-inventory="pos" aria-controls="spliceInventory"><span>体内</span></button>
-      </div>
-      <div class="spliceBar"><h3 id="spliceFrom"></h3><span id="splicePage"></span><span id="spliceCash"></span></div>
-      <div id="spliceInventory" role="tabpanel" aria-labelledby="spliceFrom"></div>
-    </section>
+    ${materialsView()}
     <section class="spliceAnvil">
       <div class="spliceBar"><h3>锁定标签</h3><small id="spliceCount"></small></div>
       ${scrollPane('<div id="spliceTags" class="spliceScroll"></div>')}
@@ -16953,53 +16979,12 @@ function bindSpliceView() {
   const desk = $("spliceDesk"), bubble = desk.querySelector("#spliceBubble");
   let sources, preview, firstSide = 0;
   function art(k, rank = 0) {
-    return `<i class="spliceIcon" data-rarity="${organRarity(k)}">${icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</i>`;
+    return `<i class="spliceIcon" data-rarity="${organRarity(k)}">${icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</i>`;
   }
   function selected(s) {
     return splicePair.findIndex(x => x.bag === s.bag && x.pos === s.pos);
   }
-  let inventoryTab = spliceSources().some(s => s.bag != null) ? "bag" : "pos", inventoryPage = 0;
-  const tabs = Array.from($("spliceTabs").children);
-  function inventory() {
-    sources = spliceSources();
-    const body = inventoryTab === "pos", panel = $("spliceInventory"), shape = bodyOf();
-    const slots = bagSupplies(), pages = Math.max(1, Math.ceil((g.bag.length + slots.length) / perPage));
-    inventoryPage = Math.min(Math.max(0, inventoryPage), pages - 1);
-    for (const tab of tabs) {
-      const active = tab.dataset.inventory === inventoryTab;
-      tab.setAttribute("aria-selected", active);
-      tab.tabIndex = active ? 0 : -1;
-    }
-    $("spliceFrom").textContent = body ? "体内布局" : "背包";
-    $("splicePage").innerHTML = body || pages === 1 ? "" :
-      `<button data-shift="-1" aria-label="上一页" ${inventoryPage ? "" : "disabled"}>◀</button>
-        ${inventoryPage + 1} / ${pages}
-       <button data-shift="1" aria-label="下一页" ${inventoryPage + 1 < pages ? "" : "disabled"}>▶</button>`;
-    const cols = body ? g.n : 5, rows = body ? g.board.length / g.n : 4;
-    panel.innerHTML = `<div class="matrix" style="--n:${cols};--rows:${rows}">${body
-      ? bodyTiles(g.board, prepared.cells, shape) : bagTiles(inventoryPage, slots)}</div>`;
-    // Same slots as the battlefield, but only the workshop owns these inputs.
-    for (const el of panel.querySelectorAll("button")) {
-      const index = sources.findIndex(s => s[inventoryTab] === Number(el.dataset.index));
-      el.removeAttribute("data-area");
-      el.removeAttribute("data-supply");
-      if (index < 0) {
-        el.disabled = true;
-        if (el.hasAttribute("data-k")) el.setAttribute("aria-label", el.getAttribute("aria-label") + "，不可融合");
-      } else {
-        el.classList.add("splicePick");
-        el.dataset.source = index;
-      }
-    }
-    drawIcons(panel);
-  }
-  $("spliceTabs").onkeydown = e => {
-    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const tab = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[1] : tabs.find(t => t !== e.target);
-    tab.click();
-    tab.focus();
-  };
+  const inventory = materialPicker(spliceSources);
   function percent(chance) {
     if (chance > 0 && chance < .0001) return "&lt;0.01%";
     if (chance < .999999999 && chance > .9999) return "&gt;99.99%";
@@ -17076,7 +17061,7 @@ function bindSpliceView() {
     $("splicePair").innerHTML = [0,1].map(i => {
       const index = i === firstSide ? 0 : 1, s = splicePair[index];
       return s ? `<button data-remove="${index}" aria-label="撤回${organs[s.k].name}" data-rarity="${organRarity(s.k)}">
-        <i>${icon(s.k)}</i><span>${organs[s.k].name}${fusionRank(s) ? " +" + fusionRank(s) : ""}</span></button>`
+        <i>${icon(s.k)}</i><span>${organs[s.k].name}${rankSuffix(fusionRank(s))}</span></button>`
         : `<div><i><b>＋</b></i><span>母本${i ? "二" : "一"}</span></div>`;
     }).join("");
     $("spliceYield").innerHTML = spliceProduct ? `<div tabindex="0" data-product="${spliceProduct.k}"
@@ -17130,9 +17115,7 @@ function bindSpliceView() {
     if (button.id === "spliceLeave") return leaveSite();
     const {source, remove, inventory: tab, shift} = button.dataset;
     if (tab || shift) {
-      if (tab) inventoryTab = tab;
-      if (shift) inventoryPage += Number(shift);
-      inventory();
+      sources = inventory(tab, shift);
       refresh();
       return;
     }
@@ -17179,9 +17162,7 @@ function bindSpliceView() {
       spliceProduct = outcome;
       soundscape.play("reward");
       prepared = stagePreview();
-      inventoryTab = "bag";
-      inventoryPage = page;
-      inventory();
+      sources = inventory("bag", 0, page);
       refresh();
       if (!reduceMotion()) furnace.reveal();
     }
@@ -17252,6 +17233,77 @@ function bindSpliceView() {
       setTimeout(() => { pick.onclick = null; }, 0);
     };
   };
+  bindMaterialHints([desk, stage], i => sources[i], () => moving);
+  for (const list of desk.querySelectorAll(".spliceScroll"))
+    list.onscroll = () => requestAnimationFrame(() => { if (desk.isConnected && atSplice()) {
+      bubble.dismiss();
+      bubble.refreshHint();
+    }});
+  bindPaintScroll(desk);
+  sources = inventory();
+  refresh();
+}
+
+function materialsView() {
+  return `<section class="spliceMaterials">
+      <div id="spliceTabs" role="tablist" aria-label="器官位置" aria-orientation="vertical">
+        <button role="tab" data-inventory="bag" aria-controls="spliceInventory"><span>背包</span></button>
+        <button role="tab" data-inventory="pos" aria-controls="spliceInventory"><span>体内</span></button>
+      </div>
+      <div class="spliceBar"><h3 id="spliceFrom"></h3><span id="splicePage"></span><span id="spliceCash"></span></div>
+      <div id="spliceInventory" role="tabpanel" aria-labelledby="spliceFrom"></div>
+    </section>`;
+}
+function materialPicker(available) {
+  let inventoryTab = available().some(s => s.bag != null) ? "bag" : "pos", inventoryPage = 0;
+  const tabs = Array.from($("spliceTabs").children);
+  function inventory(tab, shift = 0, jump = inventoryPage) {
+    if (tab) inventoryTab = tab;
+    inventoryPage = jump + Number(shift);
+    const sources = available();
+    const body = inventoryTab === "pos", panel = $("spliceInventory"), shape = bodyOf();
+    const slots = bagSupplies(), pages = Math.max(1, Math.ceil((g.bag.length + slots.length) / perPage));
+    inventoryPage = Math.min(Math.max(0, inventoryPage), pages - 1);
+    for (const tab of tabs) {
+      const active = tab.dataset.inventory === inventoryTab;
+      tab.setAttribute("aria-selected", active);
+      tab.tabIndex = active ? 0 : -1;
+    }
+    $("spliceFrom").textContent = body ? "体内布局" : "背包";
+    $("splicePage").innerHTML = body || pages === 1 ? "" :
+      `<button data-shift="-1" aria-label="上一页" ${inventoryPage ? "" : "disabled"}>◀</button>
+        ${inventoryPage + 1} / ${pages}
+       <button data-shift="1" aria-label="下一页" ${inventoryPage + 1 < pages ? "" : "disabled"}>▶</button>`;
+    const cols = body ? g.n : 5, rows = body ? g.board.length / g.n : 4;
+    panel.innerHTML = `<div class="matrix" style="--n:${cols};--rows:${rows}">${body
+      ? bodyTiles(g.board, prepared.cells, shape) : bagTiles(inventoryPage, slots)}</div>`;
+    // Same slots as the battlefield, but only the workshop owns these inputs.
+    for (const el of panel.querySelectorAll("button")) {
+      const index = sources.findIndex(s => s[inventoryTab] === Number(el.dataset.index));
+      el.removeAttribute("data-area");
+      el.removeAttribute("data-supply");
+      if (index < 0) {
+        el.disabled = true;
+        if (el.hasAttribute("data-k")) el.setAttribute("aria-label", el.getAttribute("aria-label") + "，不可选");
+      } else {
+        el.classList.add("splicePick");
+        el.dataset.source = index;
+      }
+    }
+    drawIcons(panel);
+    return sources;
+  }
+  $("spliceTabs").onkeydown = e => {
+    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const tab = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[1] : tabs.find(t => t !== e.target);
+    tab.click();
+    tab.focus();
+  };
+  return inventory;
+}
+function bindMaterialHints(roots, sourceAt, busy = () => false) {
+  const desk = roots[0], bubble = $("spliceBubble");
   const find = el => el?.closest?.("[data-source],[data-remove],[data-product]");
   let active;
   bubble.dismiss = () => {
@@ -17259,23 +17311,23 @@ function bindSpliceView() {
     showStack(null, [], bubble);
   };
   function hint(el) {
-    if ($('modal').open || desk.inert || moving || !el || !hints.visible) return bubble.dismiss();
+    if ($('modal').open || desk.inert || busy() || !el || !hints.visible) return bubble.dismiss();
     if (active === el) return;
     active = el;
     const {source, remove, product} = el.dataset;
-    const item = sources[source] ?? splicePair[remove] ?? {k: Number(product)};
+    const item = sourceAt(source) ?? splicePair[remove] ?? {k: Number(product)};
     const rank = fusionRank(item);
     showStack(el, [itemHeading(item.k, rank) + itemDescription(item.k, null, prepared, rank)], bubble);
   }
   bubble.refreshHint = () => {
-    for (const root of [desk, stage]) {
+    for (const root of roots) {
       const el = find(root.querySelector(":focus-visible")) ||
         itemHintTarget(root.querySelector("[data-source]:hover,[data-remove]:hover,[data-product]:hover"));
       if (el) return hint(el);
     }
     bubble.dismiss();
   };
-  for (const root of [desk, stage]) {
+  for (const root of roots) {
     // Repainting a selected cell can fire pointerover under a stationary mouse.
     // Only a deliberate move should reopen the hint over the pager.
     root.onpointermove = e => {
@@ -17284,13 +17336,68 @@ function bindSpliceView() {
     root.onpointerleave = root.onfocusout = bubble.dismiss;
     root.onfocusin = e => { if (e.target.matches(":focus-visible")) hint(find(e.target)); };
   }
-  for (const list of desk.querySelectorAll(".spliceScroll"))
-    list.onscroll = () => requestAnimationFrame(() => { if (desk.isConnected && atSplice()) {
-      bubble.dismiss();
-      bubble.refreshHint();
-    }});
-  bindPaintScroll(desk);
-  inventory();
+}
+
+function craftView(e) {
+  const smith = e.id === "smith", alt = e.options[1];
+  return `<section id="spliceDesk" class="singleCraft">
+    ${materialsView()}
+    <section class="craftAction">
+      <div class="spliceBar"><h3>${smith ? "锻造星印" : "镜像复制"}</h3></div>
+      <div id="craftPreview" aria-live="polite"></div>
+      <button class="siteButton" id="craftConfirm" disabled></button>
+    </section>
+    <section class="craftAction">
+      <div class="spliceBar"><h3>${smith ? "铁匠的叮嘱" : "或取走补给"}</h3></div>
+      <div>${smith ? siteIcon(e.id) + "<strong>星印随器官移动</strong><p>额外获得两级强化效果<br>每件器官只能锻造一次</p>"
+        : alt.art + "<strong>" + alt.title + "</strong><p>" + alt.detail + "</p>"}</div>
+      <button class="siteButton" id="craftOther">${smith ? "离开铁匠铺" : "收下补给"}</button>
+    </section>
+    <aside id="spliceBubble" hidden></aside>
+  </section>`;
+}
+function bindCraftView(e) {
+  const desk = $("spliceDesk"), preview = $("craftPreview"), confirm = $("craftConfirm");
+  const smith = e.id === "smith", cost = e.options[0].cost || 0;
+  const inventory = materialPicker(() => craftSources(e.id));
+  let selected, sources = inventory();
+  bindMaterialHints([desk], i => sources[i]);
+  $("spliceCash").innerHTML = icon("coin") + g.cash;
+  function refresh() {
+    $("spliceBubble").dismiss();
+    for (const el of desk.querySelectorAll("[data-source]"))
+      el.setAttribute("aria-pressed", !!selected && sameOrgan(selected, sources[el.dataset.source]));
+    confirm.disabled = !selected || g.cash < cost;
+    confirm.textContent = smith ? "确认锻造" : (g.cash < cost ? "金币不足" : "确认复制") + " · " + cost + " 金币";
+    if (!selected) {
+      preview.innerHTML = siteIcon(e.id) + "<strong>" + (sources.length ? "从左侧选择一件器官" : "没有可锻造的器官") + "</strong>";
+    } else {
+      const {k} = selected, rank = fusionRank(selected);
+      let detail = "保留原件，获得一件未强化的同款";
+      if (smith) {
+        const [stat, step, condition] = fusionTerm(k);
+        const before = condition ? rankSteps(rank) * step : fusionBase(k, rank)[stat];
+        detail = (condition ? condition + "时，额外" : "") + attributes[stat] +
+          " " + fmt(before, stat) + " → " + fmt(before + 2 * step, stat);
+      }
+      preview.innerHTML = icon(k) + "<strong>" + organs[k].name +
+        (smith ? rankSuffix(rank | smithStar) : "") + "</strong><p>" + detail + "</p>";
+    }
+    drawIcons(desk);
+  }
+  desk.onclick = event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled || g.trip.giftResult) return;
+    if (button === confirm) return takeGift(0, selected);
+    if (button.id === "craftOther") return takeGift(1);
+    const {source, inventory: tab, shift} = button.dataset;
+    if (tab || shift) sources = inventory(tab, shift);
+    else if (source != null) {
+      const item = sources[source];
+      selected = selected && sameOrgan(selected, item) ? null : item;
+    } else return;
+    refresh();
+  };
   refresh();
 }
 
@@ -17317,6 +17424,7 @@ const atlasNames = [
   "sun",
   "blessing",
   "amber",
+  "smith",
 ];
 atlasNames.forEach(
   (key, i) =>
@@ -17358,21 +17466,25 @@ const encounters = {
   },
   satchel: {
     name: "旅人的行囊",
-    notes: ["旅人把行囊挂在树梢，留了张纸条。", "「给下一位旅人留两样吧！」"],
+    notes: ["旅人把行囊挂在驿站的墙上，留了张纸条。", "「给下一位旅人留两样吧！」"],
   },
   spirit: {
     name: "星芽精灵",
-    notes: ["花田里，精灵和金铃雀走散了，晒得脸颊红扑扑的。", "它踮起脚尖，朝花丛外张望。"],
+    notes: ["温室里，精灵和金铃雀走散了，晒得脸颊红扑扑的。", "它踮起脚尖，朝窗外张望。"],
+  },
+  smith: {
+    name: "铁匠铺",
+    notes: ["炉火正旺，铁匠腾出了砧台。", "任选一件器官锻造★，额外获得两级强化效果。"],
   },
   forge: {
-    name: "融合工坊",
+    name: "炼金工坊",
     notes: ["壁炉里的柴火噼啪作响，炼金炉里冒着气泡。", "每次消耗两件器官融合为一件。次数不限，可随时离开。"],
   },
   shrine: {
     rare: true,
     name: "回声祭坛",
     notes: [
-      "水晶里有个小小的倒影，学着你招手。",
+      "铜镜里有个小小的倒影，学着你招手。",
       "它指了指镜面，又晃了晃腰间的药袋。",
     ],
   },
@@ -17393,18 +17505,18 @@ const siteScenes = {
   rest: sprites.sites[2],
 };
 const eventScenes = Object.fromEntries(
-  ["satchel", "spirit", "forge", "shrine", "blessing", "amber"].map((id, i) => [
+  ["satchel", "spirit", "forge", "shrine", "blessing", "amber", "smith"].map((id, i) => [
     id,
     sprites.encounters[i],
   ]),
 );
 // Foot positions on the 420 × 120 scene canvas, measured along each path.
 const siteFooting = new Map([
-  [siteScenes.shop, [110, 116]], [siteScenes.event, [214, 111]],
-  [siteScenes.rest, [155, 111]], [eventScenes.satchel, [254, 108]],
-  [eventScenes.spirit, [155, 110]], [eventScenes.forge, [63, 106]],
+  [siteScenes.shop, [110, 116]], [siteScenes.event, [141, 109]],
+  [siteScenes.rest, [155, 111]], [eventScenes.satchel, [146, 111]],
+  [eventScenes.spirit, [141, 110]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
-  [eventScenes.amber, [155, 111]],
+  [eventScenes.amber, [145, 111]], [eventScenes.smith, [136, 110]],
 ]);
 function atSite() {
   return Object.hasOwn(siteScenes, g.phase);
@@ -17421,11 +17533,11 @@ function showSite() {
   const gift = g.phase !== "event" ? null :
     g.trip.giftResult ? eventAt(g.trip.pos) : giftOptions();
   if (gift) siteScenes.event = eventScenes[gift.id] ?? sprites.sites[1];
-  // The ground atlas follows sites, then encounters in their original order.
-  const scene = siteScenes[g.phase];
-  const ground = [...sprites.sites, ...sprites.encounters].indexOf(scene);
-  $("desk").style.setProperty("--site-ground", 'url("' + sprites.siteGrounds[ground].src + '")');
-  const location = gift?.id === "forge" ? "" : `<small>${biomes[g.trip.area].name}</small>`;
+  const indoor = gift && gift.id !== "blessing";
+  const [shop, rest, room, spring] = sprites.siteGrounds;
+  const ground = gift ? (indoor ? room : spring) : g.phase === "shop" ? shop : rest;
+  $("desk").style.setProperty("--site-ground", 'url("' + ground.src + '")');
+  const location = indoor ? "" : `<small>${biomes[g.trip.area].name}</small>`;
   $("siteHead").innerHTML = `<div class="stage">${location}${gift?.name ?? siteNames[g.phase]}</div>`;
   $("siteNotice").textContent = "";
   $("changes").replaceChildren();
@@ -17436,11 +17548,13 @@ function showSite() {
       : "";
   linkTerms($("siteChoices"));
   render();
-  if ($("spliceDesk")) bindSpliceView();
+  if ($("craftConfirm")) bindCraftView(gift);
+  else if ($("spliceDesk")) bindSpliceView();
 }
 function eventChoices(e) {
   if (g.trip.giftResult) return giftReceipt(e, g.trip.giftResult);
   if (e.id === "forge") return spliceView();
+  if (e.id === "smith" || e.options[0]?.copy) return craftView(e);
   if (e.id === "blessing" || e.id === "amber") return blessingChoices(e);
   const cards = e.options
     .map((o, i) => {
@@ -17523,18 +17637,15 @@ function giftOptions() {
       // Fusion has its own controls. The generic event action can only exit.
       e.options = [{ leave: true }];
       break;
-    case "shrine": {
-      const carried = [...g.board, ...g.bag].filter(
-        (k) => k != null && !organs[k].challengeBoss,
-      );
+    case "smith":
+      e.options = [{ smith: true }, { leave: true }];
+      break;
+    case "shrine":
       e.options = [
-        ...(carried.length
-          ? [organ(carried[roll % carried.length], "复制", 2)]
-          : [{ ...gold(1), action: "敲敲空镜" }]),
+        craftSources(e.id).length ? { copy: true, cost: 2 } : { ...gold(1), action: "敲敲空镜" },
         provision(),
       ];
       break;
-    }
     case "chest":
       e.options = [
         { ...gold(2), action: "转动铜钥匙" },
@@ -17564,7 +17675,7 @@ function giftOptions() {
         };
         e.options[1].mystery = {
           art: `<img src="${sprites.actors[monsterSprite(13)].src}" alt="">`, title: "学一声鸟叫",
-          detail: "金铃雀在树梢应了一声，脚上系着补给袋。",
+          detail: "金铃雀在窗外应了一声，脚上系着补给袋。",
           action: "叫来金铃雀",
         };
       } else {
@@ -17594,7 +17705,7 @@ function blessingChoices(e) {
       if (!on) return "<span></span>";
       const k = g.board[i],
         star = g.trip.blessed.includes(i);
-      const name = k == null ? "空格" : organs[k].name;
+      const name = k == null ? "空格" : organs[k].name + rankSuffix(g.boardRanks?.[i]);
       const status = star ? "已强化" : cellLock(i) ? "已锁定" :
         allowed[i] ? "" : amber ? "不可封存" : frostAt(i) >= 3 ? "冻结" : "失效";
       const mark = star ? "★" : status === "已锁定" ? "锁" :
@@ -17635,15 +17746,10 @@ function selectBlessing(cell) {
 }
 function giftReceipt(e, result) {
   const { choice, id, supply, cash, cost } = result;
-  // A saved smith receipt predates fusion. Its reward has already been granted.
-  const smith = e.id === "forge" || result.shield;
   let art, reward;
-  if (smith) {
-    art = siteIcon("forge");
-    reward = result.shield ? "下场护盾 +" + pointText(result.shield) : "金币 +" + cash;
-  } else if (id != null) {
+  if (id != null) {
     art = icon(id, true);
-    reward = organs[id].name + " × 1";
+    reward = organs[id].name + (result.smith ? rankSuffix(result.rank) : " × 1");
   } else if (supply) {
     const item = supplies[supply];
     art = `<img data-reward="${supply}" src="${sprites.supplies[item.sprite].src}" alt="">`;
@@ -17652,8 +17758,9 @@ function giftReceipt(e, result) {
     art = icon("coin");
     reward = "金币 +" + cash;
   }
-  const story = smith ? "铁匠已送上谢礼。" : {
-    satchel: "你系好行囊，把纸条翻回了正面。风一吹，树枝朝你点了点头。",
+  const story = {
+    smith: "火星散去，器官上留下了一枚星印。",
+    satchel: "你系好行囊，把纸条留给下一位旅人。",
     spirit: choice === 0
       ? "叶荫下，精灵哼起了歌。金铃雀循声找来时，它正把谢礼系在叶柄上。"
       : "金铃雀叮铃一声飞了过来！精灵坐上鸟背，从小包里掏出一份谢礼。",
@@ -17676,7 +17783,12 @@ function continueGift() {
   delete g.trip.giftResult;
   leaveSite();
 }
-function takeGift(choice) {
+function craftSources(id) {
+  return carriedOrgans().filter(s => id === "smith"
+    ? !(fusionRank(s) & smithStar)
+    : !organs[s.k].challengeBoss);
+}
+function takeGift(choice, source) {
   if (g.phase !== "event" || g.trip.giftResult || !Number.isInteger(choice)) return;
   const e = giftOptions(),
     item = e.options[choice];
@@ -17685,6 +17797,17 @@ function takeGift(choice) {
   if (cost > g.cash || drag || g.trip.visited.includes(g.trip.pos.join(",")))
     return;
   if (item.leave) return leaveSite();
+  if (item.smith || item.copy) {
+    if (!source || !craftSources(e.id).some(s => sameOrgan(s, source))) return;
+    item.id = source.k;
+    if (item.smith) {
+      syncFusionSlots();
+      const ranks = source.pos != null ? g.boardRanks : g.bagRanks;
+      const index = source.pos ?? source.bag;
+      ranks[index] |= smithStar;
+      item.rank = ranks[index];
+    }
+  }
   if (item.amber) {
     const i = Number(selectedBlessing()?.dataset.cell);
     if (!Number.isInteger(i) || !canSeal(i) || !lockCell(i, "run", "琥珀封存", amberFactor)) return;
@@ -17696,7 +17819,7 @@ function takeGift(choice) {
   }
   soundscape.play("reward");
   g.cash -= cost;
-  if (item.id != null) storeOrgan(item.id);
+  if (item.id != null && !item.smith) storeOrgan(item.id);
   if (item.supply) g.meta.supplies[item.supply]++;
   // Both choices share a hidden bonus roll. Re-opening the event never rerolls it.
   const surprise = e.id === "spirit" && siteRoll(g.trip.pos, 12) < 0x100000000 / 10 ? seedShare(50) : 0;
@@ -17704,8 +17827,8 @@ function takeGift(choice) {
   if (item.cash) g.cash += item.cash;
   if (e.id === "blessing" || e.id === "amber") return leaveSite();
   // Save the outcome with its payment. Only Continue marks the tile visited.
-  const { id, supply, cash } = item;
-  g.trip.giftResult = { choice, cost, id, supply, cash, surprise };
+  const { id, supply, cash, smith, rank } = item;
+  g.trip.giftResult = { choice, cost, id, supply, cash, surprise, smith, rank };
   save();
   showSite();
 }
@@ -18325,7 +18448,7 @@ function questRouteHint(q) {
 }
 function questOpening(q) {
   if (q === mainQuests[gates.splice[1] - 1])
-    return '<div class="errandNotice">融合工坊已开放 · 远征地图上找到铁砧，用两件器官融合一件。</div>';
+    return '<div class="errandNotice">炼金工坊已开放 · 远征地图上找到炼金釜，用两件器官融合一件。</div>';
   return q.opens ? `<div class="errandNotice">新区域 · ${q.opens.join("、")}</div>` : "";
 }
 function questSummary() {
@@ -20386,7 +20509,7 @@ function organEntry(id) {
     `<div class="bookSource"><span class="entryLabel">获取途径</span>
       ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
       ${scope || "<p>商店不售</p>"}
-      ${meetsGate(gates.splice) && canSpliceResult(id) ? '<div class="sourceRow"><b>融合工坊</b>可融合获得</div>' : ""}
+      ${meetsGate(gates.splice) && canSpliceResult(id) ? '<div class="sourceRow"><b>炼金工坊</b>可融合获得</div>' : ""}
       ${local ? `<div class="sourceRow bookStores"><b>地区战利品</b><div>${local}</div></div>` : ""}${rows}
       ${!hasDrop || rows || sources.length ? "" : '<div class="sourceRow">敌人掉落 · ？</div>'}
     </div>`;
@@ -21094,7 +21217,7 @@ function trialFormation(record) {
     .map((k, i) => {
       if (!shape.live[i]) return "<span></span>";
       const rank = record.boardRanks[i] || 0;
-      return `<span class="trialSlot" title="${k == null ? "空格" : organs[k].name}">${k == null ? "" : icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</span>`;
+      return `<span class="trialSlot" title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
     })
     .join("")}</div>`;
 }
@@ -22087,8 +22210,8 @@ function echoFormation(entry) {
   const cells = board.map((k, i) => {
     if (!shape.live[i]) return "<span></span>";
     const rank = ranks[i];
-    const name = k == null ? "" : organs[k].name + (rank ? " +" + rank : "");
-    return `<span class="echoCell"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</span>`;
+    const name = k == null ? "" : organs[k].name + (rank ? rankSuffix(rank) : "");
+    return `<span class="echoCell"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
   });
   return `<div class="echoMap">
     <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
