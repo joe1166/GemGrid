@@ -13572,6 +13572,7 @@ function foeMoves(s) {
   }
   if (s.burnDamage) add("穿盾点燃", fmt(s.burnDamage, "burnDamage") + " 火伤");
   if (s.reflect) add("反击", fmt(s.reflect, "reflect") + " 物伤");
+  if (s.drainRes) add("吸血抵抗", fmt(s.drainRes, "drainRes"));
   if (s.healCut) add("治疗抑制", fmt(s.healCut, "healCut"));
   for (const [key,label] of [["fire","火伤"],["ice","冰伤"],["thunder","雷伤"]]) {
     if (!s[key]) continue;
@@ -14226,9 +14227,9 @@ const foeModifiers = {
   "well:49": ["M","M","",0.78,1.3,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":-25}],
   "well:19:boss": ["","","M",0.9,1,"heal","ice","base",{"res":-20,"iceRes":35,"thunderRes":0}],
   "works:20": ["L","","",0.74,1.35,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":-30}],
-  "works:50": ["M","M","",0.9,1,"regen","thunder","base",{"res":-25,"iceRes":0,"thunderRes":45}],
+  "works:50": ["M","M","",0.85,0.82,"regen","thunder","base",{"res":-25,"iceRes":0,"thunderRes":45,"tenacity":35}],
   "works:73": ["L","","",1,1,"none","thunder","base",{"res":0,"iceRes":-25,"thunderRes":35}],
-  "works:21:boss": ["","","M",0.9,1,"regen","burn","base",{"res":40,"iceRes":0,"thunderRes":-35}],
+  "works:21:boss": ["","","M",0.84,0.85,"regen","burn","base",{"res":40,"iceRes":15,"thunderRes":-35,"tenacity":40}],
   "volcano:2": ["L","","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0}],
   "volcano:44": ["M","L","",1,0.92,"none","burn","base",{"res":20,"iceRes":0,"thunderRes":-20}],
   "volcano:71": ["M","","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0}],
@@ -14237,22 +14238,22 @@ const foeModifiers = {
   "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":0,"iceRes":0,"thunderRes":-25}],
   "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base",{"res":30,"iceRes":-25,"thunderRes":0}],
   "grove:22": ["L","","",0.94,0.88,"drain","poison","base",{"res":-30,"iceRes":25,"thunderRes":0}],
-  "grove:51": ["M","M","",0.9,1,"heal","poison","base",{"res":0,"iceRes":-30,"thunderRes":30}],
-  "grove:23:boss": ["","","M",0.9,1,"heal","poison","base",{"res":-35,"iceRes":40,"thunderRes":0}],
-  "rift:24": ["L","","",0.7,1.42,"none","thunder","base",{"res":-35,"iceRes":0,"thunderRes":30}],
+  "grove:51": ["M","M","",0.85,0.9,"heal","suppress","base",{"res":0,"iceRes":-30,"thunderRes":30}],
+  "grove:23:boss": ["","","M",0.85,0.96,"heal","poison","base",{"res":-35,"iceRes":40,"thunderRes":20}],
+  "rift:24": ["L","","",0.66,1.42,"none","pierce","base",{"res":-35,"iceRes":0,"thunderRes":30}],
   "rift:52": ["M","L","",0.94,1,"drain","crit","base",{"res":-40,"iceRes":0,"thunderRes":40}],
-  "rift:25:boss": ["","","L",1,1,"none","stormReflect","base",{"res":0,"iceRes":-40,"thunderRes":50}],
+  "rift:25:boss": ["","","L",0.9,0.85,"none","stormReflect","base",{"res":20,"iceRes":-40,"thunderRes":50,"tenacity":45}],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":35,"thunderRes":0}],
   "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":0,"iceRes":20,"thunderRes":-30}],
-  "snow:72": ["L","","",0.9,1,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":0}],
+  "snow:72": ["L","","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30}],
   "snow:69:boss": ["","","L",0.72,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":0}],
-  "swamp:4": ["L","","",1,1,"none","poison","base",{"res":-40,"iceRes":40,"thunderRes":0}],
+  "swamp:4": ["L","","",0.94,0.85,"none","poison","base",{"res":-40,"iceRes":40,"thunderRes":15,"tenacity":45}],
   "swamp:46": ["M","L","",0.68,1.46,"none","poison","base",{"res":0,"iceRes":0,"thunderRes":-35}],
-  "swamp:74": ["M","","",0.95,1,"none","poison","base",{"res":-30,"iceRes":0,"thunderRes":30}],
-  "swamp:10:boss": ["","","L",1,1,"none","poison","base",{"res":-45,"iceRes":0,"thunderRes":45}],
+  "swamp:74": ["M","","",0.9,0.9,"none","thunderCrit","base",{"res":-30,"iceRes":15,"thunderRes":30}],
+  "swamp:10:boss": ["","","L",0.86,0.9,"drainWard","poison","base",{"res":-45,"iceRes":25,"thunderRes":45}],
   "sea:47": ["L","","",0.76,1.3,"none","iceReflect","base",{"res":0,"iceRes":55,"thunderRes":-45}],
   "sea:48": ["M","M","",0.94,0.78,"drain","thunder","base",{"res":0,"iceRes":-45,"thunderRes":65}],
-  "sea:8:boss": ["","","M",0.8,1.25,"none","plain","base",{"res":55,"iceRes":0,"thunderRes":-50}],
+  "sea:8:boss": ["","","M",0.74,1.25,"none","ice","base",{"res":55,"iceRes":25,"thunderRes":-50}],
   "plain:12": ["M","","",0.9,1,"heal","plain","quest",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:13": ["M","","",1,1,"none","crit","quest",{"res":0,"iceRes":0,"thunderRes":0}],
   "volcano:14": ["M","","",0.8,1.25,"none","reflect","quest",{"res":25,"iceRes":0,"thunderRes":-20}],
@@ -14261,10 +14262,10 @@ const foeModifiers = {
   "snow:17": ["M","","",0.9,1,"chill","iceCrit","quest",{"res":-25,"iceRes":30,"thunderRes":0}],
   "desert:26": ["M","M","",0.8,1.25,"none","poison","quest",{"res":20,"iceRes":-20,"thunderRes":0}],
   "desert:27": ["M","M","",0.85,1,"shield","crit","quest",{"res":-20,"iceRes":25,"thunderRes":0}],
-  "swamp:28": ["M","M","",1,0.82,"none","burn","quest",{"res":45,"iceRes":-35,"thunderRes":0}],
+  "swamp:28": ["M","M","",0.92,0.82,"drainWard","burn","quest",{"res":45,"iceRes":-35,"thunderRes":0}],
   "swamp:29": ["M","L","",0.7,1.25,"heal","plain","quest",{"res":-40,"iceRes":0,"thunderRes":0}],
   "sea:30": ["M","M","",0.58,1.37,"shield","ice","quest",{"res":0,"iceRes":55,"thunderRes":-45}],
-  "sea:31": ["M","M","",1,0.92,"none","thunderCrit","quest",{"res":-40,"iceRes":0,"thunderRes":65}],
+  "sea:31": ["M","M","",0.9,0.84,"drainWard","thunderCrit","quest",{"res":-40,"iceRes":15,"thunderRes":65}],
   "plain:32": ["M","M","",0.85,1,"shield","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:33": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0}],
   "volcano:34": ["M","M","",1,1,"none","fireReflect","hunt",{"res":-15,"iceRes":25,"thunderRes":0}],
@@ -14274,9 +14275,9 @@ const foeModifiers = {
   "snow:38": ["M","M","",0.9,1,"heal","ice","hunt",{"res":-35,"iceRes":0,"thunderRes":25}],
   "snow:39": ["M","L","",0.66,1.36,"chill","plain","hunt",{"res":-35,"iceRes":30,"thunderRes":0}],
   "swamp:40": ["M","M","",1,1,"none","poisonCrit","hunt",{"res":0,"iceRes":-35,"thunderRes":40}],
-  "swamp:41": ["M","M","",0.85,0.88,"shield","poison","hunt",{"res":-35,"iceRes":40,"thunderRes":0}],
+  "swamp:41": ["M","M","",0.8,0.88,"shield","suppress","hunt",{"res":-35,"iceRes":40,"thunderRes":0}],
   "sea:42": ["M","M","",1,0.8,"none","thunderReflect","hunt",{"res":0,"iceRes":-45,"thunderRes":60,"tenacity":35}],
-  "sea:43": ["M","L","",0.75,0.85,"shieldHeal","plain","hunt",{"res":-50,"iceRes":50,"thunderRes":0}],
+  "sea:43": ["M","L","",0.69,0.85,"shieldHeal","suppress","hunt",{"res":-50,"iceRes":50,"thunderRes":0}],
   "plain:0:form": ["H","","",0.9,1,"evenShield","plain","evolved",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:1:form": ["H","","",1,1,"none","pounce","evolved",{"res":0,"iceRes":0,"thunderRes":0}],
   "volcano:54": ["M","","",1,1,"none","fireCrit","reserve",{"res":25,"iceRes":-20,"thunderRes":0}],
@@ -14284,17 +14285,17 @@ const foeModifiers = {
   "swamp:56": ["M","","",1,1,"none","suppress","reserve",{"res":0,"iceRes":0,"thunderRes":-40,"tenacity":35}],
   "sea:55": ["","M","",0.92,1,"iceGuard","plain","reserve",{"res":0,"iceRes":50,"thunderRes":-45}],
   "glass:57": ["L","M","",0.78,1.28,"none","crit","base",{"res":-25,"iceRes":0,"thunderRes":35}],
-  "glass:58": ["M","","",1,0.85,"none","fire","base",{"res":35,"iceRes":-30,"thunderRes":0}],
-  "glass:59:boss": ["","","M",1,1,"none","fireReflect","base",{"res":50,"iceRes":0,"thunderRes":-35}],
+  "glass:58": ["M","","",0.93,0.82,"drainWard","fire","base",{"res":35,"iceRes":-30,"thunderRes":0}],
+  "glass:59:boss": ["","","M",0.91,0.85,"drainWard","fireReflect","base",{"res":50,"iceRes":15,"thunderRes":-35}],
   "garden:60": ["L","M","",0.68,1.45,"none","plain","base",{"res":-40,"iceRes":0,"thunderRes":0}],
-  "garden:61": ["M","","",1,0.82,"none","poison","base",{"res":30,"iceRes":0,"thunderRes":-35}],
-  "garden:62:boss": ["","","M",0.9,1,"heal","ice","base",{"res":-45,"iceRes":50,"thunderRes":0}],
+  "garden:61": ["M","","",0.92,0.82,"none","pierce","base",{"res":30,"iceRes":0,"thunderRes":-35}],
+  "garden:62:boss": ["","","M",0.81,0.9,"heal","ice","base",{"res":-45,"iceRes":50,"thunderRes":20}],
   "port:63": ["L","M","",1,0.8,"none","crit","base",{"res":0,"iceRes":45,"thunderRes":-45,"tenacity":45}],
-  "port:64": ["M","","",0.54,1.42,"shield","ice","base",{"res":-50,"iceRes":55,"thunderRes":0}],
-  "port:65:boss": ["","","M",1,1,"none","stormReflect","base",{"res":0,"iceRes":-50,"thunderRes":65}],
-  "loom:66": ["L","M","",0.73,1.34,"none","poison","base",{"res":-50,"iceRes":0,"thunderRes":55}],
-  "loom:67": ["M","","",0.9,0.76,"regen","thunder","base",{"res":0,"iceRes":-50,"thunderRes":65,"tenacity":40}],
-  "loom:68:boss": ["","","M",0.85,1,"shield","poisonCrit","base",{"res":-55,"iceRes":65,"thunderRes":0}],
+  "port:64": ["M","","",0.51,1.42,"shield","pierce","base",{"res":-50,"iceRes":55,"thunderRes":0}],
+  "port:65:boss": ["","","M",0.82,0.82,"none","stormReflect","base",{"res":25,"iceRes":-50,"thunderRes":65,"tenacity":40}],
+  "loom:66": ["L","M","",0.5,1.34,"none","poison","base",{"res":-50,"iceRes":20,"thunderRes":55}],
+  "loom:67": ["M","","",0.55,0.52,"regen","thunder","base",{"res":25,"iceRes":-50,"thunderRes":65,"tenacity":40}],
+  "loom:68:boss": ["","","M",0.42,0.5,"shield","poisonCrit","base",{"res":20,"iceRes":65,"thunderRes":45}],
 };
 const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp"];
 
@@ -14704,8 +14705,7 @@ const newcomers = {
     sprite: 30,
     drop: 33,
     supply: 101,
-    traits: { armor: 20, thunder: 8 },
-    notes: ["铁屑在它的牙尖噼啪作响。", "厚甲护身，攻击附带雷电伤害。"],
+    notes: ["铁屑在它的牙尖噼啪作响。"],
   },
   25: {
     name: "晶轨龙王",
@@ -14859,11 +14859,7 @@ const newcomers = {
     drop: 50,
     afterBoss: "swamp",
     supply: 86,
-    traits: { shield: 28, venom: 3 },
-    notes: [
-      "它一转伞盖，四周便雾蒙蒙的。",
-      "自带 28 点护盾，穿盾后施加 3 层毒素。",
-    ],
+    notes: ["它一转伞盖，四周便雾蒙蒙的。"],
   },
   42: {
     name: "雷须鳐",
@@ -14951,11 +14947,7 @@ const newcomers = {
     name: "孢伞蛙",
     sprite: 59,
     drop: 13,
-    traits: { venom: 3, heal: 4 },
-    notes: [
-      "伞盖上的露珠一跳一跳地发光。",
-      "穿盾施加 3 层毒素，每回合开始时恢复 4 点生命。",
-    ],
+    notes: ["伞盖上的露珠一跳一跳地发光。"],
   },
   52: {
     name: "晶簇蝠",
@@ -15361,6 +15353,7 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   if (protection === "regen") s.regenShield = B * 0.1 / (turns - 1);
   if (protection === "evenShield") s.evenShield = B * 0.1 / Math.floor(turns / skillRules.铃铠.every);
   if (protection === "drain") s.drain = 15;
+  if (protection === "drainWard") s.drainRes = 10;
   if (protection === "iceGuard") s.iceGuard = skillRules.冰镜.hpPct;
   const storm = attack === "stormReflect";
   const critical = storm || attack === "crit" || attack.endsWith("Crit");
@@ -15378,10 +15371,11 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   }
   if (attack === "burn") s.burnDamage = P * 0.2;
   if (attack === "suppress") s.healCut = 20;
+  if (attack === "pierce") s.trueDamage = P * 0.2;
   if (form) s.form = attack === "pounce" ? { ...form, pounce: P * 0.45 } : form;
   const share = {
     plain: 1, reflect: 0.85,
-    poison: 0.8, burn: 0.8, rage: 0.9, pounce: 0.85, suppress: 0.95,
+    poison: 0.8, pierce: 0.8, burn: 0.8, rage: 0.9, pounce: 0.85, suppress: 0.95,
   };
   if (critical) {
     // Critical hits share the direct budget. Reserve poison and retaliation first.
