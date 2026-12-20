@@ -12028,12 +12028,7 @@ function render() {
   drawIcons(document);
   document.dispatchEvent(new Event("layoutchange"));
 }
-function notePickup(k) {
-  if (biomes[g.trip?.area]?.id === "volcano" && hasTag(k, elementTags.火))
-    g.trip.firePickup = k;
-}
 function storeOrgan(k) {
-  notePickup(k);
   const empty = g.bag.findIndex((v) => v == null),
     index = empty < 0 ? g.bag.length : empty;
   g.bag[index] = k;
@@ -12613,10 +12608,7 @@ function commit(from, to) {
       if (next.boosts) g.trip.boosts = next.boosts;
       g.cash = next.cash;
       g.shop = next.stock;
-      if (from.stock != null) {
-        discoverOrgans([from.k]);
-        notePickup(from.k);
-      }
+      if (from.stock != null) discoverOrgans([from.k]);
       if (next.focus != null) page = Math.floor(next.focus / perPage);
     }
     moveBorrowed(from, to);
@@ -13924,23 +13916,53 @@ function battleInfo(kind) {
       blocked.push(el);
     }
   }
+  function firePlacement() {
+    const id = "firePlacement";
+    if (prefs.seen.includes(id) && currentHint?.id !== id) return null;
+    const fire = k => hasTag(k, elementTags.火);
+    const burning = pos => prepared.cells[pos][0].includes("火");
+    const slots = [...$("grid").querySelectorAll(".cell:not(.fixedOrgan,.tempOrgan)")]
+      .filter(el => burning(+el.dataset.index) && !fire(g.board[+el.dataset.index]))
+      .sort((a,b) => Number(a.hasAttribute("data-k")) - Number(b.hasAttribute("data-k")));
+    if (!slots.length) return null;
+
+    const candidates = [];
+    g.bag.forEach((k,bag) => {
+      if (fire(k)) candidates.push({k,bag});
+    });
+    g.board.forEach((k,pos) => {
+      if (fire(k) && !burning(pos) && !cellLock(pos)) candidates.push({k,pos});
+    });
+    const visible = src => src.pos != null || Math.floor(src.bag / perPage) === page;
+    candidates.sort((a,b) => Number(visible(b)) - Number(visible(a)));
+    for (const from of candidates) {
+      if (!visible(from) && prefs.seen.includes(id)) continue;
+      for (const slot of slots) {
+        const pos = +slot.dataset.index;
+        // Moving the source of a fire may extinguish the suggested destination.
+        const next = exchange(from, {pos});
+        if (!next) continue;
+        const [terrain, rate] = stagePreview(next.board, next.boardRanks).cells[pos];
+        if (!terrain.includes("火") || rate <= 1) continue;
+        if (!visible(from)) {
+          page = Math.floor(from.bag / perPage);
+          renderBag();
+          drawIcons($("list"));
+        }
+        const target = from.pos != null ? $("grid").children[from.pos]
+          : $("list").querySelector('.pocket[data-index="' + from.bag + '"]');
+        if (target?.getClientRects().length)
+          return { id, target, slot, text: "把「火焰」器官拖到着火格上，效果翻倍" };
+      }
+    }
+    return null;
+  }
   function optionalHints() {
-    const fire = g.trip?.firePickup;
-    const inVolcano = fire != null && biomes[g.trip.area]?.id === "volcano";
-    const fireText = "着火的格子能让带「火焰」标签的器官更强";
-    if ($("modal").open) return inVolcano && g.phase === "prize"
-      ? [["fire", '#modal [data-reward="' + fire + '"]', fireText]] : [];
-    if (!world.hidden) return [];
-    const pickup = inVolcano && ["fire", '#bag .pocket[data-k="' + fire + '"], #grid .cell[data-k="' + fire + '"]', fireText];
-    if (g.phase === "shop") return [pickup];
-    if (g.phase === "event") return inVolcano
-      ? [["fire", '#spliceYield [data-product="' + fire + '"]', fireText]] : [];
-    if (g.phase !== "prep") return [];
+    if ($("modal").open || !world.hidden || g.phase !== "prep") return [];
     const bag = (k) => '.pocket[data-k="' + k + '"]';
     const board = (k) => '.cell[data-k="' + k + '"]';
     const equipped = g.board.some((k) => k != null);
     const rules = introTrail() ? [] : [
-      pickup,
       !equipped && ["fang", ".pocket[data-k]", "把器官拖进左侧体内"],
       equipped && ["battle", "#foot .go", "准备好了，开始战斗！"],
       (g.board.includes(0) || g.bag.includes(0)) && [
@@ -13962,6 +13984,11 @@ function battleInfo(kind) {
       if (target?.getClientRects().length) return { id, target, text, required: true };
     }
     if (!toggle.checked || sel || drag || !$("bubble").hidden) return null;
+    if (g.phase === "prep" && world.hidden && !$("modal").open &&
+        !introTrail() && !giftPrompt && !echoEditing()) {
+      const fire = firePlacement();
+      if (fire) return fire;
+    }
     for (const rule of optionalHints()) {
       if (!rule) continue;
       const [id, selector, text] = rule;
@@ -13992,8 +14019,8 @@ function battleInfo(kind) {
     const rule = choose();
     if (!rule) return hide();
     const { id, target, text, required } = rule;
-    if (currentHint?.target !== target) hide();
-    const slot = id === "fang" && introTrail() && document.querySelector('.cell[data-index="0"]');
+    const slot = rule.slot || (id === "fang" && introTrail() && document.querySelector('.cell[data-index="0"]'));
+    if (currentHint?.target !== target || currentHint?.slot !== (slot || null)) hide();
     if (slot) slot.classList.add("introSlot");
     currentHint = { target, id, slot: slot || null, required };
     release();
@@ -14024,13 +14051,9 @@ function battleInfo(kind) {
     // Leave the selected cell label visible.
     const top = id === "springConfirm" ? $("springHint").getBoundingClientRect().top : r.top;
     let y = top - hint.offsetHeight - 12;
-    if (id === "fire" && host === $("modal")) {
-      const room = host.getBoundingClientRect().top - hint.offsetHeight - 12;
-      if (room >= 5) y = room;
-    }
     const below =
       y < 5 ||
-      (id !== "fire" && (id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
+      ((id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
         r.bottom + hint.offsetHeight + 20 < innerHeight);
     const underButton = battleTip && r.bottom + hint.offsetHeight + 13 <= innerHeight;
     if (underButton || below) y = r.bottom + (underButton ? 9 : 12);
@@ -14043,10 +14066,7 @@ function battleInfo(kind) {
   // Victory and defeat render the board before opening their dialog in the same task.
   // Delay selection until that dialog is in place so it cannot consume an unseen tip.
   document.addEventListener("layoutchange", () => queueMicrotask(update));
-  document.addEventListener("dialogopen", () => {
-    hide();
-    if (g?.phase === "prize") queueMicrotask(update);
-  });
+  document.addEventListener("dialogopen", hide);
   $("modal").addEventListener("close", update);
   window.addEventListener("resize", update);
   window.addEventListener("scroll", update);
@@ -16920,7 +16940,6 @@ function bindSpliceView() {
        <p>只会产出主线已开放的可售器官，无需提前收录。</p></div>`;
     pool.scrollTop = 0;
     drawIcons(desk);
-    document.dispatchEvent(new Event("layoutchange"));
   }
   $("spliceTags").onchange = e => {
     const input = e.target, tag = preview.tags[input.dataset.lock];
