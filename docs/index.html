@@ -4328,7 +4328,6 @@ button:disabled {
 #spliceInventory .splicePick[aria-pressed="true"] {
   cursor:pointer; filter:brightness(1.2) drop-shadow(0 0 .22rem #ffca65);
 }
-#spliceTags label:has(:checked) { background:#245957; border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
 #spliceDesk .splicePick[aria-disabled="true"] { opacity:.64; cursor:default; }
 #spliceDesk .spliceResult[data-product]:hover { background:#285654; }
 #spliceDesk .splicePick[aria-pressed="true"]::after {
@@ -4357,22 +4356,26 @@ button:disabled {
 
 .spliceAnvil { text-align:center; }
 #spliceDesk small, #spliceDesk p, #spliceTags { color:var(--subtle); }
-#spliceTags { flex:1; display: flex; align-items: center; justify-content: center; align-content:safe center; flex-wrap: wrap; gap: .4em; padding: .22em; }
+#spliceTags { display:grid; align-content:safe center; gap:.35em; padding:.22em; }
+#spliceTags:has([role=group]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#spliceTags [role=group] { display:grid; align-content:start; gap:.34em; }
+#spliceTags [role=group] > span { padding:.44em 0; opacity:.55; }
 #spliceTags label {
-  display: flex; align-items: center; gap: .4em; padding: .47em .62em;
-  background: var(--ocean); border: 1px solid var(--hairline);
-  color: var(--cream); border-radius: .5em; cursor: pointer;
+  display:flex; align-items:center; justify-content:center; gap:.3em; padding:.53em 0;
+  background:var(--green); font-size:min(.94em,1.16vw); white-space:nowrap;
+  color:var(--cream); cursor:pointer;
 }
+#spliceTags label:has(:checked) { background:var(--goldbtn); color:#432416; text-shadow:none; }
 #spliceTags input {
   appearance: none; width: 1.1em; height: 1.1em; margin: 0; cursor: inherit;
   border: .1em solid #91bbb1; border-radius: .23em; background: #0b272b;
 }
-#spliceTags input:checked { background: var(--gold); border-color: var(--gold); }
+#spliceTags input:checked { background: var(--gold); border-color: var(--ocean); }
 #spliceTags input:checked::before {
   content: ""; display: block; width: 34%; height: 66%; margin: 0 auto;
   border: solid var(--ocean); border-width: 0 .16em .16em 0; transform: rotate(42deg);
 }
-#spliceTags label:has(:disabled) { opacity: .45; cursor: default; }
+#spliceTags label:has(:disabled) { opacity:.48; filter:grayscale(1); cursor:default; }
 #spliceTags label:has(:focus-visible) { outline: 2px solid var(--cream); }
 #spliceNote { color: var(--gold); font-size: .9em; }
 #spliceNote.spliceError { color: var(--coral); }
@@ -17396,11 +17399,19 @@ function bindSpliceView() {
     drawIcons(stage);
     $("spliceCount").textContent = spliceLocks.length + " / 3";
     const tagScroll = $("spliceTags").scrollTop;
-    $("spliceTags").innerHTML = tags.map((tag,i) => {
-      const on = spliceLocks.includes(tag);
-      return `<label><input type="checkbox" data-lock="${i}" ${on ? "checked" : ""}
-        ${!on && spliceLocks.length === 3 ? "disabled" : ""}>${tag}${preview.copies[tag] === 2 ? " ×2" : ""}</label>`;
-    }).join("") || (ready ? "没有可锁定的标签" : "点选两件器官，或拖到上方炼金炉");
+    $("spliceTags").innerHTML = ready ? Object.entries(tagGroups).map(([name, members]) => {
+      const choices = tags.filter(tag => members.includes(tag));
+      const locked = choices.some(tag => spliceLocks.includes(tag));
+      // Use the unrounded odds of the remaining products, independent of the player's gold.
+      const chances = preview.groups.find(group => group.name === name)?.chances;
+      const labels = choices.map(tag => {
+        const on = spliceLocks.includes(tag);
+        const disabled = !on && (locked || !chances?.[tag]);
+        return `<label><input type="checkbox" data-lock="${tags.indexOf(tag)}" ${on ? "checked" : ""}
+          ${disabled ? "disabled" : ""}>${tag}${preview.copies[tag] === 2 ? " ×2" : ""}</label>`;
+      }).join("");
+      return `<div role="group" aria-label="${name}"><h4>${name}</h4>${labels || '<span>—</span>'}</div>`;
+    }).join("") : "点选两件器官，或拖到上方炼金炉";
     $("spliceTags").scrollTop = tagScroll;
     const reason = error || (sources.length < 2 ? "可用器官不足两件" : ready ? preview.error : "");
     const note = $("spliceNote");
@@ -17428,7 +17439,7 @@ function bindSpliceView() {
   }
   $("spliceTags").onchange = e => {
     const input = e.target, tag = preview.tags[input.dataset.lock];
-    if (!tag || desk.inert) return;
+    if (!tag || input.disabled || desk.inert) return;
     if (input.checked) spliceLocks.push(tag);
     else spliceLocks = spliceLocks.filter(t => t !== tag);
     refresh();
