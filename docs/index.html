@@ -4360,23 +4360,13 @@ button:disabled {
 #spliceTags:has([role=group]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 #spliceTags [role=group] { display:grid; align-content:start; gap:.34em; }
 #spliceTags [role=group] > span { padding:.44em 0; opacity:.55; }
-#spliceTags label {
-  display:flex; align-items:center; justify-content:center; gap:.3em; padding:.53em 0;
-  background:var(--green); font-size:min(.94em,1.16vw); white-space:nowrap;
-  color:var(--cream); cursor:pointer;
+#spliceTags button {
+  background:var(--green); color:var(--cream); border:0; padding:.55em 0;
+  font:700 1.05em/1.3 var(--script); white-space:nowrap;
 }
-#spliceTags label:has(:checked) { background:var(--goldbtn); color:#432416; text-shadow:none; }
-#spliceTags input {
-  appearance: none; width: 1.1em; height: 1.1em; margin: 0; cursor: inherit;
-  border: .1em solid #91bbb1; border-radius: .23em; background: #0b272b;
-}
-#spliceTags input:checked { background: var(--gold); border-color: var(--ocean); }
-#spliceTags input:checked::before {
-  content: ""; display: block; width: 34%; height: 66%; margin: 0 auto;
-  border: solid var(--ocean); border-width: 0 .16em .16em 0; transform: rotate(42deg);
-}
-#spliceTags label:has(:disabled) { opacity:.48; filter:grayscale(1); cursor:default; }
-#spliceTags label:has(:focus-visible) { outline: 2px solid var(--cream); }
+#spliceTags button[aria-pressed="true"] { background:var(--goldbtn); color:#432416; text-shadow:none; }
+#spliceTags button:disabled { opacity:.48; filter:grayscale(1); cursor:default; }
+#spliceTags button:focus-visible { filter:brightness(1.2) drop-shadow(0 0 .2em var(--cream)); }
 #spliceNote { color: var(--gold); font-size: .9em; }
 #spliceNote.spliceError { color: var(--coral); }
 
@@ -8760,7 +8750,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="a96a188f130109ca4637.js"></script><script>
+    <script src="1872fe8f27963c80cd4d.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -10374,8 +10364,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       const sail = o.layout === "sail",
         list = sail ? line() : around(i);
       const count = kinds(list, "来源");
-      if (sail && !list.every(active)) missing = "本行还需填满生效器官";
-      else if (count < 3) missing = "还缺 " + (3 - count) + " 种来源";
+      if (count < 3) missing = "还缺 " + (3 - count) + " 种来源";
       else {
         mark(list.filter((j) => groupTag(j, "来源")));
         if (sail) add("atk");
@@ -17407,8 +17396,8 @@ function bindSpliceView() {
       const labels = choices.map(tag => {
         const on = spliceLocks.includes(tag);
         const disabled = !on && (locked || !chances?.[tag]);
-        return `<label><input type="checkbox" data-lock="${tags.indexOf(tag)}" ${on ? "checked" : ""}
-          ${disabled ? "disabled" : ""}>${tag}${preview.copies[tag] === 2 ? " ×2" : ""}</label>`;
+        return `<button type="button" data-lock="${tags.indexOf(tag)}" aria-pressed="${on}"
+          ${disabled ? "disabled" : ""}>${tag}</button>`;
       }).join("");
       return `<div role="group" aria-label="${name}"><h4>${name}</h4>${labels || '<span>—</span>'}</div>`;
     }).join("") : "点选两件器官，或拖到上方炼金炉";
@@ -17429,7 +17418,7 @@ function bindSpliceView() {
     $("spliceMore").textContent = "查看详情 · " + options.length + " 种产物";
     pool.innerHTML = ready ? options.length
       ? '<h3>标签概率' + (options.length === 1 ? '<small class="spliceCertain">产物已确定</small>' : "") + '</h3>' + tagSummary()
-      : "<p>请调整勾选的标签或更换母本</p>" :
+      : "<p>请换个标签或更换母本</p>" :
       spliceProduct != null ? result(spliceProduct) + "<p>" + (spliceProduct.novel ? "新收录 · " : "") + "已放入背包</p>" :
       `<div class="spliceRules"><p>放入两件器官，就能看到可能的结果和概率。</p>
        <p>两件器官都有的标签更容易出现。</p></div>`;
@@ -17437,19 +17426,20 @@ function bindSpliceView() {
     drawIcons(desk);
     refreshPaintScroll();
   }
-  $("spliceTags").onchange = e => {
-    const input = e.target, tag = preview.tags[input.dataset.lock];
-    if (!tag || input.disabled || desk.inert) return;
-    if (input.checked) spliceLocks.push(tag);
-    else spliceLocks = spliceLocks.filter(t => t !== tag);
-    refresh();
-    desk.querySelector('[data-lock="' + input.dataset.lock + '"]')?.focus({preventScroll:true});
-  };
   desk.onclick = stage.onclick = async e => {
     const button = e.target.closest("button");
     if (!button || button.disabled || desk.inert || !atSplice()) return;
     if (button.id === "spliceLeave") return leaveSite();
-    const {source, remove, inventory: tab, shift} = button.dataset;
+    const {source, remove, inventory: tab, shift, lock} = button.dataset;
+    if (lock != null) {
+      const tag = preview.tags[lock];
+      if (!tag) return;
+      if (spliceLocks.includes(tag)) spliceLocks = spliceLocks.filter(t => t !== tag);
+      else spliceLocks.push(tag);
+      refresh();
+      desk.querySelector('[data-lock="' + lock + '"]')?.focus({preventScroll:true});
+      return;
+    }
     if (tab || shift) {
       sources = inventory(tab, shift);
       refresh();
