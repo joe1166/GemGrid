@@ -17774,10 +17774,6 @@ for (const [id, route] of Object.entries(regionRoutes)) {
   route.visible = meta => meetsGate(rule.show, meta);
   route.allowed = meta => meetsGate(rule.open, meta);
   route.unlocked = meta => routeReach(meta).has(id);
-  if (!route.side && rule.open[0] === "main")
-    route.condition = typeof rule.open[1] === "number"
-      ? "交付第 " + rule.open[1] + " 项主线后开放。"
-      : "回家交付主线「" + rule.open[1] + "」。";
 }
 const regionArt = Object.fromEntries(
   [
@@ -17796,20 +17792,19 @@ const regionArt = Object.fromEntries(
   ].map((id, i) => [id, sprites.regions[i].src]),
 );
 // Read the permanent route first. Choosing a different fork affects this run only.
-function regionLockSteps(id, meta = g.meta) {
+function regionLockHint(id, meta = g.meta) {
   const route = regionRoutes[id];
   if (!route.allowed(meta)) {
-    if (route.side) return sideUnlockSteps(id, meta);
-    const quest = mainQuests[route.afterMain - 1];
-    return [quest ? "回家交付主线「" + quest.name + "」" : route.condition];
+    const gate = regionGate(id, route).open;
+    if (route.side) return sideUnlockHint(gate.find(rule => rule[0] === "side"));
+    const task = gate[1];
+    const title = typeof task === "number" ? mainQuests[task - 1].name : task;
+    return "完成主线「" + title + "」后解锁";
   }
-  if (route.unlocked(meta)) return [];
-  const paths = route.from.filter(parent => routePass(parent, id)).map(parent => {
-    const name = biomes.find(b => b.id === parent).name;
-    const steps = regionLockSteps(parent, meta).join("，");
-    return steps ? name + " · " + steps : name;
-  });
-  return paths.length ? [paths.length > 1 ? "任选一条前置路线" : "先开放前置区域", ...paths] : ["前置路线尚未开放"];
+  if (route.unlocked(meta)) return "";
+  const parents = route.from.filter(parent => routePass(parent, id))
+    .map(parent => biomes.find(b => b.id === parent).name);
+  return parents.length ? "先解锁" + parents.join("或") : "前置区域未解锁";
 }
 function regionStatus(id) {
   const route = regionRoutes[id], t = g.trip;
@@ -17839,7 +17834,7 @@ function chooseRegion(id) {
   if (status === "ready") return enterBiome(index);
   let hint = "";
   if (status === "locked") {
-    const condition = regionLockSteps(id).join("<br>");
+    const condition = regionLockHint(id);
     hint = '<div class="branchStep"><h3>解锁条件</h3>' + condition + "</div>";
   } else {
     const objective = status === "missed" || status === "cleared" ? "" : routeObjective(id);
@@ -18243,21 +18238,11 @@ function sideEntry(id, meta = g.meta) {
   }
   return null;
 }
-function sideUnlockSteps(id, meta = g.meta) {
-  const { key, line, state } = sideEntry(id, meta);
-  const title = "「" + line.titles[0] + "」";
-  const steps = [];
-  const needsDelivery = id === "rift";
-  if (!meetsGate(["errand", key], meta)) steps.push("回家交付主线「" + mainQuests[line.unlock - 1].name + "」");
-  if (state.stage === 0 && line.entry) {
-    const entry = "「" + line.entry.title + "」";
-    if (!state.searching) steps.push("在任务板接取" + entry);
-    if (!state.body) steps.push("在琥珀沙丘找到" + line.entry.marker);
-    steps.push("回家交付" + entry);
-  } else if (state.stage === 0) steps.push("在任务板接取" + line.label + "委托" + title);
-  if (needsDelivery && state.stage <= 1)
-    steps.push((state.stage === 1 && state.body ? "回家交付" : "完成并回家交付") + title);
-  return steps;
+function sideUnlockHint([, key, stage]) {
+  const line = errandLines[key];
+  const completed = stage === 1 ? line.entry?.title : line.titles[stage - 2];
+  return completed ? "完成支线「" + completed + "」后解锁"
+    : "接取支线「" + line.titles[0] + "」后解锁";
 }
 function travelDialogue(text) {
   if (!meetsGate(["rescued", "heart"])) text = text.replaceAll("桃桃", "咕噜");
@@ -20200,7 +20185,7 @@ function enemyProfile(id) {
     if (b.foes.includes(id) || b.rare === id || quest || later) {
       let requirement = "";
       if ((quest || later) && !unlockedFoes(b.id).includes(id)) {
-        if (quest) requirement = "回家交付主线「" + quest.name + "」";
+        if (quest) requirement = "完成主线「" + quest.name + "」后出没";
         else requirement = bossCleared(b.id)
           ? "下次远征开始出没"
           : "首次击败" + encounterName(b.boss, true, area) + "，下次远征开始出没";
@@ -20213,14 +20198,12 @@ function enemyProfile(id) {
 }
 function habitatBadge({ area, requirement }) {
   const { id, name } = biomes[area];
-  const steps = regionLockSteps(id);
-  if (requirement) steps.push(requirement);
-  const tip = steps.length
-    ? ` tabindex="0" data-tip="${steps.join("&#10;")}"` : "";
+  const hint = regionLockHint(id) || requirement;
+  const tip = hint ? ` tabindex="0" data-tip="${hint}"` : "";
   return `<span class="bookRegion" data-habitat="${id}" role="img"
-      aria-label="${name}${steps.length ? "，未解锁，" + steps.join(" ") : ""}"${tip}>
+      aria-label="${name}${hint ? "，未解锁，" + hint : ""}"${tip}>
       <img src="${regionArt[id]}" alt="" draggable="false">${name}
-      ${steps.length ? '<i class="bookLock"></i>' : ""}
+      ${hint ? '<i class="bookLock"></i>' : ""}
     </span>`;
 }
 function bookLoot(id, k) {
