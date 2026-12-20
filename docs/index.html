@@ -540,7 +540,7 @@ footer button:not(.go) {
   bottom: 4%;
   color: #ffdc69;
 }
-.cell .rankBadge {
+:is(.cell,.pocket) .rankBadge {
   position: absolute;
   top: 4%;
   right: 4%;
@@ -1900,6 +1900,71 @@ dialog b.loss {
   box-shadow: 0 0 .65rem #ffbc32;
   animation: none;
 }
+
+/* The violet wash follows the hand-painted socket. Quality and targeting remain above it. */
+#bodyPanel #overload {
+  flex: none;
+  margin-left: auto;
+  padding: .3em .77em;
+  font: bold .94rem/1.3 "Microsoft YaHei", sans-serif;
+  background: #482966;
+  color: #f6d9ff;
+  border: 1px solid #be89eb;
+  border-radius: 1em;
+  box-shadow: inset 0 0 .55em #a556de66;
+  white-space: nowrap;
+}
+#bodyPanel #overload::before { content: "✦ "; color: #e5baff; }
+#bodyPanel #overload[aria-pressed="true"] {
+  background: #682a90;
+  color: #fff1ff;
+  box-shadow: inset 0 0 .6em #b370ef, 0 0 .6em #b842ff88;
+}
+#bodyPanel #overload:disabled { cursor: default; opacity: 1; }
+#bodyPanel #overload:not([hidden]) + #size { margin-left: 0; }
+#bodyPanel #size[hidden] { display: none; }
+:is(#grid,#reaperBoard) .cell.overloadSlot, .echoCell.overloadSlot, .trialSlot.overloadSlot {
+  outline: 1px solid #d69cff;
+  outline-offset: -1px;
+}
+.overloadSlot .curse {
+  position: absolute;
+  pointer-events: none;
+  inset: 1%;
+  z-index: -3;
+  background: #7822b9a6;
+  border-radius: 12%;
+  box-shadow: inset 0 0 18cqmin 5cqmin #c360ff, 0 0 7cqmin #a336ed;
+  animation: overloadPulse 1.55s ease-in-out var(--tileTime,0ms) infinite alternate;
+}
+.overloadSlot[data-k] .curse { inset: 9%; }
+.overloadSlot:not([data-k]) .curse::after {
+  content: "✦";
+  color: #f4caff;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: bold 48cqmin/1 serif;
+}
+.overloadSlot[data-k] canvas {
+  animation: overloadShake .31s linear var(--tileTime,0ms) infinite;
+}
+.overloadSlot:nth-child(even) canvas { animation-direction: reverse; }
+@keyframes overloadPulse {
+  from { opacity: .64; }
+  to { opacity: 1; box-shadow: inset 0 0 19cqmin 7cqmin #d682ff, 0 0 14cqmin #b743ff; }
+}
+@keyframes overloadShake {
+  0%,100% { transform: translate(-3%,1%) rotate(-3deg); }
+  22% { transform: translate(3%,-2%) rotate(2deg); }
+  46% { transform: translate(-1%,3%) rotate(-1deg); }
+  71% { transform: translate(3%,0) rotate(4deg); }
+  89% { transform: translate(-2%,-3%) rotate(-2deg); }
+}
+.stillTiles .overloadSlot :is(.curse,canvas) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .overloadSlot .curse, .overloadSlot[data-k] canvas { animation: none; }
+}
 </style>
     <style>#world {
   height: 100dvh;
@@ -2966,6 +3031,15 @@ button:disabled {
   background: currentColor;
   aspect-ratio: 1;
 }
+.mapSketch.reaperMark {
+  --sketch-reaper: var(--atlas-reaper);
+  background: var(--symbol) center/contain no-repeat;
+}
+.hex .mapSketch.reaperMark {
+  width: 78%;
+  opacity: 1;
+}
+.hex:is(.blocked,.fading) .reaperMark { opacity: .33; }
 .mapKey .mapSketch {
   width: 1.95em;
   color: #efd291;
@@ -5190,7 +5264,7 @@ button:disabled {
 #report:not(:empty) + #forecast { display: none; }
 .mechanicHint { border-left: .23em solid #a16c36; padding: .25em .7em; background: #fff7ce66; }
 #grid .fixedOrgan { cursor: pointer; }
-:is(#grid,#spliceInventory) .lockMark {
+:is(#grid,#spliceInventory,#reaperBoard) .lockMark {
   width: 32%;
   height: 32%;
   object-fit: contain;
@@ -5201,7 +5275,7 @@ button:disabled {
   image-rendering: auto;
   filter: drop-shadow(0 1px 1px #301709);
 }
-:is(#grid,#spliceInventory) .fixedOrgan:has(.frost) .lockMark { bottom: 28%; }
+:is(#grid,#spliceInventory,#reaperBoard) .fixedOrgan:has(.frost) .lockMark { bottom: 28%; }
 #grid .tempOrgan::after { content: none; }
 #turnChart {
   display: flex;
@@ -8368,7 +8442,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 </style>
     <style>/* Replace both the empty socket and the filled socket. Only the outside
    silhouette clips the terrain. The rim is painted over it for an organ. */
-#game #desk :is(#grid,#spliceInventory) .cell:has(.tileArt),
+#game #desk :is(#grid,#spliceInventory,#reaperBoard) .cell:has(.tileArt),
 #modal .miniTile:has(.tileArt) {
   background: none;
   box-shadow: none;
@@ -8421,6 +8495,121 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   .tileArt::before { animation: none; }
 }
 </style>
+    <style>/* The upper and lower paintings share one horizon. Keep the centre clear. */
+#reaperStage {
+  position:absolute; inset:0; color:#fff3d2; font-size:min(1rem,2.15dvh);
+  pointer-events:none;
+}
+#siteHead:has(#reaperStage) .stage {
+  background:none; color:#ffdfac; text-shadow:0 2px 6px #150918;
+  top:3%; padding:0; height:auto; font-size:min(1.95rem,4.3dvh);
+}
+.harvester {
+  position:absolute; height:89%; aspect-ratio:1; left:76%; top:4%; translate:-50% 0;
+  animation:reaperFloat 4s ease-in-out infinite;
+}
+.harvester img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .7em .7em #10071a8c); }
+.harvester::after,.harvester .eclipse,.harvester::before {
+  content:""; position:absolute; pointer-events:none;
+  left:37%; top:48%; translate:-50% -50%; width:25%; aspect-ratio:1;
+  background:radial-gradient(ellipse,#ff494990, #fa103d37 33%, transparent 70%);
+  mix-blend-mode:screen; animation:emberBeat 2.25s ease-in-out infinite;
+}
+.harvester::after { left:28%; top:35%; width:24%; height:8%; rotate:-12deg; }
+.harvester::before { left:55%; top:98%; width:56%; height:8%; background:radial-gradient(ellipse,#12071ec9,transparent 68%); mix-blend-mode:normal; animation:none; }
+#reaperGifts {
+  position:absolute; top:29%; left:46%; translate:-50% 0;
+  width:31%; display:grid; grid-template-columns:repeat(3,1fr);
+}
+#game #reaperGifts button {
+  pointer-events:auto; display:grid; justify-items:center; align-content:start;
+  border:none; background:none; color:#fff0d2; padding:0; gap:.3em;
+  text-shadow:0 .09em .21em #08020f; font:inherit; filter:none;
+}
+#game #reaperGifts button:nth-child(2) { margin-top:-1.6em; }
+#game #reaperGifts button:disabled { opacity:.43; pointer-events:none; }
+#reaperGifts button strong { font:bold 1.19em var(--script); white-space:nowrap; }
+#reaperGifts button small { color:#f2c8f8; font-size:.91em; }
+#reaperGifts i {
+  display:grid; place-items:center; width:min(9.7vw,16.7dvh); aspect-ratio:1;
+  background:radial-gradient(ellipse,#eabeff4d,#a871f82b 43%,transparent 71%);
+  transition:translate .22s ease; position:relative;
+}
+#reaperGifts i::after {
+  content:""; position:absolute; bottom:1%; left:15%; width:70%; height:8%;
+  background:radial-gradient(ellipse,#ffd595cc,#daa1ff61 34%,transparent 70%);
+}
+#reaperGifts canvas {
+  width:73%; height:auto; filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
+  animation:reaperFloat 3s ease-in-out infinite;
+}
+#reaperGifts button:nth-child(2) canvas { animation-delay:-1s; }
+#reaperGifts button:nth-child(3) canvas { animation-delay:-2s; }
+#reaperGifts .lit i { translate:0 -9%; filter:brightness(1.17) drop-shadow(0 0 .45em #eb89fc); }
+#reaperGifts .lit strong { color:#ffcf76; }
+#reaperDesk {
+  display:grid; width:100%; height:100%; min-height:0; grid-template-columns:40fr 32fr 28fr;
+  grid-template-rows:minmax(0,1fr); color:#fff1e3; font-size:min(1rem,2.16dvh);
+  padding:1dvh 1.25vw; gap:2.5vw;
+}
+#reaperDesk > section { min-width:0; display:flex; flex-direction:column; gap:.52em; }
+#reaperDesk h3 {
+  display:flex; align-items:center; justify-content:space-between; color:#ffe1ad;
+  font:bold 1.42em/1.35 var(--script); margin:0; min-height:1.5em;
+}
+#reaperDesk h3 small,#reaperPages { font:500 .73em "Microsoft YaHei",sans-serif; color:#eac9f7; }
+#reaperPages button { padding:.25em .7em; margin:0 .42em; color:var(--cream); background:var(--paint-short) center/100% 100% no-repeat; }
+#reaperBoard,#reaperBag { flex:1; min-height:0; display:grid; place-items:center; container-type:size; }
+#reaperDesk .matrix :is(.cell,.pocket,.supplySlot) { cursor:default; opacity:1; }
+#reaperDesk .cell.claimed {
+  filter:drop-shadow(0 0 .32em #d23eff); animation:claimBeat 1.5s ease-in-out infinite;
+}
+#reaperDesk .cell.claimed .field {
+  position:absolute; inset:0; pointer-events:none; z-index:4;
+  mask:var(--shelf-common) center/100% 100% no-repeat;
+  background:radial-gradient(ellipse,#ad2cdb38 15%,#ed64f896 70%,#ffd4ff);
+  box-shadow:inset 0 0 .55em .18em #ff93ff;
+}
+#reaperDesk .claimed .field::before,#reaperDesk .claimed .field::after {
+  content:""; position:absolute; inset:48% 12%; rotate:45deg;
+  background:#fff1fe; box-shadow:0 0 .3em #6c035e;
+}
+#reaperDesk .claimed .field::after { rotate:-45deg; }
+#reaperDesk .paintViewport { flex:1; padding:0; }
+#reaperInfo { height:100%; }
+#reaperInfo:has(+ .paintRail:not([hidden])) { padding-right:1.1em; }
+#reaperInfo .entryLabel { color:#dfb3ed; }
+#reaperInfo .entry { font-size:.97em; }
+#reaperInfo .entry strong { color:#ffdf99; }
+#reaperInfo .entryGroup:first-child { margin-top:0; }
+#reaperTitle .itemTitle { font-size:.73em; display:flex; align-items:center; gap:.36em; }
+#reaperTitle .itemTitle strong { font:bold 1.34em var(--script); color:#ffcd83; }
+.reaperGreeting { height:100%; display:grid; place-items:center; align-content:center; gap:.55em; font:1.28em/1.5 var(--script); text-align:center; }
+.reaperGreeting .siteIcon { height:3.7em; width:4em; background-size:contain; }
+#reaperNote { margin:0; line-height:1.35; font-size:.93em; color:#efbff9; }
+.reaperContract > div:last-child { display:flex; gap:.6em; }
+#reaperAccept,#reaperLeave { flex:1; padding:.77em 0; font:bold 1.15em var(--script); white-space:nowrap; }
+#reaperLeave { flex:.65; background:var(--green); }
+#reaperAccept { width:auto; height:auto; background:var(--goldbtn); color:#432216; letter-spacing:normal; }
+#reaperAccept:disabled { filter:grayscale(.7) brightness(.68); }
+#reaperAccept::before { display:none; }
+#reaperThreads,#reaperFx { position:fixed; inset:0; z-index:80; overflow:hidden; pointer-events:none; }
+#reaperThreads { z-index:6; }
+#reaperThreads img { position:absolute; top:0; left:0; width:1.3em; }
+#reaperFx > * { position:absolute; pointer-events:none; transform-origin:center; object-fit:contain; }
+#reaperFx .soul { mix-blend-mode:screen; filter:drop-shadow(0 0 3px #cf45fa); }
+#reaperFx .shard { background:var(--slot,var(--paint-empty)) center/100% 100% no-repeat; }
+#reaperFx .shard::before { content:""; position:absolute; inset:0; background:radial-gradient(#e492ff,#9e26e5a3 54%,#edaffe99); }
+@keyframes reaperFloat { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-3.2%)} }
+@keyframes emberBeat { 0%,100% {opacity:.47} 50% {opacity:1; scale:1.15} }
+@keyframes claimBeat { 0%,100% {filter:drop-shadow(0 0 .24em #c457ff)} 50% {filter:brightness(1.3) drop-shadow(0 0 .42em #ff77fc)} }
+.stillEnvironment :is(.harvester,.harvester .eclipse,#reaperGifts canvas,#reaperDesk .cell.claimed),
+.stillEnvironment .harvester::after {animation:none}
+@media(prefers-reduced-motion:reduce) {
+  #reaperStage :is(.harvester,.harvester .eclipse,canvas),#reaperStage .harvester::after,#reaperDesk .cell.claimed {animation:none}
+  #reaperGifts i {transition:none}
+}
+</style>
   </head>
   <body><style>
   #mobileLoad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 65%,#325160,#131630 70%);color:#ffedbd;font:bold 16px sans-serif}
@@ -8467,6 +8656,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
             </button>
             <h2>体内布局</h2>
             <div id="freezeTools"></div>
+            <button id="overload" type="button" onclick="toggleOverload()" hidden>超载</button>
             <span id="size"></span>
           </div>
           <div class="boardArea"><div id="grid" class="matrix"></div></div>
@@ -8552,7 +8742,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="7835324e182b351a7e86.js"></script><script>
+    <script src="af0fe7fc4f33999c027a.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9391,7 +9581,7 @@ function availableForms(meta) {
 }
 // A formation stores the full mask. Each tier currently has a unique silhouette.
 function snapshotCompanion(rows) {
-  const key = rows.join("/");
+  const key = originalRows(rows).join("/").replaceAll("x", "#");
   return (
     companions.find((person) =>
       bodyPlans[person.id].some((plan) => plan.join("/") === key),
@@ -9404,6 +9594,29 @@ function player() {
     : companionById(g.bodyId);
 }
 
+// A "+" is a socket, never a new edge from which to extend again.
+function originalRows(rows) {
+  return rows.some(row => row.includes("+"))
+    ? rows.slice(1, -1).map(row => row.slice(1, -1).replaceAll("+", "."))
+    : rows;
+}
+function expandedRows(rows) {
+  const w = rows[0].length + 2;
+  const mask = [".".repeat(w), ...rows.map(row => "." + row + "."), ".".repeat(w)];
+  return mask.map((row, y) => [...row].map((cell, x) =>
+    cell === "#" || cell === "x" ? cell :
+    [row[x-1], row[x+1], mask[y-1]?.[x], mask[y+1]?.[x]].some(c => c === "#" || c === "x") ? "+" : "."
+  ).join(""));
+}
+function overloadPenalty(count) {
+  return 5 * count * (count + 3);
+}
+// Terrain streams use original row-major coordinates even when the border is visible.
+function terrainIndex(shape, i) {
+  if (!shape.outer) return i;
+  const n = shape.width;
+  return (Math.floor(i / n) - 1) * (n - 2) + i % n - 1;
+}
 const shapeCache = new WeakMap();
 function geometry(rows) {
   if (shapeCache.has(rows)) return shapeCache.get(rows);
@@ -9413,11 +9626,24 @@ function geometry(rows) {
     !width ||
     !rows.every(
       (row) =>
-        typeof row === "string" && row.length === width && /^[.#]+$/.test(row),
+        typeof row === "string" && row.length === width && /^[.#+x]+$/.test(row),
     )
   )
-    throw Error("体内布局每行须等宽，只能使用 # 和 .");
-  const live = Array.from(rows.join(""), (c) => c === "#");
+    throw Error("体内布局每行须等宽，只能使用 #、+、x 和 .");
+  const flat = rows.join("");
+  const outer = flat.includes("+") ? Array.from(flat, c => c === "+") : null;
+  if (outer || flat.includes("x")) {
+    const core = originalRows(rows);
+    if (!snapshotCompanion(core).id || (outer && expandedRows(core).join("/") !== rows.join("/")))
+      throw Error("伙伴轮廓错误");
+  }
+  const shape = makeGeometry(rows, Array.from(flat, c => c === "#"), outer);
+  Object.freeze(rows);
+  shapeCache.set(rows, shape);
+  return shape;
+}
+function makeGeometry(rows, live, outer) {
+  const width = rows[0].length;
   const count = live.filter(Boolean).length;
   if (!count) throw Error("体内布局至少需要一个格子");
   const top = [],
@@ -9441,8 +9667,8 @@ function geometry(rows) {
       !live[i - 1] ||
       !live[i + 1];
   });
-  const shape = {
-    rows,
+  return {
+    rows, outer,
     width,
     live,
     count,
@@ -9452,12 +9678,48 @@ function geometry(rows) {
     left,
     right,
   };
-  Object.freeze(rows);
-  shapeCache.set(rows, shape);
-  return shape;
+}
+// Cache just the current occupancy per mask. A drag preview must use its own board.
+const occupiedCache = new WeakMap();
+function occupiedShape(shape, board) {
+  if (!shape.outer) return shape;
+  const base = geometry(shape.rows);
+  const last = occupiedCache.get(base);
+  if (last && base.outer.every((on,i) => !on || last.live[i] === (board[i] != null))) return last;
+  const live = base.live.map((on,i) => on || (base.outer[i] && board[i] != null));
+  const next = makeGeometry(base.rows, live, base.outer);
+  occupiedCache.set(base, next);
+  return next;
 }
 function bodyOf(state = g) {
-  return geometry(state.shape);
+  return occupiedShape(geometry(state.shape), state.board);
+}
+function manualSlot(i) {
+  const shape = geometry(g.shape);
+  return shape.live[i] || shape.outer?.[i];
+}
+// Resize the live snapshot only. Checkpoints own separate masks and index spaces.
+function resizeBody(state) {
+  const old = geometry(state.shape), t = state.trip;
+  const rows = old.outer ? originalRows(old.rows) : expandedRows(old.rows);
+  const next = geometry(rows), n = next.width;
+  const index = old.outer ? i => terrainIndex(old, i)
+    : i => (Math.floor(i / old.width) + 1) * n + (i % old.width) + 1;
+  const remap = (list, empty) => {
+    const copy = Array(next.live.length).fill(empty);
+    old.live.forEach((on, i) => { if (on) copy[index(i)] = list?.[i] ?? empty; });
+    return copy;
+  };
+  state.board = remap(state.board, null);
+  state.boardRanks = remap(state.boardRanks, 0);
+  state.frost = remap(state.frost, 0);
+  state.shape = rows;
+  state.n = n;
+  t.blessed = t.blessed.map(index);
+  if (t.mist) t.mist = t.mist.filter(i => old.live[i]).map(index);
+  if (t.locks) t.locks = Object.fromEntries(Object.entries(t.locks)
+    .map(([i, lock]) => [index(+i), lock]));
+  for (const slot of t.borrowed ?? []) if (slot.pos != null) slot.pos = index(slot.pos);
 }
 function formShape(bodyId, sizeTier) {
   const rows = bodyPlans[bodyId]?.[sizeTier];
@@ -9489,7 +9751,7 @@ function decodeFormation(code) {
   if (!Array.isArray(rows) || rows.length > 32 || rows[0]?.length > 32)
     throw Error("分身轮廓过大");
   if (!Array.isArray(board) || board.length > 1024) throw Error("分身尺寸错误");
-  const shape = geometry(rows);
+  const shape = occupiedShape(geometry(rows), board);
   if (
     board.length !== shape.live.length ||
     !board.some((k) => k !== null) ||
@@ -9594,7 +9856,7 @@ function auraTargets(board, cells, shape) {
   return targets;
 }
 function sporeTarget(board, from, shape = bodyOf()) {
-  return board.findIndex((v, j) => v === null && covers(11, from, j, shape));
+  return board.findIndex((v, j) => v === null && !shape.outer?.[j] && covers(11, from, j, shape));
 }
 function elementAt(t) {
   return elementTags[t[0]];
@@ -9615,7 +9877,7 @@ function lightTags(tag, skip, board = g.board, cells = null, bag = null) {
   if (!tag) return;
   const tags = Array.isArray(tag) ? tag : [tag];
   const matches = k => tags.some(t => hasTag(k, t));
-  const shape = cells && bodyOf();
+  const shape = cells && occupiedShape(bodyOf(), board);
   board.forEach((k, i) => {
     if (i === skip || (cells && !cells[i][1])) return;
     if (cells ? tags.some(t => boardTag(board, cells, i, t, shape)) : matches(k))
@@ -9674,9 +9936,9 @@ function lightLayouts(source, pos, board, cells, shape, area, previewing) {
 function showLinks(source, to = null, result = null, stats = prepared) {
   clearLights();
   if (run || !source) return;
-  const shape = bodyOf(),
+  const board = battleBoard(result?.board ?? g.board),
+    shape = occupiedShape(bodyOf(), board),
     n = shape.width,
-    board = battleBoard(result?.board ?? g.board),
     cells = stats.cells,
     grid = $("grid").children;
   const pos = result ? to.pos : source.pos,
@@ -9713,7 +9975,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
     const o = organs[board[from]];
     if (o?.windGuide) return zone()[2] === "sand" && to === from + n;
     if (o?.stabilizer && zone()[2] === "mutant")
-      return board.findIndex((v, j) => v != null && j % 3 === 0 &&
+      return board.findIndex((v, j) => v != null && terrainIndex(shape, j) % 3 === 0 &&
         frostAt(j) < 3 && covers(board[from], from, j, shape)) === to;
     return false;
   };
@@ -10801,7 +11063,8 @@ function initialMist(shape) {
     const i = right ? cells.lastIndexOf(true) : cells.indexOf(true);
     return i < 0 ? null : start + i;
   };
-  return [edge(1,false), edge(shape.rows.length-2,true)].filter(i => i != null);
+  const offset = shape.outer ? 1 : 0;
+  return [edge(1+offset,false), edge(shape.rows.length-2-offset,true)].filter(i => i != null);
 }
 function spreadMist(fog, shape, blocked) {
   const next = new Set(fog);
@@ -10919,7 +11182,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
       (target == null ? " · 未照到器官" : " · " + organs[b[target]].name + " ×2");
   } else if (env === "garden") {
     const centers = [0.25, 0.75].map(part => {
-      const x = Math.floor(n * part), y = Math.floor(shape.rows.length / 2);
+      const x = shape.outer ? 1 + Math.floor((n-2) * part) : Math.floor(n * part), y = Math.floor(shape.rows.length / 2);
       const distance = i => Math.abs(col(i) - x) + Math.abs(row(i) - y);
       return live.reduce((a, i) => distance(i) < distance(a) ? i : a);
     });
@@ -10995,19 +11258,19 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     const pending = new Set(state.pending ?? []);
     if ((hero?.triggers?.steam ?? 0) > (state.steam ?? 0)) {
       for (const coil of state.coils ?? []) {
-        const target = filled.find(i => i % 3 === 0 &&
+        const target = filled.find(i => terrainIndex(shape, i) % 3 === 0 &&
           Math.abs(row(i) - row(coil)) + Math.abs(col(i) - col(coil)) === 1 && !pending.has(i));
         if (target != null) pending.add(target);
       }
     }
     saved = state.turn === r ? state.saved : [...pending];
-    for (const i of open) if (i % 3 === 0) {
+    for (const i of open) if (terrainIndex(shape, i) % 3 === 0) {
       if (mutationActive(r)) mark(i, "变", 2);
       else if (saved.includes(i)) mark(i, "稳");
       else mark(i, "变", .5);
     }
     if (!mutationActive(r)) {
-      const machine = filled.filter(i => i % 3 === 0 && hasTag(b[i], "机械"));
+      const machine = filled.filter(i => terrainIndex(shape, i) % 3 === 0 && hasTag(b[i], "机械"));
       const active = filled.some(i => isEngineCore(b[i], "steam"));
       if (active) payoff.steam = Math.min(3, machine.length);
     }
@@ -11225,6 +11488,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     env = "";
     winding = 0;
   }
+  shape = occupiedShape(shape, b);
   const terrain = b.length && !duel
     ? terrainFrame(b, env, r, shape, ...terrainActors()) : null;
   const base = b.map((v, i) =>
@@ -11259,7 +11523,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
         if (cold) coldGuard[i] = true;
       }
     }
-    if (env === "spring" && i % 4 === 1) {
+    if (env === "spring" && terrainIndex(shape, i) % 4 === 1) {
       t += "泉";
       m *= 2;
     }
@@ -11267,7 +11531,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       t += effect[0];
       m *= effect[1];
     }
-    if ((env === "bolt" && x === 1) || near(9)) {
+    if ((env === "bolt" && x === (shape.outer ? 2 : 1)) || near(9)) {
       t += "电";
       m *= 1.5;
     }
@@ -11280,13 +11544,14 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
   cells.forEach(([t, m], i) => {
     if (
       t.includes("电") &&
-      !(env === "bolt" && i % n === 1) &&
+      !(env === "bolt" && i % n === (shape.outer ? 2 : 1)) &&
       !base.some((k, j) => k === 9 && covers(9, j, i, shape) && cells[j][1])
     )
       cells[i] = [t.replace("电", ""), m / 1.5];
   });
   const bodyId = duel ? snapshotCompanion(shape.rows).id ?? "sprout" : g.bodyId;
   const activeCores = new Set();
+  const overload = shape.outer ? b.reduce((sum,k,i) => sum + Number(k != null && shape.outer[i]), 0) : 0;
   let s = {
       hp: 0, atk: 0, def: 1, physical: 0, tenacity: 0,
       atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
@@ -11301,7 +11566,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       shield: !duel && b.length ? g.trip.restShield : 0,
       regenShield: 0,
       ...(b.length ? roleBase(duel ? 0 : l, bodyId) : {}),
-      cells,
+      cells, overload, overloadPct: overloadPenalty(overload),
       auras: auraTargets(b, cells, shape),
       forge: null, symbiosis: null,
     },
@@ -11419,6 +11684,9 @@ function floorDamage(amount) {
 }
 function applyLoss(d, normal, direct = 0) {
   // One minimum per event. Only pure true damage can bypass the shield with it.
+  const taken = 1 + (d.overloadPct ?? 0) / 100;
+  normal *= taken;
+  direct *= taken;
   const total = normal + direct;
   const hurt = total > 0 ? Math.max(10, floorDamage(total)) : 0;
   direct = normal > 0 ? floorDamage(direct) : hurt;
@@ -11436,7 +11704,7 @@ function applyLoss(d, normal, direct = 0) {
     d.life -= trueLoss;
   }
   const overkill = normalLoss < normal - block || trueLoss < direct;
-  return { hurt, normal, block, normalLoss, trueLoss, overkill };
+  return { hurt, normal, block, normalLoss, trueLoss, overkill, taken };
 }
 function gainLife(s, amount, opponent) {
   if (!s.life) return 0;
@@ -11485,16 +11753,16 @@ function hit(a, d, rand) {
   const loss = applyLoss(d, (phys + elem + (a.flat ?? 0)) * final, direct * final);
   const healed = absorb && gainLife(d, absorb * final, a);
   // Visual weights only. Shield hits count, immune and discarded damage do not.
-  const scale = loss.normalLoss || loss.block ? final : 0;
+  const scale = loss.normalLoss || loss.block ? final * loss.taken : 0;
   parts.physical = Math.max(0, parts.physical * scale);
   parts.fire *= scale;
   parts.ice *= scale;
   parts.thunder *= scale;
-  parts.true = loss.trueLoss ? direct * final : 0;
+  parts.true = loss.trueLoss ? direct * final * loss.taken : 0;
   // A fully true strike has no effective elemental component.
   const elementOnly = !phys && !a.flat;
-  return { crit, rank, ice: loss.normal ? ice * final : 0,
-    elem: elementOnly ? loss.normal : Math.min(loss.normal, floorDamage(elem * final)),
+  return { crit, rank, ice: loss.normal ? ice * scale : 0,
+    elem: elementOnly ? loss.normal : Math.min(loss.normal, floorDamage(elem * scale)),
     healed, parts, ...loss };
 }
 function show(html, lock = false, corner = null) {
@@ -11664,7 +11932,7 @@ function stageBoard(board = g.board) {
 function growBattleGland(board, env, turn) {
   if (env !== "fungus" || turn % 2 !== 0) return;
   const shape = bodyOf();
-  const i = board.findIndex((k, j) => k == null && shape.live[j]);
+  const i = board.findIndex((k, j) => k == null && !shape.outer?.[j] && shape.live[j]);
   if (i >= 0) board[i] = 13;
 }
 function stagePreview(board = g.board, ranks = g.boardRanks, sources = null) {
@@ -11924,12 +12192,13 @@ function heads(a, d) {
     "</small>" +
     zone()[0];
 }
-function slot(k, i, body, cell = ["", 1]) {
+function slot(k, i, body, cell = ["", 1], outer = false) {
   let [t, m] = cell,
     full = k != null,
     active = sel && (body ? sel.pos === i : sel.bag === i);
   let cls =
     (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
+  if (outer) cls += " overloadSlot";
   const frost = body && frostAt(i);
   const lock = body && cellLock(i);
   const sprout = body && !full && g.intermission && previewBoard[i] === 13;
@@ -11939,11 +12208,11 @@ function slot(k, i, body, cell = ["", 1]) {
   const item = sprout ? 13 : k;
   const grade = item == null ? null : organRarity(item);
   const label = item == null ? "空格" : (sprout ? "临时" : "") + organs[item].name + rankSuffix(rank) + "，" + rarityNames[grade];
-  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${label} ${t}"
+  return `<button class="${cls}" aria-label="${outer ? "超载" : body ? "体内" : "背包"}第${i + 1}格 ${label} ${t}"
     data-area="${body ? "pos" : "bag"}" data-index="${i}"
     ${full ? 'data-k="' + k + '"' : ""} ${grade == null ? "" : 'data-rarity="' + grade + '"'}
     ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
-    ${body && t ? terrainArt(t, i) : ""}${item == null ? "" : icon(item)}
+    ${outer ? '<span class="curse" aria-hidden="true"></span>' : ""}${body && t ? terrainArt(t, i) : ""}${item == null ? "" : icon(item)}
     ${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}
     ${rank ? `<span class="rankBadge">${rankSuffix(rank).trim()}</span>` : ""}
     ${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}
@@ -12017,9 +12286,38 @@ function bagTiles(index, slots) {
     return slots[i - start] ? supplySlot(slots[i - start]) : slot(g.bag[i], i, false);
   }).join("");
 }
-function bodyTiles(board, cells, shape) {
-  return board.map((k, i) => shape.live[i]
-    ? slot(k, i, true, cells[i])
+function canResizeBody() {
+  return !run && !g.intermission && (g.phase === "prep" || g.phase === "shop" || echoEditing());
+}
+function toggleOverload() {
+  if (!canResizeBody() || drag || $("modal").open) return;
+  const shape = geometry(g.shape);
+  if (shape.outer) {
+    if (g.board.some((k,i) => k != null && shape.outer[i]))
+      return flashNotice("先卸下紫格中的器官", "drop");
+    if (shape.outer.some((on,i) => on && (g.frost[i] || g.trip.blessed.includes(i) || cellLock(i))))
+      return flashNotice("外圈仍有寒气、祝福或锁定，暂不能收起", "drop");
+  }
+  sel = lastTap = null;
+  resizeBody(g);
+  save();
+  render();
+}
+function overloadReadout(stats) {
+  const el = $("overload"), expanded = !!geometry(g.shape).outer;
+  const count = stats.overload ?? 0;
+  el.hidden = !expanded && !canResizeBody();
+  el.disabled = !canResizeBody();
+  el.setAttribute("aria-pressed", expanded);
+  el.textContent = count ? "超载 " + count + " · 承伤 +" + stats.overloadPct + "%" :
+    expanded ? "收起超载" : "超载";
+  el.dataset.tip = count ? "每多一格，承伤增幅再多10个百分点。再放一件后总承伤 +" + overloadPenalty(count+1) + "%" :
+    "手动放入紫格即超载，首格承伤 +20%，卸下恢复。";
+  $("size").hidden = expanded;
+}
+function bodyTiles(board, cells, shape, sockets = false) {
+  return board.map((k, i) => shape.live[i] || (sockets && shape.outer?.[i])
+    ? slot(k, i, true, shape.live[i] ? cells[i] : ["", 1], shape.outer?.[i])
     : '<span class="void" aria-hidden="true"></span>').join("");
 }
 function statsFor(a) {
@@ -12035,6 +12333,7 @@ function statsFor(a) {
   };
 }
 function info(source = sel, preview = null) {
+  overloadReadout(preview?.stats || prepared);
   summaryStats(preview?.stats || prepared, prepared);
   showBubble(preview ? sel : source);
   if (g.phase === "shop") tradeHint(source, preview);
@@ -12117,7 +12416,7 @@ function render() {
   // Rendering replaces the buttons between attacks. Keep the animation phase continuous.
   const grid = $("grid");
   syncTileClock(grid, run && paused);
-  grid.innerHTML = bodyTiles(b, prepared.cells, shape);
+  grid.innerHTML = bodyTiles(b, prepared.cells, shape, !run && g.phase !== "duel");
   if (irregular) drawRim(shape);
   paintForecast();
   if (!editing && !atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
@@ -12700,7 +12999,7 @@ function exchange(from, to) {
     i < 0 ||
     j < 0 ||
     (src === board && !bodyOf().live[i]) ||
-    (dst === board && !bodyOf().live[j]) ||
+    (dst === board && !manualSlot(j)) ||
     src[i] !== from.k ||
     from.k == null
   )
@@ -12766,7 +13065,7 @@ function commit(from, to) {
     );
 }
 function selectOrMove(to) {
-  if (run || (to.pos != null && !bodyOf().live[to.pos])) return;
+  if (run || (to.pos != null && !manualSlot(to.pos))) return;
   if (to.offer) {
     sel = sel?.offer === to.offer ? null : to;
     render();
@@ -12803,7 +13102,7 @@ function equip(from) {
   const board = g.board.slice(),
     shape = bodyOf();
   for (let pos = 0; pos < board.length; pos++) {
-    if (!shape.live[pos] || board[pos] != null) continue;
+    if (!shape.live[pos] || shape.outer?.[pos] || board[pos] != null) continue;
     // A burning cell may be inactive until a fire organ is placed in it.
     board[pos] = from.k;
     const active = stagePreview(board).cells[pos][1] > 0;
@@ -13789,7 +14088,7 @@ function bossRules(z, s) {
     if (env === "boss") {
       const shape = bodyOf();
       const height = Math.max(
-        ...shape.bottom.map((v, i) => Math.floor((v - shape.top[i] + 1) / 2)),
+        ...Array.from(shape.bottom, (v, i) => v == null ? 0 : Math.floor((v - shape.top[i] + 1) / 2)),
       );
       const next =
         (Math.floor((stageRound()) / lavaInterval) + 1) * lavaInterval;
@@ -14008,14 +14307,14 @@ function battleInfo(kind) {
           : ["trailMap", ".hex.walk", "点一下前面的爪印"];
     }
     if (g.phase === "prep" && world.hidden && step === 1) {
-      if (g.board[0] === 0) return ["battle", "#startBattle:enabled", "准备好了，开始战斗！"];
+      if (g.board[geometry(g.shape).live.indexOf(true)] === 0) return ["battle", "#startBattle:enabled", "准备好了，开始战斗！"];
       // An existing save may already have the tooth in another cell.
       const fang = '.pocket[data-k="0"], .cell[data-k="0"]';
       return ["fang", fang, "把赤狼牙放进左上第一格"];
     }
     if (g.phase === "event" && step <= 2 && locationAt(pos) === "blessing") {
       if (!selectedBlessing())
-        return ["springCell", '.springCell[data-cell="0"]:enabled', "点选左上第一格"];
+        return ["springCell", `.springCell[data-cell="${geometry(g.shape).live.indexOf(true)}"]:enabled`, "点选左上第一格"];
       return ["springConfirm", "#springConfirm:enabled", "点这里确认强化"];
     }
     return null;
@@ -14157,7 +14456,7 @@ function battleInfo(kind) {
     const rule = choose();
     if (!rule) return hide();
     const { id, target, text, required } = rule;
-    const slot = rule.slot || (id === "fang" && introTrail() && document.querySelector('.cell[data-index="0"]'));
+    const slot = rule.slot || (id === "fang" && introTrail() && document.querySelector(`.cell[data-index="${geometry(g.shape).live.indexOf(true)}"]`));
     if (currentHint?.target !== target || currentHint?.slot !== (slot || null)) hide();
     if (slot) slot.classList.add("introSlot");
     currentHint = { target, id, slot: slot || null, required };
@@ -14237,6 +14536,11 @@ function enemyRarity(id) {
 
 function rarityName(k) {
   return rarityNames[organRarity(k)];
+}
+
+// These elite trophies join their regional shelves on first discovery.
+function shopNeedsDiscovery(k) {
+  return [57, 58, 69, 70].includes(k);
 }
 
 function priceWeight(k) {
@@ -15420,16 +15724,15 @@ function isGate(p) {
 function encounterName(id, boss, area = g.trip.area) {
   return boss ? monsters[id] : evolvedForm(id, area)?.name ?? monsters[id];
 }
+// Site placement also needs the rank roll before tileKind is available.
+function elitePlot(p) {
+  return norm(p) >= 2 && ((p[0] === 2 && p[1] === 0) || rollPercent(p, 6) < eliteChance);
+}
 // The eastern reserve fixes rank only. Its candidates use the regional elite pool.
 function isElite(p) {
   if (introTrail()) return false;
   if (isLanternTile(p)) return !!newcomers[g.trip.lantern.mob].eliteOnly;
-  return (
-    norm(p) >= 2 &&
-    tileKind(p) === "battle" &&
-    !isGate(p) &&
-    ((p[0] === 2 && p[1] === 0) || rollPercent(p, 6) < eliteChance)
-  );
+  return elitePlot(p) && tileKind(p) === "battle" && !isGate(p);
 }
 function currentElite() {
   const t = g.trip;
@@ -15617,15 +15920,19 @@ function tripEnemy(s) {
   }
   return enemy;
 }
-// Catalogue discovery and regional supply are independent.
+// Regions describe potential supply, even before an elite trophy is found.
 function shopRegions(k) {
   const ids = organs[k].shopRegions;
   return biomes.filter(region => ids.includes(region.id));
 }
+function shopAvailable(k, area = g.trip.area) {
+  const o = organs[k];
+  return o && !o.reaperCost && o.shopRegions.includes(biomes[area].id) &&
+    (!shopNeedsDiscovery(k) || meetsGate(["known", k])) &&
+    (!buildGate(k) || meetsGate(buildGate(k)));
+}
 function shopPool(area = g.trip.area) {
-  const { id } = biomes[area];
-  return organs.flatMap((o, k) => o.shopRegions.includes(id) &&
-    (!buildGate(k) || meetsGate(buildGate(k))) ? [k] : []);
+  return organs.flatMap((_, k) => shopAvailable(k, area) ? [k] : []);
 }
 function shopScope(k) {
   const regions = shopRegions(k);
@@ -15753,6 +16060,17 @@ function rollSites() {
     kinds.set(coord, "forge");
     fog.delete(coord);
   }
+  // One independent draw per region, after every other landmark is fixed.
+  const area = g.trip.area;
+  if (!introTrail() && regionRoutes[biomes[area].id].stage >= 3 && rollPercent([area, 0], 19) < 50) {
+    const altar = positions.find(p => norm(p) >= 2 && norm(p) <= 4 &&
+      !reservedTile(p) && !kinds.has(p.join(",")) && !elitePlot(p));
+    if (altar) {
+      const coord = altar.join(",");
+      kinds.set(coord, "reaper");
+      fog.delete(coord);
+    }
+  }
   cachedSites = { key, kinds, fog };
   return cachedSites;
 }
@@ -15830,6 +16148,7 @@ function moveTo(p) {
   if (kind !== "battle") {
     g.phase = kind;
     if (kind === "shop") rollShop();
+    if (kind === "event" && eventAt(p).id === "reaper") t.reaper = reaperOffers();
     if (kind === "event") soundscape.play("mystery");
     save();
     showSite();
@@ -15852,6 +16171,12 @@ function resumeMap(justCleared = false) {
 }
 function leaveSite() {
   if (!atSite() || drag || g.trip.giftResult) return;
+  if (g.trip.reaper) {
+    if ($("reaperDesk")?.inert) return;
+    delete g.trip.reaper;
+    $("reaperStage")?.remove();
+    $("reaperDesk")?.remove();
+  }
   if ($("spliceDesk")) {
     if ($("spliceDesk").inert || $("spliceDetail")?.open) return;
     $("spliceDesk").remove();
@@ -16688,7 +17013,7 @@ function spliceShares(base, totals) {
 }
 function canSpliceResult(k) {
   const gate = buildGate(k);
-  return organs[k].shopRegions.length > 0 && (!gate || meetsGate(gate));
+  return !organs[k].reaperCost && (!gate || meetsGate(gate));
 }
 function atSplice() {
   return g?.phase === "event" && !g.trip.giftResult && eventAt(g.trip.pos).id === "forge";
@@ -17403,6 +17728,401 @@ function bindCraftView(e) {
 
 </script>
     <script>
+// A visit is generated once, before the map checkpoint is saved. Prices never
+// overlap, so accepting one offer cannot change the terms of another.
+function reaperOffers() {
+  const shape = geometry(g.shape);
+  const available = new Set(shape.live.flatMap((live, i) =>
+    live && !cellLock(i) && !g.trip.borrowed?.some(s => s.pos === i) ? [i] : []));
+  const offers = [];
+  let stream = 211, remaining = shape.count - 1;
+  const pick = list => list[siteRoll(g.trip.pos, stream++) % list.length];
+  for (const cost of [1, 2, 3]) {
+    const pool = organs.flatMap((o,k) => o.reaperCost === cost && organRarity(k) === 4 ? [k] : []);
+    if (!pool.length || Math.min(remaining, available.size) < cost) break;
+    const k = pick(pool), cells = [];
+    while (cells.length < cost) {
+      const near = [...available].filter(i => cells.some(j =>
+        Math.abs(Math.floor(i/g.n) - Math.floor(j/g.n)) + Math.abs(i%g.n - j%g.n) === 1));
+      const i = pick(near.length ? near : [...available]);
+      available.delete(i);
+      cells.push(i);
+    }
+    offers.push({ k, cells });
+    remaining -= cost;
+  }
+  return offers;
+}
+
+function tradeReaper(index) {
+  if (g.phase !== "event" || !Number.isInteger(index) || eventAt(g.trip.pos).id !== "reaper" ||
+      g.trip.visited.includes(g.trip.pos.join(","))) return;
+  const offer = g.trip.reaper?.[index];
+  if (!offer || offer.sold) return;
+  const { k, cells } = offer, shape = geometry(g.shape);
+  if (organs[k]?.reaperCost !== cells.length || organRarity(k) !== 4 ||
+      cells.length >= shape.count || new Set(cells).size !== cells.length ||
+      cells.some(i => !shape.live[i] || cellLock(i) || g.trip.borrowed?.some(s => s.pos === i))) return;
+
+  // A reload mid-animation resumes AFTER both the payment and reward.
+  const before = g, oldPage = page;
+  const returned = [];
+  try {
+    g = structuredClone(before);
+    syncFusionSlots();
+    const mask = g.shape.map(row => [...row]);
+    for (const pos of cells) {
+      const item = g.board[pos];
+      if (item != null) {
+        const bag = freePocket(g.bag);
+        storeOrgan(item);
+        g.bagRanks[bag] = g.boardRanks[pos];
+        returned.push({ pos, bag, k: item });
+      }
+      g.board[pos] = null;
+      g.boardRanks[pos] = g.frost[pos] = 0;
+      mask[Math.floor(pos/g.n)][pos%g.n] = "x";
+    }
+    g.shape = mask.map(row => row.join(""));
+    for (const key of ["mist", "blessed"])
+      if (g.trip[key]) g.trip[key] = g.trip[key].filter(i => !cells.includes(i));
+    g.trip.reaper[index].sold = true;
+    const bag = freePocket(g.bag);
+    storeOrgan(k);
+    discoverOrgans([k]);
+    save();
+    return { k, cells, bag, returned };
+  } catch (error) {
+    g = before;
+    page = oldPage;
+    throw error;
+  }
+}
+
+function reaperView() {
+  const offers = g.trip.reaper ??= reaperOffers();
+  $("siteHead").insertAdjacentHTML("beforeend", `<div id="reaperStage">
+    <div class="harvester"><img alt="暗星收割者" src="${sprites.reaper[0].src}">
+      <i class="eclipse"></i></div>
+    <div id="reaperGifts">${offers.map(({ k, cells, sold }, i) =>
+      `<button type="button" data-deal="${i}" aria-pressed="false" ${sold ? "disabled" : ""}>
+        <i>${icon(k)}</i><strong>${organs[k].name}</strong><small>${sold ? "已取得" : "吞噬 " + cells.length + " 格"}</small>
+      </button>`).join("")}</div>
+  </div>`);
+  return `<div id="reaperDesk">
+    <section><h3>体内布局 <small id="reaperArea"></small></h3><div id="reaperBoard"></div></section>
+    <section class="reaperContract">
+      <h3 id="reaperTitle">暗星收割者</h3>
+      ${scrollPane('<div id="reaperInfo" class="spliceScroll"></div>')}
+      <p id="reaperNote" role="status"></p>
+      <div><button id="reaperLeave">离开</button><button id="reaperAccept" class="go" disabled>确认交易</button></div>
+    </section>
+    <section><h3>背包 <span id="reaperPages"></span></h3><div id="reaperBag"></div></section>
+    <aside id="spliceBubble" hidden></aside>
+  </div>`;
+}
+
+function bindReaper() {
+  const desk = $("reaperDesk"), stage = $("reaperStage"), confirm = $("reaperAccept");
+  const slots = $("reaperBoard"), bag = $("reaperBag"), note = $("reaperNote");
+  const gifts = [...stage.querySelectorAll("[data-deal]")];
+  const sources = [];
+  let selected = -1, preview = null, bagPage = 0;
+  const open = i => i >= 0 && gifts[i] && !gifts[i].disabled;
+  // Reuse the inventory artwork and hints, without registering draggable slots.
+  function inventory(root, html, cols, rows) {
+    root.innerHTML = `<div class="matrix" style="--n:${cols};--rows:${rows}">${html}</div>`;
+    for (const el of root.querySelectorAll("button")) {
+      const { k, index, area, supply } = el.dataset;
+      el.removeAttribute("data-area");
+      el.removeAttribute("data-supply");
+      if (supply) el.dataset.reward = supply;
+      if (k != null) el.dataset.source = sources.push({ k: +k, [area]: +index }) - 1;
+      else if (!supply) el.disabled = true;
+    }
+    drawIcons(root);
+  }
+  function paintBag() {
+    const list = bagSupplies(), pages = Math.max(1, Math.ceil((g.bag.length + list.length)/perPage));
+    bagPage = Math.min(pages-1, Math.max(0, bagPage));
+    $("reaperPages").innerHTML = pages < 2 ? "" :
+      `<button data-turn="-1" aria-label="上一页" ${bagPage ? "" : "disabled"}>◀</button>
+      ${bagPage+1} / ${pages}<button data-turn="1" aria-label="下一页" ${bagPage === pages-1 ? "disabled" : ""}>▶</button>`;
+    sources.length = g.board.length;
+    inventory(bag, bagTiles(bagPage, list), 5, 4);
+  }
+  function paintBody() {
+    sources.length = 0;
+    inventory(slots, bodyTiles(g.board, prepared.cells, bodyOf()), g.n, g.shape.length);
+    $("reaperArea").textContent = geometry(g.shape).count + " 格";
+  }
+  function highlight(i) {
+    if (desk.inert || preview === i) return;
+    preview = i;
+    const offer = open(i) ? g.trip.reaper[i] : null;
+    reaperThreads(offer && gifts[i], slots, offer?.cells);
+    const info = $("reaperInfo");
+    gifts.forEach((el,j) => {
+      el.classList.toggle("lit", !!offer && i === j);
+      el.setAttribute("aria-pressed", String(selected === j));
+    });
+    for (const el of slots.querySelectorAll(".claimed")) el.classList.remove("claimed");
+    const chosen = open(selected) && selected === i;
+    confirm.disabled = !chosen;
+    confirm.textContent = chosen ? "献出 " + offer.cells.length + " 格" : "确认交易";
+    if (offer) {
+      const {k, cells} = offer;
+      for (const pos of cells) slots.firstChild.children[pos].classList.add("claimed");
+      $("reaperArea").textContent = geometry(g.shape).count + " → " + (geometry(g.shape).count - cells.length) + " 格";
+      $("reaperTitle").innerHTML = itemTitle(organs[k], 0, organRarity(k));
+      info.innerHTML = itemDescription(k);
+      linkTerms(info);
+      note.textContent = (chosen ? "" : "点选上方器官 · ") + "亮起的格子本轮消失，器官退回背包";
+    } else {
+      $("reaperArea").textContent = geometry(g.shape).count + " 格";
+      $("reaperTitle").textContent = "暗星收割者";
+      info.innerHTML = `<div class="reaperGreeting">${siteIcon("reaper")}<span>「你愿意拿多少自己，<br>换一份新的力量？」</span></div>`;
+      note.textContent = gifts.some((_,j) => open(j)) ? "点选上方器官，预览将被吞噬的格子" : "交易已结束";
+    }
+    info.scrollTop = 0;
+    info.parentElement.sync?.();
+  }
+  async function accept() {
+    if (desk.inert || confirm.disabled || selected !== preview || !open(selected)) return;
+    const gift = gifts[selected];
+    let receipt;
+    try { receipt = tradeReaper(selected); }
+    catch { note.textContent = "保存失败，未扣除格子"; return; }
+    if (!receipt) return;
+    desk.inert = stage.inert = true;
+    reaperThreads();
+    $("spliceBubble").dismiss();
+    bagPage = Math.floor(receipt.bag / perPage);
+    paintBag();
+    note.textContent = "暗星正在收割…";
+    try {
+      await reaperRitual(desk, stage, gift, receipt);
+    } finally {
+      if (desk.isConnected && stage.isConnected) {
+        gift.disabled = true;
+        gift.querySelector("small").textContent = "已取得";
+        desk.inert = stage.inert = false;
+        selected = -1;
+        render();
+        paintBody();
+        paintBag();
+        highlight(-1);
+        note.textContent = organs[receipt.k].name + " 已入背包" +
+          (receipt.returned.length ? " · 退回 " + receipt.returned.length + " 件器官" : "");
+      }
+    }
+  }
+  gifts.forEach((button,i) => {
+    button.onpointerenter = e => { if (e.pointerType !== "touch" && open(i)) highlight(i); };
+    button.onpointerleave = () => highlight(selected);
+    button.onfocus = () => { if (button.matches(":focus-visible")) highlight(i); };
+    button.onblur = () => highlight(selected);
+    button.onclick = () => {
+      if (desk.inert || !open(i)) return;
+      selected = i;
+      preview = -1;
+      highlight(i);
+    };
+  });
+  $("reaperPages").onclick = e => {
+    if (e.target.dataset.turn) { bagPage += +e.target.dataset.turn; paintBag(); }
+  };
+  $("reaperLeave").onclick = leaveSite;
+  confirm.onclick = accept;
+  paintBody();
+  paintBag();
+  bindMaterialHints([desk], i => sources[i], () => desk.inert);
+  bindPaintScroll(desk);
+  highlight(-1);
+}
+
+</script>
+    <script>
+const reaperViolet = "grayscale(1) sepia(1) saturate(5) hue-rotate(224deg) brightness(1.35) drop-shadow(0 0 3px #d249ff)";
+
+function reaperThreads(button, slots, cells) {
+  $("reaperThreads")?.remove();
+  if (!button || videoPrefs.effects !== "full" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.id = "reaperThreads";
+  layer.setAttribute("aria-hidden","true");
+  $("reaperDesk").append(layer);
+  const link = () => {
+    const from = button.querySelector("small").getBoundingClientRect();
+    layer.replaceChildren();
+    for (const [n,pos] of cells.entries()) {
+      const to = slots.firstChild.children[pos].getBoundingClientRect();
+      const x = from.left+from.width/2, y = from.bottom;
+      const a = to.left+to.width/2, b = to.top+to.height/2;
+      for (let j=0;j<3;j++) {
+        const spark = new Image();
+        spark.src = sprites.casts[10].src;
+        spark.style.filter = reaperViolet;
+        spark.style.offsetPath = 'path("M '+x+' '+y+' C '+x+' '+(y+to.width)+' '+a+' '+(y+to.width*.5)+' '+a+' '+b+'")';
+        layer.append(spark);
+        const s = 1-j*.22;
+        spark.animate([{offsetDistance:"0%",opacity:0,scale:0},
+          {offsetDistance:"42%",opacity:s*.8,scale:s,offset:.42},
+          {offsetDistance:"100%",opacity:0,scale:.15}],
+          {duration:1550,iterations:Infinity,delay:125*n+50*j});
+      }
+    }
+  };
+  const observer = new ResizeObserver(() => {
+    if (layer.isConnected) link();
+    else observer.disconnect();
+  });
+  observer.observe(layer);
+}
+
+// All motions target the live screen coordinates. The altar has already saved
+// the exchange. No animation callback can give or consume an item.
+async function reaperRitual(desk, stage, gift, receipt) {
+  const level = videoPrefs.effects;
+  if (level === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    soundscape.play("reward");
+    return;
+  }
+  const full = level === "full";
+  const layer = document.createElement("div");
+  layer.id = "reaperFx";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  const motions = [];
+  const animate = (node, frames, delay, duration, easing = "linear") => {
+    const motion = node.animate(frames, { duration, delay, easing, fill:"both" });
+    motions.push(motion);
+  };
+  const anchor = el => {
+    const r = el.getBoundingClientRect();
+    return { x:r.left+r.width/2, y:r.top+r.height/2, size:r.width };
+  };
+  function sprite(at, size, art, cls) {
+    const el = document.createElement(art ? "img" : "div");
+    if (art) el.src = art.src;
+    el.className = cls;
+    el.style.cssText = `left:${at.x-size/2}px;top:${at.y-size/2}px;width:${size}px;height:${size}px`;
+    layer.append(el);
+    return el;
+  }
+  // Sample a curved flight instead of using a straight translation. Shards
+  // separate along their normals, then accelerate into the same point.
+  const pose = (dx,dy,scale,angle=0) =>
+    `translate(${dx}px,${dy}px) rotate(${angle}deg) scale(${scale})`;
+  const arc = (start,end,u,bend) => ({
+    x:(end.x-start.x)*u, y:(end.y-start.y)*u - 4*bend*u*(1-u)
+  });
+  function glint(at, size, delay, tint) {
+    const star = sprite(at,size,sprites.workshop[6],"soul");
+    star.style.filter = tint;
+    animate(star,[
+      {opacity:0,transform:pose(0,0,.25,-24)},
+      {opacity:1,transform:pose(0,0,1),offset:.28},
+      {opacity:0,transform:pose(0,0,1.37,28)}
+    ],delay,430);
+  }
+  function trail(start,end,bend,delay,time,count,warm=false) {
+    for (let j=0;j<count;j++) {
+      const u=(j+1)/(count+1), p=arc(start,end,u,bend);
+      const spread = Math.sin(j*7.7)*start.size*.29;
+      const art = sprite({x:start.x+p.x,y:start.y+p.y+spread},
+        start.size*(.13+.17*(j%4)/3),sprites.casts[10],"soul");
+      art.style.filter=warm ? "grayscale(1) sepia(1) saturate(4) brightness(1.4) drop-shadow(0 0 3px #ffa246)" : reaperViolet;
+      animate(art,[{opacity:0,transform:pose(0,0,.2)},
+        {opacity:1,transform:pose(0,0,1,25),offset:.18},
+        {opacity:0,transform:pose(12,spread-18,.08,125)}], delay+time*u,360);
+    }
+  }
+  const star = stage.querySelector(".eclipse"), heart = anchor(star);
+  const source = anchor(gift.querySelector("canvas"));
+  const body = $("reaperBoard").firstChild;
+  const pocket = i => $("reaperBag").querySelector('[data-index="'+i+'"]');
+  const dest = pocket(receipt.bag), target = anchor(dest);
+  // Keep empty pocket frames visible until the corresponding item lands.
+  function landing(el, at) {
+    const empty = getComputedStyle(el).getPropertyValue("--paint-empty");
+    const filled = getComputedStyle(el).backgroundImage;
+    animate(el,[{backgroundImage:empty},{backgroundImage:filled}],at,1);
+    for (const child of el.children) animate(child,[{opacity:0},{opacity:1}],at,90);
+    animate(el,[{transform:"none"},{transform:"scale(1.1)"},{transform:"none"}],at,200);
+  }
+  const violet = reaperViolet;
+  const reveal = full ? 1100 : 480;
+  const onResize = () => motions.forEach(m => m.finish());
+  try {
+    window.addEventListener("resize",onResize);
+    soundscape.play("mystery");
+    // The old organs return intact, independently of the socket fragments.
+    for (const {pos,bag,k} of receipt.returned) {
+      const el=pocket(bag), start=anchor(body.children[pos]);
+      const to=anchor(el ?? $("reaperPages"));
+      const old=body.children[pos].querySelector("canvas");
+      if (old) old.style.visibility="hidden";
+      body.children[pos].querySelector(".rankBadge")?.remove();
+      if (el) landing(el,full?490:220);
+      const ghost=sprite(start,start.size*.79,sprites.items[k],"returning");
+      animate(ghost,Array.from({length:13},(_,j)=>{
+        const u=j/12,p=arc(start,to,u,start.size*1.65);
+        return {transform:pose(p.x,p.y,1-u*.36,-15*Math.sin(u*Math.PI)),opacity:j===12?0:1};
+      }),0,full?570:290,"ease-in-out");
+    }
+    receipt.cells.forEach((pos,n) => {
+      const cell=body.children[pos], start=anchor(cell), size=start.size;
+      const cut=full?160+65*n:70+20*n, duration=full?825:340;
+      animate(cell,[{opacity:1},{opacity:0}],cut,42);
+      glint(start,size*1.7,cut-55,violet);
+      const rim=[[0,0],[37,0],[100,0],[100,56],[100,100],[61,100],[0,100],[0,43]];
+      const bend=size*(1.7+n*.65);
+      rim.forEach(([x,y],i) => {
+        const [x2,y2]=rim[(i+1)%rim.length];
+        const slice=sprite(start,size,null,"shard");
+        const dx=(x+x2-100)*.0045*size,dy=(y+y2-100)*.0045*size;
+        slice.style.clipPath=`polygon(44% 56%,${x}% ${y}%,${x2}% ${y2}%)`;
+        const frames=[{offset:0,opacity:0,transform:pose(0,0,1)},
+          {offset:.04,opacity:1,transform:pose(0,0,1)},
+          {offset:.25,opacity:1,transform:pose(dx,dy,1.07,i%2?9:-11)}];
+        for(let j=1;j<=12;j++) {
+          const f=j/12,u=f*f,p=arc(start,heart,u,bend);
+          frames.push({offset:.25+.75*f,opacity:j===12?0:1,
+            transform:pose(p.x+dx*(1-u),p.y+dy*(1-u),1.07-.98*f, (i%2?1:-1)*f*(115+17*i))});
+        }
+        animate(slice,frames,cut,duration+i*7);
+      });
+      if(full) trail(start,heart,bend,cut+duration*.36,duration*.67,19);
+    });
+    animate(star,[{opacity:0},{opacity:1,transform:"scale(2.4)"},{opacity:0}],reveal-250,460);
+    glint(heart,heart.size*2,reveal-130,"hue-rotate(275deg) brightness(1.25)");
+    const arrival=full?1840:915, time=arrival-reveal;
+    const reward=sprite(source,source.size,sprites.items[receipt.k],"tribute");
+    reward.style.filter="drop-shadow(0 0 12px #ffbd4a)";
+    animate(gift,[{opacity:1},{opacity:0}],reveal-45,60);
+    landing(dest,arrival-55);
+    const bend=source.size*1.2;
+    animate(reward,Array.from({length:21},(_,i)=>{
+      const u=i/20, p=arc(source,target,u,bend);
+      const s=1+Math.sin(Math.PI*u)*.53+u*(target.size*.79/source.size-1);
+      return {opacity:i===0||i===20?0:1,transform:pose(p.x,p.y,s,18*Math.sin(2*Math.PI*u))};
+    }),reveal,time,"ease-in-out");
+    if(full) trail(source,target,bend,reveal,time,22,true);
+    glint(target,target.size*1.85,arrival-106,"brightness(1.2)");
+    const chime = layer.animate([{opacity:1},{opacity:1}],{duration:arrival-60});
+    chime.onfinish = () => { if(desk.isConnected) soundscape.play("reward"); };
+    motions.push(chime);
+    await Promise.allSettled(motions.map(m=>m.finished));
+  } finally {
+    window.removeEventListener("resize",onResize);
+    motions.forEach(m => m.cancel());
+    layer.remove();
+  }
+}
+
+</script>
+    <script>
 // Art is shared by the map, destination preview and encounter choices.
 const atlasNames = [
   "scroll",
@@ -17425,6 +18145,7 @@ const atlasNames = [
   "blessing",
   "amber",
   "smith",
+  "reaper",
 ];
 atlasNames.forEach(
   (key, i) =>
@@ -17448,6 +18169,11 @@ function siteIcon(kind) {
   );
 }
 const encounters = {
+  reaper: {
+    rare: true,
+    name: "暗星祭坛",
+    notes: ["暗星收割者在等你。", "牺牲体内格子，换取限定传说器官。回家后恢复。"],
+  },
   amber: {
     rare: true,
     name: "琥珀封存",
@@ -17505,7 +18231,7 @@ const siteScenes = {
   rest: sprites.sites[2],
 };
 const eventScenes = Object.fromEntries(
-  ["satchel", "spirit", "forge", "shrine", "blessing", "amber", "smith"].map((id, i) => [
+  ["satchel", "spirit", "forge", "shrine", "blessing", "amber", "smith", "reaper"].map((id, i) => [
     id,
     sprites.encounters[i],
   ]),
@@ -17517,6 +18243,7 @@ const siteFooting = new Map([
   [eventScenes.spirit, [141, 110]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
   [eventScenes.amber, [145, 111]], [eventScenes.smith, [136, 110]],
+  [eventScenes.reaper, [101, 105]],
 ]);
 function atSite() {
   return Object.hasOwn(siteScenes, g.phase);
@@ -17535,7 +18262,8 @@ function showSite() {
   if (gift) siteScenes.event = eventScenes[gift.id] ?? sprites.sites[1];
   const indoor = gift && gift.id !== "blessing";
   const [shop, rest, room, spring] = sprites.siteGrounds;
-  const ground = gift ? (indoor ? room : spring) : g.phase === "shop" ? shop : rest;
+  const ground = gift?.id === "reaper" ? sprites.siteGrounds[4] :
+    gift ? (indoor ? room : spring) : g.phase === "shop" ? shop : rest;
   $("desk").style.setProperty("--site-ground", 'url("' + ground.src + '")');
   const location = indoor ? "" : `<small>${biomes[g.trip.area].name}</small>`;
   $("siteHead").innerHTML = `<div class="stage">${location}${gift?.name ?? siteNames[g.phase]}</div>`;
@@ -17550,10 +18278,12 @@ function showSite() {
   render();
   if ($("craftConfirm")) bindCraftView(gift);
   else if ($("spliceDesk")) bindSpliceView();
+  else if ($("reaperDesk")) bindReaper();
 }
 function eventChoices(e) {
   if (g.trip.giftResult) return giftReceipt(e, g.trip.giftResult);
   if (e.id === "forge") return spliceView();
+  if (e.id === "reaper") return reaperView();
   if (e.id === "smith" || e.options[0]?.copy) return craftView(e);
   if (e.id === "blessing" || e.id === "amber") return blessingChoices(e);
   const cards = e.options
@@ -17633,6 +18363,7 @@ function giftOptions() {
     case "blessing":
       e.options = [{ blessing: true }, { leave: true }];
       break;
+    case "reaper":
     case "forge":
       // Fusion has its own controls. The generic event action can only exit.
       e.options = [{ leave: true }];
@@ -17786,7 +18517,7 @@ function continueGift() {
 function craftSources(id) {
   return carriedOrgans().filter(s => id === "smith"
     ? !(fusionRank(s) & smithStar)
-    : !organs[s.k].challengeBoss);
+    : !organs[s.k].challengeBoss && !organs[s.k].reaperCost);
 }
 function takeGift(choice, source) {
   if (g.phase !== "event" || g.trip.giftResult || !Number.isInteger(choice)) return;
@@ -17912,7 +18643,7 @@ function renderShelf() {
   $("wares").innerHTML =
     Array.from({ length: 3 }, (_, i) => {
       const k = g.shop[i];
-      if (k == null || !shopRegions(k).includes(biomes[g.trip.area])) {
+      if (k == null || !shopAvailable(k)) {
         const label = i >= g.shop.length || k != null ? "暂无供货" : "售罄";
         return '<div class="emptyWare"><i></i><span>' + label + '</span></div>';
       }
@@ -18012,13 +18743,13 @@ function tradeQuote(from, to) {
     if (
       !Number.isInteger(from.stock) ||
       stock[from.stock] !== k ||
-      !shopRegions(k).includes(biomes[g.trip.area]) ||
+      !shopAvailable(k) ||
       (to.bag == null && to.pos == null)
     )
       return null;
     if (cash < purchasePrice) return { error: "金币不足" };
     if (to.pos != null) {
-      if (!Number.isInteger(to.pos) || !bodyOf().live[to.pos]) return null;
+      if (!Number.isInteger(to.pos) || !manualSlot(to.pos)) return null;
       if (board[to.pos] != null) {
         const pocket = freePocket(bag);
         bag[pocket] = board[to.pos];
@@ -19265,6 +19996,8 @@ sketchNames.forEach((id, i) =>
 function sketch(id) {
   if (id === "workshop")
     return `<img class="workshopMark" src="${regionArt.works}" alt="" draggable="false">`;
+  if (id === "reaper")
+    return '<i class="mapSketch reaperMark" aria-hidden="true" style="--symbol:var(--sketch-reaper)"></i>';
   return (
     '<i class="mapSketch" aria-hidden="true" style="--symbol:var(--sketch-' +
     id +
@@ -19431,7 +20164,7 @@ function challengeReward(t) {
 }
 function challengeSource(region) {
   const area = biomes.findIndex((b) => b.id === region);
-  return "挑战限定 · " + encounterName(biomes[area].boss, true, area);
+  return "挑战掉落 · " + encounterName(biomes[area].boss, true, area);
 }
 function challengeItems(mob) {
   return biomes
@@ -19460,7 +20193,7 @@ function challengeSetup() {
       <span>挑战难度</span>
       <small id="challengeHint">${hint}</small>
     </label>
-    ${open ? '<small class="challengePrize">首领必掉限定器官</small>' + reward : ""}
+    ${open ? '<small class="challengePrize">首领必掉挑战器官</small>' + reward : ""}
   </div>`;
 }
 function chooseChallengeItem() {
@@ -19761,6 +20494,7 @@ function selectTile(p) {
           art: siteIcon(symbol),
           notes: kind === "event" ? eventAt(p).notes : siteNotes[kind],
         };
+  if (symbol === "reaper") info.notes = [...info.notes, "空洞持续本轮，超载也不能补回。"];
   if (chief && g.trip.challenge) {
     const region = biomes[g.trip.area];
     info.mob = region.boss;
@@ -19775,7 +20509,7 @@ function selectTile(p) {
           workshop: "调查铁门",
           shop: "逛商店",
           rest: "去休息",
-          event: "去看看",
+          event: symbol === "reaper" ? "查看交易" : "去看看",
           unknown: "探索",
           battle: "前往",
         }[kind];
@@ -20483,7 +21217,7 @@ function organEntry(id) {
   if (o.challengeBoss) {
     const area = biomes.findIndex((b) => b.id === o.challengeBoss);
     const boss = biomes[area].boss;
-    if (seenEnemyDrop(boss, id)) sources.push("挑战限定 " + sourceMonster(boss));
+    if (seenEnemyDrop(boss, id)) sources.push("挑战掉落 " + sourceMonster(boss));
   }
   if (id === 13) sources.push("孢子囊生长");
   const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
@@ -20508,7 +21242,8 @@ function organEntry(id) {
     itemDescription(id) +
     `<div class="bookSource"><span class="entryLabel">获取途径</span>
       ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
-      ${scope || "<p>商店不售</p>"}
+      ${o.reaperCost ? '<div class="sourceRow"><b>暗星祭坛</b>限定交易 · 吞噬 ' + o.reaperCost + ' 格</div>' : scope || "<p>商店不售</p>"}
+      ${shopNeedsDiscovery(id) ? '<div class="sourceRow">收录后上架</div>' : ""}
       ${meetsGate(gates.splice) && canSpliceResult(id) ? '<div class="sourceRow"><b>炼金工坊</b>可融合获得</div>' : ""}
       ${local ? `<div class="sourceRow bookStores"><b>地区战利品</b><div>${local}</div></div>` : ""}${rows}
       ${!hasDrop || rows || sources.length ? "" : '<div class="sourceRow">敌人掉落 · ？</div>'}
@@ -20889,7 +21624,7 @@ function endTurn(a, d) {
   }
 }
 function frostAt(i) {
-  return !duel && g.frost && bodyOf().live[i] ? g.frost[i] || 0 : 0;
+  return !duel && g.frost && manualSlot(i) ? g.frost[i] || 0 : 0;
 }
 function thawPanel() {
   if (run || duel || g.phase !== "prep" || !g.frost) return;
@@ -20897,7 +21632,7 @@ function thawPanel() {
   const cost = g.thawUsed ? 1 : 0;
   const rows = g.frost
     .map((v, i) =>
-      !v || !bodyOf().live[i]
+      !v || !manualSlot(i)
         ? ""
         : '<button class="card" onclick="thaw(' +
           i +
@@ -21167,7 +21902,7 @@ function paintTrial(t) {
   $("trialLife").value = a.life / a.hp;
   $("trialBar").value = d.life / d.hp;
   $("trialHero").textContent =
-    "生命 " + meterPoints(a.life) + " · 护盾 " + meterPoints(a.shield);
+    "生命 " + meterPoints(a.life) + " · 护盾 " + meterPoints(a.shield) + (a.overloadPct ? " · 承伤 +" + a.overloadPct + "%" : "");
   $("trialBoss").textContent =
     "第 " +
     (1 + Math.floor(d.damage / d.hp)) +
@@ -21220,12 +21955,12 @@ function leaveTrial() {
   );
 }
 function trialFormation(record) {
-  const shape = geometry(record.shape);
+  const shape = occupiedShape(geometry(record.shape), record.board);
   return `<div class="trialFormation" style="--cols:${shape.width}">${record.board
     .map((k, i) => {
       if (!shape.live[i]) return "<span></span>";
       const rank = record.boardRanks[i] || 0;
-      return `<span class="trialSlot" title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+      return `<span class="trialSlot${shape.outer?.[i] ? " overloadSlot" : ""}" title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
     })
     .join("")}</div>`;
 }
@@ -22214,12 +22949,12 @@ function returnFromEcho() {
 // Saving and launching battles are the only operations that leave this view.
 function echoFormation(entry) {
   const { board, rows, ranks } = entry;
-  const shape = geometry(rows);
+  const shape = occupiedShape(geometry(rows), board);
   const cells = board.map((k, i) => {
     if (!shape.live[i]) return "<span></span>";
     const rank = ranks[i];
     const name = k == null ? "" : organs[k].name + (rank ? rankSuffix(rank) : "");
-    return `<span class="echoCell"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+    return `<span class="echoCell${shape.outer?.[i] ? " overloadSlot" : ""}"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
   });
   return `<div class="echoMap">
     <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
@@ -22265,12 +23000,12 @@ function openEchoes(mode = "arena", index, deployedIndex) {
   }
 
   function detail(entry, label, actions) {
-    const { hp, atk, def, shield } = echoStats(entry);
+    const { hp, atk, def, shield, overloadPct } = echoStats(entry);
     const count = entry.board.filter(k => k != null).length;
     const stats = [["生命", hp], ["攻击", atk], ["防御", def], ["护盾", shield]];
     return `<div class="echoProfile">
       ${creature(snapshotCompanion(entry.rows).sprite)}
-      <div><strong>${label}</strong><small>${title(entry)} · ${count} 件器官${entry.runNumber ? " · 第 " + entry.runNumber + " 次远征" : ""}</small></div>
+      <div><strong>${label}</strong><small>${title(entry)} · ${count} 件器官${overloadPct ? " · 承伤 +" + overloadPct + "%" : ""}${entry.runNumber ? " · 第 " + entry.runNumber + " 次远征" : ""}</small></div>
     </div>
     ${echoFormation(entry)}
     <div class="echoMetrics">${stats.map(([name, n]) =>
@@ -23240,7 +23975,7 @@ function anim(t) {
   }
   if (site) {
     const [x, y] = siteFooting.get(bg);
-    actor(x, y, player().sprite, t, false);
+    actor(x, y, player().sprite, t, false, false, bg === eventScenes.reaper ? false : null);
     requestAnimationFrame(anim);
     return;
   }
