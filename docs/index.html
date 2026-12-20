@@ -8505,7 +8505,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   top:3%; padding:0; height:auto; font-size:min(1.95rem,4.3dvh);
 }
 .harvester {
-  position:absolute; height:89%; aspect-ratio:1; left:76%; top:4%; translate:-50% 0;
+  position:absolute; height:min(89%,27vw); aspect-ratio:1; left:78%; bottom:7%; translate:-50% 0;
   animation:reaperFloat 4s ease-in-out infinite;
 }
 .harvester img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .7em .7em #10071a8c); }
@@ -8518,34 +8518,48 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .harvester::after { left:28%; top:35%; width:24%; height:8%; rotate:-12deg; }
 .harvester::before { left:55%; top:98%; width:56%; height:8%; background:radial-gradient(ellipse,#12071ec9,transparent 68%); mix-blend-mode:normal; animation:none; }
 #reaperGifts {
-  position:absolute; top:29%; left:46%; translate:-50% 0;
-  width:31%; display:grid; grid-template-columns:repeat(3,1fr);
+  position:absolute; bottom:7%; left:46%; translate:-50% 0;
+  display:flex; align-items:end; gap:min(1vw,1.7dvh);
 }
 #game #reaperGifts button {
-  pointer-events:auto; display:grid; justify-items:center; align-content:start;
-  border:none; background:none; color:#fff0d2; padding:0; gap:.3em;
-  text-shadow:0 .09em .21em #08020f; font:inherit; filter:none;
+  pointer-events:auto; position:relative; display:block; width:min(10.95vw,19.8dvh);
+  border:none; background:none; color:#fff0d2; padding:0;
+  text-shadow:0 .08em .14em #08020f; font-size:min(1.29vw,2.34dvh); filter:none;
 }
-#game #reaperGifts button:nth-child(2) { margin-top:-1.6em; }
-#game #reaperGifts button:disabled { opacity:.43; pointer-events:none; }
-#reaperGifts button strong { font:bold 1.19em var(--script); white-space:nowrap; }
-#reaperGifts button small { color:#f2c8f8; font-size:.91em; }
+#game #reaperGifts button:nth-child(2) { bottom:2.2dvh; }
+#game #reaperGifts button:disabled { opacity:1; pointer-events:none; color:#aa95b5; }
+#reaperGifts button:disabled i { visibility:hidden; }
+#reaperGifts button:disabled img { filter:brightness(.72) saturate(.62); }
+#reaperGifts .plinth {
+  display:block; position:relative; aspect-ratio:324/280;
+  filter:drop-shadow(0 .28em .2em #15091aa6);
+}
+#reaperGifts .plinth img { display:block; width:100%; height:100%; transition:filter .2s; }
+#reaperGifts .plinth :is(strong,small) {
+  position:absolute; inset-inline:0; text-align:center; white-space:nowrap;
+  translate:0 -50%; letter-spacing:0;
+}
+#reaperGifts strong { top:42%; font:bold 1.03em/1 var(--script); }
+#reaperGifts small { top:63%; font:600 .91em/1 var(--script); color:#eabdfa; }
+#reaperGifts button:disabled small { color:inherit; }
+#reaperGifts .lit img { filter:brightness(1.23) drop-shadow(0 0 .35em #cc71f75e); }
 #reaperGifts i {
-  display:grid; place-items:center; width:min(9.7vw,16.7dvh); aspect-ratio:1;
-  background:radial-gradient(ellipse,#eabeff4d,#a871f82b 43%,transparent 71%);
-  transition:translate .22s ease; position:relative;
+  display:grid; place-items:center; aspect-ratio:1.18; position:relative; z-index:1;
+  margin-bottom:-9%; background:radial-gradient(ellipse,#eabeff4d,#a871f82b 43%,transparent 71%);
 }
 #reaperGifts i::after {
-  content:""; position:absolute; bottom:1%; left:15%; width:70%; height:8%;
+  content:""; position:absolute; bottom:0; left:15%; width:70%; height:8%;
   background:radial-gradient(ellipse,#ffd595cc,#daa1ff61 34%,transparent 70%);
 }
 #reaperGifts canvas {
-  width:73%; height:auto; filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
+  width:67%; height:auto; filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
+  transition:translate .22s ease;
   animation:reaperFloat 3s ease-in-out infinite;
 }
 #reaperGifts button:nth-child(2) canvas { animation-delay:-1s; }
 #reaperGifts button:nth-child(3) canvas { animation-delay:-2s; }
-#reaperGifts .lit i { translate:0 -9%; filter:brightness(1.17) drop-shadow(0 0 .45em #eb89fc); }
+#reaperGifts .lit i { filter:brightness(1.17) drop-shadow(0 0 .45em #eb89fc); }
+#reaperGifts .lit canvas { translate:0 -7%; }
 #reaperGifts .lit strong { color:#ffcf76; }
 #reaperDesk {
   display:grid; width:100%; height:100%; min-height:0; grid-template-columns:40fr 32fr 28fr;
@@ -8607,7 +8621,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .stillEnvironment .harvester::after {animation:none}
 @media(prefers-reduced-motion:reduce) {
   #reaperStage :is(.harvester,.harvester .eclipse,canvas),#reaperStage .harvester::after,#reaperDesk .cell.claimed {animation:none}
-  #reaperGifts i {transition:none}
+  #reaperGifts :is(canvas,img) {transition:none}
 }
 </style>
   </head>
@@ -8742,7 +8756,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="af0fe7fc4f33999c027a.js"></script><script>
+    <script src="a96a188f130109ca4637.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -17806,7 +17820,10 @@ function reaperView() {
       <i class="eclipse"></i></div>
     <div id="reaperGifts">${offers.map(({ k, cells, sold }, i) =>
       `<button type="button" data-deal="${i}" aria-pressed="false" ${sold ? "disabled" : ""}>
-        <i>${icon(k)}</i><strong>${organs[k].name}</strong><small>${sold ? "已取得" : "吞噬 " + cells.length + " 格"}</small>
+        <i>${icon(k)}</i>
+        <span class="plinth"><img alt="" draggable="false" src="${sprites.reaper[cells.length].src}">
+          <strong>${organs[k].name}</strong><small>${sold ? "已取得" : "吞噬 " + cells.length + " 格"}</small>
+        </span>
       </button>`).join("")}</div>
   </div>`);
   return `<div id="reaperDesk">
@@ -17953,7 +17970,7 @@ function reaperThreads(button, slots, cells) {
   layer.setAttribute("aria-hidden","true");
   $("reaperDesk").append(layer);
   const link = () => {
-    const from = button.querySelector("small").getBoundingClientRect();
+    const from = button.querySelector(".plinth").getBoundingClientRect();
     layer.replaceChildren();
     for (const [n,pos] of cells.entries()) {
       const to = slots.firstChild.children[pos].getBoundingClientRect();
@@ -18100,7 +18117,7 @@ async function reaperRitual(desk, stage, gift, receipt) {
     const arrival=full?1840:915, time=arrival-reveal;
     const reward=sprite(source,source.size,sprites.items[receipt.k],"tribute");
     reward.style.filter="drop-shadow(0 0 12px #ffbd4a)";
-    animate(gift,[{opacity:1},{opacity:0}],reveal-45,60);
+    animate(gift.querySelector("i"),[{opacity:1},{opacity:0}],reveal-45,60);
     landing(dest,arrival-55);
     const bend=source.size*1.2;
     animate(reward,Array.from({length:21},(_,i)=>{
@@ -18243,7 +18260,7 @@ const siteFooting = new Map([
   [eventScenes.spirit, [141, 110]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
   [eventScenes.amber, [145, 111]], [eventScenes.smith, [136, 110]],
-  [eventScenes.reaper, [101, 105]],
+  [eventScenes.reaper, [88, 105]],
 ]);
 function atSite() {
   return Object.hasOwn(siteScenes, g.phase);
