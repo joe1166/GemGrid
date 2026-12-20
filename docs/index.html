@@ -17010,20 +17010,11 @@ function spliceRates(a, b) {
   return spliceOdds[[a, b].sort().join("")].slice();
 }
 
-// A zero base rate is a hard exclusion. Transfer only between eligible tiers.
-// An empty pool stays empty, even if every original tier was filtered out.
+// Candidate counts only decide eligibility. Preserve the parents' tier odds.
 function spliceShares(base, totals) {
-  const rates = totals.map(() => 0);
-  for (const [tier, percent] of base.entries()) {
-    if (!percent) continue;
-    let nearest = -1;
-    for (let t = 0; t < totals.length; t++) {
-      if (base[t] && totals[t] && (nearest < 0 || Math.abs(t - tier) < Math.abs(nearest - tier)))
-        nearest = t;
-    }
-    if (nearest >= 0) rates[nearest] += percent;
-  }
-  return rates;
+  const weights = base.map((weight, t) => totals[t] ? weight : 0);
+  const sum = weights.reduce((n, w) => n + w, 0);
+  return sum ? weights.map(w => 100 * w / sum) : weights;
 }
 function canSpliceResult(k) {
   const gate = buildGate(k);
@@ -17348,7 +17339,7 @@ function bindSpliceView() {
     return '<table><thead><tr><th>母本</th>' +
       rarityNames.map((name, i) => '<th data-rarity="' + i + '">' + name + '</th>').join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
-      '<p>产物最多比品质较高的母本高一档。横线表示无法合出，锁定标签也无法突破。缺档概率转给最近的可用档，等距时向下。</p>';
+      '<p>只在能合出的品质中，按原比例抽取。</p>';
   }
   const detail = $("spliceDetail");
   function showSpliceDetail(table) {
@@ -17367,19 +17358,23 @@ function bindSpliceView() {
     desk.append(bubble);
     $("spliceList").replaceChildren();
   };
+  // Round only for display. Each probability row must still add up to 100%.
+  function displayRates(rates) {
+    const units = rates.map(n => Math.floor(n * 100));
+    const left = 10000 - units.reduce((sum, n) => sum + n, 0);
+    const order = rates.map((n, i) => ({ i, remainder: n * 100 - units[i] }))
+      .sort((a,b) => b.remainder - a.remainder);
+    for (const {i} of order.slice(0,left)) units[i]++;
+    return units.map(n => n / 100);
+  }
   function tagSummary() {
     return preview.groups.map(({ name, chances }) => {
-      // Apportion rounding remainders so the three displayed rows each total 100%.
-      const entries = Object.entries(chances).map(([tag, p]) => ({
-        tag, units: Math.floor(p * 10000), remainder: p * 10000 % 1,
-      }));
-      const left = 10000 - entries.reduce((sum, e) => sum + e.units, 0);
-      for (const e of [...entries].sort((a,b) => b.remainder-a.remainder).slice(0,left)) e.units++;
-      const rows = entries.map(({tag, units}) => {
+      const rates = displayRates(Object.values(chances).map(p => p * 100));
+      const rows = Object.keys(chances).map((tag,i) => {
         const suffix = preview.copies[tag] === 2 ? " ×2" : "";
         const mark = spliceLocks.includes(tag) ? "✓ " : "";
         return `<div data-chance="${tag}" class="${mark ? "kept" : ""}">
-          <span>${mark}${tag}${suffix}</span><b>${units / 100}%</b></div>`;
+          <span>${mark}${tag}${suffix}</span><b>${rates[i]}%</b></div>`;
       }).join("");
       return `<div class="spliceGroup"><h4>${name}</h4><div class="spliceChances">${rows}</div></div>`;
     }).join("");
@@ -17424,7 +17419,7 @@ function bindSpliceView() {
     commit.textContent = "融合 · " + cost + " 金";
     $("spliceHeading").textContent = ready ? (options.length ? "品质概率" : "无法融合") :
       spliceProduct != null ? "融合成功" : "可能产物";
-    $("spliceRates").innerHTML = options.length ? rates.map((rate, i) =>
+    $("spliceRates").innerHTML = options.length ? displayRates(rates).map((rate, i) =>
       `<span class="bookGrade" data-rarity="${i}">${rarityNames[i]} <b>${rate}%</b></span>`).join("") : "";
     const pool = $("splicePool");
     $("spliceMore").hidden = !options.length;
