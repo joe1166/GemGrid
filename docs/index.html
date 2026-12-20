@@ -465,10 +465,11 @@ footer button:not(.go) {
   --n: 5;
 }
 /* A single painted socket supplies both the face and its rim. */
-[data-rarity="0"] { --slot: var(--shelf-common); --metal: #83aca0; --grade: #355951; }
-[data-rarity="1"] { --slot: var(--shelf-rare); --metal: #72bdf4; --grade: #285675; }
-[data-rarity="2"] { --slot: var(--shelf-epic); --metal: #da9aef; --grade: #694978; }
-[data-rarity="3"] { --slot: var(--shelf-legend); --metal: #ffbd49; --grade: #86521b; }
+[data-rarity="0"] { --slot: var(--socket-0, var(--shelf-common)); --metal: var(--metal-0); --grade: #374b50; }
+[data-rarity="1"] { --slot: var(--socket-1, var(--shelf-common)); --metal: var(--metal-1); --grade: #144734; }
+[data-rarity="2"] { --slot: var(--socket-2, var(--shelf-rare)); --metal: var(--metal-2); --grade: #123750; }
+[data-rarity="3"] { --slot: var(--socket-3, var(--shelf-epic)); --metal: var(--metal-3); --grade: #422553; }
+[data-rarity="4"] { --slot: var(--socket-4, var(--shelf-legend)); --metal: var(--metal-4); --grade: #572e15; }
 .supplySlot, :is(.ware,.supplyWare) > i {
   position: relative;
   isolation: isolate;
@@ -981,10 +982,21 @@ textarea {
   z-index: -1;
 }
 .cell.rangeGlow .field {
-  background: #1bbaff58;
-  border: 0 solid #8cf3ff;
+  border-radius: 10%;
+  background: #008aff70;
+  box-shadow: inset 0 0 1rem #28cbffc9;
+}
+/* Keep the tint inside the bevel without shrinking the range itself. */
+.cell[data-rarity] .field { --bevel: 7cqmin; inset: var(--bevel); }
+/* Draw only the outer boundary of the range, across the gaps. Keep the
+   blue trace visible when a matching organ gets a gold or red glow. */
+.cell.rangeGlow .field::before {
+  content: "";
+  position: absolute;
+  inset: calc(-.12rem - var(--bevel, 0px));
+  border: 0 solid #82f6ff;
   border-width: var(--nEdge, 0) var(--eEdge, 0) var(--sEdge, 0) var(--wEdge, 0);
-  box-shadow: inset 0 0 1rem #37d8ff73;
+  filter: drop-shadow(0 0 .11rem #0074ff) drop-shadow(0 0 .15rem #008cff);
 }
 .north {
   --nEdge: max(2px, 0.17rem);
@@ -1004,9 +1016,7 @@ textarea {
 #grid .cell.fitGlow:before,
 #grid .cell.tagGlow:before,
 .pocket.tagGlow:before {
-  box-shadow:
-    inset 0 0 0 0.15rem #ffe784,
-    inset 0 0 1rem #ffad13;
+  box-shadow: inset 0 0 1rem #ffad13;
 }
 #desk .tagGlow canvas,
 #desk .linkGlow canvas {
@@ -1015,14 +1025,12 @@ textarea {
 #grid .cell.linkGlow .field,
 #grid .cell.lossGlow .field {
   background: var(--lit, #ffcb3588);
-  box-shadow:
-    inset 0 0 0 max(2px, 0.15rem) var(--rim, #fffaa1),
-    inset 0 0 1rem var(--lit, #ffb608);
+  border-radius: 10%;
+  box-shadow: inset 0 0 1rem var(--lit, #ffb608);
   animation: glimmer 0.85s ease-in-out infinite alternate;
 }
 #grid .cell.lossGlow {
   --lit: #ff271698;
-  --rim: #ff8665;
 }
 #grid .cell.lossGlow canvas {
   filter: grayscale(0.75);
@@ -1269,6 +1277,11 @@ dialog b.loss {
 .itemName canvas {
   width: 2.4rem;
   height: 2.4rem;
+}
+.hintHeading[data-rarity] > :is(canvas,img) {
+  background: var(--slot) center / 100% 100% no-repeat;
+  padding: .23rem;
+  object-fit: contain;
 }
 :is(#bubble, #prizeBubble, #spliceBubble) p {
   margin: 0.28em 0;
@@ -4244,17 +4257,21 @@ button:disabled {
 .spliceResult .spliceIcon { width: 2.95em; }
 .spliceResult .bookGrade { font-size: .75em; }
 .spliceResult b { font-variant-numeric: tabular-nums; }
-#spliceRates { display: flex; flex-wrap: wrap; justify-content: center; gap: .33em; font-size: .82em; }
+#spliceRates { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .33em; font-size: .9em; }
+#spliceRates .bookGrade { padding: .18em 0; text-align: center; }
+#spliceRates b { display: block; font-variant-numeric: tabular-nums; }
 #spliceRates:empty { display: none; }
 #spliceDesk .spliceResult:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 #spliceList table { width: 100%; text-align: center; font-variant-numeric: tabular-nums; font-size: .91em; }
-#spliceList :is(td,th) { padding: .33em 0; border-bottom: 1px solid var(--hairline); }
+#spliceList :is(td,th) { padding: .11em 0; border-bottom: 1px solid var(--hairline); }
+#spliceList th[data-rarity] { color: var(--metal); }
 #spliceList .currentPair { color: var(--gold); background: #38635d; }
 #spliceList table + p { font-size: .88em; text-align: left; }
 
-#spliceDetail { width: min(34rem, 88vw); padding: 2.1em; color: var(--cream); }
+#spliceDetail { width: min(38rem, 88vw); padding: 2.1em; color: var(--cream); }
 #spliceTitle { margin-bottom: .5em; text-align: center; }
 #spliceList { max-height: 65dvh; padding-right: .35em; }
+#spliceList:has(table) { max-height: 69dvh; }
 #splicePool h3 { padding-top: .4em; border-top: 1px solid var(--hairline); }
 #splicePool h4 { padding: .15em 0; font-size: .9em; }
 .spliceChances { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .18em .65em; }
@@ -4783,25 +4800,64 @@ button:disabled {
   }
 }
 #settings {
-  width: min(29rem, 91vw);
+  width: min(32rem, 94vw);
   padding: 2.25rem 2.65rem 2.65rem;
   filter: drop-shadow(0 .45rem .6rem #06171966);
 }
 #settings h2 { font-family: var(--script); margin: 0 0 .7em; }
 #settings .settingsTabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: .42rem;
   margin-bottom: .85rem;
 }
-#settings .settingsTabs button {
-  padding: .82em .5em;
+/* Three painted pieces keep both bevelled ends at their original aspect. */
+#settings :is(.settingsTabs, .videoRow) button {
+  height: 2.8em;
+  padding: 0 .45em;
   font-size: .96rem;
-}
-#settings .settingsTabs [aria-selected="true"] {
-  background: var(--green);
   color: var(--cream);
-  text-shadow: none;
+  background: var(--green);
+  white-space: nowrap;
+}
+#settings :is(.settingsTabs, .videoRow) button:is([aria-selected="true"], [aria-pressed="true"]) {
+  color: #402919;
+  background: var(--goldbtn);
+}
+#settings .videoRow {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-weight: 800;
+}
+#settings .videoRow + .videoRow { margin-top: .32rem; }
+#settings .videoRow > span { width: 6.2rem; }
+#settings .videoRow button { flex: 1 0 0; }
+#settings .videoSwitches {
+  border-top: 1px dashed var(--hairline);
+  padding-top: .55rem;
+}
+#settings .videoSwitches button::after {
+  content: "关";
+  margin-left: .38em;
+  opacity: .83;
+}
+#settings .videoSwitches [aria-pressed="true"]::after { content: "开"; }
+#settings #videoPanel small:not([hidden]):not(:empty) {
+  display: block;
+  color: var(--subtle);
+  margin-top: .45rem;
+  line-height: 1.45;
+}
+#settings #videoPanel #displayError { color: var(--coral); }
+@media (max-height: 460px) {
+  #settings { width: min(39rem, 94vw); padding-block: 1.65rem; }
+  #settings h2 { margin-bottom: 1.2rem; }
+  #settings .videoRow { font-size: 1.15rem; }
+  #settings :is(.settingsTabs, .videoRow) button { font-size: 1.14rem; }
+  #settings .videoRow > span { width: 7rem; }
+  #settings .settingsTabs { margin-bottom: .45rem; }
+  #settings #titleActions { margin-top: .5rem; }
 }
 #settings [role="tabpanel"] {
   position: relative;
@@ -4843,17 +4899,14 @@ button:disabled {
   line-height: 1.65;
 }
 #settings #bindHint {
-  padding: .4em .65em;
+  padding: .8em 1.25em;
   min-width: 6.8em;
-  background: #17454e;
+  background: var(--green);
   color: var(--cream);
-  border: 1px solid var(--hairline);
-  border-radius: .5em;
-  text-shadow: none;
 }
 #settings #bindHint[aria-pressed="true"] {
-  background: #216253;
-  outline: 2px solid var(--mint);
+  background: var(--goldbtn);
+  color: #402919;
 }
 #settings #resetHint {
   position: absolute;
@@ -4908,6 +4961,15 @@ button:disabled {
   align-items: center;
   gap: 0.45em;
 }
+
+/* Leave travel, story timing and active crafting feedback intact. */
+.stillEnvironment .regionNode .beast,
+.stillEnvironment .mapHero:not(.jumping) .beast,
+.stillEnvironment #spliceStage::before,
+.stillEnvironment #spliceStage .brewIdle {
+  animation: none;
+}
+.stillEnvironment #prologue :is(.drift, .storyGlint) { display: none; }
 </style>
     <style>/* Anchor the island, not the combined island and nameplate, on the SVG path. */
 .routeCanvas {
@@ -5391,90 +5453,26 @@ button:disabled {
   filter: grayscale(1);
   opacity: 0.7;
 }
-#fx .discharge {
-  top: 36%;
-  font-size: 1.55rem;
-  color: var(--charge);
-  animation-duration: 0.9s;
+/* The battle clock supplies the intensity, including paused frames. */
+#game #desk #grid .cell[data-strike] canvas[data-i] {
+  scale: calc(1 + .075 * var(--strike-strength));
+  filter: brightness(calc(1 + .28 * var(--strike-strength)))
+    drop-shadow(0 0 calc(.31rem * var(--strike-strength)) var(--strike-color, #ffdc7a));
 }
-.guardPulse,
-.starShower,
-.starShower i {
-  position: absolute;
-  top: 66%;
-  pointer-events: none;
+#grid .cell:is([data-strike="mana"],[data-strike="ice"],[data-strike="thunder"]) {
+  --strike-color: #87e6ff;
 }
-.guardPulse {
-  width: 22dvh;
-  height: 22dvh;
-  translate: -50% -50%;
-  border: 0.45dvh solid #fff8bb;
-  border-radius: 50%;
-  box-shadow:
-    0 0 1.6dvh #ffb310,
-    inset 0 0 2.2dvh #ffbb18;
-  animation: guardBurst 0.6s both;
+#grid .cell:is([data-strike="heal"],[data-strike="venom"],[data-strike="symbiosis"]) {
+  --strike-color: #b2fa88;
 }
-.starShower i {
-  width: 0.75dvh;
-  height: 16dvh;
-  transform-origin: bottom;
-  background: linear-gradient(transparent, #57edff 80%, white);
-  box-shadow: 0 1dvh 1dvh #46afff;
-  animation: skyfall 0.52s both;
-}
-.starShower i:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 4dvh;
-  aspect-ratio: 1;
-  translate: -50% 50%;
-  background: #ffffdb;
-  clip-path: polygon(
-    50% 0,
-    62% 38%,
-    100% 50%,
-    62% 62%,
-    50% 100%,
-    38% 62%,
-    0 50%,
-    38% 38%
-  );
-}
-@keyframes guardBurst {
-  from {
-    scale: 0.65;
-    opacity: 0.3;
-  }
-  40% {
-    scale: 1.12;
-    opacity: 1;
-  }
-  to {
-    scale: 1.22;
-    opacity: 0;
-  }
-}
-@keyframes skyfall {
-  from {
-    transform: translate(8dvh, -39dvh) rotate(20deg);
-  }
-  60% {
-    transform: translateY(-16dvh) rotate(20deg);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-16dvh) rotate(20deg) scale(1.8, 0.05);
-    opacity: 0;
-  }
+#grid .cell:is([data-strike="fire"],[data-strike="drain"]) {
+  --strike-color: #ffa178;
 }
 @media (prefers-reduced-motion: reduce) {
-  .guardPulse,
-  .starShower {
-    display: none;
-  }
+  #fx span[data-hit-side] { animation-name: stillDamage; }
+}
+@keyframes stillDamage {
+  to { opacity: 0; }
 }
 .circuitDetails {
   padding: 0.4em 0.6em;
@@ -5649,8 +5647,20 @@ button:disabled {
   padding: 0 1.5em 0 .6em;
   text-shadow: none;
   white-space: nowrap;
-  background: var(--shelf-arrow) right .52em center / .85em auto no-repeat,
-    var(--shelf-field) center/100% 100% no-repeat;
+}
+#modal .bookFilters > button[aria-haspopup] {
+  position: relative;
+  background: none;
+  /* Keep the 400 × 100 frame's cut corners at the scale of its height. */
+  border-image: var(--shelf-field) 36 fill / .918em stretch;
+}
+.bookFilters > button[aria-haspopup]::after {
+  content: "";
+  position: absolute;
+  inset: 0 .52em 0 auto;
+  width: .85em;
+  background: var(--shelf-arrow) center / contain no-repeat;
+  pointer-events: none;
 }
 #modal .bookFilters > button[aria-expanded="true"] { color:var(--gold); }
 #modal #bookReset { background:var(--green); color:var(--cream); padding:0 .86em; }
@@ -5673,6 +5683,8 @@ button:disabled {
   padding:.55em .1em;
 }
 #modal #bookOptions button[aria-selected=true] { color:var(--gold); }
+#modal #bookOptions button[data-rarity] { color:var(--metal); }
+#modal #bookOptions button[data-rarity][aria-selected=true] { text-decoration:underline; text-underline-offset:.22em; }
 #modal #bookOptions button:is(:hover,:focus-visible) { background: var(--green); outline: none; }
 .bookViewport {
   min-height:0;
@@ -5684,9 +5696,16 @@ button:disabled {
   position:absolute;
   inset:.28em 0 .28em auto;
   width:.91em;
-  background:var(--shelf-track) center/46% 100% no-repeat;
   touch-action:none;
   cursor:pointer;
+}
+.bookRail::before {
+  content: "";
+  position: absolute;
+  inset: 0 27%;
+  /* Scale both ends of the 38 × 401 rail by its visible width (.91em × 46%). */
+  border-image: var(--shelf-track) 16 fill / .176em stretch;
+  pointer-events: none;
 }
 .bookRail i {
   display:block;
@@ -5708,7 +5727,7 @@ button:disabled {
 .bookGrade {
   display: inline-block;
   padding: .12em .65em;
-  color: var(--cream);
+  color: var(--metal);
   background: var(--grade);
   border-radius: .36em;
 }
@@ -5811,6 +5830,7 @@ button:disabled {
   background: var(--paint-empty) center / 100% 100% no-repeat;
 }
 .bookPortrait > * { width: 76%; }
+.bookPortrait[data-rarity] { background-image: var(--slot); }
 #modal #bookDetail .entryLabel { color: var(--gold); }
 #modal #bookDetail .entry strong { color: var(--mint); }
 #modal #bookDetail :is(.entry, .effectDesc, .modifier, .sourceRow) { color: var(--cream); }
@@ -8282,17 +8302,30 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
 #view #land {image-rendering:auto}
 #game #heads[hidden] {display:none}
 </style>
-    <style>/* 48-frame strips from art-source/handdrawn/terrain/export.cjs.
-   Clip the art below the organ and the interaction highlights. */
+    <style>/* Replace both the empty socket and the filled socket. Only the outside
+   silhouette clips the terrain. The rim is painted over it for an organ. */
+#game #desk #grid .cell:has(.tileArt),
+#modal .miniTile:has(.tileArt) {
+  background: none;
+  box-shadow: none;
+}
 .tileArt {
   position: absolute;
-  inset: 4%;
+  inset: 0;
   z-index: -2;
-  border-radius: 9%;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(0deg, color-mix(in srgb,var(--env) 48%, transparent), transparent 84%);
-  box-shadow: inset 0 0 .55em color-mix(in srgb,var(--env) 65%, transparent);
+  mask: var(--shelf-common) center / 100% 100% no-repeat;
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--env) 55%, #142634),
+    color-mix(in srgb, var(--env) 86%, #11202a));
+}
+.cell[data-rarity] .tileArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--slot) center / 100% 100% no-repeat;
+  mask: var(--socket-rim) center / 100% 100% no-repeat;
 }
 .tileArt::before {
   content: "";
@@ -8305,7 +8338,6 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
 }
 .tileArt.fire { --motif: var(--tile-fire); --period: 1.65s; }
 .tileArt.fire::before { opacity: .73; }
-.cell[data-k] .tileArt.fire::before { opacity: .59; }
 .tileArt.pressure { --motif: var(--tile-pressure); --period: 2.5s; }
 .tileArt.ice { --motif: var(--tile-ice); --period: 3.3s; }
 .tileArt.electric { --motif: var(--tile-electric); --period: 1.8s; }
@@ -8319,6 +8351,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
 .tileArt.star { --motif: var(--tile-star); --period: 3s; }
 @keyframes terrainStrip { to { transform: translateX(-100%); } }
 .stillTiles .tileArt::before { animation-play-state: paused; }
+.stillEnvironment .tileArt::before,
 .miniTile .tileArt::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .tileArt::before { animation: none; }
@@ -8344,7 +8377,6 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
           <button id="travel" data-tool="map" hidden aria-label="地图" onclick="travelMenu()"></button>
           <button id="battleBook" data-tool="book" aria-label="图鉴" aria-haspopup="dialog" onclick="openBattleBook()"></button>
           <button id="sound" data-tool="settings" aria-label="设置" aria-haspopup="dialog" aria-controls="settings"></button>
-          <button id="full" data-tool="full" aria-label="进入全屏"></button>
         </nav>
       </section>
       <div id="desk">
@@ -8406,6 +8438,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
       <div class="settingsTabs" role="tablist" aria-label="设置分类">
         <button role="tab" id="gameTab" aria-controls="gamePrefs" aria-selected="true">游戏</button>
         <button role="tab" id="controlTab" aria-controls="controlPrefs" aria-selected="false" tabindex="-1">控制</button>
+        <button role="tab" id="videoTab" aria-controls="videoPanel" aria-selected="false" tabindex="-1">视频</button>
         <button role="tab" id="volumeTab" aria-controls="mixer" aria-selected="false" tabindex="-1">音量</button>
       </div>
       <section id="gamePrefs" role="tabpanel" aria-labelledby="gameTab">
@@ -8418,6 +8451,32 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <p id="bindingNote" role="status"></p>
         <button id="resetHint">恢复默认</button>
       </section>
+      <section id="videoPanel" role="tabpanel" aria-labelledby="videoTab" hidden>
+        <div class="videoRow" role="group" aria-labelledby="resolutionLabel">
+          <span id="resolutionLabel">渲染分辨率</span>
+          <button data-resolution="auto">自动</button>
+          <button data-resolution="75">75%</button>
+          <button data-resolution="100">100%</button>
+        </div>
+        <div class="videoRow" role="group" aria-labelledby="displayLabel">
+          <span id="displayLabel">显示模式</span>
+          <button id="videoWindow">窗口</button>
+          <button id="videoFullscreen">全屏</button>
+        </div>
+        <div class="videoRow" role="group" aria-labelledby="effectsLabel">
+          <span id="effectsLabel">战斗特效</span>
+          <button data-effects="full">完整</button>
+          <button data-effects="simple">简化</button>
+          <button data-effects="off">关闭</button>
+        </div>
+        <div class="videoRow videoSwitches">
+          <button data-toggle="ambient">环境动态</button>
+          <button data-toggle="shake">屏幕震动</button>
+          <button data-toggle="numbers">伤害飘字</button>
+        </div>
+        <small id="motionNote" hidden>系统已启用减少动态，特效最多为简化，环境动态与震动已关闭。</small>
+        <small id="displayError" role="status"></small>
+      </section>
       <section id="mixer" role="tabpanel" aria-labelledby="volumeTab" hidden>
         <label>音乐<input type="range" id="musicLevel" value="37"><output for="musicLevel"></output></label>
         <label>音效<input type="range" id="sfxLevel" value="65"><output for="sfxLevel"></output></label>
@@ -8429,7 +8488,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="c035e77e8ab2395a9406.js"></script><script>
+    <script src="f1835d3b6908ab8816e4.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -8475,7 +8534,7 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   const land = $("land");
   const correction = land.clientHeight * 3.5 / land.clientWidth;
   const w = size * correction * (im === painted ? im.naturalWidth / im.naturalHeight : 1);
-  const h = size + Math.sin(t / 295) * 1.3;
+  const h = size + (videoPrefs.ambient ? Math.sin(t / 295) * 1.3 : 0);
   // Pivot through the feet rather than the centre of the swept leaves or hat.
   const anchor = bodyAnchors[id];
   const left = x - w * (anchor?.x ?? (study ? .458 : .5));
@@ -8549,7 +8608,6 @@ const breezeStage = (() => {
     height = 468,
     tau = Math.PI * 2,
     { sin, cos } = Math;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const art = sprites.breezeStage;
   const shadows = new WeakMap();
   const backdrops = new WeakMap();
@@ -8700,14 +8758,14 @@ const breezeStage = (() => {
       prepareWind(art[3]);
       prepareShaft();
     }
-    phase = reduced.matches ? tau / 6 : ((t % 12000) * tau) / 12000;
+    phase = videoPrefs.ambient ? ((t % 12000) * tau) / 12000 : tau / 6;
     c.drawImage(lit.canvas, 0, 0, 420, 120);
     frame(sunlight);
     return true;
   }
   function finish() {
     frame(canopy);
-    if (!reduced.matches) frame(airborne);
+    if (videoPrefs.ambient) frame(airborne);
   }
   function shadow(im, x, y, left, w, h, foot) {
     let silhouette = shadows.get(im);
@@ -8753,7 +8811,6 @@ const breezeStage = (() => {
 function installMeadowLighting(stage, c, art) {
   const original = { ...stage };
   const sx = 1600 / 420, sy = 468 / 120;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const materials = new WeakMap(), accents = [];
   // X, bottom inset and contact half-width measured on the scaled cutouts.
   const feet = new Map([
@@ -8817,7 +8874,7 @@ function installMeadowLighting(stage, c, art) {
   stage.begin = t => {
     if (!original.begin(t)) return false;
     accents.length=0;
-    time=reduced.matches ? 0 : t*Math.PI/6000;
+    time=videoPrefs.ambient ? t*Math.PI/6000 : 0;
     c.save();
     c.scale(1/sx,1/sy);
     // The painted canopy already shades both corners. Keep the clearing soft.
@@ -8895,6 +8952,43 @@ const battlePaint = (() => {
   document.documentElement.style.setProperty("--nav-book", 'url("' + assetPaths.village[5] + '")');
   terrainNames.forEach((name, i) => {
     document.documentElement.style.setProperty("--tile-" + name, 'url("' + assetPaths.terrain[i] + '")');
+  });
+  // Derive all sockets once from the same painted bevel. Its dark teal face
+  // has a red channel below 40, well separated from the silver rim (70+).
+  const silver = sprites.shelf[shelfNames.indexOf("common")];
+  const metals = ["#f6f7f4", "#61ee87", "#5bbaff", "#d48aff", "#ff983e"];
+  const root = document.documentElement.style;
+  metals.forEach((hex, i) => root.setProperty("--metal-" + i, hex));
+  silver.decode().then(() => {
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = silver.naturalWidth, h = canvas.height = silver.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(silver, 0, 0);
+    const source = ctx.getImageData(0, 0, w, h).data;
+    const frame = ctx.createImageData(w, h);
+    const save = name => {
+      ctx.putImageData(frame, 0, 0);
+      root.setProperty(name, 'url("' + canvas.toDataURL() + '")');
+    };
+    const mask = new Uint8ClampedArray(w * h);
+    for (let p = 0; p < mask.length; p++) {
+      mask[p] = (source[p * 4] - 40) * 8;
+      frame.data[p * 4 + 3] = mask[p];
+    }
+    save("--socket-rim");
+    metals.forEach((hex, i) => {
+      const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16));
+      frame.data.set(source);
+      for (let p = 0; p < mask.length; p++) {
+        if (!mask[p]) continue;
+        const light = source[p * 4] / 158;
+        for (let c = 0; c < 3; c++) {
+          const j = p * 4 + c;
+          frame.data[j] += (rgb[c] * light - source[j]) * mask[p] / 255;
+        }
+      }
+      save("--socket-" + i);
+    });
   });
   function coin() {
     if ($("game").hidden || !$("game").classList.contains("painted")) return;
@@ -9034,7 +9128,7 @@ const itemStats = {
   iceRes: "冰霜抗性",
   critPower: "暴击伤害",
   fireLevel: "火焰等级",
-  venom: "常规攻击穿盾扣血施毒",
+  venom: "普攻穿盾施毒",
   regenShield: "回合结束 · 护盾",
   drain: "吸血",
   hp: "最大生命",
@@ -9116,12 +9210,12 @@ for (const [id, o] of organs.entries()) {
     {
       text:
         direction +
-        "每有 1 个" +
-        (tag && !o.tags.includes(tag) ? "" : "其他") +
+        "每有 1 件" +
+        (o.link.excludeSame || (tag && !o.tags.includes(tag)) ? "" : "其他") +
         (tag || "") +
-        "器官生效，" +
+        "器官，" +
         label +
-        " {perAlly}。" + (o.link.excludeSame ? "同名器官不计入。" : ""),
+        " {perAlly}。" + (o.link.excludeSame ? "同名不计。" : ""),
       result: "link",
     },
   ];
@@ -9478,6 +9572,7 @@ function lightLayouts(source, pos, board, cells, shape, area, previewing) {
     lightTags(hint.tags, null, board, cells, source.bag);
   }
   if (pos == null && source.pos == null) return;
+  const original = previewing && battleBoard();
   board.forEach((k, i) => {
     if (!organs[k]?.layout || !cells[i][1]) return;
     const layout = layoutBonus(board, cells, i, shape);
@@ -9489,8 +9584,14 @@ function lightLayouts(source, pos, board, cells, shape, area, previewing) {
     }
     // A move may open a required gap or bridge a chain far from its provider.
     // Compare actual benefits to avoid lighting redundant or capped contributions.
-    if (previewing && g.board[i] === k) {
-      const before = layoutBonus(g.board, prepared.cells, i, shape);
+    if (previewing && original[i] === k) {
+      const before = layoutBonus(original, prepared.cells, i, shape);
+      // Both neighbours are required, even when replacing one fire organ with another.
+      if (organs[k].layout === "wick") {
+        if (layout.hits.includes(pos)) light(grid[i], "linkGlow");
+        else if (before.hits.length && !layout.hits.length) light(grid[i], "lossGlow");
+        return;
+      }
       if (
         (layout.hits.includes(pos) && !before.hits.includes(pos)) ||
         Object.entries(layout.stats).some(
@@ -9720,7 +9821,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
           if (tagged(k, "真菌")) mark([j, k]);
         }
       }
-      return result(hits.size ? "共生已激活 · 同名只结算一次" : "需相邻的真菌和植物");
+      return result(hits.size ? "共生已激活" : "需相邻的真菌和植物");
     }
     case "sporeBreath": {
       tags.push("植物");
@@ -9774,14 +9875,12 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       tags.push("火焰");
       const l = at(i, -1, 0),
         r = at(i, 1, 0);
-      if (!active(l) || !active(r)) missing = "左右都需生效器官";
-      else if (tagged(l, "火焰") === tagged(r, "火焰"))
-        missing = "左右需恰有一个火焰";
-      else {
-        mark([l, r]);
-        add("fireLevel");
-      }
-      break;
+      const left = tagged(l, "火焰"), right = tagged(r, "火焰");
+      if (!left || !right)
+        return result((left ? "右侧" : right ? "左侧" : "两侧") + "缺火焰器官");
+      mark([l, r]);
+      add("fireLevel");
+      return result("已生效");
     }
     case "crescent": {
       tags.push("鱼类");
@@ -9861,7 +9960,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       else {
         mark(row);
         if (row[0] > i)
-          return { ...result("雷转冰 " + o.tideShift + "% · 同名不叠加"), tideShift: o.tideShift };
+          return { ...result("雷转冰 " + o.tideShift + "% · 唯一生效"), tideShift: o.tideShift };
         add("atk");
       }
       break;
@@ -10131,13 +10230,12 @@ function charge(s, target, type, phase, amount) {
   pool.last = round;
   s.triggers ??= {};
   s.triggers[type] = (s.triggers[type] || 0) + count;
+  combatPulse(s, type, count);
   const moment =
     phase === "turn" ? "start" : phase === "react" ? "react" : "after";
   const parts = [];
   if (e.guard) {
-    s.shield += e.guard * count;
-    bankForge(s, e.guard * count, moment);
-    s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
+    addBattleShield(s, e.guard * count, moment);
     parts.push("护盾 +" + combatNumber(e.guard * count));
   }
   if (e.blast && target.life) {
@@ -10191,39 +10289,6 @@ function renderCharges(head, s, enemySide) {
     bar.dataset.tip = circuitText(key, e, "　");
     updateMeter(bar, fmt(pool?.amount ?? 0), chargeCap);
     bar.lastElementChild.prepend(rule.name + " ");
-    if (!pool?.last || +bar.dataset.last === pool.last) continue;
-    bar.dataset.last = pool.last;
-    if (fast === 99) continue;
-    bar.animate(
-      [
-        { boxShadow: "0 0 .75em .35em var(--charge)", borderColor: "white" },
-        { boxShadow: "0 0 0 .1em #ebc589" },
-      ],
-      { duration: 520 },
-    );
-    const el = document.createElement("span");
-    el.className = "discharge " + key;
-    el.textContent =
-      rule.ability + " " + (e.guard ? "+" + pointText(e.guard) : "−" + pointText(e.blast));
-    el.style.left = (e.guard ? enemySide : !enemySide) ? "65%" : "24%";
-    $("fx").append(el);
-    setTimeout(() => el.remove(), 900);
-    if (!enemySide)
-      for (const i of Object.keys(e.parts))
-        if (organs[tmp[i]]?.core) $("grid").children[i]?.classList.add("hot");
-    const burst = document.createElement("i");
-    burst.className = e.guard ? "guardPulse" : "starShower";
-    burst.style.left = (e.guard ? enemySide : !enemySide) ? "74%" : "26%";
-    if (!e.guard)
-      for (const x of [-1, 0, 1]) {
-        const ray = document.createElement("i");
-        ray.style.left = x * 3 + "dvh";
-        ray.style.animationDelay = (x + 1) * 65 + "ms";
-        burst.append(ray);
-      }
-    $("fx").append(burst);
-    setTimeout(() => burst.remove(), 760);
-    soundscape.play(e.guard ? "shield" : "thunder");
   }
 }
 
@@ -10237,7 +10302,7 @@ function supplyTier(values) {
 const supplies = {
   rewind: {
     sprite: 0,
-    grade: 2,
+    grade: 3,
     name: "回溯沙漏",
     price: 6,
     unstackable: true,
@@ -10299,7 +10364,7 @@ const supplies = {
     packAt: 4,
     name: "鸣雷果",
     sprite: 5,
-    grade: 1,
+    grade: 2,
     price: 3,
     weight: 3,
     stat: "thunder",
@@ -10311,7 +10376,7 @@ const supplies = {
   feather: {
     name: "返生羽",
     sprite: 6,
-    grade: 2,
+    grade: 3,
     price: 5,
     unstackable: true,
     weight: 1,
@@ -11102,6 +11167,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       cells[i] = [t.replace("电", ""), m / 1.5];
   });
   const bodyId = duel ? snapshotCompanion(shape.rows).id ?? "sprout" : g.bodyId;
+  const activeCores = new Set();
   let s = {
       hp: 0, atk: 0, def: 1, physical: 0, tenacity: 0,
       atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
@@ -11111,7 +11177,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       fireCrit: 0, iceCrit: 0, thunderCrit: 0, trueCrit: 0,
       res: 0, iceRes: 0, thunderRes: 0, trueDamage: 0,
       fireCap: 100, iceCap: 100, thunderCap: 100,
-      crit: 0, critPower: 200, extra: 0, venom: 0, reflect: 0,
+      crit: 0, critPower: baseCritPower, extra: 0, venom: 0, reflect: 0,
       heal: 0, healPct: 0, healCut: 0, drain: 0, drainRes: 0,
       shield: !duel && b.length ? g.trip.restShield : 0,
       regenShield: 0,
@@ -11139,10 +11205,16 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     if (layout)
       for (const [key, bonus] of Object.entries(layout.stats)) s[key] += bonus;
     if (layout?.tideShift && tideSource == null) tideSource = i;
-    if (organ.build === "forge") s.forge = organ;
-    if (organ.build === "symbiosis" && layout.hits.length && !s.symbiosis) {
-      s.symbiosis = organ;
-      s.venom += organ.pairVenom;
+    // Attribute lines apply per copy. Only the named core effect is unique.
+    if (organ.build && !activeCores.has(k) &&
+        (organ.build !== "symbiosis" || layout.hits.length)) {
+      activeCores.add(k);
+      const core = s[organ.build] ??= { build: organ.build, slots: [] };
+      core.slots.push(i);
+      const keys = organ.build === "forge" ? ["forgeAttack", "forgeCounter"] :
+        ["pairVenom", "pairDamage", "pairHeal"];
+      for (const key of keys) core[key] = (core[key] ?? 0) + organ[key];
+      if (organ.build === "symbiosis") s.venom += organ.pairVenom;
     }
     if (rank) applyFusionEffect(s, k, rank, linked, layout);
     if (isWindHeart(k)) {
@@ -11258,7 +11330,7 @@ function gainLife(s, amount, opponent) {
   return actual;
 }
 function hit(a, d, rand) {
-  const power = ((a.critPower ?? 200) / 100 - 1) *
+  const power = ((a.critPower ?? baseCritPower) / 100) *
     (1 - Math.min(100, Math.max(0, d.tenacity ?? 0)) / 100);
   // One roll per strike. Inherit the full rate before splitting into tiers.
   function tier(inherit = 0) {
@@ -11269,12 +11341,14 @@ function hit(a, d, rand) {
   const rank = a.physical > 0 ? tier(100) : 0;
   let crit = rank > 0;
   const phys = a.physical * a.atk / d.def * (1 + rank * power);
+  const parts = { physical: phys + (a.flat ?? 0), fire: 0, ice: 0, thunder: 0, true: 0 };
   let elem = 0, absorb = 0, ice = 0;
   for (const type of ["fire", "ice", "thunder"]) {
     const elementTier = a[type] > 0 ? tier(a[type + "Crit"]) : 0;
     if (elementTier) crit = true;
     const base = (a[type] ?? 0) * (1 + elementTier * power);
     const part = elementHit(a, d, type, base);
+    parts[type] = part.damage;
     if (type === "ice") ice = part.damage;
     elem += part.damage;
     absorb += part.absorb;
@@ -11283,6 +11357,7 @@ function hit(a, d, rand) {
   if (trueTier) crit = true;
   if (crit && a.extra) {
     const bonus = elementHit(a, d, "thunder", a.extra);
+    parts.thunder += bonus.damage;
     elem += bonus.damage;
     absorb += bonus.absorb;
   }
@@ -11290,11 +11365,18 @@ function hit(a, d, rand) {
   const final = statRate(a.finalPct);
   const loss = applyLoss(d, (phys + elem + (a.flat ?? 0)) * final, direct * final);
   const healed = absorb && gainLife(d, absorb * final, a);
+  // Visual weights only. Shield hits count, immune and discarded damage do not.
+  const scale = loss.normalLoss || loss.block ? final : 0;
+  parts.physical = Math.max(0, parts.physical * scale);
+  parts.fire *= scale;
+  parts.ice *= scale;
+  parts.thunder *= scale;
+  parts.true = loss.trueLoss ? direct * final : 0;
   // A fully true strike has no effective elemental component.
   const elementOnly = !phys && !a.flat;
   return { crit, rank, ice: loss.normal ? ice * final : 0,
     elem: elementOnly ? loss.normal : Math.min(loss.normal, floorDamage(elem * final)),
-    healed, ...loss };
+    healed, parts, ...loss };
 }
 function show(html, lock = false, corner = null) {
   cancelDrag();
@@ -11466,17 +11548,18 @@ function growBattleGland(board, env, turn) {
   const i = board.findIndex((k, j) => k == null && shape.live[j]);
   if (i >= 0) board[i] = 13;
 }
-function stagePreview(board = g.board, ranks = g.boardRanks) {
+function stagePreview(board = g.board, ranks = g.boardRanks, sources = null) {
   const rest = g.intermission;
   const env = zone()[2], turn = stageRound();
-  if (!rest) return calc(board, g.n, env, turn, g.lv, null, bodyOf(), windLevel(), ranks);
+  if (sources) sources.length = 0;
+  if (!rest) return calc(board, g.n, env, turn, g.lv, sources, bodyOf(), windLevel(), ranks);
   const next = stageBoard(board);
   growBattleGland(next, env, turn);
   const previous = stagePlacement;
   stagePlacement = board;
   let s;
   try {
-    s = calc(next, g.n, env, turn, g.lv, null, bodyOf(), windLevel(), ranks);
+    s = calc(next, g.n, env, turn, g.lv, sources, bodyOf(), windLevel(), ranks);
   } finally {
     stagePlacement = previous;
   }
@@ -11692,7 +11775,19 @@ function slot(k, i, body, cell = ["", 1]) {
   if (lock) cls += " fixedOrgan";
   if (sprout) cls += " tempOrgan";
   const rank = full && (body ? g.boardRanks : g.bagRanks)?.[i];
-  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${full ? organs[k].name + "，" + rarityNames[organRarity(k)] : "空格"}${rank ? " +" + rank : ""} ${t}" data-area="${body ? "pos" : "bag"}" data-index="${i}" ${full ? 'data-k="' + k + '" data-rarity="' + organRarity(k) + '"' : ""} ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>${body && t ? terrainArt(t, i) : ""}${full ? icon(k) : sprout ? icon(13) : ""}${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}${rank ? `<span class="rankBadge">+${rank}</span>` : ""}${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}</button>`;
+  const item = sprout ? 13 : k;
+  const grade = item == null ? null : organRarity(item);
+  const label = item == null ? "空格" : (sprout ? "临时" : "") + organs[item].name + "，" + rarityNames[grade];
+  return `<button class="${cls}" aria-label="${body ? "体内" : "背包"}第${i + 1}格 ${label}${rank ? " +" + rank : ""} ${t}"
+    data-area="${body ? "pos" : "bag"}" data-index="${i}"
+    ${full ? 'data-k="' + k + '"' : ""} ${grade == null ? "" : 'data-rarity="' + grade + '"'}
+    ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
+    ${body && t ? terrainArt(t, i) : ""}${item == null ? "" : icon(item)}
+    ${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}
+    ${rank ? `<span class="rankBadge">+${rank}</span>` : ""}
+    ${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}
+    ${body ? "<span class=field></span><i>" + t + "</i><em>" + (full && m !== 1 ? (m ? "×" + m : "停") : "") + "</em>" : ""}
+  </button>`;
 }
 function bagSupplies() {
   if (duel) return [];
@@ -11925,6 +12020,96 @@ function drawRim(shape) {
 
 </script>
     <script>
+// Display mode follows the browser. Only a user gesture can enter fullscreen.
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+async function setFullscreen(enabled) {
+  $("displayError").textContent = "";
+  if (enabled === isFullscreen()) return;
+  try {
+    const root = document.documentElement;
+    if (enabled) await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    else await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch {
+    const message = "当前窗口无法切换全屏。请尝试在桌面浏览器按 F11，或横屏游玩。";
+    if ($("settings").open) $("displayError").textContent = message;
+    else show("<h2>全屏模式</h2><p>" + message + "</p>");
+  }
+}
+
+const videoPrefs = (() => {
+  const store = "starbud-video-v1", reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const panel = $("videoPanel"), canvas = $("land");
+  const choices = { resolution: ["auto", "75", "100"], effects: ["full", "simple", "off"] };
+  const toggles = ["ambient", "shake", "numbers"];
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(store)); } catch {}
+  const prefs = {};
+  for (const [key, options] of Object.entries(choices))
+    prefs[key] = options.includes(saved?.[key]) ? saved[key] : options[0];
+  for (const key of toggles) prefs[key] = saved?.[key] !== false;
+
+  // Keep the user's choices when the OS temporarily limits motion.
+  const effective = {
+    get effects() { return reduced.matches && prefs.effects === "full" ? "simple" : prefs.effects; },
+    get ambient() { return prefs.ambient && !reduced.matches; },
+    get shake() { return prefs.shake && !reduced.matches; },
+    get numbers() { return prefs.numbers; },
+    get resolution() { return prefs.resolution; },
+  };
+  function resizeBattle() {
+    // Full size is 1680 x 480. Auto tracks the viewport's physical width.
+    // Keep an exact 7:2 buffer and the same 420 x 120 drawing coordinates.
+    const units = prefs.resolution === "auto"
+      ? Math.max(60, Math.min(240, Math.round(innerWidth * devicePixelRatio / 7)))
+      : prefs.resolution === "75" ? 180 : 240;
+    if (canvas.width === units * 7 && canvas.height === units * 2) return;
+    canvas.width = units * 7;
+    canvas.height = units * 2;
+    ctx.setTransform(units / 60, 0, 0, units / 60, 0, 0);
+  }
+  function apply() {
+    resizeBattle();
+    document.documentElement.classList.toggle("stillEnvironment", !effective.ambient);
+    $("motionNote").hidden = !reduced.matches;
+    $("videoWindow").setAttribute("aria-pressed", !isFullscreen());
+    $("videoFullscreen").setAttribute("aria-pressed", isFullscreen());
+    for (const key of Object.keys(choices)) {
+      for (const button of panel.querySelectorAll("[data-" + key + "]")) {
+        button.setAttribute("aria-pressed", button.dataset[key] === effective[key]);
+        button.disabled = reduced.matches && button.dataset.effects === "full";
+      }
+    }
+    for (const button of panel.querySelectorAll("[data-toggle]")) {
+      const key = button.dataset.toggle;
+      button.setAttribute("aria-pressed", effective[key]);
+      button.disabled = reduced.matches && key !== "numbers";
+    }
+    document.dispatchEvent(new Event("videochange"));
+  }
+  function update(key, value) {
+    if (effective[key] === value) return;
+    prefs[key] = value;
+    try { localStorage.setItem(store, JSON.stringify(prefs)); } catch {}
+    apply();
+  }
+  for (const key of Object.keys(choices))
+    for (const button of panel.querySelectorAll("[data-" + key + "]"))
+      button.onclick = () => update(key, button.dataset[key]);
+  for (const button of panel.querySelectorAll("[data-toggle]")) {
+    const key = button.dataset.toggle;
+    button.onclick = () => update(key, !prefs[key]);
+  }
+  $("videoWindow").onclick = () => setFullscreen(false);
+  $("videoFullscreen").onclick = () => setFullscreen(true);
+  document.addEventListener("fullscreenElement" in document ? "fullscreenchange" : "webkitfullscreenchange", apply);
+  window.addEventListener("resize", resizeBattle);
+  reduced.addEventListener("change", apply);
+  apply();
+  return effective;
+})();
+
 // Preferences belong to this browser, independent of the current adventure.
 const hints = (() => {
   const dialog = $("settings"), tabs = [...dialog.querySelectorAll('[role="tab"]')];
@@ -11992,6 +12177,7 @@ const hints = (() => {
     $("titleActions").hidden = activeSlot === null;
     $("returnNote").textContent = duel ? "返回后结束本场分身挑战。" :
       run ? "下次从最近的战斗整备继续。" : "";
+    $("displayError").textContent = "";
     dialog.showModal();
     selectTab(tabs[0]);
   };
@@ -12067,11 +12253,12 @@ const tagColors = {
   类型: "#785032",
   来源: "#346c52",
 };
+function itemTag(t) {
+  return `<span class="tag" style="--tag:${tagColors[t] || tagColors[tagGroup[t]]}">${t}</span>`;
+}
 function itemTitle(o, rank = 0, grade = null) {
   const name = o.name + (rank ? " +" + rank : "");
-  const tags = (o.tags ?? []).map(t =>
-    `<span class="tag" style="--tag:${tagColors[t] || tagColors[tagGroup[t]]}">${t}</span>`
-  ).join("");
+  const tags = (o.tags ?? []).map(itemTag).join("");
   const labels = grade == null ? tags :
     gradeBadge(grade) + (tags ? `<span class="hintTags">${tags}</span>` : "");
   return `<span class="itemTitle"><strong>${name}</strong>${labels}</span>`;
@@ -12192,6 +12379,8 @@ function effectNotes(k, pos, stats, m) {
         ? "雷伤转为冰伤 " + fmt(stats.tideShift.amount, "ice")
         : "同名转化已生效";
   }
+  if (o.build && stats[o.build] && !stats[o.build].slots?.includes(pos))
+    notes[o.effects[0].result] = "同名已生效";
   if (o.engine) notes.engine = engineNote(o, pos, stats);
   if (o.link) {
     const { count, value } = linkBonus(board, stats.cells, pos);
@@ -12285,7 +12474,8 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
     );
     return (
       '<span class="effectText">' +
-      description +
+      description.replace(/(火焰|冰霜|雷电)(?=器官)/g, tag =>
+        `<span class="itemTitle" style="display:inline">${itemTag(tag)}</span>`) +
       resultLine(notes[result]) +
       "</span>"
     );
@@ -12863,23 +13053,25 @@ desk.addEventListener("contextmenu", (e) => {
     else if (!drag) take(address(el));
   }
 });
+// Capture WebView's fullscreen shortcut even when a dialog owns keyboard input.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "F11" || !window.chrome?.webview) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!e.repeat) setFullscreen(!isFullscreen());
+}, true);
 document.addEventListener("keydown", (e) => {
   lastTap = null;
-  if (e.key === "F11" && window.chrome?.webview) {
-    e.preventDefault();
-    if (!e.repeat) $("full").click();
-    return;
-  }
   if (
     e.key === "Escape" &&
     !$("modal").open &&
     !e.repeat &&
     window.chrome?.webview &&
-    document.fullscreenElement &&
+    isFullscreen() &&
     !drag &&
     !sel
   ) {
-    $("full").click();
+    setFullscreen(false);
     return;
   }
   if (e.key === "Escape" && !$("modal").open && world.hidden) {
@@ -12888,27 +13080,12 @@ document.addEventListener("keydown", (e) => {
     render();
   }
 });
-$("full").onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {
-    show(
-      "<h2>全屏模式</h2><p>当前窗口无法切换全屏。可以在桌面浏览器按 F11，或把设备横过来游玩。</p>",
-    );
-  }
-};
-function syncFullscreenLabels() {
-  for (const button of document.querySelectorAll('[data-tool="full"]'))
-    button.setAttribute("aria-label", document.fullscreenElement ? "退出全屏" : "进入全屏");
-}
-document.addEventListener("fullscreenchange", syncFullscreenLabels);
 
 </script>
     <script>
 const attributes = {
   hp: "生命", atk: "攻击", def: "防御", physical: "基础物伤", shield: "初始护盾",
-  crit: "物理暴击率", critPower: "暴击伤害", tenacity: "韧性",
+  crit: "暴击率", critPower: "暴击伤害", tenacity: "韧性",
   fire: "火伤", ice: "冰伤", thunder: "雷伤", trueDamage: "直接真伤",
   res: "火抗", iceRes: "冰抗", thunderRes: "雷抗",
   firePen: "火减抗", icePen: "冰减抗", thunderPen: "雷减抗",
@@ -13834,7 +14011,7 @@ function battleInfo(kind) {
 
 </script>
     <script>
-const rarityNames = ["普通", "稀有", "史诗", "传说"];
+const rarityNames = ["普通", "罕见", "稀有", "史诗", "传说"];
 const rarityConfig = (typeof organConfig !== "undefined" && organConfig.rarity) ||
   (typeof require === "function" && require("../data/rarity.json"));
 
@@ -13908,14 +14085,25 @@ function weightedElite(ids, roll) {
 }
 
 // A tier has a share of the shelf even when the player knows few of its items.
-const shelfShares = { 4: [5, 65, 30], 5: [3, 47, 50], 6: [2, 30, 68] };
+const shelfShares = {
+  1: [65, 31, 4, 0, 0],
+  2: [43, 48, 9, 0, 0],
+  3: [20, 40, 32, 8, 0],
+  4: [5, 20, 39, 32, 4],
+  5: [3, 10, 30, 50, 7],
+  6: [2,  5, 18, 65, 10],
+};
+function availableInLayer(k, stage) {
+  return shelfShares[stage][organRarity(k)] > 0;
+}
 function pickStock(ids, stage, roll) {
   const shares = shelfShares[stage];
   if (!shares) return pickByPrice(ids, roll, id => id);
   const tiers = shares.map(() => []);
-  // Legendary cores retain their share of the epic-and-above shelf pool.
-  for (const id of ids) tiers[Math.min(organRarity(id), tiers.length - 1)].push(id);
-  let point = roll * shares.reduce((sum, w, t) => sum + (tiers[t].length ? w : 0), 0);
+  for (const id of ids) tiers[organRarity(id)].push(id);
+  const total = shares.reduce((sum, w, t) => sum + (tiers[t].length ? w : 0), 0);
+  if (!total) return null;
+  let point = roll * total;
   for (let t = 0; t < tiers.length; t++) {
     const pool = tiers[t];
     if (!pool.length) continue;
@@ -13931,10 +14119,10 @@ function pickStock(ids, stage, roll) {
     }
     point -= shares[t];
   }
-  return ids.at(-1);
+  return tiers.findLast((pool, t) => shares[t] && pool.length).at(-1);
 }
 function drawStock(pool, previous = [], rand = Math.random, stage = 1) {
-  const remaining = [...new Set(pool)];
+  const remaining = [...new Set(pool)].filter(k => availableInLayer(k, stage));
   const stock = [];
   // Reserve one new type before opening the draw to the whole remaining pool.
   if (previous.length && !remaining.length) return null;
@@ -13946,7 +14134,7 @@ function drawStock(pool, previous = [], rand = Math.random, stage = 1) {
     if (!candidates.length) return null;
     // A local specialty still gets shelf time once the global catalogue fills up.
     const local =
-      !stock.length && remaining.length > 3
+      stage >= 3 && !stock.length && remaining.length > 3
         ? candidates.filter((id) => specialtyItems.has(id))
         : [];
     const draw = local.length && rand() < 0.5 ? local : candidates;
@@ -14001,27 +14189,27 @@ const foeBudgets = {
   "snowEndL": [800,800,2200,45,2860,50,3520,47],
   "snowEndM": [800,800,2600,51,3380,57,4160,53],
   "snowEndH": [800,800,2840,55,3700,61,4500,57],
-  "swampMidL": [1200,1200,3800,70,4940,78],
-  "swampMidM": [1200,1200,4400,78,5700,88],
-  "swampMidH": [1200,1200,4900,86,6370,96],
-  "swampEndL": [2200,2200,6600,105,8580,118,10560,109],
-  "swampEndM": [2200,2200,8000,123,10400,138,12800,128],
-  "swampEndH": [2200,2200,9200,140,11960,156,14720,145],
-  "seaInL": [2100,2100,6200,98,7700,104],
-  "seaInM": [2100,2100,7500,114,9300,121],
-  "seaInH": [2100,2100,8600,130,10700,138],
-  "seaMidL": [3250,3250,11400,153,13800,162],
-  "seaMidM": [3250,3250,13700,177,16600,187],
-  "seaMidH": [3250,3250,15800,200,19100,211],
-  "seaEndL": [5700,5700,20400,230,24400,238,32600,250],
-  "seaEndM": [5700,5700,25500,270,30400,280,40000,300],
-  "seaEndH": [5700,5700,32300,325,38500,336,51000,355],
-  "loomMidL": [7800,7800,29400,285,35000,294],
-  "loomMidM": [7800,7800,36800,340,43800,350],
-  "loomMidH": [7800,7800,46000,406,54700,419],
-  "loomEndL": [10200,10200,39400,355,47000,362,64000,370],
-  "loomEndM": [10200,10200,49200,420,58600,430,80000,440],
-  "loomEndH": [10200,10200,61500,505,73200,516,100000,530],
+  "swampMidL": [1200,1200,3800,71,4940,80],
+  "swampMidM": [1200,1200,4400,80,5700,90],
+  "swampMidH": [1200,1200,4900,88,6370,98],
+  "swampEndL": [2200,2200,6600,108,8580,122,10560,112],
+  "swampEndM": [2200,2200,8000,127,10400,142,12800,132],
+  "swampEndH": [2200,2200,9200,144,11960,161,14720,149],
+  "seaInL": [2100,2100,6200,101,7700,107],
+  "seaInM": [2100,2100,7500,117,9300,125],
+  "seaInH": [2100,2100,8600,134,10700,142],
+  "seaMidL": [3250,3250,11400,159,13800,168],
+  "seaMidM": [3250,3250,13700,184,16600,194],
+  "seaMidH": [3250,3250,15800,208,19100,219],
+  "seaEndL": [5700,5700,20400,239,24400,248,32600,260],
+  "seaEndM": [5700,5700,25500,281,30400,291,40000,312],
+  "seaEndH": [5700,5700,32300,338,38500,349,51000,369],
+  "loomMidL": [7800,7800,29400,299,35000,309],
+  "loomMidM": [7800,7800,36800,357,43800,368],
+  "loomMidH": [7800,7800,46000,426,54700,440],
+  "loomEndL": [10200,10200,39400,373,47000,380,64000,389],
+  "loomEndM": [10200,10200,49200,441,58600,452,80000,462],
+  "loomEndH": [10200,10200,61500,530,73200,542,100000,557],
 };
 const foeModifiers = {
   "plain:0": ["L","","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0}],
@@ -14283,7 +14471,7 @@ const biomes = [
     zone: 2,
     boss: 11,
     foes: [2, 44, 71, 2, 44, 71],
-    starterStock: [3, 16, 17, 131, 132],
+    starterStock: [3, 16, 17, 44, 131, 132],
     rare: 44,
     description: ["岩浆沿着石缝缓缓流下。", "体内最底层的格子会着火。"],
   },
@@ -14324,7 +14512,7 @@ const biomes = [
     zone: 7,
     boss: 70,
     foes: [45, 7, 45, 7, 45, 7],
-    starterStock: [0, 10, 46, 119, 130],
+    starterStock: [0, 10, 35, 46, 119, 130],
     rare: 7,
     description: ["晚风卷起一层金色的沙浪。", "沙暴扫过整列，风过后器官恢复。"],
   },
@@ -15085,6 +15273,7 @@ function stageText() {
     (t.boss ? "首领" : t.step + " / 6")
   );
 }
+const baseCritPower = 50;
 function roleBase(level = 0, bodyId = g.bodyId) {
   const snapshot = bodyId === "snapshot";
   const id = snapshot ? snapshotCompanion(g.shape).id : bodyId;
@@ -15095,7 +15284,7 @@ function roleBase(level = 0, bodyId = g.bodyId) {
     atk: id === "heart" ? 130 : id === "triangle" ? 170 : 150,
     def: 100,
     hp: id === "heart" ? 760 : id === "triangle" ? 650 : 700,
-    physical: 30, crit: 10, critPower: 200,
+    physical: 30, crit: 10, critPower: baseCritPower,
     atkPct: steps + growthBudget.trainingPct * (body?.power ?? 0),
     defPct: steps,
     hpPct: steps + growthBudget.trainingPct * (body?.vital ?? 0),
@@ -15153,7 +15342,7 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
     hp: B * hpRatio, atk, def: def * defRatio, defRatio,
     tenacity: [0, 12.5, 25][rank], ...profile,
     atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
-    crit: 0, critPower: 200, shield: 0, regenShield: 0, evenShield: 0,
+    crit: 0, critPower: baseCritPower, shield: 0, regenShield: 0, evenShield: 0,
     heal: 0, healPct: 0, healCut: 0, drain: 0, drainRes: 0,
     fire: 0, ice: 0, thunder: 0, trueDamage: 0, extra: 0,
     fireCrit: 0, iceCrit: 0, thunderCrit: 0, trueCrit: 0,
@@ -15185,10 +15374,14 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   if (attack === "suppress") s.healCut = 20;
   if (form) s.form = attack === "pounce" ? { ...form, pounce: P * 0.45 } : form;
   const share = {
-    plain: 1, crit: 0.8, reflect: 0.85, stormReflect: 0.45,
-    poison: 0.8, burn: 0.8, poisonCrit: 0.64, rage: 0.9, pounce: 0.85, suppress: 0.95,
+    plain: 1, reflect: 0.85,
+    poison: 0.8, burn: 0.8, rage: 0.9, pounce: 0.85, suppress: 0.95,
   };
-  s.physical = P * (share[attack] ?? (critical ? 0.5 : counter ? 0.55 : 0.7));
+  if (critical) {
+    // Critical hits share the direct budget. Reserve poison and retaliation first.
+    const direct = P * (storm ? 0.85 : attack === "poisonCrit" ? 0.8 : 1);
+    s.physical = direct / (1 + s.crit * s.critPower / 10000) - (element ? s[element] : 0);
+  } else s.physical = P * (share[attack] ?? (counter ? 0.55 : 0.7));
   return s;
 }
 
@@ -15687,11 +15880,11 @@ function formTell(form) {
 // Descriptions use ordinary text. Match longer names before their short forms.
 const terrainGrowthNote = "图鉴和强化增量不享受地形增益。";
 const glossary = {
-  重铸: "战中新增护盾为普攻和反击分别蓄力，初始盾不计。两者各自消耗，核心停用时保留，战后清空。",
-  共生: "植物与真菌相邻即激活，多对不叠加。共生之心也算真菌。毒发追加伤害不施毒，回复受受疗加成和治疗抑制影响。",
-  嫁接: "嫁接芽与生效的原生真菌相邻时，其他相邻的生效植物也算真菌。仅用于场上联动，不改原标签。",
-  属性增幅: "提升器官的基础属性。",
-  动能: "卖出器官获得金币后仍持有发条心，动能 +1。多颗共享，上限 3 点。装备获胜或卖完发条心时清空，只放背包则保留。",
+  重铸: "普攻和反击分别蓄力，初始盾不计。核心停用时保留蓄力，战后清空。",
+  共生: "植物与真菌相邻即激活，多对不叠加。",
+  嫁接: "嫁接芽与原生真菌相邻时，其他相邻植物在联动时也算真菌。",
+  属性增幅: "只提高基础属性，不增加施毒层数和火焰等级。",
+  动能: "每卖出 1 件有回收价的器官，动能 +1。发条心共享 3 点上限。装备获胜或卖完发条心时清空。",
   魔力核心: "泉星心、月泉鹿心积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心积攒蒸压，触发铸盾。",
   魔力: "每战从 0 起，核心共享。每满 " + chargeCap + " 点释放一次星落，保留余量。",
@@ -15722,20 +15915,20 @@ const glossary = {
   冻结: "格内器官失效，换区仍冻结，直到解冻。",
   解冻: "清除格内寒气和冻结。每场战前首次免费，之后每格 1 金。",
   失效: "器官不提供属性，也不参与联动。",
-  斜邻: "紧邻的四个斜角格，不含缺口。",
-  可摆空格: "轮廓内未冻结且生效的空格。",
-  相邻: "紧邻的上下左右四格，不含斜角和缺口。",
-  周围一格: "紧邻的一圈，含斜角，最多 8 格。不含自身和缺口。",
+  斜邻: "该器官四个斜角的格子。",
+  可摆空格: "未冻结且生效的空格。",
+  相邻: "该器官上下左右的四格。",
+  周围一格: "该器官周围的八格，含斜角。",
   外圈: "上下左右至少一侧没有格子，含缺口边缘。",
-  同行: "同一横行，可跨缺口。",
-  同列: "同一竖列，可跨缺口。",
+  同行: "与该器官同一行。",
+  同列: "与该器官同一列。",
   暴击继承: "本段暴击率 = 物理暴击率 × 继承比例。继承比例上限 100%，各段分别定阶。",
   韧性: "按比例降低每阶暴击的额外伤害，不改变暴击率和阶数。",
   减抗: "扣除目标对应抗性的相同百分点，再应用上下限。",
   有效抗性: "下限 −100%，此时伤害翻倍。默认上限 100%，达到即免疫。提高上限后，超出 100% 的部分可转为治疗。",
   冰抗上限: "只限制有效冰抗，不增加冰抗。有效冰抗超过 100% 时，吸收冰伤回血。",
   真伤: "无视防御、元素抗性和护盾。仅直接真伤可继承暴击，毒发不暴击。",
-  火焰等级: "每级使火伤加成提高 10 个百分点，已计入面板火伤。",
+  火焰等级: "每级火伤 +10%。",
   狂怒: `出手时生命低于 ${skillRules.狂怒.threshold}%，本次基础物伤提高 ${skillRules.狂怒.physicalPct}%。`,
   猛扑: `每 ${skillRules.猛扑.every} 回合发动一次，本次攻击增加基础物伤。`,
   铃铠: `每 ${skillRules.铃铠.every} 回合获得一次护盾，在回合开始时触发。`,
@@ -16133,8 +16326,10 @@ function masteryProgress(t) {
 const buildReleases = [
   { gate: ["main", 1], ids: [139, 141, 142, 150, 151, 152],
     notice: "地区战利品新增锻甲与共生的基础、增幅器官" },
-  { gate: ["main", 3], ids: [135, 136, 137, 138, 140, 143, 144, 145, 146, 147, 148, 149, 153, 154],
-    notice: "甲壳魔物和熔岩王可能掉落重铸之心，菌菇魔物可能掉落共生之心。各地新增配套器官。" },
+  { gate: ["main", 2], ids: [135, 136, 137, 138, 140, 143, 144, 145, 146, 147, 148, 149, 153, 154],
+    notice: "第三层起，冰甲虫等甲壳魔物可掉落重铸之心，雪伞貂等菌类魔物可掉落共生之心。" },
+  { gate: ["main", 3], ids: [163, 164],
+    notice: "第四层起，寻找熔铠之心与万蕈之心。" },
 ];
 function buildGate(k) {
   return buildReleases.find(r => r.ids.includes(k))?.gate ?? null;
@@ -16158,7 +16353,7 @@ function regionSpoils(area, meta = g.meta) {
     if (!meetsGate(gate, meta)) continue;
     for (const k of batch) if (!organs[k].core && organs[k].shopRegions.includes(b.id)) ids.add(k);
   }
-  return [...ids].filter(shareableSpoil);
+  return [...ids].filter(k => shareableSpoil(k) && availableInLayer(k, regionRoutes[b.id].stage));
 }
 
 // Generate distinct candidates without crediting unseen drops.
@@ -16188,7 +16383,7 @@ function spoilCandidates(t, meta) {
   if (currentElite()) {
     // A memory can bring forward the next layer’s gear, not the endgame.
     const known = meta.pool.filter(k => rarityConfig.layers[k] <= stage + 1 &&
-      shareableSpoil(k) && k !== regional &&
+      shareableSpoil(k) && availableInLayer(k, stage) && k !== regional &&
       !revealed.includes(k) && (!buildGate(k) || meetsGate(buildGate(k), meta)));
     const foreign = known.filter(k => !local.includes(k));
     const memory = pickStock(foreign.length ? foreign : known, stage, Math.random());
@@ -16237,19 +16432,24 @@ function claimSpoil(k) {
 
 </script>
     <script>
-// Each unordered pair has one row. Columns are common, rare, epic and legendary.
+// Unordered parents. Columns: common, uncommon, rare, epic, legendary.
 // Never use a price, estimate, level, or hidden combat attribute to select a result.
 const spliceOdds = {
-  "00": [75, 25,  0,  0],
-  "01": [44, 49,  7,  0],
-  "02": [20, 50, 29,  1],
-  "03": [ 8, 32, 55,  5],
-  "11": [15, 64, 20,  1],
-  "12": [ 5, 39, 52,  4],
-  "13": [ 0, 16, 70, 14],
-  "22": [ 0, 15, 75, 10],
-  "23": [ 0,  5, 62, 33],
-  "33": [ 0,  0, 35, 65],
+  "00": [75, 25,  0,  0,  0],
+  "01": [44, 49,  7,  0,  0],
+  "02": [20, 50, 29,  1,  0],
+  "03": [ 8, 31, 50, 10,  1],
+  "04": [ 3, 17, 44, 32,  4],
+  "11": [15, 65, 20,  0,  0],
+  "12": [ 5, 39, 52,  4,  0],
+  "13": [ 0, 16, 63, 20,  1],
+  "14": [ 0,  8, 32, 55,  5],
+  "22": [ 0, 15, 75, 10,  0],
+  "23": [ 0,  5, 39, 52,  4],
+  "24": [ 0,  0, 16, 70, 14],
+  "33": [ 0,  0, 15, 75, 10],
+  "34": [ 0,  0,  5, 62, 33],
+  "44": [ 0,  0,  0, 35, 65],
 };
 const spliceFees = [0, 2, 5, 10];
 function spliceRates(a, b) {
@@ -16289,7 +16489,7 @@ function spliceSources() {
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
 }
 function splicePreview(pair, locks = []) {
-  const empty = { tags: [], copies: {}, tagChances: {}, cost: 0, options: [], rates: [0, 0, 0, 0] };
+  const empty = { tags: [], copies: {}, tagChances: {}, cost: 0, options: [], rates: rarityNames.map(() => 0) };
   if (pair.length !== 2 || !pair[0] || !pair[1] || sameOrgan(pair[0], pair[1]))
     return { ...empty, error: "请选择两件器官" };
   const available = spliceSources();
@@ -16305,7 +16505,7 @@ function splicePreview(pair, locks = []) {
     return { ...empty, tags, error: "最多锁定三个不同的母本标签" };
   const cost = spliceFees[locks.length];
   const base = spliceRates(...pair.map(s => organRarity(s.k)));
-  const totals = [0, 0, 0, 0], candidates = [];
+  const totals = base.map(() => 0), candidates = [];
   for (const [k, o] of organs.entries()) {
     if (!locks.every(tag => o.tags.includes(tag)) || !canSpliceResult(k)) continue;
     // One ticket per matching occurrence, including repeated tags on both parents.
@@ -16583,9 +16783,9 @@ function bindSpliceView() {
         spliceRates(a, a + i).map(n => '<td>' + (n ? n + '%' : '—') + '</td>').join('') + '</tr>';
     }));
     return '<table><thead><tr><th>母本</th>' +
-      rarityNames.map(name => '<th>' + name + '</th>').join('') +
+      rarityNames.map((name, i) => '<th data-rarity="' + i + '">' + name + '</th>').join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
-      '<p>横线表示无法合出。缺档概率只在母本允许的品质间转移，优先最近的一档，等距时向下。</p>';
+      '<p>产物最多比品质较高的母本高一档。横线表示无法合出，锁定标签也无法突破。缺档概率转给最近的可用档，等距时向下。</p>';
   }
   const detail = $("spliceDetail");
   function showSpliceDetail(table) {
@@ -16657,8 +16857,8 @@ function bindSpliceView() {
     commit.textContent = "融合 · " + cost + " 金";
     $("spliceHeading").textContent = ready ? (options.length ? "品质概率" : "无法融合") :
       spliceProduct != null ? "融合成功" : "可能产物";
-    $("spliceRates").innerHTML = rates.map((rate, i) => rate ?
-      `<span class="bookGrade" data-rarity="${i}">${rarityNames[i]} ${rate}%</span>` : "").join("");
+    $("spliceRates").innerHTML = options.length ? rates.map((rate, i) =>
+      `<span class="bookGrade" data-rarity="${i}">${rarityNames[i]} <b>${rate}%</b></span>`).join("") : "";
     const pool = $("splicePool");
     $("spliceMore").hidden = !options.length;
     $("spliceMore").textContent = "查看详情 · " + options.length + " 种产物";
@@ -17705,7 +17905,7 @@ function openRegions() {
   displayWorld(
     `<section class="routeSheet">
     <header><b>${t.challenge ? "挑战 · " : ""}第 ${Math.min(t.cleared + 1, t.limit)} / ${t.limit} 层</b><h2>远征路线</h2>
-      <span class="routeTools">${worldTool("full")}</span></header>
+      <span class="routeTools"></span></header>
     <div class="routeCanvas" style="--columns:${columns};--rows:${rows}">
       <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">${Object.values(paths).flat().join("")}</svg>
       ${cards.join("")}
@@ -18948,14 +19148,13 @@ const navigationTools = {
   book: ["图鉴", "catalogue()"],
   home: ["回家", "leaveTrip()"],
   map: ["返回地图", "openMap(g.phase==='prep')"],
-  full: ["全屏", "$('full').click()"],
 };
 function worldTool(id) {
   const [label, action] = navigationTools[id];
   return '<button data-tool="' + id + '" aria-label="' + label + '" onclick="' + action + '"></button>';
 }
 function leaveWorld() {
-  soundscape.mount($("full").parentNode, $("full"));
+  soundscape.mount($("view").querySelector("nav"));
   world.hidden = true;
   $("game").hidden = false;
 }
@@ -18975,10 +19174,7 @@ function displayWorld(html, scene) {
   if (world.querySelector(".hexView")) world.dataset.chart = biomes[g.trip.area].id;
   else delete world.dataset.chart;
   const tools = world.querySelector(".worldTop, .routeTools, .villageTools");
-  soundscape.mount(
-    tools,
-    tools?.querySelector('[data-tool="full"]') ?? null,
-  );
+  soundscape.mount(tools);
   soundscape.scene();
   // The embedded scroll is too large for a CSS custom property in Chromium.
   const paper = world.querySelector(".hexView")
@@ -19107,7 +19303,7 @@ function openMap(preview = false, justCleared = false) {
       </header>
       <section class="worldPanel paper" aria-label="地点介绍">
         <div id="destination" aria-live="polite"></div>
-        <div class="line">${worldTool("route")}${worldTool("legend")}${worldTool("book")}${canReturnHome(t) ? worldTool("home") : ""}${worldTool("full")}</div>
+        <div class="line">${worldTool("route")}${worldTool("legend")}${worldTool("book")}${canReturnHome(t) ? worldTool("home") : ""}</div>
       </section>
     </aside>`,
     zones[z.zone][1],
@@ -19336,7 +19532,7 @@ function home() {
   displayWorld(`<div class="village">
     <header class="villageHead">
       <button class="resident" onclick="showTraining()">${creature(person.sprite)}<strong>${person.name}</strong><span>星芽 ${m.bodies[person.id].seeds}</span></button>
-      <div class="villageTools">${worldTool("full")}</div>
+      <div class="villageTools"></div>
     </header>
     <div class="villageLane">${villageBuildings.map(villageBuilding).join("")}</div>
     ${questBoard()}
@@ -19356,13 +19552,15 @@ function home() {
 }
 // Each hop has its own launch and landing. Disconnected buttons stop scheduling hops.
 function wander(el, index) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!videoPrefs.ambient) return;
   let x = parseFloat(el.style.left), dir = Math.random() < .5 ? -1 : 1;
   const sprite = el.querySelector(".beast");
   function hop() {
-    if (!el.isConnected) return;
-    if (el.matches(":hover, :focus-visible") || $("modal").open || document.hidden)
-      return setTimeout(hop, 500);
+    if (!el.isConnected || !videoPrefs.ambient) return;
+    if (el.matches(":hover, :focus-visible") || $("modal").open || document.hidden) {
+      el.hopTimer = setTimeout(hop, 500);
+      return;
+    }
     if (Math.random() < .15) dir *= -1;
     if (x < 17) dir = 1;
     if (x > 83) dir = -1;
@@ -19378,11 +19576,21 @@ function wander(el, index) {
     motion.onfinish = () => {
       x = next;
       el.style.left = x + "%";
-      if (el.isConnected) setTimeout(hop, Math.random() < .32 ? 1100 + Math.random()*1900 : 120);
+      if (el.isConnected) el.hopTimer = setTimeout(hop, Math.random() < .32 ? 1100 + Math.random()*1900 : 120);
     };
   }
-  setTimeout(hop, 400 + index * 610);
+  el.hopTimer = setTimeout(hop, 400 + index * 610);
 }
+let villageMotion = videoPrefs.ambient;
+document.addEventListener("videochange", () => {
+  if (villageMotion === videoPrefs.ambient) return;
+  villageMotion = videoPrefs.ambient;
+  world.querySelectorAll(".wanderer").forEach((el, index) => {
+    clearTimeout(el.hopTimer);
+    for (const animation of el.getAnimations({ subtree: true })) animation.cancel();
+    if (villageMotion) wander(el, index);
+  });
+});
 
 function companionTraitLine(id) {
   return `<div class="companionTrait"><span>特性</span>${companionTraitText(id)}</div>`;
@@ -19462,7 +19670,7 @@ function prepareTrip() {
   if (g.phase !== "home") return;
   const selected = companionById(g.meta.selected), stats = roleBase(0,selected.id);
   displayWorld(`<section id="staging">
-    <header><button class="villageBack" data-tool="back" aria-label="返回家园" onclick="home()"></button><h2>出发整备</h2><div class="villageTools">${worldTool("book")}${worldTool("full")}</div></header>
+    <header><button class="villageBack" data-tool="back" aria-label="返回家园" onclick="home()"></button><h2>出发整备</h2><div class="villageTools">${worldTool("book")}</div></header>
     <div class="prepSpread">
       <section class="paper partyPane">
         <h2>出发伙伴</h2>
@@ -19540,8 +19748,13 @@ function bookFilters() {
 }
 function bookChoices(key, goods) {
   if (key === "bookSort") return [["known", goods ? "默认顺序" : "已知优先"],["high","稀有度 ↓"],["low","稀有度 ↑"]];
-  if (key === "bookRarity") return [["","全部稀有度"], ...rarityNames
-    .slice(0, $("organBook").hidden ? 3 : 4).map((name,i) => [String(i),name])];
+  if (key === "bookRarity") {
+    // Use the page's configured grades, independent of discovery and region filters.
+    const grades = new Set(goods ? Object.values(supplies).map(s => s.grade)
+      : $("organBook").hidden ? monsters.map((_, id) => enemyRarity(id))
+      : organs.map((_, id) => organRarity(id)));
+    return [["","全部稀有度"], ...rarityNames.flatMap((name,i) => grades.has(i) ? [[String(i),name]] : [])];
+  }
   const regions = biomes.filter(b => regionRoutes[b.id].visible(g.meta))
     .sort((a,b) => regionRoutes[a.id].stage - regionRoutes[b.id].stage);
   return [["","全部地区"], ...regions.map(b => [b.id,b.name])];
@@ -19574,7 +19787,8 @@ function bindBookFilters(book) {
       menu.setAttribute("aria-label",field.dataset.label);
       menu.classList.toggle("regions",field.id === "bookRegion");
       menu.innerHTML = field.choices.map(([v,label]) =>
-        `<button role="option" tabindex="-1" value="${v}" aria-selected="${v===field.value}">${label}</button>`).join("");
+        `<button role="option" tabindex="-1" value="${v}" aria-selected="${v===field.value}"
+          ${field.id === "bookRarity" && v ? 'data-rarity="' + v + '"' : ""}>${label}</button>`).join("");
       menu.hidden = false;
       menu.style.left = Math.max(0,Math.min(field.offsetLeft,filters.clientWidth-menu.offsetWidth))+"px";
       field.setAttribute("aria-expanded","true");
@@ -19895,6 +20109,8 @@ function readEntry(tile, reveal = false) {
   grid.bookState.id = id;
   detail.innerHTML = tile.dataset.bookSupply ? bookSupplyEntry(id)
     : tile.dataset.mob == null ? organEntry(id) : enemyEntry(id);
+  if (tile.hasAttribute("data-rarity"))
+    detail.querySelector(".bookPortrait").dataset.rarity = tile.dataset.rarity;
   detail.scrollTop = 0;
   linkTerms(detail);
   drawIcons(detail);
@@ -20120,6 +20336,12 @@ function damageText(loss) {
   if (loss.overkill) text += " · 伤害溢出";
   return text;
 }
+// The trial borrows both battle globals but renders in a separate dialog.
+function combatPulse(s, kind, amount) {
+  if (amount > 0 && typeof battlePulse === "function" &&
+      (typeof activeTrial === "undefined" || !activeTrial))
+    battlePulse(s, kind, amount);
+}
 function statusDamage(s, source) {
   const final = statRate(source.finalPct);
   if (s.poison && s.life) {
@@ -20130,6 +20352,8 @@ function statusDamage(s, source) {
     s.poison = Math.max(0, s.poison - 1);
     s.heavyPoison = 0;
     eventLog("before", s.name + (core ? " 共生毒发 −" : " 中毒 −") + damageText(loss));
+    combatPulse(s, "poison", loss.trueLoss);
+    if (core) combatPulse(source, "symbiosis", loss.trueLoss);
     if (core) restoreLife(source, source.hp * core.pairHeal / 100, "before", s);
   }
   const burn = s.burn;
@@ -20138,28 +20362,40 @@ function statusDamage(s, source) {
     const fire = elementHit(source, s, "fire", burn);
     const loss = applyLoss(s, fire.damage * final);
     eventLog("before", s.name + " 燃烧 −" + damageText(loss));
+    combatPulse(s, "burn", loss.block + loss.normalLoss);
     if (fire.absorb) restoreLife(s, fire.absorb * final, "before", source);
   }
 }
 function restoreLife(s, amount, phase, opponent, label = "") {
-  if (!amount) return;
+  if (!amount) return 0;
   const actual = gainLife(s, amount, opponent);
-  if (actual > 0) eventLog(phase, s.name + label + " 恢复 " + combatNumber(actual));
+  if (actual > 0) {
+    eventLog(phase, s.name + label + " 恢复 " + combatNumber(actual));
+    // Drain omits the opponent and travels with the strike instead.
+    if (opponent) combatPulse(s, "heal", actual);
+  }
+  return actual;
 }
 // The two pending amounts survive panel recalculation, not a new combatant.
 function bankForge(s, amount, phase) {
   if (!s.forge || !s.life || amount <= 0) return;
   const cap = Math.max(0, s.atk);
+  const held = Math.min(s.forgePower || 0, s.forgeGuard || 0);
   s.forgePower = Math.min(cap, (s.forgePower || 0) + amount);
   s.forgeGuard = Math.min(cap, (s.forgeGuard || 0) + amount);
+  combatPulse(s, "forge", Math.min(s.forgePower, s.forgeGuard) - held);
   const { attack, counter } = forgeBonus(s);
   eventLog(phase, s.name + " 重铸蓄力 · 下次攻击 +" +
     combatNumber(attack) + " · 反击 +" + combatNumber(counter));
 }
-function gainShield(s, amount, phase, label = "") {
+function addBattleShield(s, amount, phase) {
   s.shield += amount;
+  combatPulse(s, "guard", amount);
   bankForge(s, amount, phase);
   s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
+}
+function gainShield(s, amount, phase, label = "") {
+  addBattleShield(s, amount, phase);
   eventLog(phase, s.name + label + " 护盾 +" + combatNumber(amount));
 }
 // Repeat only the organ tick at its usual phase, never the entire turn.
@@ -20181,10 +20417,13 @@ function turnMana(s, opponent) {
     charge(s, opponent, "mana", "turn");
   }
 }
-function beginTurn(a, d, env, preparedTurn = false) {
+function beginTurn(a, d, env, preparedTurn = false, feedback = null) {
   if (round > 1 && !preparedTurn) {
     growBattleGland(tmp, env, round);
-    const s = calc(tmp, g.n, env, round, g.lv);
+    const sources = feedback?.sources;
+    if (sources) sources.length = 0;
+    const s = calc(tmp, g.n, env, round, g.lv, sources);
+    if (sources) delete s.additive;
     restoreEnvironmentPanel(a, s, env);
     Object.assign(a, s);
   }
@@ -20208,7 +20447,9 @@ function beginTurn(a, d, env, preparedTurn = false) {
     gainShield(d, d.form.guard, "start", " · 铃铠");
   else if (d.evenShield && round % skillRules.铃铠.every === 0)
     gainShield(d, d.evenShield, "start", " · 铃铠");
+  const beforeHealing = a.life;
   turnHealing(a, d);
+  if (a.life > beforeHealing) feedback?.periodic("heal", "heal");
   turnHealing(d, a);
   turnMana(a, d);
   turnMana(d, a);
@@ -20253,6 +20494,7 @@ function attackTurn(a, d, rand = Math.random) {
   if (pounce) eventLog("windup", a.name + " · 猛扑　基础物伤 +" + combatNumber(pounce));
   const power = a.forge ? forgeBonus(a).attack : 0;
   if (power) {
+    cues.forge = true;
     a.forgePower = 0;
     eventLog("windup", a.name + " 重铸 · 攻击 +" + combatNumber(power));
   }
@@ -20262,7 +20504,11 @@ function attackTurn(a, d, rand = Math.random) {
     (h.crit ? "暴击 " : "攻击 ") +
     damageText(h);
   eventLog("strike", msg);
-  if (h.healed) eventLog("react", d.name + " 吸收 +" + combatNumber(h.healed));
+  if (h.healed) {
+    cues.absorbed = h.healed;
+    eventLog("react", d.name + " 吸收 +" + combatNumber(h.healed));
+    combatPulse(d, "heal", h.healed);
+  }
   if (d.life && d.iceGuard && h.ice > 0 && d.iceGuardRound !== round) {
     cues.guard = true;
     d.iceGuardRound = round;
@@ -20274,8 +20520,11 @@ function attackTurn(a, d, rand = Math.random) {
     const venom = a.poisonDamage ? 1 : a.venom;
     if (venom) {
       cues.poison = true;
-      d.poison = Math.min(skillRules.毒素.max, (d.poison || 0) + venom);
-      d.heavyPoison = Math.max(d.heavyPoison || 0, (venom - skillRules.毒素.heavyAfter) * skillRules.毒素.extra);
+      const layers = d.poison || 0, heavy = d.heavyPoison || 0;
+      d.poison = Math.min(skillRules.毒素.max, layers + venom);
+      d.heavyPoison = Math.max(heavy, (venom - skillRules.毒素.heavyAfter) * skillRules.毒素.extra);
+      if (a.symbiosis && !a.poisonDamage && (d.poison > layers || d.heavyPoison > heavy))
+        cues.symbiosis = true;
       eventLog("react", d.name + " 中毒 " + fmt(d.poison, "venom"));
     }
     if (a.burnDamage) {
@@ -20289,10 +20538,11 @@ function attackTurn(a, d, rand = Math.random) {
     if (guard) d.forgeGuard = 0;
     const counter = applyLoss(a, ((d.reflect || 0) + guard) * d.atk / a.def * statRate(d.finalPct));
     cues.counter = counter.hurt > 0;
+    if (guard && cues.counter) cues.forgeCounter = true;
     eventLog("react", d.name + (guard ? " 重铸反击 " : " 反击 ") + damageText(counter));
   }
   if (a.life && h.normalLoss && a.drain)
-    restoreLife(a, h.normalLoss * Math.max(0, a.drain - (d.drainRes ?? 0)) / 100, "after");
+    cues.drain = restoreLife(a, h.normalLoss * Math.max(0, a.drain - (d.drainRes ?? 0)) / 100, "after");
   charge(a, d, "steam", "strike");
   charge(d, a, "steam", "react");
   reviveIfNeeded(a, "react");
@@ -20406,7 +20656,7 @@ function trialGuardian(entry) {
     physical,
     def,
     crit: 0,
-    critPower: 200,
+    critPower: baseCritPower,
     shield: 0,
     baseShield: 0,
     shieldMax: 0,
@@ -20478,8 +20728,12 @@ function startTrial() {
   const star = sky.firstElementChild;
   sky.append(star.cloneNode(), star.cloneNode());
   t.cast = [];
+  document.addEventListener("videochange", syncTrialEffects);
   paintTrial(t);
   scheduleTrial(t, 400);
+}
+function syncTrialEffects() {
+  if (activeTrial && videoPrefs.effects !== "full") clearTrialCast(activeTrial);
 }
 function clearTrialCast(t) {
   for (const animation of t.cast ?? []) animation.cancel();
@@ -20488,7 +20742,7 @@ function clearTrialCast(t) {
 }
 function scheduleTrial(t, delay) {
   t.timer = setTimeout(() => trialTick(t), delay);
-  if (t.fast || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (t.fast || videoPrefs.effects === "off") return;
   const pair = $("trialRound").nextElementSibling;
   const [star, flash, ...trail] = pair.querySelectorAll(".trialSky img");
   const [hero, boss] = pair.querySelectorAll(".beast");
@@ -20499,6 +20753,18 @@ function scheduleTrial(t, delay) {
   const pose = (x, y, size, turn, opacity) => ({
     transform: `translate(${x}px,${y}px) scale(${size}) rotate(${turn}deg)`, opacity,
   });
+  t.impact = () => {
+    const full = videoPrefs.effects === "full";
+    t.cast.push(flash.animate([
+      pose(tx, ty, full ? .45 : .8, 0, .8),
+      pose(tx, ty, full ? 1.25 : .8, full ? 12 : 0, 1),
+      pose(tx, ty, full ? 1.5 : .8, full ? 18 : 0, 0),
+    ], 160));
+    if (full) t.cast.push(hero.animate([
+      { transform: "none" }, { transform: "translateX(-5%)" }, { transform: "none" },
+    ], 150));
+  };
+  if (videoPrefs.effects !== "full") return;
   const windup = { delay: delay - 360, duration: 360 };
   t.cast.push(boss.animate([
     { transform: "none" }, { transform: "translateY(-3%) scale(1.04)", offset: .55 },
@@ -20516,11 +20782,6 @@ function scheduleTrial(t, delay) {
       pose(tx, ty, size * .45, 145, .7),
     ], windup));
   }
-  t.impact = () => {
-    t.cast.push(flash.animate([
-      pose(tx, ty, .45, 0, .8), pose(tx, ty, 1.25, 12, 1), pose(tx, ty, 1.5, 18, 0),
-    ], 160), hero.animate([{ transform: "none" }, { transform: "translateX(-5%)" }, { transform: "none" }], 150));
-  };
 }
 function toggleTrialSpeed() {
   if (!activeTrial?.hero) return;
@@ -20550,7 +20811,7 @@ function trialTick(t) {
   if (t.hero.life <= 0) return leaveTrial();
   const impact = t.impact;
   clearTrialCast(t);
-  if (struck && !t.fast && !matchMedia("(prefers-reduced-motion: reduce)").matches) impact?.();
+  if (struck && !t.fast && videoPrefs.effects !== "off") impact?.();
   paintTrial(t);
   scheduleTrial(t, t.fast ? 45 : 520);
 }
@@ -20596,6 +20857,7 @@ function leaveTrial() {
   const t = activeTrial;
   if (!t) return;
   activeTrial = null;
+  document.removeEventListener("videochange", syncTrialEffects);
   clearTimeout(t.timer);
   clearTrialCast(t);
   closeBox();
@@ -20742,7 +21004,6 @@ function playStory({ label, shots, opening = false, action, finish }) {
   root.innerHTML = `<div class="storyFrames" aria-live="polite"></div>
   <div class="storyTools">
    <button id="skipStory">跳过 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M13 5l7 7-7 7"/></svg></button>
-   <button id="storyFull" data-tool="full" aria-label="全屏"></button>
   </div>
   <div class="storySteps" aria-hidden="true">${"<i></i>".repeat(shots.length)}</div>
   ${opening ? "" : `<div class="storyTitle" hidden><button id="continueStory" class="go">${action}</button></div>`}`;
@@ -20755,12 +21016,7 @@ function playStory({ label, shots, opening = false, action, finish }) {
   const title = root.querySelector(".storyTitle");
   const start = title?.querySelector("button"),
     skip = $("skipStory");
-  const syncFull = () => {
-  };
-  soundscape.mount(root.querySelector(".storyTools"), $("storyFull"));
-  syncFull();
-  listen(document, "fullscreenchange", syncFull);
-  listen($("storyFull"), "click", () => $("full").click());
+  soundscape.mount(root.querySelector(".storyTools"));
   let index = -1;
   function showShot(next) {
     if (next < 0 || next > last || index === next) return;
@@ -20865,7 +21121,7 @@ function playStory({ label, shots, opening = false, action, finish }) {
       return;
     if (e.key === "ArrowLeft") showShot(index - 1);
     else if (e.key === "ArrowRight") advance();
-    else if (e.key === "Escape" && (opening || !document.fullscreenElement)) exitStory();
+    else if (e.key === "Escape" && (opening || !isFullscreen())) exitStory();
     else if (
       (e.key === " " || e.key === "Enter") &&
       !e.target.closest("button")
@@ -21135,7 +21391,7 @@ const soundscape = (() => {
       if (
         button &&
         !button.matches(
-          ".hex, .cell, .slot, #skipStory, #sound, #full, #storyFull",
+          ".hex, .cell, .slot, #skipStory, #sound",
         ) &&
         !button.closest("#desk")
       )
@@ -21177,11 +21433,10 @@ const soundscape = (() => {
     }[g.phase];
     theme(name || travel[biomes[g.trip?.area]?.id] || "trail");
   }
-  function mount(host, before = null) {
+  function mount(host) {
     if (!host) return;
     if ($("settings").open) $("settings").close();
-    host.insertBefore(speaker, before);
-    syncFullscreenLabels();
+    host.append(speaker);
   }
   return { title, story, afterLine, scene, play, furnaceSound, mount };
 })();
@@ -21977,16 +22232,12 @@ function showTitleScreen() {
       <h1></h1>
       <button id="startAdventure" class="go">开始游戏</button>
     </div>
-    <div class="storyTools">
-      <button class="titleFull" data-tool="full" aria-label="全屏"></button>
-    </div>`;
+    <div class="storyTools"></div>`;
   const scene = root.querySelector(".titleLandscape");
   scene.append(picture(8, "titlePicture"));
   const menu = root.querySelector(".titleMenu");
   menu.querySelector("h1").append(picture(4, "titleMark", document.title));
-  const full = root.querySelector(".titleFull");
-  full.onclick = () => $("full").click();
-  soundscape.mount(full.parentNode, full);
+  soundscape.mount(root.querySelector(".storyTools"));
   soundscape.title();
 
   // A second click can land on the slot directly behind a dismissed dialog.
@@ -22136,7 +22387,6 @@ function showTitleScreen() {
 // Positions use the battle canvas's 420 × 120 coordinates. The same scaled
 // clock drives anticipation, travel and recovery. No independent particle timers.
 const battleCasts = (() => {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const art = Object.fromEntries(castNames.map((name,i) => [name, sprites.casts[i]]));
   const clamp = v => Math.max(0, Math.min(1,v));
   const ease = v => v*v*(3-2*v);
@@ -22148,30 +22398,40 @@ const battleCasts = (() => {
     port: "storm", loom: "snare",
   };
   const closeRange = new Set(["slam","pounce","rage","rush","sickle","scratch"]);
-  function create(i, s, h, cues, start) {
-    const boss = !i && !duel && g.trip.boss;
-    const element = s.fire || s.burnDamage ? "flame" : s.ice ? "icicle" :
-      s.thunder ? "bolt" : s.venom || s.poisonDamage ? "venom" : null;
-    const kind = cues.chill ? "frost" : cues.pounce ? "pounce" : cues.rage ? "rage" :
-      boss ? bosses[biomes[g.trip.area].id] :
-      element || (i || duel ? "spark" : h.crit ? "scratch" : "slash");
-    return { i, kind, start, cues, boss, crit:h.crit, blocked:h.block > 0 && h.block === h.hurt };
+  const frames = {fire:0,ice:4,venom:8,flare:12,shatter:16,flash:20};
+  const reactions = {splash:0,pierce:4,arc:8};
+  const debris = {fire:13,ice:14,venom:15};
+  function tile(name,t) {
+    const n = Math.min(3,Math.floor(4*clamp(t)));
+    return frames[name] == null ? sprites.reactions[reactions[name]+n] : sprites.elementfx[frames[name]+n];
   }
-
-  function frame(shot, time) {
-    if (!shot) return null;
-    if (shot.boon) return { ...shot, u:clamp((time-shot.start)/160) };
-    const { kind, boss, i, landed } = shot;
-    const f = landed == null ? clamp((time - shot.start) / flightTime) : 1;
-    const fade = landed == null ? 0 : clamp((time - landed) / (i ? 100 : 155));
-    if (fade === 1) return null;
-    const u = clamp((f - .22) / .78);
-    const wind = arc(clamp(f / .35));
+  function create(i, h, cues, start) {
+    const boss = !i && !duel && g.trip.boss;
+    const parts = Object.entries(h.parts).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    const primary = parts[0]?.[0] || "physical";
+    const element = primary !== "physical" ? primary :
+      cues.chill ? "ice" : cues.burn ? "fire" : cues.poison ? "venom" : primary;
+    const secondary = parts.slice(1).find(([key,n]) =>
+      key !== element && key !== "physical" && n >= .25*parts[0][1])?.[0];
+    const kind = boss ? bosses[biomes[g.trip.area].id] :
+      cues.chill ? "frost" : cues.pounce ? "pounce" : cues.rage ? "rage" :
+      !i && !duel && h.crit && element === "physical" ? "scratch" : element;
+    return {i,kind,element,secondary,primary,start,cues,boss,crit:h.crit,dealt:h.hurt>0,
+      blocked:h.block>0 && h.block===h.hurt, windup:boss?120:50,
+      duration:boss?380:260, lifetime:boss?400:240};
+  }
+  function frame(shot,time) {
+    if (!shot || (!shot.dealt && !shot.cues.chill) || videoPrefs.effects!=="full") return null;
+    const {kind,boss,i,landed,start,duration,windup} = shot;
+    const f = landed==null ? clamp((time-start)/duration) : 1;
+    const u = clamp((f*duration-windup)/(duration-windup));
+    const wind = arc(clamp((time-start)/windup));
+    const fade = landed==null ? 0 : clamp((time-landed)/(i?100:140));
     const melee = closeRange.has(kind);
     const leap = kind === "pounce" || kind === "rage" || kind === "slam";
     const reach = melee ? (kind === "scratch" ? 123 : 147) : boss ? 13 : 9;
     const advance = ease(u) * (1 - ease(fade));
-    const pose = reduced.matches ? null : {
+    const pose = {
       dx: (i ? 1 : -1) * (reach*advance - wind*(boss ? 6 : 3)),
       lift: leap ? 14*arc(u) + 5*arc(fade) : ["storm","spores","breaker"].includes(kind) ? 3*arc(f) : 0,
       tilt: (i ? 1 : -1) * (melee ? 1 : .55) * (.1*advance - .08*wind),
@@ -22181,7 +22441,7 @@ const battleCasts = (() => {
 
   // Only use painted sprites. The local x axis runs from the victim towards the caster.
   function draw(key,x,y,size,angle=0,alpha=1) {
-    const im = art[key];
+    const im = typeof key === "string" ? art[key] : key;
     if (!im?.naturalWidth || size < .1 || alpha <= 0) return;
     ctx.save();
     ctx.translate(x,y);
@@ -22191,12 +22451,17 @@ const battleCasts = (() => {
     ctx.restore();
   }
   function flight(c) {
-    const {kind, u, f, wind, boss, crit} = c;
-    const x = 291-174*u, y = 75-11*arc(u);
-    const size = (boss ? 39 : 24) * (.6+.4*clamp(f*4));
-    const power = crit ? 1.18 : 1;
-    if (kind === "snare" && wind) draw("star",310,65,26*wind,wind);
-    else if (wind && boss) draw("star",285,68,21*wind,-wind,.8);
+    const {kind,u,f,wind,boss,crit,element,cues} = c;
+    const power = crit ? 1.16 : 1;
+    const x = 289-169*u, y = 75-(element==="venom" ? 21 : 9)*arc(u);
+    if (!u) {
+      const key = cues.forge ? "guard" : element==="venom" ? sprites.reactions[15] :
+        element==="fire" ? sprites.reactions[13] : element==="ice" ? sprites.reactions[14] : "star";
+      draw(key,289,70,(boss?31:19)*wind,-.6*wind,.85);
+      if (kind==="snare") draw("web",302,71,44*wind,wind,.6);
+      return;
+    }
+    if (cues.forge) draw("guard",303,76,44*(1-u),0,.7);
     switch (kind) {
       case "pounce": case "scratch": case "rage": case "rush": case "sickle": case "slam": {
         const r = clamp((u-.58)/.42);
@@ -22206,18 +22471,18 @@ const battleCasts = (() => {
         break;
       }
       case "meteor":
-        draw("flame",x,68-20*arc(u)+8*u,53*power,.38-.86*u);
+        draw(tile("fire",u),x,68-20*arc(u)+8*u,53*power,.38-.86*u);
         break;
       case "furnace":
         for (let j=0;j<6;j++) {
           const t = clamp(3*u-j*.4);
-          draw("flame",272-31*j,91-14*arc(t),39*arc(t),1.57);
+          draw(tile("fire",u),272-31*j,91-14*arc(t),39*arc(t),1.57);
         }
-        draw("flame",x,86,30,-.16);
+        draw(tile("fire",u),x,86,30,-.16);
         break;
       case "prism":
         for (const sign of [-1,1]) {
-          draw("flame",x,69+sign*23*arc(u),30,sign*(u-.5));
+          draw(tile("fire",u),x,69+sign*23*arc(u),30,sign*(u-.5));
           draw("star",212,69+sign*23,17,2*u,arc(u));
         }
         break;
@@ -22225,7 +22490,7 @@ const battleCasts = (() => {
         if (kind === "bloom") draw("leaf",x,70,48,4*u);
         for (const sign of [-1,0,1]) {
           const spread = kind === "antlers" ? 17*Math.sin(2*Math.PI*u) : 21*arc(u);
-          draw("icicle",x+(sign ? 6 : -4),71+sign*(6+spread),sign ? 33 : 39,sign*(u-.5)*.8);
+          draw(tile("ice",u),x+(sign ? 6 : -4),71+sign*(6+spread),sign ? 33 : 39,sign*(u-.5)*.8);
         }
         break;
       case "chain": {
@@ -22247,7 +22512,7 @@ const battleCasts = (() => {
       case "acid": case "spores":
         for (let j=2;j>=0;j--) {
           const v = kind === "spores" ? u**(1+j*.4) : u;
-          draw("venom",291-174*v,76-(8+j*12)*arc(v),j ? 16 : 31,v*3);
+          draw(tile("venom",u),291-174*v,76-(8+j*12)*arc(v),j ? 16 : 31,v*3);
         }
         if (kind === "spores") draw("leaf",x,66,45,4*u,.85);
         break;
@@ -22257,49 +22522,265 @@ const battleCasts = (() => {
         break;
       case "snare":
         draw("web",x,y,26+34*u,1.4*u);
-        draw("venom",x,y,crit?21:14,-2*u);
+        draw(tile("venom",u),x,y,crit?21:14,-2*u);
         break;
-      case "spark": draw("star",x,y,19*power,3*u); break;
-      case "slash": draw("slash",x,y,27*power,-.5+.82*u); break;
-      default: draw(kind,x,y,size*power,.24-.48*u);
+      case "thunder": {
+        // Build potential at the caster, then connect the whole gap in a short flash.
+        const t=clamp((u-.42)/.58);
+        draw("star",289,74,25*arc(u),u*3);
+        let ax=288, ay=75;
+        for (let j=0;j<3;j++) {
+          const bx=ax-55, by=75+(j===2 ? 0 : (j?1:-1)*(5+3*Math.sin(t*12)));
+          draw(tile("arc",(t+j*.29)%1),(ax+bx)/2,(ay+by)/2,
+            Math.hypot(bx-ax,by-ay)*1.24,Math.atan2(by-ay,bx-ax),clamp(t*7-j));
+          ax=bx; ay=by;
+        }
+        break;
+      }
+      case "true":
+        draw(tile("pierce",u),x,75,55*power);
+        break;
+      case "physical":
+        draw("slash",x,y,38*power,-.55+.96*u);
+        if (crit || cues.forge) draw("slash",x+14,y+5,26,.5-u,.65);
+        break;
+      default: {
+        const angle = kind==="venom" ? 2*u : .18-.36*u;
+        for(let j=1;j<=3;j++){
+          const p=clamp(u-.069*j);
+          draw(sprites.reactions[debris[kind]],289-169*p,
+            75-(kind==="venom"?21:9)*arc(p)+(j===2 ? 3:-2)*j,
+            (14-2*j)*power,2*p+j,.86*clamp(p*6));
+        }
+        draw(tile(kind,u),x,y,(kind==="ice"?47:39)*power,angle);
+      }
     }
   }
-  function impact(c) {
-    const {kind, cues, blocked, fade:v, boss, crit} = c;
-    const a = 1-v, size = (boss || crit ? 48 : 31) * (.68+.6*v);
-    if (cues.guard || blocked) draw("guard",113,76,55,0,a);
-    else draw("burst",117,75,size,.5*v,a);
-    if (kind === "snare") draw("web",109,75,62-24*ease(v),1.4+.4*v,a);
-    if (cues.counter) draw("slash",c.i ? 300 : 300+(c.pose?.dx ?? 0),74,38,.6-v,a);
-    if (cues.chill || cues.burn || cues.poison) {
-      const key = cues.chill ? "icicle" : cues.burn ? "flame" : "venom";
-      for (const sign of [-1,1])
-        draw(key,110+sign*(10+13*v),88-21*v, key==="venom"?12:25,1.55+sign*.4,a);
+  function scatter(element,v,size) {
+    const particle=sprites.reactions[debris[element]];
+    if (!particle) return;
+    for(let j=0;j<5;j++){
+      const theta=j*1.257+.28, r=size*(.12+.55*(1-(1-v)**2))*(j%2 ? .72 : 1);
+      const gravity=element==="fire" ? -16*v : 15*v*v-6*v;
+      draw(particle,115+r*Math.cos(theta),74+r*.64*Math.sin(theta)+gravity,
+        (14-j)*(1-.5*v),theta+v*2,1-v*v);
     }
   }
-  function paint(c) {
-    if (!c) return;
-    if (c.boon) {
-      if (!reduced.matches) draw(c.boon,312,81-16*c.u,43+10*c.u,c.boon === "leaf" ? c.u : 0,.85*arc(c.u));
+  const hitsByType={fire:"flare",ice:"shatter",thunder:"flash",true:"pierce",venom:"splash"};
+  function impact(c, age) {
+    const {kind,element,cues,blocked,boss,crit}=c;
+    const v=clamp(age/c.lifetime), a=1-v, peak=1-clamp(age/(boss?100:60));
+    const size=(boss?64:48)*(crit?1.18:1);
+    if (videoPrefs.effects==="simple") {
+      const key=hitsByType[element];
+      if (c.dealt) draw(blocked || cues.guard ? "guard" : key ? tile(key,.35) : "slash",119,75,32,0,a);
       return;
     }
-    ctx.save();
-    if (c.i) { ctx.translate(420,0); ctx.scale(-1,1); }
-    if (reduced.matches) {
-      const key = c.blocked ? "guard" : c.cues.chill ? "icicle" :
-        c.cues.poison ? "venom" : c.cues.burn ? "flame" : "burst";
-      if (c.landed != null) draw(key,122,74,23,0,.7*(1-c.fade));
-    } else if (c.landed == null) flight(c);
-    else impact(c);
-    ctx.restore();
+    if (blocked || cues.guard) {
+      draw("guard",116,75,54+10*ease(v),0,1-v*v);
+      draw("star",133,73,18*peak,v);
+    } else if (c.dealt) {
+      const fx=hitsByType[element];
+      if (element==="true") {
+        draw(tile("pierce",v),112-32*v,75,60,0,a);
+        draw("star",112,74,26*peak,.7);
+      } else if (fx) {
+        draw(tile(fx,v),115,74,size*(.92+.2*v),0,1-v*v);
+        scatter(element,v,size);
+      } else {
+        for(const sign of [-1,1]) draw("slash",115-7*v,74+sign*2,size*.83,sign*(.72+.3*v),a);
+        draw("burst",118,74,size*.65,0,peak);
+      }
+      if (crit) draw("star",121,74,size*.8,.6,peak);
+    }
+    if (kind==="snare") draw("web",109,75,65-24*ease(v),1.4+.35*v,a);
+    const extra=cues.poison && element!=="venom" ? "venom" : cues.chill && element!=="ice" ?
+      "ice" : cues.burn && element!=="fire" ? "fire" : c.secondary;
+    if (extra && !blocked)
+      draw(tile(hitsByType[extra],v),101,84-11*v,29,0,arc(v));
+    if (cues.counter) {
+      const p=clamp(age/190);
+      draw("slash",128+176*ease(p),74-11*arc(p),cues.forgeCounter?42:30,2.6+p,arc(p));
+      draw("burst",296,72,30,.3,arc(clamp((age-149)/88)));
+    }
+    if (cues.drain) flow(v,sprites.reactions[12]);
+  }
+  function flow(v,key) {
+    for(let j=0;j<3;j++) {
+      const p=clamp(v*1.35-j*.16);
+      draw(key,117+188*p,75-(14+j*6)*arc(p),15-j,1.4,Math.sqrt(arc(p)));
+    }
+  }
+  function pulse({kind},v) {
+    const a=Math.sqrt(arc(v));
+    if (kind==="mana") {
+      for (let j=0;j<3;j++) {
+        const p=clamp((v-j*.12)*1.75);
+        draw("star",95+16*j+25*(1-p),33+42*p,27,p*3,arc(p));
+      }
+      draw(tile("flash",v),111,72,44,0,arc(clamp((v-.39)*1.7)));
+    } else if (kind==="symbiosis") flow(v,sprites.reactions[15]);
+    else if (kind==="poison" || kind==="burn") {
+      draw(tile(kind==="poison"?"splash":"flare",v),108,83-17*v,36,0,a);
+    } else if(kind==="heal") draw("leaf",94,81-19*v,27,v,a);
+    else {
+      draw("guard",110,76,47+12*v,0,a);
+      if (kind==="forge" || kind==="steam")
+        for (const sign of [-1,1]) draw("star",110+sign*18,84-22*v,15,.7+sign*v,a);
+    }
+  }
+  function paint(c,events,time) {
+    if(videoPrefs.effects==="off") return;
+    for (const e of events) {
+      const age=time-e.start;
+      if(age<0 || age>=e.lifetime) continue;
+      ctx.save();
+      if(e.i) {ctx.translate(420,0);ctx.scale(-1,1)}
+      if(e.hit) impact(e,age);
+      else if(videoPrefs.effects==="full") pulse(e,age/e.lifetime);
+      ctx.restore();
+    }
+    if(c && c.landed==null && videoPrefs.effects==="full"){
+      ctx.save();
+      if(c.i) {ctx.translate(420,0);ctx.scale(-1,1)}
+      flight(c);
+      ctx.restore();
+    }
   }
   return {create, frame, paint};
 })();
 
 </script>
     <script>
+// Transient presentation lives outside combatants and save slots. Reactions
+// resolved by attackTurn are held until the projectile reaches the target.
+const battleFeedback = (() => {
+  const events = [], cells = new Map(), sources = [];
+  const canvas = $("land");
+  let pending = null;
+  let tremor = -Infinity;
+  function resetCell(i) {
+    const el = $("grid").children[i];
+    el?.removeAttribute("data-strike");
+    el?.style.removeProperty("--strike-strength");
+  }
+  function clearVisuals() {
+    events.length = 0;
+    tremor = -Infinity;
+    canvas.style.transform = "";
+    for (const i of cells.keys()) resetCell(i);
+    cells.clear();
+  }
+  document.addEventListener("videochange", () => {
+    if (videoPrefs.effects !== "full") clearVisuals();
+    if (!videoPrefs.shake) {
+      tremor = -Infinity;
+      canvas.style.transform = "";
+    }
+  });
+  function clear() {
+    clearVisuals();
+    sources.length = 0;
+    pending = null;
+    $("fx").replaceChildren();
+  }
+  function highlight(i, start, kind) {
+    if (videoPrefs.effects !== "full" || !current.cells[i]?.[1]) return;
+    cells.set(i,{start,kind});
+  }
+  function tick(time) {
+    for (let j=events.length-1;j>=0;j--)
+      if (events[j].start+events[j].lifetime <= time) events.splice(j,1);
+    for (const [i, effect] of cells) {
+      const el=$("grid").children[i];
+      const p=(time-effect.start)/300;
+      if (!el || !current.cells[i]?.[1] || p>=1 || videoPrefs.effects!=="full") {
+        resetCell(i);
+        cells.delete(i);
+      } else if (p>=0) {
+        if (el.dataset.strike!==effect.kind) el.dataset.strike=effect.kind;
+        el.style.setProperty("--strike-strength",Math.sin(Math.PI*Math.sqrt(p)).toFixed(2));
+      }
+    }
+    // Nudge only the arena. HUD, cursor targets and inventory stay stationary.
+    const t=(time-tremor)/115;
+    if (videoPrefs.shake && videoPrefs.effects==="full" && t>=0 && t<1) {
+      const k=(1-t)**2;
+      canvas.style.transform="scale("+(1+.016*k)+") translate("+
+        (.25*k*Math.cos(14*t))+"%,"+(.52*k*Math.sin(17*t))+"%)";
+    } else if (canvas.style.transform) canvas.style.transform="";
+  }
+  function beginStrike() { pending=[]; }
+  // Absorption, symbiosis and terrain also heal or shield. Only light the
+  // periodic organs at their own turn boundary.
+  function periodic(stat,kind) {
+    if (videoPrefs.effects !== "full") return;
+    const start = battleTime();
+    for (const row of sources) if (row[stat]>0) highlight(row.i,start,kind);
+  }
+  function launch(c,h) {
+    if (!c.i || videoPrefs.effects !== "full") return;
+    const keys=[];
+    for (const type of [c.primary,c.secondary]) {
+      if (!h.parts[type]) continue;
+      if (type==="physical") keys.push("atk","physical","convertedAtk");
+      else if (type==="true") keys.push("trueDamage");
+      else keys.push(type);
+    }
+    if (c.crit && h.parts.thunder) keys.push("extra");
+    if (c.cues.poison) keys.push("venom");
+    for (const row of sources) {
+      if (keys.some(key=>row[key]>0)) highlight(row.i,c.start,c.element);
+    }
+    if (c.cues.forge) core("forge",c.start);
+    if (c.cues.symbiosis) core("symbiosis",c.start);
+  }
+  function core(kind,start) {
+    for (const i of current[kind]?.slots ?? []) highlight(i,start,kind);
+  }
+  function impact(c) {
+    const start=c.landed;
+    if (videoPrefs.effects!=="off" && (c.dealt || c.cues.counter)) events.push({...c,hit:true,start});
+    if (videoPrefs.effects==="full" && videoPrefs.shake && c.dealt && (c.boss||c.crit) && !c.blocked) tremor=start;
+    if (!c.i && c.cues.forgeCounter) core("forge",start);
+    for(const {i,drain,reflect} of sources) {
+      if(c.i && c.cues.drain && drain>0) highlight(i,start,"drain");
+      if(!c.i && c.cues.counter && reflect>0) highlight(i,start,"physical");
+    }
+    const reactions=pending || [];
+    pending=null;
+    for(const [s,kind,amount] of reactions) pulse(s,kind,amount,start);
+  }
+  function pulse(s,kind,amount,landed) {
+    if (!run || fast===99 || (s!==current && s!==foe)) return;
+    if (pending) {pending.push([s,kind,amount]);return;}
+    const start=landed ?? battleTime(), target=Number(s===foe);
+    if (kind==="mana" || kind==="steam") soundscape.play(kind==="mana" ? "thunder" : "shield");
+    if (videoPrefs.effects!=="full") return;
+    const i=kind==="mana" || kind==="symbiosis" ? 1-target : target;
+    if(!target) {
+      if(kind==="forge" || kind==="symbiosis") core(kind,start);
+      if(kind==="mana" || kind==="steam")
+        for(const [index,part] of Object.entries(s.engines[kind].parts))
+          if(organs[tmp[index]]?.core || Object.entries(part).some(([key,v])=>key!=="hits" && v>0))
+            highlight(+index,start,kind);
+    }
+    const shield=["guard","forge","steam"].includes(kind);
+    const recent=events.find(e=>!e.hit && e.i===i && start-e.start<70 &&
+      (e.kind===kind || (shield && ["guard","forge","steam"].includes(e.kind))));
+    if (recent) {
+      if (kind==="forge" || (kind==="steam" && recent.kind==="guard")) recent.kind=kind;
+      return;
+    }
+    events.push({kind,i,start,lifetime:kind==="mana"?500:310});
+  }
+  return {events,sources,clear,tick,beginStrike,periodic,launch,impact,pulse};
+})();
+function battlePulse(s,kind,amount) { battleFeedback.pulse(s,kind,amount); }
+
+</script>
+    <script>
 let shot = null;
-const flightTime = 260;
 // Sample the same scaled clock before every speed change and pause. Projectiles,
 // hit flashes and the next action then agree even halfway through a flight.
 let battleElapsed = 0, clockStamp = 0;
@@ -22311,7 +22792,7 @@ function battleTime() {
 }
 function syncDamageNumbers() {
   for (const el of $("fx").querySelectorAll("[data-hit-side]")) {
-    if (fast === 99) el.remove();
+    if (fast === 99 || !videoPrefs.numbers) el.remove();
     else for (const animation of el.getAnimations()) {
       animation.playbackRate = fast;
       if (paused) animation.pause();
@@ -22319,6 +22800,7 @@ function syncDamageNumbers() {
     }
   }
 }
+document.addEventListener("videochange", syncDamageNumbers);
 function anim(t) {
   if (!world.hidden) {
     requestAnimationFrame(anim);
@@ -22341,9 +22823,10 @@ function anim(t) {
     return;
   }
   const time = battleTime();
+  if (run) battleFeedback.tick(time);
   const cast = run && battleCasts.frame(shot, time);
   for (let i = 0; i < 2; i++) {
-    const hit = run && time - hits[i] < 100,
+    const hit = run && shot?.dealt && videoPrefs.effects === "full" && time - hits[i] < 100,
       pose = cast && cast.i !== i ? cast.pose : null;
     actor(
       (i ? 312 : 108) + (pose?.dx ?? 0) + (hit ? (i ? 5 : -5) : 0),
@@ -22357,16 +22840,19 @@ function anim(t) {
     );
   }
   if (meadow) breezeStage.finish();
-  battleCasts.paint(cast);
+  if (run) battleCasts.paint(cast, battleFeedback.events, time);
   requestAnimationFrame(anim);
 }
 let retreatRequested = false;
+function clearBattleEffects() {
+  shot = null;
+  hits.fill(-Infinity);
+  battleFeedback.clear();
+}
 function skipFight() {
   if (!run || paused) return;
   fast = 99;
-  shot = null;
-  hits.fill(-Infinity);
-  syncDamageNumbers();
+  clearBattleEffects();
   render();
 }
 function requestRetreat() {
@@ -22376,9 +22862,8 @@ function requestRetreat() {
 function retreat(beforeFight) {
   retreatRequested = run = paused = false;
   fast = readSpeed();
-  sel = shot = null;
-  hits.fill(0);
-  $("fx").replaceChildren();
+  sel = null;
+  clearBattleEffects();
   $("report").textContent = "";
   if (duel) return returnFromEcho();
   g = beforeFight;
@@ -22411,29 +22896,19 @@ async function delay(ms) {
   }
 }
 async function pop(i, h, cues) {
-  let s = i ? current : foe;
-  shot = battleCasts.create(i, s, h, cues, battleTime());
-  await delay(flightTime);
+  shot = battleCasts.create(i, h, cues, battleTime());
+  battleFeedback.launch(shot, h);
+  await delay(shot.duration);
   if (!shot || retreatRequested || fast === 99) return;
   hits[i] = shot.landed = battleTime();
   render();
-  const effect =
-    h.block && h.block === h.hurt
-      ? "shield"
-      : h.crit
-        ? "critical"
-        : s.fire || cues.burn
-          ? "fire"
-          : s.ice || cues.chill
-            ? "ice"
-            : s.thunder
-              ? "thunder"
-              : h.block
-                ? "shield"
-                : i
-                  ? "hit"
-                  : "hurt";
-  soundscape.play(effect);
+  battleFeedback.impact(shot);
+  const effect = shot.blocked || (cues.absorbed && !h.hurt) ? "shield"
+    : shot.crit ? "critical"
+    : ["fire", "ice", "thunder"].includes(shot.element) ? shot.element
+    : h.block ? "shield" : i ? "hit" : "hurt";
+  if (h.hurt || cues.absorbed) soundscape.play(effect);
+  if (!videoPrefs.numbers || !h.hurt) return;
   $("fx").querySelector('[data-hit-side="' + i + '"]')?.remove();
   let el = document.createElement("span");
   el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt);
@@ -22502,22 +22977,28 @@ async function startBattleFromFooter() {
 async function fight() {
   if (run || (duel ? g.phase !== "duel" : g.phase !== "prep")) return;
   cancelDrag();
+  clearBattleEffects();
+  try {
+    return await runBattle();
+  } catch (error) {
+    clearBattleEffects();
+    throw error;
+  }
+}
+async function runBattle() {
   // A failed attempt must not change the expedition, including persistent cell effects.
   const rest = !duel && g.intermission;
   const beforeFight = duel ? null : rest?.beforeFight ?? structuredClone(g);
   $("changes").replaceChildren();
-  // Heads persist across battles. The same round can trigger the next fight's first pulse.
-  for (const bar of $("heads").querySelectorAll(".chargeBar"))
-    delete bar.dataset.last;
   const env = zone()[2];
   // Calculate the committed layout while the preview still has the original
   // hero, terrain and next-turn threat. Neither actor is recreated on resume.
-  const a = rest ? stagePreview() : calc(g.board, g.n, env, 1, g.lv);
+  const sources = battleFeedback.sources;
+  const a = rest ? stagePreview(g.board, g.boardRanks, sources) : calc(g.board, g.n, env, 1, g.lv, sources);
+  delete a.additive;
   const d = rest ? rest.foe : enemy();
   tmp = rest ? stageBoard() : g.board.slice();
   clockStamp = performance.now();
-  hits.fill(-Infinity);
-  shot = null;
   run = true;
   retreatRequested = paused = false;
   fast = readSpeed();
@@ -22543,11 +23024,7 @@ async function fight() {
   const start = rest ? rest.round + 1 : 1;
   for (round = start; ; round++) {
     $("report").textContent = "";
-    const previousLife = d.life, previousShield = d.shield;
-    const alive = beginTurn(a, d, env, !!rest && round === start);
-    if (alive && !duel && fast !== 99 && (d.shield > previousShield || d.life > previousLife)) {
-      shot = { i:0, boon:d.shield > previousShield ? "guard" : "leaf", start:battleTime() };
-    }
+    const alive = beginTurn(a, d, env, !!rest && round === start, fast === 99 ? null : battleFeedback);
     // Skipping still yields to input, even when both sides regenerate indefinitely.
     if (fast !== 99) render();
     else if ((round - start) % 8 === 0) {
@@ -22559,18 +23036,13 @@ async function fight() {
         ? 620
         : 160,
     );
-    shot = null;
     if (!alive) break;
     if (retreatRequested) return retreat(beforeFight);
     for (let i = 0; i < 2; i++) {
+      if (fast !== 99) battleFeedback.beginStrike();
       let { h, msg, cues } = attackTurn(i ? d : a, i ? a : d);
       if (fast !== 99) {
         $("report").textContent = msg;
-        if (!i)
-          tmp.forEach((k, j) => {
-            if ([0, 3, 4, 9, 12].includes(k) && a.cells[j][1])
-              $("grid").children[j].classList.add("hot");
-          });
         await pop(1 - i, h, cues);
       }
       // Leave room for the finishing hit before the result covers the stage.
@@ -22581,10 +23053,15 @@ async function fight() {
     }
     if (!d.life || !a.life) break;
     endTurn(a, d);
-    if (!duel && finishStage(a, d, beforeFight)) return;
+    if (a.regenShield && fast !== 99) battleFeedback.periodic("regenShield", "guard");
+    if (!duel && finishStage(a, d, beforeFight)) {
+      clearBattleEffects();
+      return;
+    }
   }
   // The result dialog keeps this frame until the next screen or a retry.
   sel = null;
+  clearBattleEffects();
   $("report").textContent = "";
   render();
   run = false;
