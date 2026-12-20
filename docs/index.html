@@ -2266,7 +2266,7 @@ button:disabled {
 }
 .mapKey > div {
   display: grid;
-  grid-template-columns: 5.1em repeat(3, minmax(0, 1fr));
+  grid-template-columns: 5.1em minmax(0, 1fr);
   align-items: center;
   padding-block: 0.85em;
   gap: 0.55em 0.4em;
@@ -2277,6 +2277,13 @@ button:disabled {
 .mapKey b {
   color: #f0cf8c;
 }
+.keySymbols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: .55em .4em;
+}
+.keySymbols > span > * {flex: none}
 .mapKey span {
   display: flex;
   align-items: center;
@@ -2294,12 +2301,8 @@ button:disabled {
   rotate: -6deg;
 }
 @media (max-width: 520px) {
-  .mapKey > div {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .mapKey b {
-    grid-column: 1/-1;
-  }
+  .mapKey > div {grid-template-columns: 1fr}
+  .keySymbols {grid-template-columns: repeat(2, minmax(0, 1fr))}
 }
 @media (max-height: 460px) {
   .mapKey > div {
@@ -3073,7 +3076,7 @@ button:disabled {
 .tideTrack::before {content:""; inset:1px 2px; background:linear-gradient(#153536,#2c5350)}
 .tideForecast,.tideWater {inset:2px 3px}
 .tideForecast {
-  background:linear-gradient(to right,#edbc5e var(--next,var(--level)),#ffdc8570 0 var(--possible,var(--level)),transparent 0);
+  background:linear-gradient(to right,#edbc5e var(--next,var(--level)),transparent 0);
   clip-path:inset(0 0 0 var(--level));
 }
 .tideWater {
@@ -3177,15 +3180,6 @@ button:disabled {
   background: currentColor;
   aspect-ratio: 1;
 }
-.mapSketch.reaperMark {
-  --sketch-reaper: var(--atlas-reaper);
-  background: var(--symbol) center/contain no-repeat;
-}
-.hex .mapSketch.reaperMark {
-  width: 78%;
-  opacity: 1;
-}
-.hex.blocked .reaperMark { opacity: .33; }
 .mapKey .mapSketch {
   width: 1.95em;
   color: #efd291;
@@ -3235,7 +3229,7 @@ button:disabled {
   width: 66%;
   opacity: 0.72;
 }
-.hex.unknown .mapSketch {
+.hex.event .mapSketch {
   width: 50%;
 }
 .hex.battle .mapSketch {
@@ -8905,7 +8899,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="b550c36811b5646f231f.js"></script><script>
+    <script src="6cb1662f0235b05e976c.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9946,7 +9940,7 @@ const patterns = {
   128: "cross",
   147: "cross",
 };
-const elementTags = { 火: "火焰", 冰: "冰霜" };
+const elementTags = { 火: "火焰", 冰: "冰霜", 冻: "冰霜" };
 function hasTag(k, tag) {
   const tags = organs[k]?.tags;
   return !!tag && (Array.isArray(tags) ? tags.includes(tag) : tags === tag);
@@ -10226,7 +10220,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
   const m = cells[i][1],
     n = shape.width,
     x = i % n;
-  const open = (j) => shape.live[j] && !cells[j][0].includes("冻");
+  const open = (j) => shape.live[j] && (!cells[j][0].includes("冻") || cells[j][1] > 0);
   const active = (j) => open(j) && cells[j][1] > 0 && board[j] != null;
   const empty = (j) => open(j) && cells[j][1] > 0 && board[j] == null;
   const result = (note) => ({
@@ -10794,9 +10788,7 @@ function supplyTier(values) {
 const supplies = {
   rewind: {
     sprite: 0,
-    grade: 3,
     name: "回溯沙漏",
-    price: 6,
     unstackable: true,
     weight: 1,
     get description() {
@@ -10808,11 +10800,10 @@ const supplies = {
   ward: {
     packAt: 0,
     sprite: 1,
-    grade: 0,
     name: "琥珀铃",
-    price: 1,
     weight: 6,
-    get bonus() { return supplyTier([80, 120, 180, 260, 480, 800]); },
+    bonuses: [80, 120, 180, 260, 480, 800],
+    get bonus() { return supplyTier(this.bonuses); },
     get description() {
       return "这场战斗的初始护盾 +" + pointText(this.bonus) + "。重试时仍然有效。";
     },
@@ -10820,9 +10811,7 @@ const supplies = {
   ember: {
     packAt: 2,
     sprite: 2,
-    grade: 0,
     name: "暖绒果",
-    price: 1,
     weight: 3,
     description: "清除体内所有格子积累的寒气，解除冻结。",
   },
@@ -10830,8 +10819,6 @@ const supplies = {
     packAt: 2,
     name: "赤荆蜜",
     sprite: 3,
-    grade: 1,
-    price: 2,
     weight: 5,
     stat: "atkPct",
     bonus: 15,
@@ -10843,8 +10830,6 @@ const supplies = {
     packAt: 3,
     name: "星薄荷",
     sprite: 4,
-    grade: 1,
-    price: 2,
     weight: 4,
     stat: "crit",
     bonus: 20,
@@ -10856,11 +10841,10 @@ const supplies = {
     packAt: 4,
     name: "鸣雷果",
     sprite: 5,
-    grade: 2,
-    price: 3,
     weight: 3,
     stat: "thunder",
-    get bonus() { return supplyTier([8, 12, 18, 40, 100, 200]); },
+    bonuses: [8, 12, 18, 40, 100, 200],
+    get bonus() { return supplyTier(this.bonuses); },
     get description() {
       return "本场每次攻击额外造成 " + pointText(this.bonus) + " 点雷伤。每场限用一次。";
     },
@@ -10868,8 +10852,6 @@ const supplies = {
   feather: {
     name: "返生羽",
     sprite: 6,
-    grade: 3,
-    price: 5,
     unstackable: true,
     weight: 1,
     percent: 30,
@@ -10882,6 +10864,16 @@ const supplies = {
     },
   },
 };
+
+// Generated by tools/price-audit.cjs --write-supplies
+Object.assign(supplies.rewind, { grade: 2, price: 9 });
+Object.assign(supplies.ward, { grade: 0, price: 4 });
+Object.assign(supplies.ember, { grade: 1, price: 6 });
+Object.assign(supplies.honey, { grade: 0, price: 4 });
+Object.assign(supplies.mint, { grade: 0, price: 4 });
+Object.assign(supplies.volt, { grade: 0, price: 4 });
+Object.assign(supplies.feather, { grade: 3, price: 12 });
+// End supply prices
 
 function supplyLoadout(stage = 0, choice = null) {
   return Object.fromEntries(Object.entries(supplies).map(([id, item]) => [
@@ -11163,8 +11155,8 @@ function cellLock(i) {
   if (!Number.isInteger(i) || duel || !g?.trip || g.phase === "home") return null;
   return g.trip.locks?.[i] ?? null;
 }
-function sealMultiplier(i) {
-  return cellLock(i)?.multiplier ?? 1;
+function sealMultiplier(i, multiplier = cellLock(i)?.multiplier ?? 1) {
+  return multiplier > 1 && frostAt(i) >= 3 ? 1 : multiplier;
 }
 function canSeal(i) {
   return !duel && !!g?.trip && g.phase !== "home" &&
@@ -11242,13 +11234,14 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
   const bound = i => typeof stageSuppressed === "function" && stageSuppressed(i, r);
   const marks = {}, targets = [];
   const mark = (i, tag, factor = 1) => {
-    if (i == null || !shape.live[i] || marks[i]?.[1] === 0) return;
+    // Garden centres and loom lines can cross a frozen slot even when it still works.
+    if (i == null || !shape.live[i] || marks[i]?.[1] === 0 || marks[i]?.[0] === "冻") return;
     marks[i] = [tag, factor];
     if (!targets.includes(i)) targets.push(i);
   };
   for (const i of live) {
     if (bound(i)) mark(i, "缚", 0);
-    else if (frozen(i)) mark(i, "冻", 0);
+    else if (frozen(i)) mark(i, "冻", hasTag(b[i], elementTags.冰) ? 0.5 : 0);
   }
   targets.length = 0;
   const open = live.filter(i => !marks[i]);
@@ -11653,7 +11646,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
   const cells = b.map((k, i) => {
     if (!shape.live[i]) return ["", 0];
     const effect = terrain?.marks[i];
-    if (effect?.[1] === 0) return effect;
+    if (effect?.[1] === 0 || effect?.[0] === "冻") return effect;
     let x = i % n,
       y = Math.floor(i / n),
       edge = shape.edge[i],
@@ -12917,7 +12910,7 @@ function cellPanels(pos, stats = prepared) {
     毒: k != null && mistHost(k) && stats.cells[pos][1] ? "使敌人中毒" : factor === 1 ? "免减益" : effect,
     沙: "本回合失效", 折: effect, 苞: "周围留空可催花", 花: effect,
     风: effect, 翼: effect, 丝: effect, 缚: "本回合失效", 稳: effect,
-    冻: "3/3 · 失效",
+    冻: stats.cells[pos][1] ? "冰霜 ×0.5" : "失效",
     变: effect,
   };
   const panel = (tag, title, value) =>
@@ -12936,7 +12929,8 @@ function cellPanels(pos, stats = prepared) {
       panel("冻", "冻结进度", frost + "/3" + (frost === 3 ? " · 下回合冻结" : "")),
     );
   if (lock) blocks.push(panel("锁", lock.source,
-    (lock.multiplier > 1 ? "×" + lock.multiplier + " · " : "") + "锁定至" + lockDurations[lock.scope]));
+    (lock.multiplier > 1 ? (tags.includes("冻") ? "解冻后" : "") + "×" + lock.multiplier + " · " : "") +
+    "锁定至" + lockDurations[lock.scope]));
   if (g.intermission && k === 13 && g.board[pos] == null)
     blocks.push(panel("苞", "临时菌生腺", "可覆盖，战后消失"));
   return blocks;
@@ -15700,7 +15694,7 @@ const introPath = [
   { pos: [2, -1], id: "blessing" },
   { pos: [3, -1], id: "battle", mob: 1, drop: 1 },
   { pos: [3, 0], id: "shop" },
-  { pos: [4, 0], id: "spirit" },
+  { pos: [4, 0], id: "unknown", eventId: "wolf" },
   { pos: [5, -1], id: "battle", mob: 0 },
   { pos: [6, -1], id: "battle", mob: biomes[0].boss },
 ];
@@ -15825,6 +15819,7 @@ function enterBiome(area, display = true) {
     step: 0,
     tide: 0,
     tideFrom: 0,
+    eventId: null,
     visited: ["0,0"],
     rescue: null,
     workshopPos: null,
@@ -16121,24 +16116,15 @@ function rollPercent(p, stream = 0) {
   return (siteRoll(p, stream) * 100) / 2 ** 32;
 }
 const eliteChance = 13.5;
-const fogChance = 14;
-const springChance = 14;
-// Keep the first 3% in its original interval so an existing event keeps its identity.
-const initialSpringChance = Math.min(3, springChance);
-// Each eligible tile gets its own roll. A missing minRadius or limit is unrestricted.
-// Rejected outcomes stay battles, so a rare encounter never boosts other supply rates.
+// Roll map destinations only. A question mark has no underlying story until entry.
+const standardSiteChance = 4;
 const siteChances = [
-  { id: "shop", chance: 4 },
-  { id: "rest", chance: initialSpringChance },
-  { id: "satchel", chance: 2 },
-  { id: "spirit", chance: 1.5 },
-  { id: "forge", chance: 1.5, minRadius: 2, limit: 2 },
+  ...["shop", "unknown", "smith", "forge"].map(id => ({ id, chance: standardSiteChance })),
   { id: "shrine", chance: 1, minRadius: 3, limit: 1 },
-  { id: "chest", chance: 1, minRadius: 3, limit: 1 },
-  { id: "rest", chance: springChance - initialSpringChance },
   { id: "blessing", chance: 2, limit: 1 },
   { id: "amber", chance: 2, minRadius: 2, limit: 1 },
-  { id: "smith", chance: 2, minRadius: 2, limit: 1 },
+  // Append the extra 5% so existing seeds keep their original roll intervals.
+  { id: "unknown", chance: 5 },
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
@@ -16157,7 +16143,7 @@ function reservedTile(p) {
   if (isLanternTile(p) || isRescueTile(p) || isWorkshopTile(p)) return true;
   return (p[1] === 0 && (p[0] === 1 || p[0] === 2)) || reservedFoe(p) != null;
 }
-// Resolve the full map before revealing any tile. Independent priority rolls avoid
+// Resolve the destinations before revealing the map. Independent priority rolls avoid
 // favoring the left edge. Walking, scouting, and creating the gate never refill caps.
 let cachedSites;
 function rollSites() {
@@ -16173,19 +16159,12 @@ function rollSites() {
     g.trip.lantern?.pos,
   ].join("/");
   if (cachedSites?.key === key) return cachedSites;
-  // Reserve one guaranteed forge. Keep the original roll interval for the extra one.
-  const kinds = new Map(),
-    counts = new Map([["forge", 1]]),
-    fog = new Set(),
-    near = [];
+  const kinds = new Map(), counts = new Map();
   const positions = atlas
-    .slice()
+    .filter(p => norm(p) && !reservedTile(p))
     .sort((a, b) => siteRoll(a, 3) - siteRoll(b, 3));
   for (const p of positions) {
-    if (!norm(p) || reservedTile(p)) continue;
     const coord = p.join(",");
-    if (forgeOpen && norm(p) >= 2 && norm(p) <= 3) near.push(coord);
-    if (rollPercent(p, 1) < fogChance) fog.add(coord);
     let roll = rollPercent(p);
     for (const rule of siteChances) {
       if (rule.region && rule.region !== biomes[g.trip.area].id) continue;
@@ -16203,24 +16182,34 @@ function rollSites() {
       break;
     }
   }
-  if (near.length) {
-    // Prefer a battle so shops, springs and other events keep their seeded tiles.
-    const coord = near.find(key => !kinds.has(key)) ?? near[0];
-    kinds.set(coord, "forge");
-    fog.delete(coord);
+  // Reserve the independent altar draw before filling any shortages.
+  const vacant = positions.filter(p => !kinds.has(p.join(",")) && !elitePlot(p));
+  function place(id, eligible) {
+    const index = eligible ? vacant.findIndex(eligible) : 0;
+    if (!vacant.length || index < 0) return false;
+    const [p] = vacant.splice(index, 1);
+    kinds.set(p.join(","), id);
+    return true;
   }
-  // One independent draw per region, after every other landmark is fixed.
   const area = g.trip.area;
-  if (!introTrail() && regionRoutes[biomes[area].id].stage >= 3 && rollPercent([area, 0], 19) < 50) {
-    const altar = positions.find(p => norm(p) >= 2 && norm(p) <= 4 &&
-      !reservedTile(p) && !kinds.has(p.join(",")) && !elitePlot(p));
-    if (altar) {
-      const coord = altar.join(",");
-      kinds.set(coord, "reaper");
-      fog.delete(coord);
+  if (!introTrail() && regionRoutes[biomes[area].id].stage >= 3 && rollPercent([area, 0], 19) < 50)
+    place("reaper", p => norm(p) >= 2 && norm(p) <= 4);
+  // Keep the seeded priority order. Moving a distant forge never adds a third
+  // guaranteed one, and its former tile returns to battle.
+  const minimum = 2;
+  if (forgeOpen) {
+    const forges = positions.filter(p => kinds.get(p.join(",")) === "forge");
+    const near = p => norm(p) >= 2 && norm(p) <= 3;
+    if (!forges.some(near) && place("forge", near)) {
+      if (forges.length >= minimum) kinds.delete(forges[0].join(","));
+      else counts.set("forge", forges.length + 1);
     }
   }
-  cachedSites = { key, kinds, fog };
+  for (const id of ["shop", "smith", "forge"]) {
+    if (id === "forge" && !forgeOpen) continue;
+    for (let n = counts.get(id) ?? 0; n < minimum; n++) place(id);
+  }
+  cachedSites = { key, kinds };
   return cachedSites;
 }
 function locationAt(p) {
@@ -16233,21 +16222,13 @@ function locationAt(p) {
 }
 function tileKind(p) {
   const id = locationAt(p);
-  return Object.hasOwn(encounters, id) ? "event" : id;
-}
-function underFog(p) {
-  if (introTrail()) return false;
-  const coord = p.join(",");
-  return (
-    !isGate(p) &&
-    dist(g.trip.pos, p) > 0 &&
-    !g.trip.visited.includes(coord) &&
-    rollSites().fog.has(coord)
-  );
+  if (Object.hasOwn(places, id)) return "place";
+  if (Object.hasOwn(specialPlaces, id)) return "special";
+  return id === "unknown" ? "event" : id;
 }
 // Teaching nodes have a fixed cadence, so the existing route ends exactly at high tide.
 const trailTide = [0, 15, 30, 50, 60, 75, maxTide];
-const tideGains = { past: 5, site: 10, rare: 15, normal: 15, elite: 25 };
+const tideGains = { past: 5, site: 10, normal: 10, elite: 20 };
 function tideGain(p) {
   const t = g.trip;
   if (isGate(p)) return 0;
@@ -16255,15 +16236,11 @@ function tideGain(p) {
   if (t.visited.includes(p.join(","))) return tideGains.past;
   const id = locationAt(p);
   if (id === "battle") return isElite(p) ? tideGains.elite : tideGains.normal;
-  return id === "forge" || encounters[id]?.rare ? tideGains.rare : tideGains.site;
+  return tideGains.site;
 }
 function tidePreview(p) {
   const room = maxTide - tideValue(g.trip);
-  // A hidden battle must not give its rank away through the preview.
-  if (underFog(p)) return [tideGains.site, norm(p) < 2 ? tideGains.normal : tideGains.elite]
-    .map(value => Math.min(room, value));
-  const gain = Math.min(room, tideGain(p));
-  return [gain, gain];
+  return Math.min(room, tideGain(p));
 }
 function gateAfter(p, from) {
   const ahead = plus(p, [p[0] - from[0], p[1] - from[1]]);
@@ -16290,9 +16267,10 @@ function moveTo(p) {
   if (g.phase !== "map" || !p || !canWalk(p)) return;
   const t = g.trip,
     kind = tileKind(p),
-    id = p.join(",");
+    id = p.join(","),
+    fresh = !t.visited.includes(id);
   soundscape.play("land");
-  const encounter = kind === "battle" && (isGate(p) || !t.visited.includes(id));
+  const encounter = kind === "battle" && (isGate(p) || fresh);
   if (encounter) rememberStep();
   t.boss = isGate(p);
   t.elite = isElite(p);
@@ -16300,6 +16278,7 @@ function moveTo(p) {
     t.mob = mapMonster(p);
     (g.meta.encounters ??= {})[t.mob] = true;
   }
+  t.eventId = fresh && kind === "event" ? (introTrail(t) ? introTile(p).eventId : drawEvent()) : null;
   if (!t.boss) {
     t.tideFrom = tideValue(t);
     t.tide = Math.min(maxTide, t.tideFrom + tideGain(p));
@@ -16308,7 +16287,7 @@ function moveTo(p) {
       t.gate = introTrail(t) ? introPath.at(-1).pos.slice() : gateAfter(p, t.pos);
   }
   t.pos = p.slice();
-  if (!t.boss && t.visited.includes(id)) return resumeMap(false, true);
+  if (!t.boss && !fresh) return resumeMap(false, true);
   if (kind === "rescue") return completeRescue();
   if (kind === "workshop") {
     const found = completeWorkshopSearch();
@@ -16321,9 +16300,11 @@ function moveTo(p) {
     return;
   }
   if (kind !== "battle") {
-    g.phase = kind;
-    if (kind === "shop") rollShop();
-    if (kind === "event" && eventAt(p).id === "reaper") t.reaper = reaperOffers();
+    // Shop and spring have dedicated controls. The other destinations share the choice screen.
+    const site = t.eventId ?? locationAt(p);
+    g.phase = site === "shop" || site === "rest" ? site : "event";
+    if (site === "shop") rollShop();
+    if (site === "reaper") t.reaper = reaperOffers();
     if (kind === "event") soundscape.play("mystery");
     save();
     showSite();
@@ -16363,6 +16344,7 @@ function leaveSite() {
   clearPreview();
   $("siteNotice").textContent = "";
   $("changes").replaceChildren();
+  g.trip.eventId = null;
   g.trip.visited.push(g.trip.pos.join(","));
   g.lv++;
   g.shop = [];
@@ -16618,10 +16600,10 @@ const glossary = {
   同源: "交点、同行另一格、同列另一格的三件生效器官拥有相同的来源标签。",
   抽丝: "亮线上的器官本回合失效，已被丝线固定的除外。",
   稳相: "抵消异变格下一次减半，翻倍时不消耗。",
-  琥珀封存: "锁定器官至远征结束，地格倍率再乘 3，失效时仍为 0。",
+  琥珀封存: "锁定器官至远征结束。未冻结时地格倍率再乘 3，失效时仍为 0。",
   异变: "翻倍 2 回合、低谷减半 2 回合，循环交替。低谷每回合开始时，若蒸压核心生效，异变格上每件生效机械提供 1 点蒸压，合计最多 3 点。",
   寒气: "格子积满 3 层后，下回合冻结。换下器官不清除寒气。",
-  冻结: "格内器官失效，换区仍冻结，直到解冻。",
+  冻结: "冰霜器官效果减半，其他器官失效。换区仍冻结。",
   解冻: "清除格内寒气和冻结。每场战前首次免费，之后每格 1 金。",
   失效: "器官不提供属性，也不参与联动。",
   斜邻: "该器官四个斜角的格子。",
@@ -18305,6 +18287,102 @@ async function reaperRitual(desk, stage, gift, receipt) {
 
 </script>
     <script>
+// The purse travels between regions, but a new journey starts without it.
+function pactAmount() {
+  // The receipt still belongs to this meeting, even after leaving 16 for 32.
+  return g.trip.giftResult?.pactAmount ?? g.trip.pactAmount ?? 2;
+}
+
+function pactPurse() {
+  return `<img src="${sprites.atlas[8].src}" alt="">`;
+}
+
+function pactOptions() {
+  const amount = pactAmount();
+  if (amount === 32) return [{
+    art: pactPurse(),
+    title: "32 金币和一件史诗器官",
+    detail: "他递来钱袋。拿走后，本轮不会再遇到他。",
+    action: "兑现约定",
+    cash: amount,
+  }];
+  return [
+    {
+      art: icon("coin"),
+      title: amount + " 金币",
+      detail: "他解开了钱袋。拿走后，本轮不会再遇到他。",
+      action: "拿走金币",
+      cash: amount,
+    },
+    {
+      art: pactPurse(),
+      title: `下次翻倍到 ${amount * 2} 金币`,
+      detail: "本轮再遇才能领，满 32 另送史诗器官。",
+      action: "留下金币",
+    },
+  ];
+}
+
+function pactEpic() {
+  const pool = new Set();
+  function addRegion(area) {
+    for (const k of regionSpoils(area)) {
+      const gate = buildGate(k);
+      if (organRarity(k) === 3 && !organs[k].challengeBoss && !spliceOnly(k) &&
+          !organs[k].reaperCost && (!gate || meetsGate(gate))) pool.add(k);
+    }
+  }
+  addRegion(g.trip.area);
+  if (!pool.size) {
+    for (const [area, region] of biomes.entries())
+      if (g.meta.visitedRegions?.[region.id]) addRegion(area);
+  }
+  if (!pool.size) {
+    for (const area of biomes.keys()) addRegion(area);
+  }
+  if (!pool.size) throw Error("兑现之夜缺少可发放的史诗器官");
+  return [...pool][Math.floor(siteRoll(g.trip.pos, 23) / 2 ** 32 * pool.size)];
+}
+
+function takePact(choice, item) {
+  const t = g.trip;
+  if (g.phase !== "event" || t.eventId !== "pact" || t.giftResult || t.pactClaimed) return;
+  const amount = pactAmount();
+  if (choice !== 0 && (choice !== 1 || amount === 32)) return;
+  const cash = choice === 0 ? item.cash : 0;
+  // Resolve the hidden organ only at collection. Save it with the payout so
+  // reopening the receipt never rolls again or grants a second copy.
+  const id = amount === 32 ? pactEpic() : null;
+  if (id != null) {
+    storeOrgan(id);
+    discoverOrgans([id], "event");
+  }
+  g.cash += cash;
+  if (choice === 0) t.pactClaimed = true;
+  else t.pactAmount = amount * 2;
+  t.giftResult = { choice, cost: 0, cash, id, pactAmount: amount };
+  soundscape.play("reward");
+  save();
+  showSite();
+}
+
+function pactReceipt(result) {
+  const { choice, cash, id, pactAmount: amount } = result;
+  const story = choice === 1 ? "他系紧袋口，朝你眨了眨眼。"
+    : "他挥手道别。本轮不会再遇到他。";
+  const reward = choice === 1
+    ? pactPurse() + `<strong>本轮再遇可领 ${amount * 2} 金币</strong>`
+    : icon("coin") + "<strong>金币 +" + cash + "</strong>" +
+      (id == null ? "" : icon(id, true) + "<strong>史诗 · " + organs[id].name + " × 1</strong>");
+  return `<section class="paper giftReceipt" role="status">
+    <p>${story}</p>
+    <div>${reward}</div>
+    <button class="siteButton" id="giftContinue" onclick="continueGift()">继续</button>
+  </section>`;
+}
+
+</script>
+    <script>
 // Art is shared by the map, destination preview and encounter choices.
 const atlasNames = [
   "scroll",
@@ -18316,10 +18394,10 @@ const atlasNames = [
   "rest",
   "unknown",
   "satchel",
-  "spirit",
+  null,
   "forge",
   "shrine",
-  "chest",
+  null,
   "sapphire",
   "slate",
   "cherry",
@@ -18332,55 +18410,29 @@ const atlasNames = [
 ];
 atlasNames.forEach(
   (key, i) =>
-    i &&
+    i && key &&
     document.documentElement.style.setProperty(
       "--atlas-" + key,
       'url("' + sprites.atlas[i].src + '")',
     ),
 );
-const siteNames = { shop: "旅行商店", rest: "温泉", unknown: "未知地点" };
 function enemyMark() {
   return '<img class="enemyMark" aria-hidden="true" draggable="false" alt="" src="' +
     sprites.atlas[atlasNames.indexOf("unknown")].src + '">';
 }
-function siteIcon(kind) {
-  const id = kind === "event" ? "satchel" : kind;
+const storyActors = { wolf: monsterSprite(17), bird: monsterSprite(13) };
+function siteIcon(id) {
+  if (id === "pact") return `<img class="siteIcon" src="${sprites.icons[0].src}" alt="">`;
+  if (storyActors[id] != null)
+    return `<img class="siteIcon" src="${sprites.actors[storyActors[id]].src}" alt="">`;
   return (
     '<i aria-hidden="true" class="siteIcon" style="background-image:var(--atlas-' +
     id +
     ')"></i>'
   );
 }
-const encounters = {
-  reaper: {
-    rare: true,
-    name: "暗星祭坛",
-    notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。回家后恢复。"],
-  },
-  amber: {
-    rare: true,
-    name: "琥珀封存",
-    notes: [
-      "蜜色的树脂里，藏着一整片森林。",
-      `本轮将一件器官锁在原位，格内效果 ×${amberFactor}，也可离开。`,
-    ],
-  },
-  blessing: {
-    rare: true,
-    name: "星落之泉",
-    notes: [
-      "泉底的小星星游到了你的倒影上。",
-      "选一格，本轮格内器官效果 ×1.5。",
-    ],
-  },
-  satchel: {
-    name: "旅人的行囊",
-    notes: ["旅人把行囊挂在驿站的墙上，留了张纸条。", "「给下一位旅人留两样吧！」"],
-  },
-  spirit: {
-    name: "星芽精灵",
-    notes: ["温室里，精灵和金铃雀走散了，晒得脸颊红扑扑的。", "它踮起脚尖，朝窗外张望。"],
-  },
+const places = {
+  shop: { name: "旅行商店", notes: ["旅行商人摆出了三件器官。", "可以购买器官，也可以出售随身的器官。"] },
   smith: {
     name: "铁匠铺",
     notes: ["炉火正旺，铁匠腾出了砧台。", "任选一件器官锻造★，额外获得两级强化效果。"],
@@ -18389,41 +18441,93 @@ const encounters = {
     name: "炼金工坊",
     notes: ["壁炉里的柴火噼啪作响，炼金炉里冒着气泡。", "每次消耗两件器官融合为一件。次数不限，可随时离开。"],
   },
+};
+const specialPlaces = {
+  reaper: {
+    name: "暗星祭坛",
+    notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。回家后恢复。"],
+  },
+  amber: {
+    name: "琥珀封存",
+    notes: [
+      "蜜色的树脂里，藏着一整片森林。",
+      `本轮锁定一件器官，未冻结时格内效果 ×${amberFactor}，也可离开。`,
+    ],
+  },
+  blessing: {
+    name: "星落之泉",
+    notes: [
+      "泉底的小星星游到了你的倒影上。",
+      "选一格，本轮格内器官效果 ×1.5。",
+    ],
+  },
   shrine: {
-    rare: true,
     name: "回声祭坛",
     notes: [
       "铜镜里有个小小的倒影，学着你招手。",
       "它指了指镜面，又晃了晃腰间的药袋。",
     ],
   },
-  chest: {
-    rare: true,
-    name: "双锁宝箱",
-    notes: ["箱盖上刻着一句话：「只能转一把钥匙。」", "铜锁很安静，金锁里却传来窸窣声。"],
+};
+const randomEvents = {
+  rest: { name: "温泉" },
+  satchel: {
+    name: "旅人的行囊",
+    notes: ["旅人把行囊挂在驿站的墙上，留了张纸条。", "「给下一位旅人留两样吧！」"],
+  },
+  wolf: {
+    name: "受伤的霜尾狼",
+    notes: ["霜尾狼拖着一条受伤的前腿，躲进了驿站。门外贴着悬赏。"],
+  },
+  bird: {
+    name: "最后一封信",
+    notes: ["金铃雀捎着一封三年前的信，信封上只写着「给守灯人」。"],
+  },
+  pact: {
+    get name() { return pactAmount() === 32 ? "兑现之夜" : "翻倍之约"; },
+    notes: ["神秘人敲了敲柜台。「这笔交易只在本轮远征有效。」"],
   },
 };
+const mapSites = { ...places, ...specialPlaces,
+  unknown: { name: "奇遇", notes: ["走近看看，会遇到什么呢？"] },
+};
+function springChance() {
+  const frozen = g.frost.filter((_, i) => frostAt(i) >= 3).length;
+  return frozen / (frozen + 4);
+}
+function drawEvent(roll = Math.random()) {
+  const spring = springChance();
+  if (roll < spring) return "rest";
+  const choices = g.trip.pactClaimed ? ["satchel", "wolf", "bird"] : ["satchel", "wolf", "bird", "pact"];
+  return choices[Math.floor((roll - spring) / (1 - spring) * choices.length)];
+}
 function eventAt(p) {
-  const location = locationAt(p),
-    id = Object.hasOwn(encounters, location) ? location : "satchel";
-  return { id, ...encounters[id] };
+  const location = locationAt(p);
+  const id = location === "unknown" && !dist(p, g.trip.pos) && g.trip.eventId;
+  return id ? { id, ...randomEvents[id] } : { id: location, ...mapSites[location] };
 }
 const siteScenes = {
   shop: sprites.sites[0],
   event: sprites.sites[1],
   rest: sprites.sites[2],
 };
-const eventScenes = Object.fromEntries(
-  ["satchel", "spirit", "forge", "shrine", "blessing", "amber", "smith", "reaper"].map((id, i) => [
-    id,
-    sprites.encounters[i],
-  ]),
-);
+const eventScenes = {
+  satchel: sprites.encounters[0],
+  wolf: sprites.encounters[1],
+  bird: sprites.encounters[1],
+  pact: sprites.sites[1],
+  forge: sprites.encounters[2],
+  shrine: sprites.encounters[3],
+  blessing: sprites.encounters[4],
+  amber: sprites.encounters[5],
+  smith: sprites.encounters[6],
+  reaper: sprites.encounters[7],
+};
 // Foot positions on the 420 × 120 scene canvas, measured along each path.
 const siteFooting = new Map([
   [siteScenes.shop, [110, 116]], [siteScenes.event, [141, 109]],
   [siteScenes.rest, [155, 111]], [eventScenes.satchel, [146, 111]],
-  [eventScenes.spirit, [141, 110]], [eventScenes.forge, [63, 106]],
+  [eventScenes.wolf, [420 * .32, 120 * .9]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
   [eventScenes.amber, [145, 111]], [eventScenes.smith, [136, 110]],
   [eventScenes.reaper, [88, 105]],
@@ -18449,7 +18553,7 @@ function showSite() {
     gift ? (indoor ? room : spring) : g.phase === "shop" ? shop : rest;
   $("desk").style.setProperty("--site-ground", 'url("' + ground.src + '")');
   const location = indoor ? "" : `<small>${biomes[g.trip.area].name}</small>`;
-  $("siteHead").innerHTML = `<div class="stage">${location}${gift?.name ?? siteNames[g.phase]}</div>`;
+  $("siteHead").innerHTML = `<div class="stage">${location}${gift?.name ?? (g.phase === "rest" ? randomEvents.rest.name : places.shop.name)}</div>`;
   $("siteNotice").textContent = "";
   $("changes").replaceChildren();
   $("siteChoices").innerHTML = gift
@@ -18462,6 +18566,38 @@ function showSite() {
   if ($("craftConfirm")) bindCraftView(gift);
   else if ($("spliceDesk")) bindSpliceView();
   else if ($("reaperDesk")) bindReaper();
+}
+function storyOptions(id) {
+  const notice = icon("board");
+  const letter = `<img src="${sprites.village[4].src}" alt="">`;
+  if (id === "wolf") return [
+    { supply: "ward", mystery: {
+      art: siteIcon(id), title: "受伤的前爪",
+      detail: "它把前爪往你这边挪了挪。你手边正好有卷绷带。", action: "包扎伤口",
+    } },
+    { cash: 4, mystery: {
+      art: notice, title: "门外的悬赏",
+      detail: "落款是守林人，木屋就在街对面。", action: "去报信",
+    } },
+  ];
+  if (id === "bird") return [
+    { supply: "mint", mystery: {
+      art: letter, title: "三年前的地址",
+      detail: "旧灯塔早就熄了灯，窗台上却晾着一双手套。", action: "送到旧灯塔",
+    } },
+    { supply: "volt", mystery: {
+      art: siteIcon(id), title: "今夜的灯火",
+      detail: "金铃雀朝新塔叫了两声，塔顶也响了两声铃。", action: "转交新守灯人",
+    } },
+  ];
+}
+function storyEnding(id, choice) {
+  if (id === "wolf") return choice === 0
+    ? "包扎好后，它低头蹭了蹭你的手，把项圈上的琥珀铃留在你掌心。"
+    : "守林人拎着药箱冲出门。「悬赏找的是我家走丢的狼！」他把赏金塞给了你。";
+  if (id === "bird") return choice === 0
+    ? "老守灯人笑了。「孙女说她能接班了。你瞧，我种薄荷都三年啦。」他摘了一枝递给你。"
+    : "「这是我写给爷爷的信！」她摇响了塔铃，塞给你一颗和铃声一样脆的鸣雷果。";
 }
 function eventChoices(e) {
   if (g.trip.giftResult) return giftReceipt(e, g.trip.giftResult);
@@ -18523,9 +18659,7 @@ function restHere() {
 }
 function giftOptions() {
   const p = g.trip.pos,
-    e = eventAt(p),
-    roll = siteRoll(p, 2) >>> 8;
-  const organ = (id, action, cost = 0) => ({ id, action, cost });
+    e = eventAt(p);
   const gold = (cash) => ({
     art: icon("coin"),
     title: "金币 × " + cash,
@@ -18533,8 +18667,8 @@ function giftOptions() {
     action: "收下金币",
     cash,
   });
-  const provision = () => {
-    const supply = drawSupply(supplyPool(), siteRoll(p, 9) / 2 ** 32);
+  const provision = (pool = supplyPool()) => {
+    const supply = drawSupply(pool, siteRoll(p, 9) / 2 ** 32);
     const { sprite, name, description } = supplies[supply];
     return { supply, art: '<img src="' + sprites.supplies[sprite].src + '" alt="">',
       title: name + " × 1", detail: description, action: "放进背包" };
@@ -18560,41 +18694,31 @@ function giftOptions() {
         provision(),
       ];
       break;
-    case "chest":
-      e.options = [
-        { ...gold(2), action: "转动铜钥匙" },
-        {
-          mystery: {
-            art: siteIcon("chest"),
-            title: "会响的金锁",
-            detail: "摇一摇，里面有东西滚来滚去。",
-            action: "转动金钥匙",
-          },
-          cash: roll % 2 ? 5 : 1,
-        },
-      ];
+    case "pact":
+      e.options = pactOptions();
       break;
-    default:
-      // Event gifts still require a known organ.
-      const gifts = regionSpoils(g.trip.area).filter(
-        (k) => meetsGate(["known", k]) && !organs[k].challengeBoss,
-      );
-      const gift = gifts.length ? organ(gifts[roll % gifts.length], "收下器官") : null;
-      if (e.id === "spirit") {
-        e.options = [gift ?? gold(3), provision()];
-        e.options[0].mystery = {
-          art: siteIcon("spirit"), title: "撑起大叶子",
-          detail: "陪精灵乘凉，它在翻找这片土地的特产。",
-          action: "陪它乘凉",
-        };
-        e.options[1].mystery = {
-          art: `<img src="${sprites.actors[monsterSprite(13)].src}" alt="">`, title: "学一声鸟叫",
-          detail: "金铃雀在窗外应了一声，脚上系着补给袋。",
-          action: "叫来金铃雀",
-        };
-      } else {
-        e.options = [gift, gold(3), provision()].filter(Boolean);
+    case "wolf":
+    case "bird":
+      e.options = storyOptions(e.id);
+      break;
+    case "satchel": {
+      const grade = Math.ceil(regionRoutes[biomes[g.trip.area].id].stage / 2);
+      const coins = [6, 9, 12][grade - 1];
+      const roll = siteRoll(p, 2);
+      const local = regionSpoils(g.trip.area);
+      let gifts = local.filter(k => organRarity(k) === grade);
+      if (!gifts.length) gifts = local.filter(k => organRarity(k) === grade + 1);
+      e.options = [gold(coins)];
+      const pool = supplyPool().filter(id => supplies[id].grade >= grade);
+      if (pool.length) {
+        const nearest = Math.min(...pool.map(id => supplies[id].grade));
+        e.options.push(provision(pool.filter(id => supplies[id].grade === nearest)));
       }
+      if (gifts.length) e.options.unshift({
+        id: gifts[Math.floor(roll / 2 ** 32 * gifts.length)], action: "收下器官", cost: 0,
+      });
+      break;
+    }
   }
   return e;
 }
@@ -18625,9 +18749,10 @@ function blessingChoices(e) {
       const mark = star ? "★" : status === "已锁定" ? "锁" :
         status === "冻结" ? "冰" : status && (!amber || k != null) ? "×" : "";
       const label = `${Math.floor(i / width) + 1}行${(i % width) + 1}列 · ${name}`;
-      const m = cells[i][1];
+      const [tag, m] = cells[i];
+      const note = tag === "冻" ? "（解冻后生效）" : m ? "" : "（暂时失效）";
       const preview = amber && allowed[i]
-        ? ` · 首回合 ×${fmt(m)} → ×${fmt(m * amberFactor)}${m ? "" : "（暂时失效）"}` : "";
+        ? ` · 首回合 ×${fmt(m)} → ×${fmt(m * sealMultiplier(i, amberFactor))}${note}` : "";
       return `<button class="springCell" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "disabled"} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
     })
     .join("");
@@ -18635,7 +18760,7 @@ function blessingChoices(e) {
     <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
-      <strong>${amber ? "本轮锁定原位 · 格内效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
+      <strong>${amber ? "本轮锁定原位 · 未冻结时 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
       ${amber ? "<small>回家前不能移动或卖出，失效时仍为零。</small>" : ""}
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
@@ -18659,6 +18784,7 @@ function selectBlessing(cell) {
   document.dispatchEvent(new Event("layoutchange"));
 }
 function giftReceipt(e, result) {
+  if (e.id === "pact") return pactReceipt(result);
   const { choice, id, supply, cash, cost } = result;
   let art, reward;
   if (id != null) {
@@ -18675,17 +18801,12 @@ function giftReceipt(e, result) {
   const story = {
     smith: "火星散去，器官上留下了一枚星印。",
     satchel: "你系好行囊，把纸条留给下一位旅人。",
-    spirit: choice === 0
-      ? "叶荫下，精灵哼起了歌。金铃雀循声找来时，它正把谢礼系在叶柄上。"
-      : "金铃雀叮铃一声飞了过来！精灵坐上鸟背，从小包里掏出一份谢礼。",
+    get wolf() { return storyEnding("wolf", choice); },
+    get bird() { return storyEnding("bird", choice); },
     shrine: id != null ? "倒影把手伸出镜面，递给你一件一模一样的器官。" :
       supply ? "倒影解下药袋，轻轻往你手里一塞。" :
       "叮！倒影敲了回来，一枚金币掉进你手心。",
-    chest: choice === 0 ? "铜锁咔哒一响，夹层里整整齐齐放着两枚金币。" :
-      cash === 5 ? "一只松鼠抱着果仁跳出来，身后滚出一串金币！" :
-      "一只松鼠从箱底探出头，往你手里放了一枚金币。",
   }[e.id];
-  if (result.surprise) reward += " · 额外星芽 +" + result.surprise;
   return `<section class="paper giftReceipt" role="status">
     <p>${story}</p>
     <div>${art}<strong>${reward}</strong>${cost ? `<small>金币 −${cost}</small>` : ""}</div>
@@ -18710,6 +18831,7 @@ function takeGift(choice, source) {
   const cost = item.cost ?? 0;
   if (cost > g.cash || drag || g.trip.visited.includes(g.trip.pos.join(",")))
     return;
+  if (e.id === "pact") return takePact(choice, item);
   if (item.leave) return leaveSite();
   if (item.smith || item.copy) {
     if (!source || !craftSources(e.id).some(s => sameOrgan(s, source))) return;
@@ -18738,14 +18860,11 @@ function takeGift(choice, source) {
     discoverOrgans([item.id], "event");
   }
   if (item.supply) g.meta.supplies[item.supply]++;
-  // Both choices share a hidden bonus roll. Re-opening the event never rerolls it.
-  const surprise = e.id === "spirit" && siteRoll(g.trip.pos, 12) < 0x100000000 / 10 ? seedShare(50) : 0;
-  if (surprise) earnSeeds(surprise);
   if (item.cash) g.cash += item.cash;
   if (e.id === "blessing" || e.id === "amber") return leaveSite();
   // Save the outcome with its payment. Only Continue marks the tile visited.
   const { id, supply, cash, smith, rank } = item;
-  g.trip.giftResult = { choice, cost, id, supply, cash, surprise, smith, rank };
+  g.trip.giftResult = { choice, cost, id, supply, cash, smith, rank };
   save();
   showSite();
 }
@@ -20161,8 +20280,6 @@ sketchNames.forEach((id, i) =>
 function sketch(id) {
   if (id === "workshop")
     return `<img class="workshopMark" src="${regionArt.works}" alt="" draggable="false">`;
-  if (id === "reaper")
-    return '<i class="mapSketch reaperMark" aria-hidden="true" style="--symbol:var(--sketch-reaper)"></i>';
   return (
     '<i class="mapSketch" aria-hidden="true" style="--symbol:var(--sketch-' +
     id +
@@ -20187,20 +20304,19 @@ function mapLabel(id) {
   if (id === "workshop") return errandLines.steam.entry.marker;
   if (id === "start") return "出发地";
   if (id === "past") return "已探索";
-  return battleRanks[id]?.name ?? encounters[id]?.name ?? siteNames[id];
+  return battleRanks[id]?.name ?? mapSites[id]?.name;
 }
 const exploredMark = '<i class="cross" aria-hidden="true"><i></i><i></i></i>';
 function mapLegend() {
   const tasks = [];
   if (g.trip.rescue) tasks.push("rescue");
   if (g.trip.workshopPos) tasks.push("workshop");
-  const events = Object.keys(encounters);
   const rows = [
     ["战斗", Object.keys(battleRanks)],
-    ["地点", Object.keys(siteNames)],
+    ["地点", Object.keys(places)],
+    ["特殊地点", Object.keys(specialPlaces)],
+    ["奇遇", ["unknown"]],
     ...(tasks.length ? [["委托", tasks]] : []),
-    ["奇遇", events.filter((id) => !encounters[id].rare)],
-    ["稀有奇遇", events.filter((id) => encounters[id].rare)],
     ["足迹", ["player", "start", "past"]],
   ];
   const entry = (id) => {
@@ -20217,7 +20333,7 @@ function mapLegend() {
       rows
         .map(
           ([heading, ids]) =>
-            "<div><b>" + heading + "</b>" + ids.map(entry).join("") + "</div>",
+            "<div><b>" + heading + '</b><div class="keySymbols">' + ids.map(entry).join("") + "</div></div>",
         )
         .join("") +
       "</div>",
@@ -20280,6 +20396,7 @@ function mapTile(p, justCleared, end) {
   const classes = [
     "hex",
     active && "walk",
+    !here && !seen && (kind === "place" || kind === "special") && symbol,
     here ? "here" : seen ? "past" : kind,
     showFlag && "origin",
     !here && !seen && symbol === "elite" && "elite",
@@ -20474,9 +20591,8 @@ function tileData(p) {
   const t = g.trip,
     chief = isGate(p),
     here = !dist(t.pos, p);
-  const kind = underFog(p) ? "unknown" : tileKind(p),
+  const kind = tileKind(p),
     seen = !chief && t.visited.includes(p.join(","));
-  const event = kind === "event" ? eventAt(p) : null;
   // No monster identity or drop is resolved until moveTo commits the step.
   const rank =
     kind === "battle"
@@ -20492,15 +20608,10 @@ function tileData(p) {
       ? norm(p)
         ? "past"
         : "start"
-      : (rank ?? event?.id ?? kind);
+      : (rank ?? locationAt(p));
   const label = mapLabel(symbol);
   return { kind, chief, here, seen, label, symbol, rank };
 }
-const siteNotes = {
-  shop: ["旅行商人摆出了三件器官。", "可以购买器官，也可以出售随身的器官。"],
-  unknown: ["浓雾遮住了前路。", "走近后才知道会遇见谁。"],
-  get rest() { return ["温泉能洗去寒气，解开所有冻结格。", "下一场战斗额外获得 " + pointText(supplies.ward.bonus) + " 点护盾。"]; },
-};
 function monsterInfo(id, chief) {
   const notes = foeMoves(enemy()).slice(0, 2).map(moveLabel);
   return {
@@ -20567,14 +20678,12 @@ function tideMeter(t, rose) {
 function forecastTide(p) {
   const meter = $("tide");
   if (!meter || g.trip.gate) return;
-  const [low, high] = canWalk(p) ? tidePreview(p) : [0, 0];
+  const gain = canWalk(p) ? tidePreview(p) : 0;
   const value = tideValue(g.trip);
   meter.querySelector(".tideLabel em")?.remove();
-  meter.style.setProperty("--next", value + low + "%");
-  meter.style.setProperty("--possible", value + high + "%");
-  meter.querySelector(".tideLabel span").textContent = !low ? "" :
-    "+" + low + (low === high ? "" : "～" + high) +
-    (value + low === maxTide ? " · 首领" : "");
+  meter.style.setProperty("--next", value + gain + "%");
+  meter.querySelector(".tideLabel span").textContent = gain ?
+    "+" + gain + (value + gain === maxTide ? " · 首领" : "") : "";
 }
 function openMap(preview = false, justCleared = false, rose = false) {
   const t = g.trip, z = biomes[t.area];
@@ -20674,7 +20783,7 @@ function selectTile(p) {
       : {
           name: label,
           art: siteIcon(symbol),
-          notes: kind === "event" ? eventAt(p).notes : siteNotes[kind],
+          notes: mapSites[symbol].notes,
         };
   if (symbol === "reaper") info.notes = [...info.notes, "空洞持续本轮，超载也不能补回。"];
   if (chief && g.trip.challenge) {
@@ -20689,10 +20798,9 @@ function selectTile(p) {
       : {
           rescue: "前往救援",
           workshop: "调查铁门",
-          shop: "逛商店",
-          rest: "去休息",
-          event: symbol === "reaper" ? "查看交易" : "去看看",
-          unknown: "探索",
+          place: symbol === "shop" ? "逛商店" : "前往",
+          special: symbol === "reaper" ? "查看交易" : "前往",
+          event: "探索",
           battle: "前往",
         }[kind];
   showDestination(
@@ -24163,6 +24271,8 @@ function anim(t) {
   if (site) {
     const [x, y] = siteFooting.get(bg);
     actor(x, y, player().sprite, t, false, false, bg === eventScenes.reaper ? false : null);
+    const guest = g.phase === "event" ? storyActors[g.trip.eventId] : null;
+    if (guest != null) actor(420 * .66, y, guest, t + 421, false);
     requestAnimationFrame(anim);
     return;
   }
