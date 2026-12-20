@@ -15681,7 +15681,7 @@ const siteChances = [
   { id: "chest", chance: 1, minRadius: 3, limit: 1 },
   { id: "rest", chance: springChance - initialSpringChance },
   { id: "blessing", chance: 2, limit: 1 },
-  { id: "amber", region: "desert", chance: 2, minRadius: 2, limit: 1 },
+  { id: "amber", chance: 2, minRadius: 2, limit: 1 },
   { id: "smith", chance: 2, minRadius: 2, limit: 1 },
 ];
 function reservedFoe(p) {
@@ -19296,7 +19296,7 @@ function mapLegend() {
   const tasks = [];
   if (g.trip.rescue) tasks.push("rescue");
   if (g.trip.workshopPos) tasks.push("workshop");
-  const events = Object.keys(encounters).filter(id => id !== "amber" || biomes[g.trip.area].id === "desert");
+  const events = Object.keys(encounters);
   const rows = [
     ["战斗", Object.keys(battleRanks)],
     ["地点", Object.keys(siteNames)],
