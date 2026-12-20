@@ -3030,6 +3030,24 @@ button:disabled {
   gap:clamp(.5rem,3vw,3rem);
   margin-bottom:.25rem;
 }
+.chartHeading:has(.chartNotices) { gap: min(1.3rem, 1.65vw); }
+.chartNotices {
+  display: grid;
+  justify-items: center;
+  font-size: min(.95rem, 1.25vw, 2.3dvh);
+  line-height: 1.35;
+}
+.riftLife {
+  color: #8a2e2a;
+  border-bottom: 1px dashed currentColor;
+  text-shadow: 0 1px #fff2bb;
+}
+.riftCost { color: var(--coral); }
+.riftStatus, .riftProgress {
+  font: bold min(1.14rem, 1.65vw)/1.6 "KaiTi", "STKaiti", serif;
+  color: var(--nib);
+}
+.riftProgress { color: #713e75; }
 .chimePending {
   display: inline-flex;
   align-items: center;
@@ -3637,6 +3655,52 @@ button:disabled {
   filter: drop-shadow(0 .1rem .06rem #fff8af);
 }
 
+/* Aim the painted vortex at the exit, clear of the destination panel. */
+#world[data-chart="starfold"] {
+  --nib:#2c2457;
+  --pigment:#473b85;
+  --dye:#9289eb;
+  --glint:#fff2bd;
+  background-size: 100% 100%;
+}
+#world[data-chart="starfold"]::before {
+  right: 28%;
+  background: inherit;
+  mix-blend-mode: normal;
+  mask: linear-gradient(to right, black 84%, transparent 100%);
+  opacity: 1;
+}
+[data-chart="starfold"] .chartHeading {
+  --nib: #fff3d9;
+  text-shadow: 0 1px 4px #211348, 0 0 8px #211348;
+}
+[data-chart="starfold"] .riftProgress { color: #e7e6ff; }
+[data-chart="starfold"] .riftLife { color: #ffcaa9; text-shadow: inherit; }
+.riftMap .hex:disabled:not(.here) { background: #ece8ff55; }
+.riftMap .hex:disabled:not(.here) + .cellLine { stroke: #4b488abb; }
+.riftMap .hex.here { background: #a5f5ff9c; }
+.riftMap .riftCaption {
+  position: absolute;
+  top: 112%;
+  width: 100%;
+  text-align: center;
+  color: var(--nib);
+  font: bold min(1rem, 2.15cqw, 2.4cqh)/1.3 "KaiTi", "STKaiti", serif;
+  text-shadow: 0 1px 3px #efeaff, 0 0 6px #efeaff;
+  white-space: nowrap;
+}
+.riftMap .walk ~ .riftCaption { color: #842c23; }
+.riftMap .past ~ .riftCaption { opacity: .68; }
+@media (prefers-reduced-motion: no-preference) {
+  .riftMap .riftExit .mapSketch { animation: riftBeacon 2.8s ease-in-out infinite alternate; }
+}
+@keyframes riftBeacon {
+  from { filter: drop-shadow(0 0 2px #faf2ff); }
+  to { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #a9faff); }
+}
+.riftMap .hex:disabled:not(.here,.past) { color: #65456c; }
+.riftMap .hex:disabled:not(.here,.past) .mapSketch { opacity: .85; }
+
 /* One slot for each distinct encounter, including unrevealed enemies. */
 .locationArt .mapCandidates {
   display: flex;
@@ -3669,7 +3733,25 @@ button:disabled {
   position: relative;
 }
 </style>
-    <style>/* Site scenes share the battle canvas, navigation and inventory. */
+    <style>.riftPrompt { text-align:center; margin:auto; max-width:31rem; }
+.riftPrompt > .mapSketch {
+  display:block; width:4rem; margin:auto; color:#dbc8ff;
+  filter: drop-shadow(0 0 .48rem #9880f880);
+}
+.riftPrompt h2 { margin:.3rem 0; }
+.riftPrompt strong { color:#ffd694; font-size:1.14em; }
+.riftPrompt p { margin:.55rem 0; }
+.riftPrompt .line { gap:1rem; margin-top:1.25rem; }
+#modal .riftPrompt .line button { width:9em; }
+#modal .riftPrompt .line button:first-child { background:var(--green); color:var(--cream); }
+.riftSteps {
+  display:grid; grid-template-columns: repeat(5,1fr); gap:.7em;
+  margin:1.2rem 0 1.55rem; color:#e6defe;
+}
+.riftSteps span { display:grid; justify-items:center; gap:.45em; font-size:.9em; white-space:nowrap; }
+.riftSteps .mapSketch { width:2.4em; }
+.riftSteps span:last-child { color:#ffe1a5; }
+/* Site scenes share the battle canvas, navigation and inventory. */
 @media (orientation:landscape) {
   #game[data-site]:not([data-site=""]) {grid-template-rows:52% 48%}
 }
@@ -8413,6 +8495,28 @@ button:disabled {
   font: 600 calc(17 * var(--hud))/1.2 "Microsoft YaHei", sans-serif;
   color: var(--hud-gold);
 }
+#heads .riftMark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: #eddbff;
+  pointer-events: auto;
+  cursor: help;
+  filter: drop-shadow(0 1px 2px #241042);
+}
+#heads .riftMark .mapSketch {
+  width: 1em;
+  pointer-events: none;
+}
+#heads .riftMark b {
+  position: absolute;
+  bottom: -.12em;
+  right: -.23em;
+  color: #fff3bb;
+  font: bold .56em/1 Georgia, serif;
+  text-shadow: 0 0 3px #17142b, 1px 1px 2px #17142b;
+  pointer-events: none;
+}
 #game.painted #heads .activeSupply {
   width: calc(25 * var(--hud));
   height: calc(25 * var(--hud));
@@ -8924,7 +9028,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="6cb1662f0235b05e976c.js"></script><script>
+    <script src="2b27d4a38a0eecd6edbb.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -11815,6 +11919,9 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
   s.firePct += 10 * s.fireLevel;
   for (const key of scaledAttributes)
     s[key] *= statRate(s[key + "Pct"]);
+  // Pay the accumulated cost once, after normal HP bonuses and before HP conversion.
+  if (!duel && b.length && g.trip.riftCount)
+    s.hp = Math.max(10, s.hp * riftLifePct(g.trip.riftCount) / 100);
   s.def = Math.max(1, s.def);
   // Conversion uses finished HP and is outside the attack percentage bucket.
   s.atk += s.hp * titan;
@@ -12325,6 +12432,9 @@ function heads(a, d) {
       head.querySelector(".name").innerHTML =
         player().name +
         (g.lv && !duel ? " <small>历练 +" + g.lv + "%</small>" : "") +
+        (!duel && g.trip.riftCount
+          ? `<span class="riftMark" data-tip="星隙之门 ×${g.trip.riftCount}　${riftLifeText()}，回家恢复。">${sketch("rift")}<b>${g.trip.riftCount}</b></span>`
+          : "") +
         activeSupplies()
           .filter((id) => id !== "feather" || !s.revived)
           .map(
@@ -13932,8 +14042,10 @@ function showStats(openKey = "") {
       }
       const bonuses = pct ? contributions(pct) : "";
       const converted = key === "atk" ? contributions("convertedAtk") : "";
+      const door = key === "hp" && !duel && g.trip.riftCount;
       const lines = contributions(key) +
         (bonuses ? "<div class='sectionName'>百分比加成</div>" + bonuses : "") +
+        (door ? `<div>星隙之门 ×${g.trip.riftCount}<b class="loss">${riftLifeText()}</b></div>` : "") +
         (converted ? "<div class='sectionName'>加成后转入攻击</div>" + converted : "") +
         (rate ? "<div>" + rate + "</div>" : "");
       const percent = pct ? diff(totals[pct], pct) || "0%" : "";
@@ -15743,6 +15855,7 @@ function canReturnHome(t = g?.trip) {
   return !!t && !introTrail(t);
 }
 function mapLayout(t) {
+  if (t.rift) return { cells: Array.from({ length: t.rift.path.length + 2 }, (_, i) => [i, 0]) };
   if (introTrail(t)) {
     const path = t.gate ? introPath : introPath.slice(0, -1);
     return { cells: path.map(node => node.pos), end: introPath.at(-1).pos };
@@ -15798,6 +15911,7 @@ function newJourney(meta, bodyId) {
     earned: 0,
     found: [],
     wins: 0,
+    riftCount: 0,
     restShield: 0,
     boosts: [],
     blessed: [],
@@ -15858,6 +15972,8 @@ function enterBiome(area, display = true) {
     step: 0,
     tide: 0,
     tideFrom: 0,
+    // Fix eligibility before entering this region, even if its door is the fifth.
+    riftClosed: g.trip.riftCount >= riftLimit,
     eventId: null,
     chime: null,
     visited: ["0,0"],
@@ -15905,6 +16021,7 @@ function elitePlot(p) {
 }
 // The eastern reserve fixes rank only. Its candidates use the regional elite pool.
 function isElite(p) {
+  if (g.trip.rift) return g.trip.rift.path[p[0] - 1] === "elite";
   if (introTrail()) return false;
   if (isLanternTile(p)) return !!newcomers[g.trip.lantern.mob].eliteOnly;
   return elitePlot(p) && tileKind(p) === "battle" && !isGate(p);
@@ -15918,10 +16035,12 @@ function mapCandidates(p) {
   if (isGate(p)) return [b.boss];
   if (tileKind(p) !== "battle") return [];
   if (introTrail(t)) return [introTile(p).mob];
-  if (isLanternTile(p)) return [t.lantern.mob];
-  if (p[0] === 1 && p[1] === 0 && b.signature != null) return [b.signature];
-  const target = reservedFoe(p);
-  if (target != null) return [target];
+  if (!t.rift) {
+    if (isLanternTile(p)) return [t.lantern.mob];
+    if (p[0] === 1 && p[1] === 0 && b.signature != null) return [b.signature];
+    const target = reservedFoe(p);
+    if (target != null) return [target];
+  }
 
   const elite = isElite(p), local = b.foes.concat(unlockedFoes(b.id));
   let pool = elite
@@ -15957,6 +16076,7 @@ function sceneData() {
 }
 function stageText() {
   const t = g.trip;
+  if (t.rift) return "星隙 · 第 " + t.pos[0] + " 格";
   const route = regionRoutes[biomes[t.area].id];
   return (
     (t.challenge ? "" : "区域 ") + route.stage + " / " + t.limit +
@@ -16100,7 +16220,7 @@ function tripEnemy(s) {
   const elite = currentElite();
   const teaching = biomes[area].id === "plain" && !meetsGate(["boss", "plain"]);
   const tutorial = teaching && (!boss && !elite && !g.trip.wins ? "opening" : "plain");
-  const low = !boss && (step === 1 || (pos && (isLanternTile(pos) ||
+  const low = !boss && (step === 1 || (!g.trip.rift && pos && (isLanternTile(pos) ||
     (norm(pos) === 1 && reservedTile(pos)))));
   const enemy = {
     ...s,
@@ -16149,6 +16269,7 @@ function rollShop(pool = shopPool(), previous = null) {
   return true;
 }
 function siteRoll([x, y], stream = 0) {
+  if (g.trip.rift) stream += 100;
   let h =
     Math.imul(x + 11, 73856093) ^
     Math.imul(y + 17, 19349663) ^
@@ -16171,6 +16292,7 @@ const siteChances = [
   { id: "amber", chance: 2, minRadius: 2, limit: 1 },
   // Append the extra 5% so existing seeds keep their original roll intervals.
   { id: "unknown", chance: 5 },
+  { id: "rift", chance: 1, minRadius: 2, limit: 1 },
 ];
 function reservedFoe(p) {
   if (norm(p) !== 1) return;
@@ -16186,6 +16308,7 @@ function isWorkshopTile(p) {
   return !!g.trip.workshopPos && !dist(p, g.trip.workshopPos);
 }
 function reservedTile(p) {
+  if (g.trip.rift) return false;
   if (isLanternTile(p) || isRescueTile(p) || isWorkshopTile(p)) return true;
   return (p[1] === 0 && (p[0] === 1 || p[0] === 2)) || reservedFoe(p) != null;
 }
@@ -16196,6 +16319,7 @@ function rollSites() {
   const forgeOpen = !introTrail() && meetsGate(gates.splice);
   const key = [
     forgeOpen,
+    g.trip.riftClosed,
     regionRadius(),
     g.trip.seed,
     g.trip.area,
@@ -16218,6 +16342,7 @@ function rollSites() {
       roll -= rule.chance;
       if (roll >= 0) continue;
       if (rule.id === "forge" && !forgeOpen) break;
+      if (rule.id === "rift" && g.trip.riftClosed) break;
       const count = counts.get(rule.id) ?? 0;
       if (
         norm(p) >= (rule.minRadius ?? 1) &&
@@ -16259,7 +16384,67 @@ function rollSites() {
   cachedSites = { key, kinds };
   return cachedSites;
 }
+// A door fixes its itinerary on the outer map. Actual encounters still roll on entry.
+const riftRoutes = [
+  ["normal", "normal", "shop", "forge", "unknown"],
+  ["unknown", "normal", "elite", "shop", "smith"],
+  ["normal", "smith", "unknown", "elite", "forge"],
+  ["normal", "shop", "unknown", "normal", "smith"],
+];
+const riftLimit = 5;
+function riftPath(p) {
+  const route = riftRoutes[siteRoll(p, 42) % riftRoutes.length];
+  return route.map(id => id === "forge" && !meetsGate(gates.splice)
+    ? (route.includes("smith") ? "shop" : "smith") : id);
+}
+function riftPathText(p) {
+  const names = { normal: "战斗", elite: "精英", shop: "商店", forge: "炼金", smith: "铁匠", unknown: "奇遇" };
+  return riftPath(p).map(id => names[id]).join(" → ");
+}
+function riftLifePct(count) {
+  return Math.max(0, 100 - 20 * count);
+}
+function riftLifeLabel(count) {
+  return count >= riftLimit ? "1 点" : riftLifePct(count) + "%";
+}
+function riftLifeText() {
+  const count = g.trip.riftCount;
+  return count ? "生命上限 " + (count < riftLimit ? "×" : "") + riftLifeLabel(count) : "";
+}
+function riftPriceText() {
+  const count = g.trip.riftCount ?? 0;
+  return "本轮生命上限 " + riftLifeLabel(count) + " → " + riftLifeLabel(count + 1);
+}
+function decideRift(enter) {
+  const t = g.trip;
+  if (g.phase !== "map" || !t.riftPrompt || t.rift || (enter && t.riftCount >= riftLimit)) return;
+  delete t.riftPrompt;
+  closeBox();
+  if (!enter) return resumeMap();
+  // Only the map is suspended. Inventory, growth, quests and the cost belong to the journey.
+  t.rift = { path: riftPath(t.pos), pos: t.pos, visited: t.visited, gate: t.gate };
+  t.riftCount = (t.riftCount ?? 0) + 1;
+  t.pos = [0, 0];
+  t.visited = ["0,0"];
+  t.gate = null;
+  soundscape.play("mystery");
+  resumeMap();
+}
+function exitRift(t) {
+  const { pos, visited, gate } = t.rift;
+  Object.assign(t, { pos, visited, gate, elite: false, eventId: null });
+  delete t.rift;
+  soundscape.play("paper");
+  resumeMap();
+}
 function locationAt(p) {
+  const path = g.trip.rift?.path;
+  if (path) {
+    if (!p[0]) return "start";
+    if (p[0] === path.length + 1) return "riftExit";
+    const id = path[p[0] - 1];
+    return id === "normal" || id === "elite" ? "battle" : id;
+  }
   if (introTrail()) return introTile(p)?.id;
   if (isGate(p)) return "battle";
   if (!norm(p)) return "start";
@@ -16279,7 +16464,7 @@ function tileTide(id, elite = false) {
 }
 function tideGain(p) {
   const t = g.trip;
-  if (isGate(p)) return 0;
+  if (t.rift || isGate(p)) return 0;
   if (t.visited.includes(p.join(","))) return tideGains.past;
   const id = locationAt(p);
   return tileTide(id, id === "battle" && isElite(p)) +
@@ -16298,6 +16483,7 @@ function gateAfter(p, from) {
     ?? open.find(q => dist(q, from) && norm(q)) ?? open[0] ?? from.slice();
 }
 function reachable(p) {
+  if (g.trip.rift) return p[1] === 0 && p[0] >= 0 && p[0] <= g.trip.rift.path.length + 1;
   if (introTrail()) {
     const tile = introTile(p);
     return !!tile && (tile !== introPath.at(-1) || isGate(p));
@@ -16305,6 +16491,8 @@ function reachable(p) {
   return g.trip.gate ? isGate(p) || !dist(p, g.trip.pos) : norm(p) <= regionRadius();
 }
 function canWalk(p) {
+  if (g.trip.riftPrompt) return false;
+  if (g.trip.rift) return reachable(p) && p[0] === g.trip.pos[0] + 1;
   if (introTrail()) {
     const next = introPath[g.trip.step + 1];
     return !!next && !dist(p, next.pos) && reachable(p);
@@ -16317,6 +16505,7 @@ function moveTo(p) {
     kind = tileKind(p),
     id = p.join(","),
     fresh = !t.visited.includes(id);
+  if (kind === "riftExit") return exitRift(t);
   soundscape.play("land");
   const encounter = kind === "battle" && (isGate(p) || fresh);
   if (encounter) rememberStep();
@@ -16328,7 +16517,8 @@ function moveTo(p) {
   }
   t.eventId = fresh && kind === "event" ? (introTrail(t) ? introTile(p).eventId : drawEvent()) : null;
   const limit = tideLimit(t);
-  if (!t.boss) {
+  if (t.rift) t.tideFrom = t.tide;
+  else if (!t.boss) {
     t.tideFrom = tideValue(t);
     t.tide = Math.min(limit, t.tideFrom + tideGain(p));
     t.step++;
@@ -16337,7 +16527,7 @@ function moveTo(p) {
   }
   // The checkpoint predates the trigger. A fight that causes high tide still qualifies.
   if (t.eventId === "chime") t.chime = "found";
-  if (t.chime === "pending") {
+  if (!t.rift && t.chime === "pending") {
     if (encounter && !t.boss && t.tideFrom < limit) t.chime = "active";
     else if (t.boss || t.tide === limit) t.chime = "spent";
   }
@@ -16358,6 +16548,13 @@ function moveTo(p) {
     // Shop and spring have dedicated controls. The other destinations share the choice screen.
     const site = t.eventId ?? locationAt(p);
     g.phase = site === "shop" || site === "rest" ? site : "event";
+    if (site === "rift") {
+      t.visited.push(id);
+      t.riftPrompt = true;
+      g.lv++;
+      delete g.checkpoint;
+      return resumeMap(true);
+    }
     if (site === "shop") rollShop();
     if (site === "reaper") t.reaper = reaperOffers();
     if (kind === "event") soundscape.play("mystery");
@@ -18513,6 +18710,7 @@ const places = {
   },
 };
 const specialPlaces = {
+  rift: { name: "星隙之门", notes: ["星潮在门内静止。"] },
   reaper: {
     name: "暗星祭坛",
     notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。回家后恢复。"],
@@ -18562,6 +18760,19 @@ const randomEvents = {
 const mapSites = { ...places, ...specialPlaces,
   unknown: { name: "奇遇", notes: ["走近看看，会遇到什么呢？"] },
 };
+function showRiftPrompt() {
+  const last = g.trip.riftCount === riftLimit - 1;
+  show(`<section class="riftPrompt">
+    ${sketch("rift")}<h2>星隙之门</h2>
+    <p>门内星潮静止。走完五格，回到这里。</p>
+    <div class="riftSteps">${riftPath(g.trip.pos).map(id =>
+      `<span>${sketch(id)}${mapLabel(id)}</span>`).join("")}</div>
+    <strong>${riftPriceText()}</strong>
+    <p>${last ? "进门后只剩 1 点生命，护盾不变。" : "每次进门，生命上限减少原值的 20%。回家恢复。"}</p>
+    <div class="line"><button onclick="decideRift(false)">离开</button>
+    <button id="enterRift" onclick="decideRift(true)">进入星隙</button></div>
+  </section>`, true);
+}
 function springChance() {
   const frozen = g.frost.filter((_, i) => frostAt(i) >= 3).length;
   return frozen / (frozen + 4);
@@ -18570,7 +18781,7 @@ function drawEvent(roll = Math.random()) {
   const spring = springChance();
   if (roll < spring) return "rest";
   const choices = g.trip.pactClaimed ? ["satchel", "wolf", "bird"] : ["satchel", "wolf", "bird", "pact"];
-  if (!g.trip.chime && !introTrail() && tideValue(g.trip) + tideGains.site < tideLimit() &&
+  if (!g.trip.rift && !g.trip.chime && !introTrail() && tideValue(g.trip) + tideGains.site < tideLimit() &&
       chimePool(g.trip.area).length)
     choices.push("chime");
   return choices[Math.floor((roll - spring) / (1 - spring) * choices.length)];
@@ -20373,6 +20584,7 @@ sketchNames.forEach((id, i) =>
   ),
 );
 function sketch(id) {
+  if (id === "riftExit") id = "rift";
   if (id === "workshop")
     return `<img class="workshopMark" src="${regionArt.works}" alt="" draggable="false">`;
   return (
@@ -20397,6 +20609,7 @@ function mapLabel(id) {
   if (id === "player") return player().name;
   if (id === "rescue") return "救援 · " + rescuePerson().name;
   if (id === "workshop") return errandLines.steam.entry.marker;
+  if (id === "riftExit") return "星隙出口";
   if (id === "start") return "出发地";
   if (id === "past") return "已探索";
   return battleRanks[id]?.name ?? mapSites[id]?.name;
@@ -20404,12 +20617,12 @@ function mapLabel(id) {
 const exploredMark = '<i class="cross" aria-hidden="true"><i></i><i></i></i>';
 function mapLegend() {
   const tasks = [];
-  if (g.trip.rescue) tasks.push("rescue");
-  if (g.trip.workshopPos) tasks.push("workshop");
+  if (!g.trip.rift && g.trip.rescue) tasks.push("rescue");
+  if (!g.trip.rift && g.trip.workshopPos) tasks.push("workshop");
   const rows = [
     ["战斗", Object.keys(battleRanks)],
     ["地点", Object.keys(places)],
-    ["特殊地点", Object.keys(specialPlaces)],
+    ["特殊地点", [...Object.keys(specialPlaces).filter(id => id !== "riftExit" && id !== "rift"), g.trip.rift ? "riftExit" : "rift"]],
     ["奇遇", ["unknown"]],
     ...(tasks.length ? [["委托", tasks]] : []),
     ["足迹", ["player", "start", "past"]],
@@ -20481,13 +20694,13 @@ function mapTile(p, justCleared, end) {
     size = 100 / (end ? endX + 1.6 : regionRadius() * 2 + 2.4);
   const left = 50 + size * (x - endX / 2),
     top = 50 + size * (y - endY / 2) * 1.14;
-  const available = reachable(p),
+  const available = !!g.trip.rift || reachable(p),
     active = g.phase === "map" && canWalk(p);
   const { kind, chief, here, seen, label, symbol } = tileData(p);
   // The starting point is visited from the outset, without an encounter.
   const origin = norm(p) === 0;
   const crossed = seen && !origin;
-  const showFlag = origin && g.trip.step > 0;
+  const showFlag = origin && (g.trip.rift ? !here : g.trip.step > 0);
   const classes = [
     "hex",
     active && "walk",
@@ -20515,6 +20728,8 @@ function mapTile(p, justCleared, end) {
   // The high tide dims the existing drawing without erasing landmarks.
   const pin = here || seen ? "" : symbol === "rescue"
     ? creature(rescuePerson().sprite) : sketch(symbol);
+  const caption = g.trip.rift ? `<small class="riftCaption">${here ? "当前位置" : origin ? "起点" :
+    symbol === "riftExit" ? "出口" : seen ? "已通过" : label}</small>` : "";
   const flag = showFlag ? '<i class="startFlag">' + sketch("start") + "</i>" : "";
   const hero = here
     ? '<div class="mapHero" aria-hidden="true" style="' + bodyStyle(player().sprite) + '">' +
@@ -20527,7 +20742,7 @@ function mapTile(p, justCleared, end) {
   return `<div class="plot" style="left:${left}%;top:${top}%;width:${size}%;--tilt:${tilt}deg">
  <button class="${classes}" data-tile="${p}" data-kind="${kind}" ${name} ${action}>${pin}${mark}</button>
  <svg class="cellLine" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,25 100,75 50,100 0,75 0,25" vector-effect="non-scaling-stroke"/></svg>
- <i class="penRing" aria-hidden="true"></i>${flag}${hero}</div>`;
+ <i class="penRing" aria-hidden="true"></i>${flag}${hero}${caption}</div>`;
 }
 
 </script>
@@ -20651,14 +20866,14 @@ function displayWorld(html, scene) {
     'url("' + sprites.scenes[scene].src + '")',
   );
   world.innerHTML = html;
-  if (world.querySelector(".hexView")) world.dataset.chart = biomes[g.trip.area].id;
+  if (world.querySelector(".hexView")) world.dataset.chart = g.trip.rift ? "starfold" : biomes[g.trip.area].id;
   else delete world.dataset.chart;
   const tools = world.querySelector(".worldTop, .routeTools, .villageTools");
   soundscape.mount(tools);
   soundscape.scene();
   // The embedded scroll is too large for a CSS custom property in Chromium.
   const paper = world.querySelector(".hexView")
-    ? sprites.chart[0]
+    ? sprites.chart[g.trip.rift ? 1 : 0]
     : world.querySelector(".routeSheet")
       ? sprites.atlas[0]
       : null;
@@ -20773,7 +20988,7 @@ function tideMeter(t, rose) {
 }
 function forecastTide(p) {
   const meter = $("tide");
-  if (!meter || g.trip.gate) return;
+  if (!meter || g.trip.rift || g.trip.gate) return;
   const gain = canWalk(p) ? tidePreview(p) : 0;
   const value = tideValue(g.trip), limit = tideLimit();
   meter.querySelector(".tideLabel em")?.remove();
@@ -20783,17 +20998,24 @@ function forecastTide(p) {
 }
 function openMap(preview = false, justCleared = false, rose = false) {
   const t = g.trip, z = biomes[t.area];
-  chosen = g.phase === "map" ? t.gate : null;
-  const { cells, end } = mapLayout(t);
+  const layout = mapLayout(t), cells = layout.cells;
+  const end = t.rift ? cells.at(-1) : layout.end;
+  chosen = g.phase !== "map" ? null : t.rift ? cells.find(canWalk) : t.gate;
   const tiles = cells.map((p) => mapTile(p, justCleared, end)).join("");
   const cover = t.restShield
     ? '<span class="campShield">护盾 +' + pointText(t.restShield) + "</span>"
     : "";
+  const life = riftLifeText();
+  const notices = (life ? `<strong class="riftLife">${life}</strong>` : "") +
+    (!t.rift && t.chime === "pending" ? `<span class="chimePending" data-tip="下场普通或精英战星潮额外 +10，胜利加赠本区稀有及以上器官。战前满潮失效。">${siteIcon("chime")}下战 +10 · 胜利加赠</span>` : "");
+  const heading = t.rift
+    ? `<div class="mapTitle">星隙空间</div><span class="riftStatus">星潮停滞　只可前进</span>
+       <b class="riftProgress">已通过 ${cells.slice(1,-1).filter(p => t.visited.includes(p.join(","))).length} / ${cells.length - 2}</b>`
+    : `<div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}</div>
+      ${tideMeter(t, rose)}`;
   displayWorld(
-    `<header class="chartHeading"><div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}</div>
-      ${tideMeter(t, rose)}
-      ${t.chime === "pending" ? `<span class="chimePending" data-tip="下场普通或精英战星潮额外 +10，胜利加赠本区稀有及以上器官。战前满潮失效。">${siteIcon("chime")}下战 +10 · 胜利加赠</span>` : ""}</header>
-    <div class="hexView"><div class="hexes${end ? " trailMap" : ""}">${chartOrnaments(z.id)}${tiles}</div></div>
+    `<header class="chartHeading">${heading}${notices ? `<div class="chartNotices">${notices}</div>` : ""}</header>
+    <div class="hexView"><div class="hexes${end ? " trailMap" : ""}${t.rift ? " riftMap" : ""}">${t.rift ? "" : chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
         <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b>${g.lv ? "　历练 +" + g.lv + "%" : ""}</span>
@@ -20834,6 +21056,7 @@ function openMap(preview = false, justCleared = false, rose = false) {
       "",
     );
   }
+  if (t.riftPrompt) showRiftPrompt();
 }
 function showWorkshopDiscovery() {
   soundscape.play("reward");
@@ -20847,7 +21070,7 @@ function selectTile(p) {
   const { kind, chief, seen, rank, label, symbol } = tileData(p),
     walk = canWalk(p);
   const { end } = mapLayout(g.trip);
-  if (end && !walk) return;
+  if ((end || g.trip.rift) && !walk) return;
   if (!chosen || dist(p, chosen)) soundscape.play("paper");
   chosen = p;
   forecastTide(p);
@@ -20863,6 +21086,18 @@ function selectTile(p) {
           "折返时星潮少涨，不再获得历练和奖励。",
         ],
       }
+    : symbol === "rift"
+      ? {
+          name: label,
+          art: sketch("rift"),
+          notes: ["可进门走五格，门内星潮静止。", `<strong class="riftCost">${riftPriceText()}</strong>`, riftPathText(p)],
+        }
+    : symbol === "riftExit"
+      ? {
+          name: label,
+          art: sketch("rift"),
+          notes: ["穿过出口，回到" + biomes[g.trip.area].name + "。"],
+        }
     : kind === "rescue"
       ? {
           name: label,
@@ -20888,8 +21123,9 @@ function selectTile(p) {
     info.mob = region.boss;
     info.special = challengeDrops.get(region.id);
   }
-  const act = chief
-    ? "挑战首领"
+  const act = symbol === "riftExit" ? "返回原图"
+    : symbol === "rift" ? "前往查看"
+    : chief ? "挑战首领"
     : seen
       ? "折返"
       : {
@@ -23600,7 +23836,7 @@ function saveSlotSummary(state) {
   const encountered = monsters.filter((_, i) => metEnemy(i, meta)).length;
   const percent = (count, total) => Math.round(100 * count / total);
   const area = biomes[trip.area]?.name ?? "";
-  const marker = trip.boss ? "首领" : trip.step ? "星潮 " + tideValue(trip) : "出发地";
+  const marker = trip.rift ? "星隙" : trip.boss ? "首领" : trip.step ? "星潮 " + tideValue(trip) : "出发地";
   const location = {
     home: "家园", regions: "远征路线", echo: "分身整备",
   }[phase] ?? (area + " · " + marker);
