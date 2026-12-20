@@ -1689,6 +1689,8 @@ dialog b.loss {
   flex: 1;
 }
 .entry {
+  position: relative;
+  margin-inline-start: .8em;
   display: flex;
   align-items: baseline;
   gap: 0.45em;
@@ -1700,8 +1702,10 @@ dialog b.loss {
   width: 0.32em;
   height: 0.32em;
   background: #e2a74a;
-  transform: translateY(-0.12em) rotate(45deg);
-  flex: none;
+  position: absolute;
+  inset-inline-start: -.72em;
+  top: calc(.5lh - .16em);
+  transform: rotate(45deg);
 }
 .entry strong {
   margin-left: auto;
@@ -1801,6 +1805,10 @@ dialog b.loss {
 }
 .effectText {
   min-width: 0;
+}
+.effectAmount {
+  display: inline-block;
+  max-width: 100%;
 }
 .scaledValue {
   white-space: nowrap;
@@ -5506,7 +5514,7 @@ button:disabled {
   font-size: 1.3em;
 }
 .huntTrack:is(:hover, :focus-visible) .bookTile {
-  outline: 2px solid var(--gold);
+  filter: brightness(1.15);
 }
 .huntTrack progress {
   flex: 1;
@@ -6463,7 +6471,7 @@ button:disabled {
   font-size: .85em;
 }
 #bubble .entry > span:first-child { min-width: 0; }
-#bubble .entry:has(.scaledValue) { flex-wrap: wrap; }
+#bubble .entry:has(> strong .scaledValue) { flex-wrap: wrap; }
 
 #terrainGuide {
   margin: .7em auto;
@@ -7123,7 +7131,7 @@ button:disabled {
   filter: drop-shadow(0 0.3rem 0.25rem #061c2470);
 }
 .trialPair > div:last-of-type .beast {
-  width: min(14.5rem, 30dvh, 96%);
+  width: min(15.5rem, 32dvh, 96%);
   filter: drop-shadow(0 .35rem .25rem #061c2480) drop-shadow(0 0 .45rem #cab6ff59);
 }
 .trialPair .beast {
@@ -7148,6 +7156,28 @@ button:disabled {
   grid-template-columns: repeat(2, 1fr);
   gap: 1em;
 }
+.trialPair.shimmer > div:last-of-type { position:relative; }
+.trialPair.shimmer > div:last-of-type::before,
+.trialPair.shimmer > div:last-of-type::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  width:11%;
+  aspect-ratio:1;
+  background:var(--trial-star) center/contain no-repeat;
+  top:46%;
+  left:5%;
+  animation:trialGlint 2.9s infinite ease-in-out;
+}
+.trialPair.shimmer > div:last-of-type::after {
+  left:86%;
+  animation-delay:-1.5s;
+}
+@keyframes trialGlint {
+  0% {opacity:0;transform:translateY(75%) scale(.5)}
+  45% {opacity:.86}
+  100% {opacity:0;transform:translateY(-370%) rotate(120deg)}
+}
 .trialSky {
   position: absolute;
   inset: 0;
@@ -7171,7 +7201,7 @@ button:disabled {
 }
 .trialPair > div {
   display: grid;
-  grid-template-rows: min(14.5rem, 30dvh) auto auto auto;
+  grid-template-rows: min(15.5rem, 32dvh) auto auto auto;
   justify-items: center;
   gap: 0.25em;
   padding: 0.7em;
@@ -7948,12 +7978,7 @@ button:disabled {
              radial-gradient(ellipse 30% 36% at 92% 4%,#092930ea 0%,transparent 100%);
 }
 #game.painted #desk {
-  background:linear-gradient(#0c19222b,#0c192214),var(--ground) center / 100% 100% no-repeat #193b3e; box-shadow:none;
-}
-#game.painted[data-ground="0"] #desk {
-  background:radial-gradient(ellipse 47% 88% at 10% 70%,#35262726,transparent),
-    linear-gradient(#291e2326,#291e2326),linear-gradient(transparent,#291c1866 14%,transparent 33%),
-    var(--ground) center / 100% 100% no-repeat #38221e;
+  background:var(--ground) center / 100% 100% no-repeat #193b3e; box-shadow:none;
 }
 @media (orientation:landscape) {
   #game.painted {grid-template-rows:52% 48%}
@@ -8488,7 +8513,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="025a7dd7ba468f942292.js"></script><script>
+    <script src="a095f3c776b5b501140d.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -8524,16 +8549,22 @@ const bodyAnchors = {
   22: { x: .54,  y: .64 },
   23: { x: .52,  y: .63 },
 };
+// Size from visible head to foot, including the empty space in each square sprite.
+const bossSizes = {
+  10:83, 12:100, 78:99, 11:97, 9:92, 8:105, 25:81,
+  27:89, 29:94, 31:81, 68:102, 71:94, 74:89, 77:98,
+};
+const bossLane = 280;
 function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   const painted = meadow !== null && (id === 0 || id === 1) && sprites.breezeStage?.[id + 1];
   const im = painted?.naturalWidth ? painted : sprites.actors[id];
   if (!im.naturalWidth) return;
   const study = im === painted;
-  const size = boss ? 60 : evolutions.some(f => f.sprite === id) ? 58 :
+  const size = boss ? (bossSizes[id] ?? 86) : evolutions.some(f => f.sprite === id) ? 58 :
     study ? (id === 0 ? 221 : 216) * 120 / 468 : 49;
   const land = $("land");
   const correction = land.clientHeight * 3.5 / land.clientWidth;
-  const w = size * correction * (im === painted ? im.naturalWidth / im.naturalHeight : 1);
+  const w = (boss ? Math.min(109,size * correction) : size * correction) * (im === painted ? im.naturalWidth / im.naturalHeight : 1);
   const h = size + (videoPrefs.ambient ? Math.sin(t / 295) * 1.3 : 0);
   // Pivot through the feet rather than the centre of the swept leaves or hat.
   const anchor = bodyAnchors[id];
@@ -8994,10 +9025,7 @@ const battlePaint = (() => {
     if ($("game").hidden || !$("game").classList.contains("painted")) return;
     return art.coin;
   }
-  function supply(id) {
-    if ($("game").classList.contains("painted") && id === "rewind") return art[id];
-  }
-  return {coin, supply};
+  return {coin};
 })();
 
 </script>
@@ -11813,7 +11841,7 @@ function supplySlot({ id, copy }) {
   const selected = sel?.supply === id && (sel.copy ?? 0) === copy;
   const label = `${name}，${rarityNames[grade]}道具` + (unstackable ? `，第 ${copy + 1} 件` : ` × ${quantity}`);
   return `<button class="supplySlot${selected ? " sel" : ""}" data-rarity="${grade}" data-supply="${id}" data-copy="${copy}" aria-label="${label}" aria-expanded="${selected}" aria-controls="bubble">
-    <img draggable="false" alt="" src="${(battlePaint.supply(id) ?? sprites.supplies[sprite]).src}">${unstackable ? "" : "<span>×" + quantity + "</span>"}
+    <img draggable="false" alt="" src="${sprites.supplies[sprite].src}">${unstackable ? "" : "<span>×" + quantity + "</span>"}
   </button>`;
 }
 function renderBag() {
@@ -12000,7 +12028,12 @@ function render() {
   drawIcons(document);
   document.dispatchEvent(new Event("layoutchange"));
 }
+function notePickup(k) {
+  if (biomes[g.trip?.area]?.id === "volcano" && hasTag(k, elementTags.火))
+    g.trip.firePickup = k;
+}
 function storeOrgan(k) {
+  notePickup(k);
   const empty = g.bag.findIndex((v) => v == null),
     index = empty < 0 ? g.bag.length : empty;
   g.bag[index] = k;
@@ -12474,8 +12507,10 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
     );
     return (
       '<span class="effectText">' +
-      description.replace(/(火焰|冰霜|雷电)(?=器官)/g, tag =>
-        `<span class="itemTitle" style="display:inline">${itemTag(tag)}</span>`) +
+      description
+        .replace(/，([\u4e00-\u9fff]{1,7} [+-]?(?:[\d.]+%?|<span class="scaledValue">.+<\/span>)。)$/, '，<span class="effectAmount">$1</span>')
+        .replace(/(火焰|冰霜|雷电)(?=器官)/g, tag =>
+          `<span class="itemTitle" style="display:inline">${itemTag(tag)}</span>`) +
       resultLine(notes[result]) +
       "</span>"
     );
@@ -12578,7 +12613,10 @@ function commit(from, to) {
       if (next.boosts) g.trip.boosts = next.boosts;
       g.cash = next.cash;
       g.shop = next.stock;
-      if (from.stock != null) discoverOrgans([from.k]);
+      if (from.stock != null) {
+        discoverOrgans([from.k]);
+        notePickup(from.k);
+      }
       if (next.focus != null) page = Math.floor(next.focus / perPage);
     }
     moveBorrowed(from, to);
@@ -13650,10 +13688,12 @@ function foeMatchup(s) {
   if (s.defRatio >= 1.25) notes.push("高物防");
   if (s.defRatio <= 0.9) notes.push("低物防");
   if (s.tenacity >= 30) notes.push("高韧性");
+  const physical = g.trip.boss ? notes.splice(0) : [];
   for (const key of ["res", "iceRes", "thunderRes"]) {
     if (s[key]) notes.push(`<em class="${s[key] < 0 ? "weak" : "resistant"}">${attributes[key]} ${fmt(s[key], key)}</em>`);
   }
-  return notes.length ? '<span class="matchup">' + notes.join(" · ") + '</span>' : "";
+  return [physical, notes].filter(row => row.length)
+    .map(row => '<span class="matchup">' + row.join(" · ") + '</span>').join("");
 }
 function foeStatGrid(s, base = null) {
   const labels = { ...attributes, hp: "生命上限", shield: "初始护盾" };
@@ -13885,22 +13925,28 @@ function battleInfo(kind) {
     }
   }
   function optionalHints() {
-    if (!world.hidden || g.phase !== "prep" || $("modal").open) return [];
+    const fire = g.trip?.firePickup;
+    const inVolcano = fire != null && biomes[g.trip.area]?.id === "volcano";
+    const fireText = "着火的格子能让带「火焰」标签的器官更强";
+    if ($("modal").open) return inVolcano && g.phase === "prize"
+      ? [["fire", '#modal [data-reward="' + fire + '"]', fireText]] : [];
+    if (!world.hidden) return [];
+    const pickup = inVolcano && ["fire", '#bag .pocket[data-k="' + fire + '"], #grid .cell[data-k="' + fire + '"]', fireText];
+    if (g.phase === "shop") return [pickup];
+    if (g.phase === "event") return inVolcano
+      ? [["fire", '#spliceYield [data-product="' + fire + '"]', fireText]] : [];
+    if (g.phase !== "prep") return [];
     const bag = (k) => '.pocket[data-k="' + k + '"]';
     const board = (k) => '.cell[data-k="' + k + '"]';
     const equipped = g.board.some((k) => k != null);
     const rules = introTrail() ? [] : [
+      pickup,
       !equipped && ["fang", ".pocket[data-k]", "把器官拖进左侧体内"],
       equipped && ["battle", "#foot .go", "准备好了，开始战斗！"],
       (g.board.includes(0) || g.bag.includes(0)) && [
         "line",
         bag(5) + "," + board(5),
         "把蜂后触须和赤狼牙放在同一行",
-      ],
-      prepared.cells.some(([t]) => t.includes("火")) && [
-        "fire",
-        bag(3) + "," + board(3),
-        "着火的格子能让火龙肺更强",
       ],
       zone()[2] && !g.trip.boss && ["zone", "#heads .stage", "点这里查看环境"],
     ];
@@ -13970,7 +14016,7 @@ function battleInfo(kind) {
     const r = target.getBoundingClientRect(),
       mid = r.left + r.width / 2;
     const x = Math.max(
-      target.matches(".pocket")
+      target.matches("#bag .pocket")
         ? $("bag").getBoundingClientRect().left + 10
         : 6,
       Math.min(innerWidth - hint.offsetWidth - 6, mid - hint.offsetWidth / 2),
@@ -13978,9 +14024,13 @@ function battleInfo(kind) {
     // Leave the selected cell label visible.
     const top = id === "springConfirm" ? $("springHint").getBoundingClientRect().top : r.top;
     let y = top - hint.offsetHeight - 12;
+    if (id === "fire" && host === $("modal")) {
+      const room = host.getBoundingClientRect().top - hint.offsetHeight - 12;
+      if (room >= 5) y = room;
+    }
     const below =
       y < 5 ||
-      ((id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
+      (id !== "fire" && (id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
         r.bottom + hint.offsetHeight + 20 < innerHeight);
     const underButton = battleTip && r.bottom + hint.offsetHeight + 13 <= innerHeight;
     if (underButton || below) y = r.bottom + (underButton ? 9 : 12);
@@ -14158,20 +14208,20 @@ if (typeof module !== "undefined") module.exports = { growthBudget, rarityName, 
     <script>
 // Generated by tools/generate-balance.cjs. Edit the design tables instead.
 const foeRegions = {
-  "plain": ["plainIn","","plainEnd",1],
-  "volcano": ["secondIn","secondMid","secondEnd",0.95],
-  "desert": ["secondIn","secondMid","secondEnd",0.95],
-  "well": ["secondIn","secondMid","secondEnd",1],
-  "snow": ["main2End","","snowEnd",0.95],
-  "works": ["main2End","","snowEnd",1],
-  "grove": ["main2End","","snowEnd",1],
-  "glass": ["main2End","","snowEnd",1],
-  "swamp": ["snowEnd","swampMid","swampEnd",0.9],
-  "rift": ["snowEnd","swampMid","swampEnd",0.95],
-  "garden": ["snowEnd","swampMid","swampEnd",1],
-  "sea": ["seaIn","seaMid","seaEnd",0.9],
-  "port": ["seaIn","seaMid","seaEnd",0.9],
-  "loom": ["seaEnd","loomMid","loomEnd",0.95],
+  "plain": ["plainIn","","plainEnd",1,"",""],
+  "volcano": ["secondIn","secondMid","secondEnd",0.95,"冰","火"],
+  "desert": ["secondIn","secondMid","secondEnd",0.95,"火","雷"],
+  "well": ["secondIn","secondMid","secondEnd",1,"雷","冰"],
+  "snow": ["main2End","","snowEnd",0.95,"火","冰"],
+  "works": ["main2End","","snowEnd",1,"雷","火"],
+  "grove": ["main2End","","snowEnd",1,"火","冰"],
+  "glass": ["main2End","","snowEnd",1,"雷","火"],
+  "swamp": ["snowEnd","swampMid","swampEnd",0.9,"火","冰"],
+  "rift": ["snowEnd","swampMid","swampEnd",0.95,"冰","雷"],
+  "garden": ["snowEnd","swampMid","swampEnd",1,"雷","冰"],
+  "sea": ["seaIn","seaMid","seaEnd",0.9,"雷","冰"],
+  "port": ["seaIn","seaMid","seaEnd",0.9,"冰","雷"],
+  "loom": ["seaEnd","loomMid","loomEnd",0.95,"火","雷"],
 };
 const foeBudgets = {
   "tutorialL": [150,150,400,28],
@@ -14224,77 +14274,77 @@ const foeModifiers = {
   "plain:5": ["","L","",1,1,"none","thunder","base",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:9:boss": ["","","L",0.85,1,"shield","rage","base",{"res":0,"iceRes":0,"thunderRes":0}],
   "well:18": ["L","","",0.9,1,"heal","ice","base",{"res":0,"iceRes":25,"thunderRes":-20}],
-  "well:49": ["M","M","",0.78,1.3,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":-25}],
-  "well:19:boss": ["","","M",0.9,1,"heal","ice","base",{"res":-20,"iceRes":35,"thunderRes":0}],
-  "works:20": ["L","","",0.74,1.35,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":-30}],
-  "works:50": ["M","M","",0.85,0.82,"regen","thunder","base",{"res":-25,"iceRes":0,"thunderRes":45,"tenacity":35}],
-  "works:73": ["L","","",1,1,"none","thunder","base",{"res":0,"iceRes":-25,"thunderRes":35}],
+  "well:49": ["M","M","",0.78,1.3,"none","plain","base",{"res":0,"iceRes":20,"thunderRes":-25}],
+  "well:19:boss": ["","","M",0.9,1,"heal","ice","base",{"res":-10,"iceRes":35,"thunderRes":-30}],
+  "works:20": ["L","","",0.74,1.35,"none","plain","base",{"res":20,"iceRes":0,"thunderRes":-30}],
+  "works:50": ["M","M","",0.85,0.82,"regen","thunder","base",{"res":30,"iceRes":0,"thunderRes":-20,"tenacity":35}],
+  "works:73": ["L","","",1,1,"none","thunder","base",{"res":25,"iceRes":-10,"thunderRes":-25}],
   "works:21:boss": ["","","M",0.84,0.85,"regen","burn","base",{"res":40,"iceRes":15,"thunderRes":-35,"tenacity":40}],
   "volcano:2": ["L","","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0}],
-  "volcano:44": ["M","L","",1,0.92,"none","burn","base",{"res":20,"iceRes":0,"thunderRes":-20}],
+  "volcano:44": ["M","L","",1,0.92,"none","burn","base",{"res":20,"iceRes":-15,"thunderRes":-5}],
   "volcano:71": ["M","","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0}],
   "volcano:11:boss": ["","","L",1,1,"none","burn","base",{"res":45,"iceRes":-25,"thunderRes":0}],
-  "desert:45": ["L","","",1,0.9,"none","crit","base",{"res":0,"iceRes":0,"thunderRes":25}],
-  "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":0,"iceRes":0,"thunderRes":-25}],
-  "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base",{"res":30,"iceRes":-25,"thunderRes":0}],
+  "desert:45": ["L","","",1,0.9,"none","crit","base",{"res":-15,"iceRes":0,"thunderRes":25}],
+  "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":0,"thunderRes":20}],
+  "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":-10,"thunderRes":35}],
   "grove:22": ["L","","",0.94,0.88,"drain","poison","base",{"res":-30,"iceRes":25,"thunderRes":0}],
-  "grove:51": ["M","M","",0.85,0.9,"heal","suppress","base",{"res":0,"iceRes":-30,"thunderRes":30}],
+  "grove:51": ["M","M","",0.85,0.9,"heal","suppress","base",{"res":-25,"iceRes":20,"thunderRes":0}],
   "grove:23:boss": ["","","M",0.85,0.96,"heal","poison","base",{"res":-35,"iceRes":40,"thunderRes":20}],
-  "rift:24": ["L","","",0.66,1.42,"none","pierce","base",{"res":-35,"iceRes":0,"thunderRes":30}],
-  "rift:52": ["M","L","",0.94,1,"drain","crit","base",{"res":-40,"iceRes":0,"thunderRes":40}],
+  "rift:24": ["L","","",0.66,1.42,"none","pierce","base",{"res":-10,"iceRes":-30,"thunderRes":30}],
+  "rift:52": ["M","L","",0.94,1,"drain","crit","base",{"res":-15,"iceRes":-35,"thunderRes":40}],
   "rift:25:boss": ["","","L",0.9,0.85,"none","stormReflect","base",{"res":20,"iceRes":-40,"thunderRes":50,"tenacity":45}],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":35,"thunderRes":0}],
-  "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":0,"iceRes":20,"thunderRes":-30}],
+  "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":-20,"iceRes":20,"thunderRes":-10}],
   "snow:72": ["L","","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30}],
   "snow:69:boss": ["","","L",0.72,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":0}],
   "swamp:4": ["L","","",0.94,0.85,"none","poison","base",{"res":-40,"iceRes":40,"thunderRes":15,"tenacity":45}],
-  "swamp:46": ["M","L","",0.68,1.46,"none","poison","base",{"res":0,"iceRes":0,"thunderRes":-35}],
-  "swamp:74": ["M","","",0.9,0.9,"none","thunderCrit","base",{"res":-30,"iceRes":15,"thunderRes":30}],
-  "swamp:10:boss": ["","","L",0.86,0.9,"drainWard","poison","base",{"res":-45,"iceRes":25,"thunderRes":45}],
+  "swamp:46": ["M","L","",0.68,1.46,"none","poison","base",{"res":-30,"iceRes":25,"thunderRes":-10}],
+  "swamp:74": ["M","","",0.9,0.9,"none","thunderCrit","base",{"res":-30,"iceRes":20,"thunderRes":30}],
+  "swamp:10:boss": ["","","L",0.86,0.9,"drainWard","poison","base",{"res":-45,"iceRes":35,"thunderRes":25}],
   "sea:47": ["L","","",0.76,1.3,"none","iceReflect","base",{"res":0,"iceRes":55,"thunderRes":-45}],
-  "sea:48": ["M","M","",0.94,0.78,"drain","thunder","base",{"res":0,"iceRes":-45,"thunderRes":65}],
-  "sea:8:boss": ["","","M",0.74,1.25,"none","ice","base",{"res":55,"iceRes":25,"thunderRes":-50}],
+  "sea:48": ["M","M","",0.94,0.78,"drain","thunder","base",{"res":0,"iceRes":25,"thunderRes":-25}],
+  "sea:8:boss": ["","","M",0.74,1.25,"none","ice","base",{"res":40,"iceRes":35,"thunderRes":-50}],
   "plain:12": ["M","","",0.9,1,"heal","plain","quest",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:13": ["M","","",1,1,"none","crit","quest",{"res":0,"iceRes":0,"thunderRes":0}],
-  "volcano:14": ["M","","",0.8,1.25,"none","reflect","quest",{"res":25,"iceRes":0,"thunderRes":-20}],
-  "volcano:15": ["M","","",1,1,"none","burn","quest",{"res":0,"iceRes":-15,"thunderRes":25}],
+  "volcano:14": ["M","","",0.8,1.25,"none","reflect","quest",{"res":25,"iceRes":-20,"thunderRes":-10}],
+  "volcano:15": ["M","","",1,1,"none","burn","quest",{"res":15,"iceRes":-15,"thunderRes":25}],
   "snow:16": ["M","","",0.85,1,"shield","ice","quest",{"res":-30,"iceRes":40,"thunderRes":0}],
   "snow:17": ["M","","",0.9,1,"chill","iceCrit","quest",{"res":-25,"iceRes":30,"thunderRes":0}],
-  "desert:26": ["M","M","",0.8,1.25,"none","poison","quest",{"res":20,"iceRes":-20,"thunderRes":0}],
-  "desert:27": ["M","M","",0.85,1,"shield","crit","quest",{"res":-20,"iceRes":25,"thunderRes":0}],
+  "desert:26": ["M","M","",0.8,1.25,"none","poison","quest",{"res":-20,"iceRes":-10,"thunderRes":25}],
+  "desert:27": ["M","M","",0.85,1,"shield","crit","quest",{"res":-20,"iceRes":25,"thunderRes":15}],
   "swamp:28": ["M","M","",0.92,0.82,"drainWard","burn","quest",{"res":45,"iceRes":-35,"thunderRes":0}],
-  "swamp:29": ["M","L","",0.7,1.25,"heal","plain","quest",{"res":-40,"iceRes":0,"thunderRes":0}],
+  "swamp:29": ["M","L","",0.7,1.25,"heal","plain","quest",{"res":-40,"iceRes":20,"thunderRes":0}],
   "sea:30": ["M","M","",0.58,1.37,"shield","ice","quest",{"res":0,"iceRes":55,"thunderRes":-45}],
   "sea:31": ["M","M","",0.9,0.84,"drainWard","thunderCrit","quest",{"res":-40,"iceRes":15,"thunderRes":65}],
   "plain:32": ["M","M","",0.85,1,"shield","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:33": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0}],
   "volcano:34": ["M","M","",1,1,"none","fireReflect","hunt",{"res":-15,"iceRes":25,"thunderRes":0}],
   "volcano:35": ["M","M","",0.85,1,"shield","fire","hunt",{"res":30,"iceRes":-25,"thunderRes":0}],
-  "desert:36": ["M","M","",0.9,1,"heal","reflect","hunt",{"res":-25,"iceRes":15,"thunderRes":0}],
-  "desert:37": ["M","M","",0.8,1.25,"none","crit","hunt",{"res":0,"iceRes":20,"thunderRes":-20}],
-  "snow:38": ["M","M","",0.9,1,"heal","ice","hunt",{"res":-35,"iceRes":0,"thunderRes":25}],
+  "desert:36": ["M","M","",0.9,1,"heal","reflect","hunt",{"res":-25,"iceRes":0,"thunderRes":15}],
+  "desert:37": ["M","M","",0.8,1.25,"none","crit","hunt",{"res":-15,"iceRes":0,"thunderRes":20}],
+  "snow:38": ["M","M","",0.9,1,"heal","ice","hunt",{"res":-35,"iceRes":20,"thunderRes":0}],
   "snow:39": ["M","L","",0.66,1.36,"chill","plain","hunt",{"res":-35,"iceRes":30,"thunderRes":0}],
-  "swamp:40": ["M","M","",1,1,"none","poisonCrit","hunt",{"res":0,"iceRes":-35,"thunderRes":40}],
+  "swamp:40": ["M","M","",1,1,"none","poisonCrit","hunt",{"res":-25,"iceRes":15,"thunderRes":40}],
   "swamp:41": ["M","M","",0.8,0.88,"shield","suppress","hunt",{"res":-35,"iceRes":40,"thunderRes":0}],
   "sea:42": ["M","M","",1,0.8,"none","thunderReflect","hunt",{"res":0,"iceRes":-45,"thunderRes":60,"tenacity":35}],
-  "sea:43": ["M","L","",0.69,0.85,"shieldHeal","suppress","hunt",{"res":-50,"iceRes":50,"thunderRes":0}],
+  "sea:43": ["M","L","",0.69,0.85,"shieldHeal","suppress","hunt",{"res":-20,"iceRes":50,"thunderRes":-35}],
   "plain:0:form": ["H","","",0.9,1,"evenShield","plain","evolved",{"res":0,"iceRes":0,"thunderRes":0}],
   "plain:1:form": ["H","","",1,1,"none","pounce","evolved",{"res":0,"iceRes":0,"thunderRes":0}],
   "volcano:54": ["M","","",1,1,"none","fireCrit","reserve",{"res":25,"iceRes":-20,"thunderRes":0}],
-  "snow:53": ["","M","",1,1,"none","plain","reserve",{"res":0,"iceRes":0,"thunderRes":-35,"tenacity":30}],
-  "swamp:56": ["M","","",1,1,"none","suppress","reserve",{"res":0,"iceRes":0,"thunderRes":-40,"tenacity":35}],
+  "snow:53": ["","M","",1,1,"none","plain","reserve",{"res":-20,"iceRes":20,"thunderRes":-35,"tenacity":30}],
+  "swamp:56": ["M","","",1,1,"none","suppress","reserve",{"res":-25,"iceRes":15,"thunderRes":-40,"tenacity":35}],
   "sea:55": ["","M","",0.92,1,"iceGuard","plain","reserve",{"res":0,"iceRes":50,"thunderRes":-45}],
-  "glass:57": ["L","M","",0.78,1.28,"none","crit","base",{"res":-25,"iceRes":0,"thunderRes":35}],
-  "glass:58": ["M","","",0.93,0.82,"drainWard","fire","base",{"res":35,"iceRes":-30,"thunderRes":0}],
+  "glass:57": ["L","M","",0.78,1.28,"none","crit","base",{"res":20,"iceRes":-10,"thunderRes":-25}],
+  "glass:58": ["M","","",0.93,0.82,"drainWard","fire","base",{"res":35,"iceRes":-15,"thunderRes":-25}],
   "glass:59:boss": ["","","M",0.91,0.85,"drainWard","fireReflect","base",{"res":50,"iceRes":15,"thunderRes":-35}],
-  "garden:60": ["L","M","",0.68,1.45,"none","plain","base",{"res":-40,"iceRes":0,"thunderRes":0}],
-  "garden:61": ["M","","",0.92,0.82,"none","pierce","base",{"res":30,"iceRes":0,"thunderRes":-35}],
-  "garden:62:boss": ["","","M",0.81,0.9,"heal","ice","base",{"res":-45,"iceRes":50,"thunderRes":20}],
-  "port:63": ["L","M","",1,0.8,"none","crit","base",{"res":0,"iceRes":45,"thunderRes":-45,"tenacity":45}],
-  "port:64": ["M","","",0.51,1.42,"shield","pierce","base",{"res":-50,"iceRes":55,"thunderRes":0}],
+  "garden:60": ["L","M","",0.68,1.45,"none","plain","base",{"res":-20,"iceRes":25,"thunderRes":-35}],
+  "garden:61": ["M","","",0.92,0.82,"none","pierce","base",{"res":0,"iceRes":35,"thunderRes":-35}],
+  "garden:62:boss": ["","","M",0.81,0.9,"heal","ice","base",{"res":-15,"iceRes":50,"thunderRes":-40}],
+  "port:63": ["L","M","",1,0.8,"none","crit","base",{"res":0,"iceRes":-40,"thunderRes":40,"tenacity":45}],
+  "port:64": ["M","","",0.51,1.42,"shield","pierce","base",{"res":-20,"iceRes":-45,"thunderRes":50}],
   "port:65:boss": ["","","M",0.82,0.82,"none","stormReflect","base",{"res":25,"iceRes":-50,"thunderRes":65,"tenacity":40}],
   "loom:66": ["L","M","",0.5,1.34,"none","poison","base",{"res":-50,"iceRes":20,"thunderRes":55}],
-  "loom:67": ["M","","",0.55,0.52,"regen","thunder","base",{"res":25,"iceRes":-50,"thunderRes":65,"tenacity":40}],
+  "loom:67": ["M","","",0.55,0.52,"regen","thunder","base",{"res":-25,"iceRes":-15,"thunderRes":65,"tenacity":40}],
   "loom:68:boss": ["","","M",0.42,0.5,"shield","poisonCrit","base",{"res":20,"iceRes":65,"thunderRes":45}],
 };
 const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp"];
@@ -14468,7 +14518,7 @@ const biomes = [
     zone: 0,
     boss: 9,
     foes: [0, 1, 0, 1, 0, 1],
-    starterStock: [0, 1, 2, 129, 130],
+    regionalExtras: [0, 1, 2, 129, 130],
     rare: 5,
     description: ["风铃草在脚边沙沙作响。", "草丛里不时探出几顶小小的菌盖。"],
   },
@@ -14478,7 +14528,7 @@ const biomes = [
     zone: 2,
     boss: 11,
     foes: [2, 44, 71, 2, 44, 71],
-    starterStock: [3, 16, 17, 44, 131, 132],
+    regionalExtras: [3, 16, 17, 44, 131, 132],
     rare: 44,
     description: ["岩浆沿着石缝缓缓流下。", "体内最底层的格子会着火。"],
   },
@@ -14488,7 +14538,7 @@ const biomes = [
     zone: 3,
     boss: 69,
     foes: [3, 6, 72, 3, 6, 72],
-    starterStock: [4, 7, 18, 133, 134],
+    regionalExtras: [4, 7, 18, 133, 134],
     rare: 6,
     description: ["山风吹过，体表覆上薄冰。", "外圈格子受到寒冷影响。"],
   },
@@ -14498,7 +14548,7 @@ const biomes = [
     zone: 4,
     boss: 10,
     foes: [4, 46, 74, 4, 46, 74],
-    starterStock: [7, 11, 37, 38, 49],
+    regionalExtras: [7, 11, 37, 38, 49],
     rare: 46,
     description: ["毒蔓上放真菌或植物，效果不减，偶数回合还能施毒。", "用净化肾截断毒蔓，保护其他器官。"],
   },
@@ -14508,7 +14558,7 @@ const biomes = [
     zone: 8,
     boss: 8,
     foes: [47, 48, 47, 48, 47, 48],
-    starterStock: [18, 39, 40, 51, 106, 121],
+    regionalExtras: [18, 39, 40, 51, 106, 121],
     rare: 48,
     description: ["两端都放器官，或单端放鱼类，可平衡水压并定期获盾。", "鱼类对面的非鱼类器官效果 ×1.5。"],
   },
@@ -14519,7 +14569,7 @@ const biomes = [
     zone: 7,
     boss: 70,
     foes: [45, 7, 45, 7, 45, 7],
-    starterStock: [0, 10, 35, 46, 119, 130],
+    regionalExtras: [0, 10, 35, 46, 119, 130],
     rare: 7,
     description: ["晚风卷起一层金色的沙浪。", "沙暴扫过整列，风过后器官恢复。"],
   },
@@ -14529,7 +14579,7 @@ const biomes = [
     zone: 6,
     boss: 19,
     foes: [18, 49, 18, 49, 18, 49],
-    starterStock: [1, 7, 18, 28, 52],
+    regionalExtras: [1, 7, 18, 28, 52],
     rare: 49,
     signature: 18,
     fallback: 0,
@@ -14545,7 +14595,7 @@ const biomes = [
     zone: 5,
     boss: 21,
     foes: [20, 50, 73, 20, 50, 73],
-    starterStock: [3, 32, 98, 99, 132],
+    regionalExtras: [3, 32, 98, 99, 132],
     rare: 50,
     signature: 20,
     fallback: 98,
@@ -14558,7 +14608,7 @@ const biomes = [
     zone: 9,
     boss: 23,
     foes: [22, 51, 22, 51, 22, 51],
-    starterStock: [13, 28, 29, 41, 134],
+    regionalExtras: [13, 28, 29, 41, 134],
     rare: 51,
     signature: 22,
     fallback: 1,
@@ -14574,7 +14624,7 @@ const biomes = [
     zone: 10,
     boss: 25,
     foes: [24, 52, 24, 52, 24, 52],
-    starterStock: [32, 33, 38, 49, 128],
+    regionalExtras: [32, 33, 38, 49, 128],
     rare: 52,
     signature: 24,
     fallback: 128,
@@ -14584,25 +14634,25 @@ const biomes = [
   {
     id: "glass", name: "琉璃峡谷", zone: 12, boss: 59,
     foes: [57, 58], rare: 57,
-    starterStock: [16, 17, 111, 112, 131],
+    regionalExtras: [16, 17, 111, 112, 131],
     description: ["熔砂凝成一片彩色峡谷。", "把想翻倍的器官放在火焰器官右边。"],
   },
   {
     id: "garden", name: "倒悬花园", zone: 13, boss: 62,
     foes: [60, 61], rare: 60,
-    starterStock: [11, 29, 38, 116, 117],
+    regionalExtras: [11, 29, 38, 116, 117],
     description: ["花园悬在云底，根须垂入雾中。", "为花苞留出空格，等它绽放。"],
   },
   {
     id: "port", name: "逐风空港", zone: 14, boss: 65,
     foes: [63, 64], rare: 63,
-    starterStock: [40, 46, 51, 119, 121],
+    regionalExtras: [40, 46, 51, 119, 121],
     description: ["前两件器官之间每留一格，第二件就增强25%。", "让飞禽或浮萍翼迎风，多算一格，最多增强75%。"],
   },
   {
     id: "loom", name: "悬星织巢", zone: 15, boss: 68,
     foes: [66, 67], rare: 66,
-    starterStock: [37, 51, 123, 124, 125],
+    regionalExtras: [37, 51, 123, 124, 125],
     description: ["收线时，交点留空可提高基础物伤。", "交点、同行、同列各放一件同来源器官，可提高最终伤害。"],
   },
 ];
@@ -15402,16 +15452,15 @@ function tripEnemy(s) {
   }
   return enemy;
 }
-// Starter stock is local. Only an actual acquisition adds it to the catalogue.
+// Catalogue discovery and regional supply are independent.
 function shopRegions(k) {
   const ids = organs[k].shopRegions;
   return biomes.filter(region => ids.includes(region.id));
 }
 function shopPool(area = g.trip.area) {
-  const { id, starterStock } = biomes[area];
+  const { id } = biomes[area];
   return organs.flatMap((o, k) => o.shopRegions.includes(id) &&
-    (!buildGate(k) || meetsGate(buildGate(k))) &&
-    (starterStock.includes(k) || meetsGate(['known', k])) ? [k] : []);
+    (!buildGate(k) || meetsGate(buildGate(k))) ? [k] : []);
 }
 function shopScope(k) {
   const regions = shopRegions(k);
@@ -16296,7 +16345,7 @@ function masteryProgress(t) {
   const goal = masterySteps[next] ?? masterySteps.at(-1);
   const counter = count > goal ? count + " 次 · 已满" : count + " / " + goal;
   const track = `<button class="huntTrack" onclick="openPrizeBook()" aria-label="查看${name}图鉴，击败 ${count} 次">
-    <span class="bookTile">${creature(monsterSprite(id, t.area, t.boss))}</span>
+    <span class="bookTile" data-rarity="${enemyRarity(id)}">${creature(monsterSprite(id, t.area, t.boss))}</span>
     <span>${name}</span>
     <progress max="${goal}" value="${Math.min(count, goal)}"></progress>
     <b>${counter}</b>
@@ -16344,7 +16393,7 @@ function shareableSpoil(k) {
 }
 function regionSpoils(area, meta = g.meta) {
   const b = biomes[area];
-  const ids = new Set(b.starterStock);
+  const ids = new Set(b.regionalExtras);
   for (const mob of new Set(b.foes)) {
     for (const { k } of dropChoices(mob, 0))
       if (mob !== b.signature || k !== loot[mob]) ids.add(k);
@@ -16871,6 +16920,7 @@ function bindSpliceView() {
        <p>只会产出主线已开放的可售器官，无需提前收录。</p></div>`;
     pool.scrollTop = 0;
     drawIcons(desk);
+    document.dispatchEvent(new Event("layoutchange"));
   }
   $("spliceTags").onchange = e => {
     const input = e.target, tag = preview.tags[input.dataset.lock];
@@ -17294,7 +17344,7 @@ function giftOptions() {
       ];
       break;
     default:
-      // Shop starters become event gifts only after discovery.
+      // Event gifts still require a known organ.
       const gifts = shopPool().filter(
         (k) => meetsGate(["known", k]) && !specialtyItems.has(k) && !organs[k].challengeBoss,
       );
@@ -17814,6 +17864,10 @@ function regionStatus(id) {
       (last ? routePass(last, id) : route.stage === 1)) return "ready";
   return "later";
 }
+function regionAffinity(id) {
+  const [, , , , low, high] = foeRegions[id];
+  return low ? low + "抗偏低 · " + high + "抗偏高" : "";
+}
 function routeObjective(id) {
   const target = rescueTarget(id);
   const daily = dailyTarget(id);
@@ -17835,7 +17889,9 @@ function chooseRegion(id) {
     hint = '<div class="branchStep"><h3>解锁条件</h3>' + condition + "</div>";
   } else {
     const objective = status === "missed" || status === "cleared" ? "" : routeObjective(id);
-    hint = "<p>" + region.description.join("") + "</p>" +
+    const affinity = regionAffinity(id);
+    hint = (affinity ? "<strong>" + affinity + "</strong>" : "") +
+      "<p>" + region.description.join("") + "</p>" +
       (objective ? "<p>" + objective + "</p>" : "") +
       (status === "missed" ? "<strong>本次远征已错过</strong>" : "");
   }
@@ -17888,7 +17944,7 @@ function openRegions() {
       paths[kind].push(routePath(coords.get(parent), point, parent, id, kind));
     }
     const badge = status === "locked" ? "lock" : status === "cleared" ? "flag" : "";
-    const label = name + " · " + statesText[status];
+    const label = [name, statesText[status], status !== "locked" && regionAffinity(id)].filter(Boolean).join(" · ");
     cards.push(`<button data-region="${id}" class="regionNode ${status}" aria-label="${label}" style="left:${point.x / 10}%;top:${point.y / 5}%" onclick="chooseRegion('${id}')">
       <img class="island" src="${regionArt[id]}" alt="">
       ${badge ? '<img class="routeBadge" src="' + regionArt[badge] + '" alt="">' : ""}
@@ -19307,6 +19363,7 @@ function openMap(preview = false, justCleared = false) {
         name: z.name,
         art: `<img class="islandPreview" src="${regionArt[z.id]}" alt="">`,
         notes: [
+          regionAffinity(z.id),
           ...z.description,
           !t.step && t.loan != null
             ? "背包里放入了" + organs[t.loan].name + "。"
@@ -20155,12 +20212,8 @@ function organEntry(id) {
   const local = spoilAreas().filter(({ items }) => items.includes(id))
     .map(({ area }) => habitatBadge({ area })).join("");
   const status = hasMastery(id) ? "✦ 已强化" : "已收录";
-  const shops = shopRegions(id);
-  const scope = [true, false].map(initial => {
-    const badges = shops.filter(b => b.starterStock.includes(id) === initial)
-      .map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
-    return badges ? `<div class="sourceRow bookStores"><b>商店</b><small>${initial ? "初始可售" : "收录后可售"}</small><div>${badges}</div></div>` : "";
-  }).join("");
+  const badges = shopRegions(id).map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
+  const scope = badges ? `<div class="sourceRow bookStores bookShops"><b>可购买地区</b><div>${badges}</div></div>` : "";
   const price = `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>`;
   return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
     itemDescription(id) +
@@ -20710,13 +20763,18 @@ function startTrial() {
   const sky = $("trialRound").nextElementSibling.querySelector(".trialSky");
   const star = sky.firstElementChild;
   sky.append(star.cloneNode(), star.cloneNode());
+  sky.parentElement.style.setProperty("--trial-star", 'url("' + star.src + '")');
+  syncTrialEffects();
   t.cast = [];
   document.addEventListener("videochange", syncTrialEffects);
   paintTrial(t);
   scheduleTrial(t, 400);
 }
 function syncTrialEffects() {
-  if (activeTrial && videoPrefs.effects !== "full") clearTrialCast(activeTrial);
+  if (!activeTrial) return;
+  if (videoPrefs.effects !== "full") clearTrialCast(activeTrial);
+  $("trialRound")?.nextElementSibling.classList.toggle("shimmer",
+    !activeTrial.fast && videoPrefs.ambient && videoPrefs.effects === "full");
 }
 function clearTrialCast(t) {
   for (const animation of t.cast ?? []) animation.cancel();
@@ -20770,6 +20828,7 @@ function toggleTrialSpeed() {
   if (!activeTrial?.hero) return;
   activeTrial.fast = !activeTrial.fast;
   if (activeTrial.fast) clearTrialCast(activeTrial);
+  syncTrialEffects();
   $("trialSpeed").textContent = activeTrial.fast ? "恢复常速" : "加速";
 }
 function trialTick(t) {
@@ -22412,11 +22471,11 @@ const battleCasts = (() => {
     const fade = landed==null ? 0 : clamp((time-landed)/(i?100:140));
     const melee = closeRange.has(kind);
     const leap = kind === "pounce" || kind === "rage" || kind === "slam";
-    const reach = melee ? (kind === "scratch" ? 123 : 147) : boss ? 13 : 9;
+    const reach = melee ? (boss ? 101 : kind === "scratch" ? 123 : 147) : boss ? 13 : 9;
     const advance = ease(u) * (1 - ease(fade));
     const pose = {
       dx: (i ? 1 : -1) * (reach*advance - wind*(boss ? 6 : 3)),
-      lift: leap ? 14*arc(u) + 5*arc(fade) : ["storm","spores","breaker"].includes(kind) ? 3*arc(f) : 0,
+      lift: leap ? (boss ? 7 : 14)*arc(u) + 5*arc(fade) : ["storm","spores","breaker"].includes(kind) ? 3*arc(f) : 0,
       tilt: (i ? 1 : -1) * (melee ? 1 : .55) * (.1*advance - .08*wind),
     };
     return { ...shot, f, u, fade, wind, pose };
@@ -22433,6 +22492,60 @@ const battleCasts = (() => {
     ctx.drawImage(im,-size/2,-size/2,size,size);
     ctx.restore();
   }
+  // A crest and drifting motes share each chief's attack palette. Draw behind
+  // the creature so that its eyes, limbs and the contact shadow stay readable.
+  const crests = {
+    slam:["leaf","leaf"], meteor:["flame",13], rush:["icicle",14],
+    sickle:["slash","slash"], acid:["venom",15], breaker:["wave",14],
+    antlers:["star",14], furnace:["bolt",13], spores:["leaf",15],
+    chain:["bolt","star"], prism:["icicle","star"], bloom:["leaf",14],
+    storm:["wave","star"], snare:["web","star"],
+  };
+  function aura(x,y,time,cast,id) {
+    if (videoPrefs.effects!=="full" || (run && fast===99)) return;
+    const kind = bosses[biomes[g.trip.area].id];
+    if (!crests[kind]) return;
+    const power = cast?.boss ? cast.wind : 0;
+    if (!videoPrefs.ambient && !power) return;
+    const [crest,particle] = crests[kind];
+    const key = typeof particle==="number" ? sprites.reactions[particle] : particle;
+    const t = time/1000, breath = Math.sin(t*2.1);
+    const radius = (bossSizes[id] ?? 86) * (id===25 ? .36 : .48);
+    const swell = 1+.035*breath+.22*power;
+    const land = $("land");
+    ctx.save();
+    ctx.translate(x,y-(cast?.boss ? cast.pose.lift : 0));
+    ctx.scale(Math.min(109/(bossSizes[id] ?? 86),land.clientHeight*3.5/land.clientWidth),1);
+    if (kind==="snare") draw("web",0,-39,99*swell,t*.12,.55+.14*breath+.25*power);
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      if (["meteor","acid","furnace"].includes(kind)) {
+        for (let j=0;j<3;j++){
+          const p=(t*.55+j/3+side*.11+1)%1;
+          draw(crest,radius*(.75+.3*p),-8-44*p,33*swell,-1.44+.18*breath,arc(p)*.8);
+        }
+      } else if (kind==="storm" || kind==="breaker") {
+        draw("wave",radius*.84,-13+3*breath,44*swell,-.22,.83);
+      } else if (kind==="rush" || kind==="prism") {
+        for (let j=0;j<3;j++) draw("icicle",radius*(1-.24*j),-14-5*j+2*breath,
+          (29+8*j)*swell,-1.24+j*.29,.77);
+      } else if (kind==="chain") {
+        draw("bolt",radius*.89,-36,60*swell,1.66+.16*breath,.4+.4*breath**4);
+      } else if (kind!=="snare") {
+        const phase=t*1.1+side;
+        draw(crest,radius*.98,-33+17*Math.sin(phase),kind==="sickle"?33:20,
+          .5*Math.cos(phase)+.6,.75);
+      }
+      for (let j=0;j<4;j++) {
+        const p=(t*.34+j/4+side*.09+1)%1;
+        draw(key,(radius+5+5*Math.sin(p*9+j*2))*(1-power*.31),-3-62*p,
+          (j%2?7:11)*swell,t*.66+j,arc(p)*.92);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   function flight(c) {
     const {kind,u,f,wind,boss,crit,element,cues} = c;
     const power = crit ? 1.16 : 1;
@@ -22440,7 +22553,12 @@ const battleCasts = (() => {
     if (!u) {
       const key = cues.forge ? "guard" : element==="venom" ? sprites.reactions[15] :
         element==="fire" ? sprites.reactions[13] : element==="ice" ? sprites.reactions[14] : "star";
-      draw(key,289,70,(boss?31:19)*wind,-.6*wind,.85);
+      if (boss) {
+        const crest=crests[kind][0];
+        for (const side of [-1,1])
+          draw(crest,267+17*wind,66+side*22*(1-wind),25*wind,side*wind,.92);
+      }
+      draw(key,boss?275:289,70,(boss?41:19)*wind,-.6*wind,.85);
       if (kind==="snare") draw("web",302,71,44*wind,wind,.6);
       return;
     }
@@ -22559,6 +22677,13 @@ const battleCasts = (() => {
       if (c.dealt) draw(blocked || cues.guard ? "guard" : key ? tile(key,.35) : "slash",119,75,32,0,a);
       return;
     }
+    if (boss && c.dealt && kind!=="snare") {
+      const [crest]=crests[kind];
+      for (const side of [-1,1]) {
+        const r=1-a*a;
+        draw(crest,114+side*(8+40*r),85-31*arc(v),35-12*v,side*(.75+2*v),.85*a);
+      }
+    }
     if (blocked || cues.guard) {
       draw("guard",116,75,54+10*ease(v),0,1-v*v);
       draw("star",133,73,18*peak,v);
@@ -22612,25 +22737,33 @@ const battleCasts = (() => {
         for (const sign of [-1,1]) draw("star",110+sign*18,84-22*v,15,.7+sign*v,a);
     }
   }
-  function paint(c,events,time) {
+  function aim(i,boss) {
+    if (i) {ctx.translate(boss ? bossLane+108 : 420,0);ctx.scale(-1,1)}
+    if (boss) {
+      ctx.translate(108,0);
+      ctx.scale((bossLane-108)/204,1);
+      ctx.translate(-108,0);
+    }
+  }
+  function paint(c,events,time,boss) {
     if(videoPrefs.effects==="off") return;
     for (const e of events) {
       const age=time-e.start;
       if(age<0 || age>=e.lifetime) continue;
       ctx.save();
-      if(e.i) {ctx.translate(420,0);ctx.scale(-1,1)}
+      aim(e.i,boss);
       if(e.hit) impact(e,age);
       else if(videoPrefs.effects==="full") pulse(e,age/e.lifetime);
       ctx.restore();
     }
     if(c && c.landed==null && videoPrefs.effects==="full"){
       ctx.save();
-      if(c.i) {ctx.translate(420,0);ctx.scale(-1,1)}
+      aim(c.i,boss);
       flight(c);
       ctx.restore();
     }
   }
-  return {create, frame, paint};
+  return {create, frame, aura, paint};
 })();
 
 </script>
@@ -22808,22 +22941,27 @@ function anim(t) {
   const time = battleTime();
   if (run) battleFeedback.tick(time);
   const cast = run && battleCasts.frame(shot, time);
+  const boss = !duel && g?.trip?.boss;
+  const clock = run ? time : t;
   for (let i = 0; i < 2; i++) {
     const hit = run && shot?.dealt && videoPrefs.effects === "full" && time - hits[i] < 100,
       pose = cast && cast.i !== i ? cast.pose : null;
+    const chief = i === 1 && boss;
+    const x = (chief ? bossLane : i ? 312 : 108) + (pose?.dx ?? 0) + (hit ? (i ? 5 : -5) : 0);
+    const y = chief ? 102 : (meadow ? 386 : 380) * 120 / 468;
+    if (chief) battleCasts.aura(x,y,clock,cast,stageOpponent);
     actor(
-      (i ? 312 : 108) + (pose?.dx ?? 0) + (hit ? (i ? 5 : -5) : 0),
-      (meadow ? 386 : 380) * 120 / 468,
+      x, y,
       i ? stageOpponent : player().sprite,
-      (run ? time : t) + i * 421,
+      clock + i * 421,
       hit,
-      i === 1 && !duel && g?.trip?.boss,
+      chief,
       meadow,
       pose,
     );
   }
   if (meadow) breezeStage.finish();
-  if (run) battleCasts.paint(cast, battleFeedback.events, time);
+  if (run) battleCasts.paint(cast, battleFeedback.events, time, boss);
   requestAnimationFrame(anim);
 }
 let retreatRequested = false;
@@ -22895,7 +23033,7 @@ async function pop(i, h, cues) {
   $("fx").querySelector('[data-hit-side="' + i + '"]')?.remove();
   let el = document.createElement("span");
   el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt);
-  el.style.left = i ? "72%" : "22%";
+  el.style.left = !i ? "22%" : !duel && g?.trip?.boss ? bossLane / 4.2 + "%" : "72%";
   el.dataset.hitSide = i;
   el.onanimationend = () => el.remove();
   $("fx").append(el);
