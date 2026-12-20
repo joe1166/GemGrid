@@ -6016,8 +6016,6 @@ button:disabled {
   flex: 1;
   border-top: 1px solid var(--hairline);
 }
-.organSources h4 small { font: 600 .76em/1.4 sans-serif; }
-.organSources + .organSources h4 { color: var(--mint); }
 .organSources .sourceRow { line-height: 1.42; margin: .22em 0; }
 .bookStores { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; }
 .bookStores > div {
@@ -8769,7 +8767,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="1872fe8f27963c80cd4d.js"></script><script>
+    <script src="63dec214fc094e349afd.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9304,6 +9302,8 @@ const gateTypes = Object.freeze({
   afterRun: (meta, region) => meta.firstClears?.[region] <= meta.runs,
   kills: (meta, id, n) => gateCount(meta.kills?.[id], n),
   known: (meta, id) => !!meta.pool?.includes(id),
+  collection: (meta, n) => gateCount(new Set(meta.pool ?? []).size, n),
+  alchemist: meta => meta.alchemistVisited === true,
   gift: meta => !!meta.miruGift,
   all: (meta, ...rules) => rules.every(rule => meetsGate(rule, meta)),
   any: (meta, ...rules) => rules.some(rule => meetsGate(rule, meta)),
@@ -9321,7 +9321,8 @@ const gates = (() => {
     return { show: access, open: access };
   }
   return {
-    splice: ["main", 1],
+    spliceVisit: ["collection", 40],
+    splice: ["alchemist"],
     sides: ["errand", "mana"],
     rescues: snow,
     daily: snow,
@@ -9448,7 +9449,8 @@ const fmt = (value, k) => pointStats.has(k)
   : Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
 const linkLabels = { regenShield: "回合结束护盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
-const eliteDrops = new Map();
+// Elite eligibility belongs to the enemy, independently of its rewards.
+const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66]);
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
   if (!o.name?.trim() || !Array.isArray(o.tags) || !o.tags.length)
@@ -9458,18 +9460,8 @@ for (const [id, o] of organs.entries()) {
   // Integer price steps: one more coin back per higher sell tier.
   o.resale = Math.min(Math.floor(o.price / 3), Math.floor(o.price / 4) + 1);
   if (o.challengeBoss) {
-    if (
-      challengeDrops.has(o.challengeBoss) ||
-      o.shopRegions?.length !== 0 ||
-      o.eliteOf != null
-    )
-      throw Error("Invalid challenge reward " + o.name);
+    if (challengeDrops.has(o.challengeBoss)) throw Error("Invalid challenge reward " + o.name);
     challengeDrops.set(o.challengeBoss, id);
-  }
-  o.eliteSources = [].concat(o.eliteOf ?? []);
-  for (const mob of o.eliteSources) {
-    if (eliteDrops.has(mob)) throw Error("Duplicate elite drop " + mob);
-    eliteDrops.set(mob, id);
   }
   const groups = o.tags.map((t) => tagGroup[t]);
   if (
@@ -13065,7 +13057,7 @@ function commit(from, to) {
       if (next.boosts) g.trip.boosts = next.boosts;
       g.cash = next.cash;
       g.shop = next.stock;
-      if (from.stock != null) discoverOrgans([from.k]);
+      if (from.stock != null) discoverOrgans([from.k], "shop:" + g.trip.area);
       if (next.focus != null) page = Math.floor(next.focus / perPage);
     }
     moveBorrowed(from, to);
@@ -14183,7 +14175,7 @@ function foeSheet(z, s) {
     <p class="moveText">${skillList(s)}</p>
     <p class="battleDrops">掉落 · ${dropSummary(t)}
       ${reward == null ? "" : "<br>挑战必得 · " + dropLabel(t.mob, reward)}
-      ${currentElite() ? "<br>精英追加 · " + dropLabel(t.mob, eliteDrops.get(t.mob)) : ""}
+      ${currentElite() ? "<br>战利品二选一" : ""}
     </p>`;
 }
 
@@ -14564,11 +14556,6 @@ function rarityName(k) {
   return rarityNames[organRarity(k)];
 }
 
-// These elite trophies join their regional shelves on first discovery.
-function shopNeedsDiscovery(k) {
-  return [57, 58, 69, 70].includes(k);
-}
-
 function priceWeight(k) {
   // Apply price weighting only after the quality roll.
   return Math.max(4, 12 - organs[k].price);
@@ -14626,7 +14613,7 @@ function weightedMob(ids, roll) {
 }
 
 function weightedElite(ids, roll) {
-  return pickByPrice(ids, roll, (id) => eliteDrops.get(id));
+  return pickByPrice(ids, roll, (id) => loot[id]);
 }
 
 // A tier has a share of the shelf even when the player knows few of its items.
@@ -14666,7 +14653,7 @@ function pickStock(ids, stage, roll) {
   }
   return tiers.findLast((pool, t) => shares[t] && pool.length).at(-1);
 }
-function drawStock(pool, previous = [], rand = Math.random, stage = 1) {
+function drawStock(pool, previous = [], rand = Math.random, stage = 1, localIds = null) {
   const remaining = [...new Set(pool)].filter(k => availableInLayer(k, stage));
   const stock = [];
   // Reserve one new type before opening the draw to the whole remaining pool.
@@ -14677,12 +14664,12 @@ function drawStock(pool, previous = [], rand = Math.random, stage = 1) {
         ? remaining.filter((id) => !previous.includes(id))
         : remaining;
     if (!candidates.length) return null;
-    // A local specialty still gets shelf time once the global catalogue fills up.
-    const local =
-      stage >= 3 && !stock.length && remaining.length > 3
-        ? candidates.filter((id) => specialtyItems.has(id))
-        : [];
-    const draw = local.length && rand() < 0.5 ? local : candidates;
+    let draw = candidates;
+    if (localIds) {
+      const local = candidates.filter(id => localIds.has(id));
+      const foreign = candidates.filter(id => !localIds.has(id));
+      if (local.length && foreign.length) draw = rand() < 0.8 ? local : foreign;
+    }
     const k = pickStock(draw, stage, rand());
     stock.push(k);
     remaining.splice(remaining.indexOf(k), 1);
@@ -14928,6 +14915,7 @@ function advanceDaily(id, deliver) {
     if (!state.paid && order.organ != null) {
       const known = meetsGate(["known", order.organ]);
       if (!known) m.pool.push(order.organ);
+      recordOrigin(order.organ, "quest", m);
       receipt += " · " + organs[order.organ].name + (known ? "已收录" : "已解锁");
     }
     m.daily[id] = { paid: today };
@@ -15006,7 +14994,6 @@ const biomes = [
     zone: 0,
     boss: 9,
     foes: [0, 1, 0, 1, 0, 1],
-    regionalExtras: [0, 1, 2, 129, 130],
     rare: 5,
     description: ["风铃草在脚边沙沙作响。", "草丛里不时探出几顶小小的菌盖。"],
   },
@@ -15016,7 +15003,6 @@ const biomes = [
     zone: 2,
     boss: 11,
     foes: [2, 44, 71, 2, 44, 71],
-    regionalExtras: [3, 16, 17, 44, 131, 132],
     rare: 44,
     description: ["岩浆沿着石缝缓缓流下。", "体内最底层的格子会着火。"],
   },
@@ -15026,7 +15012,6 @@ const biomes = [
     zone: 3,
     boss: 69,
     foes: [3, 6, 72, 3, 6, 72],
-    regionalExtras: [4, 7, 18, 133, 134],
     rare: 6,
     description: ["山风吹过，体表覆上薄冰。", "外圈格子受到寒冷影响。"],
   },
@@ -15036,7 +15021,6 @@ const biomes = [
     zone: 4,
     boss: 10,
     foes: [4, 46, 74, 4, 46, 74],
-    regionalExtras: [7, 11, 37, 38, 49],
     rare: 46,
     description: ["每次胜利后，毒雾向相邻格扩散。", "净化肾能清除毒雾，植物和真菌可借毒雾使敌人中毒。"],
   },
@@ -15046,7 +15030,6 @@ const biomes = [
     zone: 8,
     boss: 8,
     foes: [47, 48, 47, 48, 47, 48],
-    regionalExtras: [18, 39, 40, 51, 106, 121],
     rare: 48,
     description: ["两端都放器官，或单端放鱼类，可平衡水压并定期获盾。", "鱼类对面的非鱼类器官效果 ×1.5。"],
   },
@@ -15057,7 +15040,6 @@ const biomes = [
     zone: 7,
     boss: 70,
     foes: [45, 7, 45, 7, 45, 7],
-    regionalExtras: [0, 10, 35, 46, 119, 130],
     rare: 7,
     description: ["晚风卷起一层金色的沙浪。", "沙暴扫过整列，风过后器官恢复。"],
   },
@@ -15067,7 +15049,6 @@ const biomes = [
     zone: 6,
     boss: 19,
     foes: [18, 49, 18, 49, 18, 49],
-    regionalExtras: [1, 7, 18, 28, 52],
     rare: 49,
     signature: 18,
     fallback: 0,
@@ -15083,7 +15064,6 @@ const biomes = [
     zone: 5,
     boss: 21,
     foes: [20, 50, 73, 20, 50, 73],
-    regionalExtras: [3, 32, 98, 99, 132],
     rare: 50,
     signature: 20,
     fallback: 98,
@@ -15096,7 +15076,6 @@ const biomes = [
     zone: 9,
     boss: 23,
     foes: [22, 51, 22, 51, 22, 51],
-    regionalExtras: [13, 28, 29, 41, 134],
     rare: 51,
     signature: 22,
     fallback: 1,
@@ -15112,7 +15091,6 @@ const biomes = [
     zone: 10,
     boss: 25,
     foes: [24, 52, 24, 52, 24, 52],
-    regionalExtras: [32, 33, 38, 49, 128],
     rare: 52,
     signature: 24,
     fallback: 128,
@@ -15122,25 +15100,21 @@ const biomes = [
   {
     id: "glass", name: "琉璃峡谷", zone: 12, boss: 59,
     foes: [57, 58], rare: 57,
-    regionalExtras: [16, 17, 111, 112, 131],
     description: ["熔砂凝成一片彩色峡谷。", "把想翻倍的器官放在火焰器官右边。"],
   },
   {
     id: "garden", name: "倒悬花园", zone: 13, boss: 62,
     foes: [60, 61], rare: 60,
-    regionalExtras: [11, 29, 38, 116, 117],
     description: ["花园悬在云底，根须垂入雾中。", "为花苞留出空格，等它绽放。"],
   },
   {
     id: "port", name: "逐风空港", zone: 14, boss: 65,
     foes: [63, 64], rare: 63,
-    regionalExtras: [40, 46, 51, 119, 121],
     description: ["前两件器官之间每留一格，第二件就增强25%。", "让飞禽或浮萍翼迎风，多算一格，最多增强75%。"],
   },
   {
     id: "loom", name: "悬星织巢", zone: 15, boss: 68,
     foes: [66, 67], rare: 66,
-    regionalExtras: [37, 51, 123, 124, 125],
     description: ["收线时，交点留空可提高基础物伤。", "交点、同行、同列各放一件同来源器官，可提高最终伤害。"],
   },
 ];
@@ -15242,7 +15216,6 @@ const newcomers = {
     name: "磁牙鼹",
     sprite: 30,
     drop: 33,
-    supply: 101,
     notes: ["铁屑在它的牙尖噼啪作响。"],
   },
   25: {
@@ -15257,7 +15230,6 @@ const newcomers = {
     afterBoss: "desert",
     sprite: 32,
     drop: 35,
-    supply: 71,
     traits: { venom: 2, armor: 12 },
     notes: ["尾巴一晃，沙下就响起风铃声。", "钳甲护体，普攻穿盾使敌人中毒。"],
   },
@@ -15266,7 +15238,6 @@ const newcomers = {
     afterBoss: "desert",
     sprite: 33,
     drop: 36,
-    supply: 72,
     traits: { shield: 18, crit: 15 },
     notes: ["眼里映着一盏忽明忽暗的灯。", "自带 18 点护盾，暴击率 15%。"],
   },
@@ -15274,7 +15245,6 @@ const newcomers = {
     name: "灯笼蛾",
     sprite: 34,
     drop: 37,
-    supply: 73,
     traits: { fire: 6, fireLevel: 1 },
     notes: ["它衔着紫线，在芦苇间点起灯。", "攻击附带火焰伤害和燃烧。"],
   },
@@ -15289,7 +15259,6 @@ const newcomers = {
     name: "月帆鱼",
     sprite: 36,
     drop: 39,
-    supply: 75,
     traits: { ice: 8, shield: 36 },
     notes: ["一片月牙似的背鳍托着灯芯。", "自带 36 点护盾，攻击附带冰霜伤害。"],
   },
@@ -15297,7 +15266,6 @@ const newcomers = {
     name: "霆鳍鲨",
     sprite: 37,
     drop: 40,
-    supply: 76,
     traits: { thunder: 9, crit: 16 },
     notes: ["鳍尖亮起时，海底浮出一张线网。", "雷伤 9 点，暴击率 16%。"],
   },
@@ -15306,7 +15274,6 @@ const newcomers = {
     sprite: 38,
     drop: 41,
     afterBoss: "plain",
-    supply: 77,
     traits: { shield: 12 },
     notes: ["它把一朵朵绒毛叠成了小帽子。", "开战时获得 12 点护盾。"],
   },
@@ -15315,7 +15282,6 @@ const newcomers = {
     sprite: 39,
     drop: 42,
     afterBoss: "plain",
-    supply: 78,
     traits: { crit: 14 },
     notes: ["两片嫩叶卷成了采蜜的小桶。", "蜂针灵巧，暴击率 14%。"],
   },
@@ -15324,7 +15290,6 @@ const newcomers = {
     sprite: 40,
     drop: 43,
     afterBoss: "volcano",
-    supply: 79,
     traits: { fire: 5, reflect: 2 },
     notes: ["它的菌盖还留着炉灰的余温。", "攻击附带火焰，受击时反伤 2 点。"],
   },
@@ -15333,7 +15298,6 @@ const newcomers = {
     sprite: 41,
     drop: 44,
     afterBoss: "volcano",
-    supply: 80,
     traits: { shield: 16, fire: 6 },
     notes: [
       "它绕着火山口，收拢散落的火星。",
@@ -15345,7 +15309,6 @@ const newcomers = {
     sprite: 42,
     drop: 45,
     afterBoss: "desert",
-    supply: 81,
     traits: { reflect: 3, heal: 2 },
     notes: ["扎手的花瓣里藏着一滴露水。", "反伤 3 点，每回合恢复 2 点生命。"],
   },
@@ -15354,7 +15317,6 @@ const newcomers = {
     sprite: 43,
     drop: 46,
     afterBoss: "desert",
-    supply: 82,
     traits: { crit: 18, armor: 14 },
     notes: ["它在沙浪上展开风帆般的翅膀。", "羽毛如甲，暴击率 18%。"],
   },
@@ -15363,7 +15325,6 @@ const newcomers = {
     sprite: 44,
     drop: 47,
     afterBoss: "snow",
-    supply: 83,
     traits: { heal: 4, ice: 5 },
     notes: [
       "雪松枝头传来一声轻轻的叹息。",
@@ -15375,7 +15336,6 @@ const newcomers = {
     sprite: 45,
     drop: 48,
     afterBoss: "snow",
-    supply: 84,
     traits: { armor: 30, frostHit: true },
     notes: [
       "冰钳咔哒咔哒，夹住了落下的雪。",
@@ -15387,7 +15347,6 @@ const newcomers = {
     sprite: 46,
     drop: 49,
     afterBoss: "swamp",
-    supply: 85,
     traits: { venom: 3, crit: 14 },
     notes: ["它从浮萍下悄悄抬起头。", "暴击率 14%，普攻穿盾使敌人中毒。"],
   },
@@ -15396,7 +15355,6 @@ const newcomers = {
     sprite: 47,
     drop: 50,
     afterBoss: "swamp",
-    supply: 86,
     notes: ["它一转伞盖，四周便雾蒙蒙的。"],
   },
   42: {
@@ -15404,7 +15362,6 @@ const newcomers = {
     sprite: 48,
     drop: 51,
     afterBoss: "sea",
-    supply: 87,
     traits: { thunder: 7, reflect: 3 },
     notes: [
       "一对细须在暗流里交换电光。",
@@ -15474,7 +15431,6 @@ const newcomers = {
     name: "铜壳虫",
     sprite: 58,
     drop: 2,
-    supply: 102,
     traits: { regenShield: 5, thunder: 4 },
     notes: [
       "每一枚齿轮都会咔哒咔哒地转。",
@@ -15547,16 +15503,13 @@ const monsters = [
   "异变王",
   "熔岩王",
 ];
-const extraDiscoveries = { 9: [13] };
+const extraDiscoveries = {};
 const loot = [1, 0, 3, 4, 11, 6, 7, 10, 9, 5, 8, 12];
 for (const [id, foe] of Object.entries(newcomers)) {
   monsters[id] = foe.name;
   loot[id] = foe.drop;
-  if (foe.supply != null) extraDiscoveries[id] = [foe.supply];
+  if (foe.giftOnDiscovery) extraDiscoveries[id] = [foe.supply];
 }
-const specialtyItems = new Set(
-  Object.values(newcomers).flatMap((m) => (m.supply == null || m.giftOnDiscovery ? [] : [m.supply])),
-);
 const arrivalsByBoss = Object.fromEntries(
   biomes.map(({ id }) => [
     id,
@@ -15629,6 +15582,10 @@ function profile() {
     runs: 0,
     kills: {},
     seenDrops: {},
+    encounters: {},
+    origins: {},
+    visitedRegions: {},
+    alchemistVisited: false,
     supplies: supplyLoadout(),
     miruGift: false,
     firstClears: {},
@@ -15700,6 +15657,7 @@ function enterBiome(area, display = true) {
   clearCellLocks("battle");
   clearCellLocks("region");
   g.trip.path.push(b.id);
+  (g.meta.visitedRegions ??= {})[b.id] = true;
   // Freeze the reserved targets for this visit. Claiming one must not reroll its neighbours.
   const sought = huntTarget(b.id);
   g.trip.huntFoes =
@@ -15776,7 +15734,7 @@ function mapCandidates(p) {
 
   const elite = isElite(p), local = b.foes.concat(unlockedFoes(b.id));
   let pool = elite
-    ? [...new Set([b.rare, ...local.filter(id => eliteDrops.has(id) &&
+    ? [...new Set([b.rare, ...local.filter(id => eliteMobs.has(id) &&
         (!newcomers[id]?.lantern || newcomers[id].eliteOnly))])]
     : local.filter(id => !newcomers[id]?.eliteOnly);
   // Draw without replacement using only map streams. Repeated local entries
@@ -15946,31 +15904,29 @@ function tripEnemy(s) {
   }
   return enemy;
 }
-// Regions describe potential supply, even before an elite trophy is found.
-function shopRegions(k) {
-  const ids = organs[k].shopRegions;
-  return biomes.filter(region => ids.includes(region.id));
+// Local stock and travelling goods use the same tier limits.
+function shopRegions(k, meta = g.meta) {
+  return biomes.filter((b, area) => availableInLayer(k, regionRoutes[b.id].stage) &&
+    regionSpoils(area, meta).includes(k));
+}
+function shopPool(area = g.trip.area, meta = g.meta) {
+  const stage = regionRoutes[biomes[area].id].stage;
+  const items = new Set(regionSpoils(area, meta));
+  for (const [other, b] of biomes.entries()) {
+    if (area !== other && meta.visitedRegions?.[b.id])
+      for (const k of regionSpoils(other, meta)) items.add(k);
+  }
+  return [...items].filter(k => availableInLayer(k, stage));
 }
 function shopAvailable(k, area = g.trip.area) {
-  const o = organs[k];
-  return o && !o.reaperCost && o.shopRegions.includes(biomes[area].id) &&
-    (!shopNeedsDiscovery(k) || meetsGate(["known", k])) &&
-    (!buildGate(k) || meetsGate(buildGate(k)));
-}
-function shopPool(area = g.trip.area) {
-  return organs.flatMap((_, k) => shopAvailable(k, area) ? [k] : []);
-}
-function shopScope(k) {
-  const regions = shopRegions(k);
-  if (!regions.length) return "";
-  return "仅" + regions.map((region) => region.name).join("、") + "商店";
+  return shopPool(area).includes(k);
 }
 function rollShop(pool = shopPool(), previous = null) {
   // Purchases leave null holes. Keep the full pre-purchase selection until
   // that shelf actually rotates, including across a save and reload.
   const old = previous ? g.trip.shelf ?? previous : [];
   const oldOffers = previous ? g.trip.supplyShelf ?? g.offers : [];
-  const stock = drawStock(pool, old, Math.random, regionRoutes[biomes[g.trip.area].id].stage);
+  const stock = drawStock(pool, old, Math.random, regionRoutes[biomes[g.trip.area].id].stage, new Set(regionSpoils(g.trip.area)));
   const offers = drawOffers(oldOffers);
   if (!stock && !offers) return false;
   if (!previous) g.trip.refreshes = 0;
@@ -16146,7 +16102,10 @@ function moveTo(p) {
   if (encounter) rememberStep();
   t.boss = isGate(p);
   t.elite = isElite(p);
-  if (encounter) t.mob = mapMonster(p);
+  if (encounter) {
+    t.mob = mapMonster(p);
+    (g.meta.encounters ??= {})[t.mob] = true;
+  }
   if (!t.boss && ++t.step === 6 && !introTrail(t)) {
     const ahead = plus(p, [p[0] - t.pos[0], p[1] - t.pos[1]]);
     // A winding path can project the gate back onto a quest marker.
@@ -16224,9 +16183,10 @@ function earnSeeds(amount) {
   g.meta.bodies[g.bodyId].seeds += amount;
   g.trip.earned += amount;
 }
-function discoverOrgans(ids) {
+function discoverOrgans(ids, origin) {
   const added = [];
   for (const id of ids) {
+    if (origin) recordOrigin(id, origin);
     if (meetsGate(["known", id])) continue;
     g.meta.pool.push(id);
     g.trip.found.push(id);
@@ -16248,10 +16208,9 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   const t = g.trip,
     m = g.meta,
     spoils = victorySpoils(t, m),
-    added = discoverOrgans([
-      ...(extraDiscoveries[t.mob] || []),
-      ...grown,
-    ]);
+    added = discoverOrgans(grown, "growth");
+  const gift = firstGift(t, m);
+  if (gift != null) revealDrops(t.mob, [gift], m);
   const advanced = recordQuestVictory(t);
   // Roll drops using the pre-victory record. Reopening a prize never settles it again.
   const prior = killCount(t.mob, m);
@@ -16270,10 +16229,6 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   earnSeeds(gained);
   const gold = victoryGold(t);
   g.cash += gold;
-  const source = newcomers[t.mob];
-  const gift = source?.giftOnDiscovery && added.includes(source.supply)
-    ? source.supply
-    : null;
   g.prize = {
     gold,
     bars,
@@ -16291,7 +16246,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   else added.unshift(...receiveSpoil(g.prize, spoils.drop));
   g.phase = "prize";
   save();
-  rememberPrize(report, gift);
+  rememberPrize(report);
   prizeScreen(added);
 }
 // Keep chapter playback tied to this region’s first clear across a prize reload.
@@ -16752,6 +16707,9 @@ const masterySources = organs.map((_, k) =>
 function killCount(id, meta = g.meta) {
   return meta.kills[id] ?? 0;
 }
+function metEnemy(id, meta = g.meta) {
+  return !!meta.encounters?.[id] || killCount(id, meta) > 0;
+}
 function masteryTier(count, id = 0) {
   // A table preview passes its own count; never overwrite the player's record.
   const meta = count === undefined ? g.meta : { kills: { [id]: count } };
@@ -16759,14 +16717,14 @@ function masteryTier(count, id = 0) {
 }
 // Price influences stock separately. The four signature first kills still
 // receive their missing main item after the normal roll in expeditionWin.
-// A species-only query (no progression) is also used to seed regional pools.
+// Each region uses this same table at the current kill count and release gates.
 function dropChoices(id, count, meta = null) {
   const main = loot[id],
-    { drops, auraDrop, coreDrop } = masteryReward(id),
+    { drops, auraDrop, coreDrop, extras = [] } = masteryReward(id),
     tier = masteryTier(count, id);
-  const weights = tier < 2
+  const weights = tier < 1
     ? masteryConfig.initialWeights
-    : tier === 2
+    : tier < 3
       ? masteryConfig.expandedWeights
       : masteryConfig.weights;
   const sum = weights.reduce((n, w) => n + w, 0);
@@ -16774,9 +16732,17 @@ function dropChoices(id, count, meta = null) {
   const auraPercent = auraDrop == null ? 0 : 20;
   const corePercent = meta && coreDrop != null && meetsGate(buildGate(coreDrop), meta)
     ? masteryConfig.corePercent : 0;
-  const choices = [main, ...drops]
-    .slice(0, weights.length)
-    .map((k, i) => ({ k, chance: weights[i] * (100 - auraPercent - corePercent) / (sum * 100) }));
+  const active = extras.filter(k => {
+    const gate = buildGate(k);
+    return !gate || meta && meetsGate(gate, meta);
+  });
+  const share = (100 - auraPercent - corePercent) / (sum * 100);
+  // Extra initial drops share the secondary slot, preserving the main and milestone rolls.
+  const choices = [{ k: main, chance: weights[0] * share }];
+  const side = [drops[0], ...active];
+  for (const k of side) choices.push({ k, chance: weights[1] * share / side.length });
+  for (let i = 2; i < weights.length; i++)
+    choices.push({ k: drops[i - 1], chance: weights[i] * share });
   if (auraDrop != null) choices.push({ k: auraDrop, chance: auraPercent / 100 });
   if (corePercent) choices.push({ k: coreDrop, chance: corePercent / 100 });
   return choices;
@@ -16827,7 +16793,7 @@ function dropSummary(t) {
   return encounterDrops(t).map(({ k }) => dropLabel(t.mob, k)).join(" · ");
 }
 function hasMastery(k) {
-  return masterySources[k].some(({ id }) => meetsGate(["kills", id, masterySteps[0]]));
+  return masterySources[k].some(({ id }) => meetsGate(["kills", id, masterySteps[1]]));
 }
 // Two prototypes can share a main drop. Different stats coexist, but the
 // same stat receives only its best unlocked cumulative tier, including previews.
@@ -16836,7 +16802,7 @@ function masteryBonus(k, stat, overrideId, overrideCount) {
   for (const r of masterySources[k]) {
     if (r.stat !== stat) continue;
     const count = r.id === overrideId ? overrideCount : undefined;
-    const tier = Math.min(r.values.length, masteryTier(count, r.id));
+    const tier = Math.max(0, masteryTier(count, r.id) - 1);
     if (tier) bonus = Math.max(bonus, r.values[tier - 1]);
   }
   return bonus;
@@ -16856,7 +16822,7 @@ function organBase(k) {
 function masteryProgress(t) {
   const id = t.mob, count = killCount(id), k = loot[id];
   if (!count) return "";
-  const { stat, values, drops } = masteryReward(id);
+  const { stat, drops } = masteryReward(id);
   const name = encounterName(id, t.boss, t.area);
   const next = masteryTier(count, id), step = masterySteps.indexOf(count);
   const goal = masterySteps[next] ?? masterySteps.at(-1);
@@ -16870,7 +16836,7 @@ function masteryProgress(t) {
   if (step < 0) return track;
 
   const rewards = [];
-  if (step < values.length) {
+  if (step >= 1) {
     const now = organBase(k)[stat],
       before = (organs[k].base[stat] ?? 0) + masteryBonus(k, stat, id, count - 1);
     if (now > before && !seenEnemyDrop(id, k))
@@ -16878,8 +16844,8 @@ function masteryProgress(t) {
     else if (now > before)
       rewards.push(`<div class="masteryPrize">${icon(k, true)}<strong>${organs[k].name}永久强化</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
   }
-  if (step > 0) {
-    const extra = drops[step];
+  if (step === 0 || step === 2) {
+    const extra = drops[step === 0 ? 1 : 2];
     const known = seenEnemyDrop(id, extra);
     rewards.push(`<div class="masteryPrize">${known ? icon(extra, true) : ""}<strong>新增掉落 · ${dropLabel(id, extra)}</strong></div>`);
   }
@@ -16903,94 +16869,93 @@ function buildGate(k) {
 function knowsDrop(mob, k, meta = g.meta) {
   return !!meta.seenDrops?.[mob]?.includes(k);
 }
-function shareableSpoil(k) {
-  const o = organs[k];
-  return o.shopRegions.length && !o.challengeBoss && !o.eliteSources.length &&
-    !specialtyItems.has(k) && !biomes.some(b => b.core === k);
+// Record the actual route separately from collection and from merely seeing a reward.
+function recordOrigin(k, key, meta = g.meta) {
+  const old = meta.origins?.[k] ?? [];
+  if (!old.includes(key)) meta.origins = { ...meta.origins, [k]: [...old, key] };
 }
-function regionSpoils(area, meta = g.meta) {
-  const b = biomes[area];
-  const ids = new Set(b.regionalExtras);
-  for (const mob of new Set(b.foes)) {
-    for (const { k } of dropChoices(mob, 0))
-      if (mob !== b.signature || k !== loot[mob]) ids.add(k);
-  }
-  for (const { gate, ids: batch } of buildReleases) {
-    if (!meetsGate(gate, meta)) continue;
-    for (const k of batch) if (!organs[k].core && organs[k].shopRegions.includes(b.id)) ids.add(k);
-  }
-  return [...ids].filter(k => shareableSpoil(k) && availableInLayer(k, regionRoutes[b.id].stage));
+function hasOrigin(k, kind, id, meta = g.meta) {
+  const keys = meta.origins?.[k] ?? [];
+  return id == null ? keys.some(key => key === kind || key.startsWith(kind + ":")) :
+    keys.includes(kind + ":" + id);
+}
+function tookDrop(mob, k, meta = g.meta) {
+  return hasOrigin(k, "monster", mob, meta);
+}
+function revealDrops(mob, ids, meta) {
+  const seen = (meta.seenDrops ??= {});
+  seen[mob] = [...new Set([...(seen[mob] ?? []), ...ids])];
+}
+const spliceExclusives = new Set([75, 76, 86, 87]);
+function spliceOnly(k) {
+  return spliceExclusives.has(k);
 }
 
-// Generate distinct candidates without crediting unseen drops.
+// Only natural spawns feed the region. No requirement to have met or defeated them.
+function regionalRoster(area, meta) {
+  const b = biomes[area];
+  const roster = new Set([...b.foes, b.rare, b.boss, ...unlockedFoes(b.id, meta)]);
+  const guest = lanternTarget(b.id, meta);
+  if (guest != null) roster.add(guest);
+  return roster;
+}
+function regionSpoils(area, meta = g.meta) {
+  const items = new Set();
+  for (const mob of regionalRoster(area, meta))
+    for (const { k, chance } of dropChoices(mob, killCount(mob, meta), meta))
+      if (chance > 0) items.add(k);
+  return [...items];
+}
+function firstGift(t, meta) {
+  return extraDiscoveries[t.mob]?.find(k => !meetsGate(["known", k], meta)) ?? null;
+}
 function spoilCandidates(t, meta) {
   const first = rollDrop(t, rollPercent(t.pos, 7) / 100);
   const intro = introBattleDrop(t);
   const guarantee = firstSignature(t) ? loot[t.mob] : null;
-  const bonus = intro?.bonus ?? challengeReward(t) ??
-    (currentElite() ? eliteDrops.get(t.mob) : guarantee);
-  const pool = encounterDrops(t);
-  const native = [first];
-  if (t.boss) {
-    const rest = pool.filter(d => d.k !== first);
-    let point = Math.random() * rest.reduce((n, d) => n + d.chance, 0);
-    const second = rest.find(d => (point -= d.chance) < 0) ?? rest.at(-1);
-    if (second) native.push(second.k);
-  }
-  const revealed = [...native, bonus].filter(k => k != null);
-  if (intro?.drop != null) return { drop: first, bonus };
+  const bonus = intro?.bonus ?? challengeReward(t) ?? guarantee;
+  const options = [{ k: first, source: "monster" }];
+  const count = t.boss ? 3 : t.elite ? 2 : 1;
+  if (count === 1 || intro?.drop != null) return { options, bonus };
 
-  const options = native.map(k => ({ k, source: "monster" }));
   const stage = regionRoutes[biomes[t.area].id].stage;
-  const local = regionSpoils(t.area, meta).filter(k => !revealed.includes(k));
-  const different = local.filter(k => !pool.some(d => d.k === k));
-  const regional = pickStock(different.length ? different : local, stage, Math.random());
-  if (regional != null) options.push({ k: regional, source: "region" });
-  if (currentElite()) {
-    // A memory can bring forward the next layer’s gear, not the endgame.
-    const known = meta.pool.filter(k => rarityConfig.layers[k] <= stage + 1 &&
-      shareableSpoil(k) && availableInLayer(k, stage) && k !== regional &&
-      !revealed.includes(k) && (!buildGate(k) || meetsGate(buildGate(k), meta)));
-    const foreign = known.filter(k => !local.includes(k));
-    const memory = pickStock(foreign.length ? foreign : known, stage, Math.random());
-    if (memory != null) options.push({ k: memory, source: "memory" });
+  const gift = firstGift(t, meta);
+  const pool = regionSpoils(t.area, meta).filter(k =>
+    k !== first && k !== bonus && k !== gift && availableInLayer(k, stage));
+  while (pool.length && options.length < count) {
+    const usedTags = new Set(options.flatMap(({k}) => organs[k].tags));
+    const varied = pool.filter(k => organs[k].tags.some(tag => !usedTags.has(tag)));
+    const draw = varied.length ? varied : pool;
+    const k = pickStock(draw, stage, Math.random());
+    options.push({ k, source: "region" });
+    pool.splice(pool.indexOf(k), 1);
   }
   return { options, bonus };
 }
 function victorySpoils(t, meta) {
-  const offer = spoilCandidates(t, meta);
-  const revealed = [offer.bonus];
-  let result = offer;
-  if (!offer.options) revealed.push(offer.drop);
-  else if (t.boss) {
-    for (const o of offer.options) if (o.source === "monster") revealed.push(o.k);
-  } else {
-    const picked = offer.options[Math.floor(Math.random() * offer.options.length)];
-    if (picked.source === "monster") revealed.push(picked.k);
-    result = { drop: picked.k, bonus: offer.bonus };
-  }
-  const visible = revealed.filter(k => k != null);
-  if (visible.length) {
-    const seen = (meta.seenDrops ??= {});
-    seen[t.mob] = [...new Set([...(seen[t.mob] ?? []), ...visible])];
-  }
-  return result;
+  const { options, bonus } = spoilCandidates(t, meta);
+  // A regional choice never proves that the opponent itself drops this organ.
+  revealDrops(t.mob, [options[0].k, bonus].filter(k => k != null), meta);
+  return options.length === 1 ? { drop: options[0].k, bonus } : { options, bonus };
 }
-function receiveSpoil(prize, k) {
+function receiveSpoil(prize, k, source = "monster") {
   prize.drop = k;
   if (prize.bonus === k) prize.bonus = null;
-  const items = [k, prize.bonus].filter(id => id != null);
-  const added = discoverOrgans(items);
+  if (prize.gift === k || prize.gift === prize.bonus) prize.gift = null;
+  const items = [k, prize.bonus, prize.gift].filter(id => id != null);
+  const t = g.trip;
+  const added = discoverOrgans([k], source === "region" ? "region:" + t.area : "monster:" + t.mob);
+  added.push(...discoverOrgans(items.slice(1), "monster:" + t.mob));
   prize.novel = added.includes(k);
   for (const item of items) storeOrgan(item);
-  if (prize.gift != null) storeOrgan(prize.gift);
   return added;
 }
 function claimSpoil(k) {
   const p = g.prize;
   if (g.phase !== "prize" || !p?.options?.some(o => o.k === k)) return;
+  const { source } = p.options.find(o => o.k === k);
   delete p.options;
-  const added = receiveSpoil(p, k).concat(p.discoveries);
+  const added = receiveSpoil(p, k, source).concat(p.discoveries);
   delete p.discoveries;
   save();
   prizeScreen(added);
@@ -17020,8 +16985,8 @@ function spliceShares(base, totals) {
   return sum ? weights.map(w => 100 * w / sum) : weights;
 }
 function canSpliceResult(k) {
-  const gate = buildGate(k);
-  return !organs[k].reaperCost && (!gate || meetsGate(gate));
+  return !!organs[k] && !organs[k].reaperCost &&
+    (meetsGate(["known", k]) || spliceOnly(k));
 }
 function atSplice() {
   return g?.phase === "event" && !g.trip.giftResult && eventAt(g.trip.pos).id === "forge";
@@ -17036,7 +17001,7 @@ function carriedOrgans() {
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
 }
 function spliceSources() {
-  return atSplice() ? carriedOrgans().filter(s => s.pos == null || !cellLock(s.pos)) : [];
+  return atSplice() && meetsGate(gates.splice) ? carriedOrgans().filter(s => s.pos == null || !cellLock(s.pos)) : [];
 }
 // Each organ has one type, one source and zero or one element. A missing
 // element votes for "无" but is not a lockable tag.
@@ -17117,7 +17082,7 @@ function commitSplice(pair, locks) {
     board: before.board.slice(), bag: before.bag.slice(),
     boardRanks: ranksFor(before.board, before.boardRanks),
     bagRanks: ranksFor(before.bag, before.bagRanks),
-    meta: { ...before.meta, pool: before.meta.pool.slice() },
+    meta: structuredClone(before.meta),
     trip: { ...before.trip, found: before.trip.found.slice() },
   };
   for (const { pos, bag } of pair) {
@@ -17131,7 +17096,7 @@ function commitSplice(pair, locks) {
   }
   if (![...g.board, ...g.bag].some(isWindHeart) && windLevel())
     g.trip.boosts = g.trip.boosts.filter(id => id !== windToken);
-  const novel = discoverOrgans([k]).length > 0;
+  const novel = discoverOrgans([k], "splice").length > 0;
   storeOrgan(k);
   try {
     save();
@@ -17326,8 +17291,8 @@ function bindSpliceView() {
   function result({k, chance}) {
     const probability = chance == null ? "" : percent(chance);
     if (chance != null && !meetsGate(["known", k]))
-      return `<div class="spliceResult fogged"><i class="spliceIcon">${organShadow(k)}</i>
-        <span>未知器官</span><b>${probability}</b></div>`;
+      return `<div class="spliceResult fogged"><i class="spliceIcon" aria-label="未知器官">？</i>
+        <span></span><b>${probability}</b></div>`;
     return `<div tabindex="0" class="spliceResult" data-product="${k}">${art(k)}
       <span>${organs[k].name}<br>${gradeBadge(organRarity(k))}</span><b>${probability}</b></div>`;
   }
@@ -17440,7 +17405,7 @@ function bindSpliceView() {
       : "<p>请换个标签或更换母本</p>" :
       spliceProduct != null ? result(spliceProduct) + "<p>" + (spliceProduct.novel ? "新收录 · " : "") + "已放入背包</p>" :
       `<div class="spliceRules"><p>放入两件器官，就能看到可能的结果和概率。</p>
-       <p>两件器官都有的标签更容易出现。</p></div>`;
+       <p>产物来自已收录器官和融合限定器官。双方共有的标签更容易出现。</p></div>`;
     pool.scrollTop = 0;
     drawIcons(desk);
     refreshPaintScroll();
@@ -17748,6 +17713,13 @@ function bindCraftView(e) {
 
 </script>
     <script>
+// Rare natural drops can appear before their native areas open.
+// One non-exclusive offer at most, with the remaining altars reserved for exclusive legends.
+const reaperGuests = new Map([[164, 1], [163, 1], [57, 2], [69, 2], [70, 2],
+  [40, 3], [123, 3], [125, 3]]);
+function reaperPrice(k) {
+  return organs[k]?.reaperCost ?? reaperGuests.get(k) ?? 0;
+}
 // A visit is generated once, before the map checkpoint is saved. Prices never
 // overlap, so accepting one offer cannot change the terms of another.
 function reaperOffers() {
@@ -17757,8 +17729,11 @@ function reaperOffers() {
   const offers = [];
   let stream = 211, remaining = shape.count - 1;
   const pick = list => list[siteRoll(g.trip.pos, stream++) % list.length];
+  const guestTier = pick([1, 2, 3]);
   for (const cost of [1, 2, 3]) {
-    const pool = organs.flatMap((o,k) => o.reaperCost === cost && organRarity(k) === 4 ? [k] : []);
+    const exclusive = guestTier !== cost;
+    const pool = organs.flatMap((o, k) =>
+      !!o.reaperCost === exclusive && reaperPrice(k) === cost && organRarity(k) === 4 ? [k] : []);
     if (!pool.length || Math.min(remaining, available.size) < cost) break;
     const k = pick(pool), cells = [];
     while (cells.length < cost) {
@@ -17780,7 +17755,7 @@ function tradeReaper(index) {
   const offer = g.trip.reaper?.[index];
   if (!offer || offer.sold) return;
   const { k, cells } = offer, shape = geometry(g.shape);
-  if (organs[k]?.reaperCost !== cells.length || organRarity(k) !== 4 ||
+  if (reaperPrice(k) !== cells.length || organRarity(k) !== 4 ||
       cells.length >= shape.count || new Set(cells).size !== cells.length ||
       cells.some(i => !shape.live[i] || cellLock(i) || g.trip.borrowed?.some(s => s.pos === i))) return;
 
@@ -17809,7 +17784,7 @@ function tradeReaper(index) {
     g.trip.reaper[index].sold = true;
     const bag = freePocket(g.bag);
     storeOrgan(k);
-    discoverOrgans([k]);
+    discoverOrgans([k], "reaper");
     save();
     return { k, cells, bag, returned };
   } catch (error) {
@@ -18195,7 +18170,7 @@ const encounters = {
   reaper: {
     rare: true,
     name: "暗星祭坛",
-    notes: ["暗星收割者在等你。", "牺牲体内格子，换取限定传说器官。回家后恢复。"],
+    notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。回家后恢复。"],
   },
   amber: {
     rare: true,
@@ -18416,8 +18391,8 @@ function giftOptions() {
       break;
     default:
       // Event gifts still require a known organ.
-      const gifts = shopPool().filter(
-        (k) => meetsGate(["known", k]) && !specialtyItems.has(k) && !organs[k].challengeBoss,
+      const gifts = regionSpoils(g.trip.area).filter(
+        (k) => meetsGate(["known", k]) && !organs[k].challengeBoss,
       );
       const gift = gifts.length ? organ(gifts[roll % gifts.length], "收下器官") : null;
       if (e.id === "spirit") {
@@ -18573,7 +18548,10 @@ function takeGift(choice, source) {
   }
   soundscape.play("reward");
   g.cash -= cost;
-  if (item.id != null && !item.smith) storeOrgan(item.id);
+  if (item.id != null && !item.smith) {
+    storeOrgan(item.id);
+    discoverOrgans([item.id], "event");
+  }
   if (item.supply) g.meta.supplies[item.supply]++;
   // Both choices share a hidden bonus roll. Re-opening the event never rerolls it.
   const surprise = e.id === "spirit" && siteRoll(g.trip.pos, 12) < 0x100000000 / 10 ? seedShare(50) : 0;
@@ -19132,15 +19110,15 @@ const mainQuests = [
 function currentQuest() {
   return mainQuests[g.meta.mainQuest.index];
 }
-function unlockedFoes(region) {
+function unlockedFoes(region, meta = g.meta) {
   return [
     ...mainQuests
-      .filter(q => q.arrivals && meetsGate(["main", q.name]))
+      .filter(q => q.arrivals && meetsGate(["main", q.name], meta))
       .flatMap((q) =>
         (q.habitat ?? q.region) === region ? (q.arrivals ?? []) : [],
       ),
-    ...regionalFoes(region),
-    ...lanternFoes(region),
+    ...regionalFoes(region, meta),
+    ...lanternFoes(region, meta),
   ];
 }
 function questNeeds(area, id, boss) {
@@ -19201,8 +19179,6 @@ function questRouteHint(q) {
   return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 回家依次交付") + "</small>";
 }
 function questOpening(q) {
-  if (q === mainQuests[gates.splice[1] - 1])
-    return '<div class="errandNotice">炼金工坊已开放 · 远征地图上找到炼金釜，用两件器官融合一件。</div>';
   return q.opens ? `<div class="errandNotice">新区域 · ${q.opens.join("、")}</div>` : "";
 }
 function questSummary() {
@@ -19270,7 +19246,10 @@ function claimQuest(index) {
   const recipient = companionById(progress.body);
   meta.bodies[recipient.id].seeds += q.seeds;
   meta.mainQuest = mainProgress(index + 1, meta);
-  if (q.organ != null && meetsGate(["main", q.name],meta) && !meetsGate(["known", q.organ], meta)) meta.pool.push(q.organ);
+  if (q.organ != null && meetsGate(["main", q.name], meta)) {
+    if (!meetsGate(["known", q.organ], meta)) meta.pool.push(q.organ);
+    recordOrigin(q.organ, "quest", meta);
+  }
   save();
   home();
   soundscape.play("reward");
@@ -19279,11 +19258,10 @@ function claimQuest(index) {
  <div class="questFaces">${q.arrivals.map((id) => `<div class="questTarget">${creature(monsterSprite(id))}<strong>${monsters[id]}</strong><small>可能掉落 · ${dropLabel(id, loot[id])}</small></div>`).join("")}</div>`
     : "";
   const release = buildReleases.find(r => r.gate[1] === index + 1);
-  const scope = q.organ == null ? "" : shopScope(q.organ);
   const organ =
     q.organ == null
       ? ""
-      : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已解锁${scope ? " · " + scope + "有机会出售" : ""}</small></div></div>`;
+      : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已收录</small></div></div>`;
   show(
     `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
  <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${release ? `<div class="errandNotice">${release.notice}</div>` : ""}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${questOpening(q)}${errandNotice(index + 1)}${villageReward(index + 1)}
@@ -19470,7 +19448,7 @@ function errandNotice(index) {
   return `<div class="errandNotice">任务板新增支线 · 「${title}」${extra}</div>`;
 }
 function errandEntry() {
-  if (!meetsGate(gates.sides)) return "";
+  if (!meetsGate(gates.sides) && !alchemistReady()) return "";
   const keys = availableLines();
   const districts = huntAvailable();
   const posted = keys.some(k => !g.meta.errands[k].stage && !g.meta.errands[k].searching) ||
@@ -19566,6 +19544,7 @@ function advanceErrand(key, stage) {
       count = errandSeeds[stage - 1];
     meta.bodies[state.body].seeds += count;
     if (!meetsGate(["known", k], meta)) meta.pool.push(k);
+    recordOrigin(k, "quest", meta);
     receipt = `${companionById(state.body).name} · 星芽 +${count} · 已解锁${organs[k].name}`;
   }
   const whale = key === "mana" && stage === 1 ? state.whaleBody : null;
@@ -19658,24 +19637,26 @@ function lanternHabitat(id) {
     name: monsters[id],
   };
 }
-function lanternFoes(region) {
-  if (!meetsGate(["errand", "lantern"])) return [];
+function lanternFoes(region, meta = g.meta) {
+  if (!meetsGate(["errand", "lantern"], meta)) return [];
   return lanternChapters
-    .filter((ch, i) => meetsGate(["side", "lantern", i + 2]))
+    .filter((ch, i) => meetsGate(["side", "lantern", i + 2], meta))
     .flatMap((ch) =>
       ch.targets.filter((id) => newcomers[id].lantern === region),
     );
 }
 
+function lanternTarget(region, meta) {
+  const s = meta.errands?.lantern;
+  if (!meetsGate(["errand", "lantern"], meta) || !s?.accepted || s.body || s.stage === 3) return null;
+  const mob = lanternChapters[s.stage - 1].targets.find(id => newcomers[id].lantern === region);
+  return mob == null || s.defeated.includes(mob) ? null : mob;
+}
+
 // Reserve one unobscured second-ring battle before rolling optional sites.
-// Leave the first ring free for daily orders and hunts.
 function lanternEncounter(region) {
-  const s = g.meta.errands.lantern;
-  if (!meetsGate(["errand", "lantern"]) || !s.accepted || s.body || s.stage === 3) return null;
-  const mob = lanternChapters[s.stage - 1].targets.find(
-    (id) => newcomers[id].lantern === region,
-  );
-  if (mob == null || s.defeated.includes(mob)) return null;
+  const mob = lanternTarget(region, g.meta);
+  if (mob == null) return null;
   const ring = atlas.filter(
     (p) => norm(p) === 2 && !(p[0] === 2 && p[1] === 0),
   );
@@ -19800,9 +19781,10 @@ function advanceLantern(part, claim) {
       .map((id) => loot[id])
       .filter((k) => !meetsGate(["known", k], meta));
     meta.pool.push(...added);
+    for (const id of ch.targets) recordOrigin(loot[id], "quest", meta);
     receipt = added.length
       ? "新收录 · " +
-        added.map((k) => organs[k].name + "（" + shopScope(k) + "）").join("、")
+        added.map((k) => organs[k].name).join("、")
       : "两件都已收录，委托完成！";
     Object.assign(s, {
       stage: part + 2,
@@ -19999,6 +19981,7 @@ function advanceHunt(id, claim) {
     meta.bodies[state.body].seeds += h.seeds;
     const known = meetsGate(["known", k], meta);
     if (!known) meta.pool.push(k);
+    recordOrigin(k, "quest", meta);
     receipt =
       companionById(state.body).name + (known ? " · 图鉴已收录" : " · 新解锁");
   }
@@ -20366,11 +20349,11 @@ function monsterInfo(id, chief) {
     art: creature(monsterSprite(id, g.trip.area, chief)),
     notes,
     mob: id,
-    special: challengeReward(g.trip) ?? (currentElite() ? eliteDrops.get(id) : null),
+    special: challengeReward(g.trip),
   };
 }
 function candidateName(id) {
-  return killCount(id) > 0 ? encounterName(id, false) : null;
+  return metEnemy(id) ? encounterName(id, false) : null;
 }
 function battlePreview(p, rank) {
   if (rank === "chief") return { ...battleRanks.chief, art: sketch(rank) };
@@ -20596,19 +20579,36 @@ function enterBuilding(i) {
   show(`<section class="villageNotice">${villageArt(b.sprite)}<h2>${b.name}</h2>
     <p>${b.hint}</p><b>完成主线「${mainQuests[b.at-1].name}」开放</b></section>`, false, "houseClose");
 }
+function alchemistReady() {
+  return meetsGate(gates.spliceVisit) && !meetsGate(gates.splice);
+}
+function welcomeAlchemist() {
+  if (g.phase !== "home" || !alchemistReady()) return;
+  g.meta.alchemistVisited = true;
+  try {
+    save();
+  } catch {
+    g.meta.alchemistVisited = false;
+    return openMissions("board", "存档失败，请重新迎接炼金师。");
+  }
+  home();
+  openMissions("board", "炼金工坊已开放 · 远征时找到炼金釜，用两件器官融合一件。");
+}
 function readyMissions() {
   return Number(!!g.meta.mainQuest.body) + readyRequests();
 }
 function readyRequests() {
-  if (!meetsGate(gates.sides)) return 0;
-  return dailyReadyCount() + huntAvailable().filter(huntReady).length +
+  const visit = Number(alchemistReady());
+  if (!meetsGate(gates.sides)) return visit;
+  return visit + dailyReadyCount() + huntAvailable().filter(huntReady).length +
     availableLines().filter(key => g.meta.errands[key].body).length;
 }
 function badge(n) {
   return n ? `<b class="readyCount" aria-label="${n} 项可交付">${n}</b>` : "";
 }
 function openRequests() {
-  if (meetsGate(gates.sides)) openMissions(dailyReadyCount() ? "daily" : "board");
+  if (alchemistReady()) openMissions();
+  else if (meetsGate(gates.sides)) openMissions(dailyReadyCount() ? "daily" : "board");
 }
 function openMissions(view = "board", receipt = "") {
   if (g.phase !== "home") return;
@@ -20634,6 +20634,10 @@ function openMissions(view = "board", receipt = "") {
     return missionLink(huntList[id].name, huntReady(id), s.reward != null, s.accepted, `openHunts('${id}')`);
   });
   show(`<section class="villageMissions"><h2>任务板</h2>${nav}
+    ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
+    ${alchemistReady() ? `<h3>支线 · 炼金师来访</h3>
+      <p>「听说你已收录 ${gates.spliceVisit[1]} 种器官。借我一口釜，试试把两件融成一件？」</p>
+      <button class="go" id="welcomeAlchemist" onclick="welcomeAlchemist()">完成 · 开放炼金工坊</button>` : ""}
     ${q ? `<h3>主线 · ${q.name}</h3><p>${questGoal(q)}　${progress.defeated.length} / ${q.targets.length}</p>
       <div class="questPay">星芽 +${q.seeds}${q.organ != null ? icon(q.organ)+organs[q.organ].name : ""}</div>
       ${progress.body ? `<button class="go" onclick="claimQuest(${progress.index})">完成任务</button>` : questRouteHint(q)}
@@ -20831,42 +20835,27 @@ function gradeBadge(grade) {
   return `<span class="bookGrade" data-rarity="${grade}">${rarityNames[grade]}</span>`;
 }
 
-function bookSourceOpen(k) {
-  const gate = buildGate(k);
-  return !gate || meetsGate(gate);
-}
-function spoilAreas() {
-  return biomes.flatMap((b, area) => {
-    const route = regionRoutes[b.id];
-    return route.visible(g.meta) && route.unlocked(g.meta)
-      ? [{ area, items: regionSpoils(area) }] : [];
+// Detail and region filters must reveal exactly the same origins.
+function bookOrigins(k, shelves) {
+  const fromMonster = hasOrigin(k, "monster");
+  const local = fromMonster ? (shelves?.[k] ?? shopRegions(k)) : [];
+  const shops = [], rewards = [], mobs = [], regions = new Set();
+  biomes.forEach((b, area) => {
+    if (hasOrigin(k, "shop", area) || (local.includes(b) && regionRoutes[b.id].visible(g.meta))) {
+      shops.push(area);
+      regions.add(b.id);
+    }
+    if (hasOrigin(k, "region", area)) {
+      rewards.push(area);
+      regions.add(b.id);
+    }
   });
-}
-// Events use the local pool directly. Shelves also require a nonzero tier weight.
-function bookShops(k) {
-  return shopRegions(k).filter(b => availableInLayer(k, regionRoutes[b.id].stage));
-}
-// Regional choices and shops are independent of observed enemy drops.
-function bookOrganRegions(profiles) {
-  const areas = spoilAreas();
-  const regions = organs.map((_, id) => {
-    const set = new Set();
-    if (!bookSourceOpen(id)) return set;
-    const shops = bookShops(id);
-    if (shops.length < biomes.length) for (const b of shops) set.add(b.id);
-    for (const { area, items } of areas) if (items.includes(id)) set.add(biomes[area].id);
-    return set;
-  });
-  profiles.forEach((profile, mob) => {
-    if (!profile) return;
-    const { area, boss } = profile;
-    const { drops, auraDrop, coreDrop } = masteryReward(mob);
-    const items = [loot[mob], ...drops, auraDrop, coreDrop];
-    const region = biomes[area].id;
-    items.push(boss ? challengeDrops.get(region) : eliteDrops.get(mob));
-    for (const k of items) if (seenEnemyDrop(mob, k) && bookSourceOpen(k)) regions[k].add(region);
-  });
-  return regions;
+  if (fromMonster) for (const mob of monsters.keys()) {
+    if (!tookDrop(mob, k) || !metEnemy(mob)) continue;
+    mobs.push(mob);
+    regions.add(biomes[enemyProfile(mob).area].id);
+  }
+  return { shops, rewards, mobs, regions, fromMonster };
 }
 
 function bookFilters() {
@@ -20956,10 +20945,15 @@ function bindBookFilters(book) {
 
 const bookPages = { organs: "organ", enemies: "enemy", supplies: "supply" };
 function bookRows() {
-  const profiles = monsters.map((_, id) => killCount(id) > 0 ? enemyProfile(id) : null);
-  const regions = bookOrganRegions(profiles);
+  const profiles = monsters.map((_, id) => metEnemy(id) ? enemyProfile(id) : null);
+  // Build local shelves once per catalogue refresh, not once per known organ.
+  const shelves = organs.map(() => []);
+  biomes.forEach((b, area) => {
+    for (const k of regionSpoils(area))
+      if (availableInLayer(k, regionRoutes[b.id].stage)) shelves[k].push(b);
+  });
   const items = organs.map((o, id) => meetsGate(["known",id])
-    ? { id, known:true, name:o.name, grade:organRarity(id), regions:regions[id] }
+    ? { id, known:true, name:o.name, grade:organRarity(id), regions:bookOrigins(id, shelves).regions }
     : { id, known:false });
   const foes = profiles.map((profile, id) => profile ? {
     id, known: true, ...profile, grade: enemyRarity(id), regions: new Set([biomes[profile.area].id]),
@@ -20976,7 +20970,7 @@ function organShadow(id) {
   return `<span class="enemyShadow" aria-hidden="true">${icon(id)}${enemyMark()}</span>`;
 }
 function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, active) {
-  if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未击败"
+  if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未遭遇"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${enemyShadow(id)}</button>`;
   if (!known) return `<button class="bookTile fogged" data-organ="${id}" aria-label="未知器官，尚未发现"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${organShadow(id)}</button>`;
@@ -21230,74 +21224,49 @@ function sourceMonster(id) {
   const { area, boss, name } = enemyProfile(id);
   return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${name}</button>`;
 }
-function organSources(id, shops, drops) {
-  const o = organs[id], sources = [...drops], extra = [];
-  const areas = spoilAreas();
-  const local = areas.filter(({ items }) => items.includes(id)).map(({ area }) => biomes[area]);
-  const needsDiscovery = shopNeedsDiscovery(id);
-  const shared = !needsDiscovery && local.length === shops.length && local.every(b => shops.includes(b));
-  const badges = regions => regions.map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
-  if (local.length && !shared)
-    sources.push(`<div class="bookStores"><b>地区战利品</b><div>${badges(local)}</div></div>`);
-  if (o.reaperCost) sources.push(`<b>暗星祭坛</b>限定交易 · 吞噬 ${o.reaperCost} 格`);
-  if (meetsGate(gates.splice) && canSpliceResult(id)) sources.push("<b>炼金工坊</b>融合获得");
-  if (shops.length) {
-    const label = shared ? "地区战利品 · 可购买地区" : "可购买地区";
-    (needsDiscovery ? extra : sources).push(
-      `<div class="bookStores bookShops"><b>${label}</b><div>${badges(shops)}</div></div>`);
+function organSources(id, { shops, rewards, mobs, fromMonster }) {
+  const o = organs[id], sources = [];
+  const badges = (title, areas, cls = "") => {
+    if (!areas.length) return;
+    sources.push(`<div class="bookStores${cls}"><b>${title}</b>
+      <div>${areas.map(area => habitatBadge({ area })).join("")}</div></div>`);
+  };
+  if (starterOrgans.includes(id)) sources.push("初始携带");
+  if (hasOrigin(id, "quest")) sources.push("任务奖励");
+  if (hasOrigin(id, "event")) sources.push("旅途奇遇");
+  if (hasOrigin(id, "growth")) sources.push("孢子囊生长");
+  if (hasOrigin(id, "reaper"))
+    sources.push(`<b>暗星祭坛</b>吞噬 ${reaperPrice(id)} 格`);
+  const drops = new Map([["敌人掉落", []], ["击败 5 次后", []], ["击败 50 次后", []], ["挑战掉落", []], ["首次赠礼", []]]);
+  for (const mob of mobs) {
+    const { drops: pool, auraDrop, coreDrop, extras = [] } = masteryReward(mob);
+    const initial = loot[mob] === id || pool[0] === id || auraDrop === id ||
+      coreDrop === id || extras.includes(id);
+    const label = extraDiscoveries[mob]?.includes(id) ? "首次赠礼" : o.challengeBoss ? "挑战掉落" : initial ? "敌人掉落" :
+      pool[1] === id ? "击败 5 次后" : pool[2] === id ? "击败 50 次后" : "敌人掉落";
+    drops.get(label).push(mob);
   }
-  if (!specialtyItems.has(id) && !o.challengeBoss && areas.some(({ area }) => shopAvailable(id, area)))
-    extra.push("<b>供货地奇遇</b>旅人的行囊、星芽精灵");
-  if (shareableSpoil(id) && areas.some(({ area }) => {
-    const stage = regionRoutes[biomes[area].id].stage;
-    return rarityConfig.layers[id] <= stage + 1 && availableInLayer(id, stage);
-  })) extra.push("<b>精英战</b>有机会从旅途回忆获得");
-  if (o.challengeBoss && meetsGate(gates.challenge))
-    extra.push("<b>挑战出发</b>可选作随行器官");
-
-  const group = (title, rows, hint = "") => `<section class="organSources">
-    <h4>${title}${hint ? `<small>${hint}</small>` : ""}</h4>
-    ${rows.map(row => `<div class="sourceRow">${row}</div>`).join("")}
-  </section>`;
-  if (!extra.length) return sources.length ? group("获取途径", sources) : "";
-  return (sources.length ? group("首次发现", sources, "收录后仍可获得") : "") +
-    group("再次获取", extra, "收录后新增");
+  for (const [label, ids] of drops)
+    if (ids.length) sources.push(`<b>${label}</b>${ids.map(sourceMonster).join("")}`);
+  badges("地区战利品", rewards);
+  badges(fromMonster ? "商店可购买地区" : "商店购买记录", shops, " bookShops");
+  if (hasOrigin(id, "splice")) sources.push("<b>炼金工坊</b>融合获得");
+  else if (fromMonster && canSpliceResult(id))
+    sources.push("<b>炼金工坊</b>" + (meetsGate(gates.splice) ? "可通过融合获得" : "工坊开放后可融合"));
+  if (!sources.length) return "";
+  return `<div class="bookSource"><section class="organSources">
+    <h4>获取途径</h4>
+    ${sources.map(row => `<div class="sourceRow">${row}</div>`).join("")}
+  </section></div>`;
 }
 function organEntry(id) {
   if (!meetsGate(["known", id])) return portrait(organShadow(id),
     "<strong>未知器官</strong><small>首次获得或完成指定任务后收录。</small>");
-  const o = organs[id];
-  if (!bookSourceOpen(id)) return portrait(icon(id),
-    `<small>${gradeBadge(organRarity(id))}</small>${itemTitle(o)}`) +
-    '<div class="bookSource">推进主线后揭晓获取途径</div>';
-  const sources = [];
-  let hasDrop = o.eliteSources.length > 0 || !!o.challengeBoss;
-  const elites = o.eliteSources.filter(mob => seenEnemyDrop(mob, id));
-  if (elites.length) sources.push("<b>精英掉落</b>" + elites.map(sourceMonster).join(""));
-  if (o.challengeBoss) {
-    const area = biomes.findIndex((b) => b.id === o.challengeBoss);
-    const boss = biomes[area].boss;
-    if (seenEnemyDrop(boss, id)) sources.push("<b>挑战掉落</b>" + sourceMonster(boss));
-  }
-  if (id === 13) sources.push("孢子囊生长");
-  const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
-  for (const mob of monsters.keys()) {
-    const { drops: pool, auraDrop, coreDrop } = masteryReward(mob);
-    const slot = pool.indexOf(id);
-    if (loot[mob] !== id && slot === -1 && auraDrop !== id && coreDrop !== id) continue;
-    hasDrop = true;
-    const goal = auraDrop !== id && loot[mob] !== id && slot > 0 ? masterySteps[slot] : 0;
-    if (seenEnemyDrop(mob, id)) drops.get(goal).push(mob);
-  }
-  for (const [goal, ids] of drops)
-    if (ids.length) sources.push(`<b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(sourceMonster).join("")}`);
-  if (hasDrop && !sources.length) sources.push("敌人掉落 · ？");
+  const o = organs[id], origins = bookOrigins(id);
   const status = hasMastery(id) ? "✦ 已强化" : "已收录";
-  const shops = bookShops(id);
-  const price = `<div class="bookPrice">${icon("coin")}${shops.length ? "售价 " + o.price : "商店不售"}　回收 ${o.resale}</div>`;
+  const price = `<div class="bookPrice">${icon("coin")}${origins.shops.length ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>`;
   return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
-    itemDescription(id) +
-    `<div class="bookSource">${organSources(id, shops, sources)}</div>`;
+    itemDescription(id) + organSources(id, origins);
 }
 function enemyProfile(id) {
   const habitat = lanternHabitat(id);
@@ -21331,33 +21300,34 @@ function habitatBadge({ area, requirement }) {
     </span>`;
 }
 function bookLoot(id, k) {
-  return seenEnemyDrop(id, k) && bookSourceOpen(k)
+  return seenEnemyDrop(id, k)
     ? `<button data-loot="${k}">${icon(k)}${organs[k].name}</button>`
     : `<span class="unknownLoot" aria-label="尚未见过此掉落">${enemyMark()}</span>`;
 }
 function enemyProgress(id, count) {
-  const k = loot[id], { stat, values, drops } = masteryReward(id);
+  const k = loot[id], { stat, drops } = masteryReward(id);
   const next = masterySteps.find(step => count < step);
   const goal = next ?? masterySteps.at(-1);
-  const tiers = masterySteps.map((step, i) => {
+  const tiers = masterySteps.map(step => {
     const earned = count >= step;
     let upgrade = "";
-    if (i < values.length && (!seenEnemyDrop(id, k) || !bookSourceOpen(k))) {
+    if (step >= 20 && !seenEnemyDrop(id, k)) {
       upgrade = `<span>器官强化 ${bookLoot(id, k)}</span>`;
-    } else if (i < values.length) {
+    } else if (step >= 20) {
       // Compare adjacent tiers with every other source held at its current level.
       const gain = masteryBonus(k, stat, id, step) - masteryBonus(k, stat, id, step - 1);
       const attr = itemStats[stat] ?? attributes[stat];
       const effect = gain > 0 ? attr + " +" + fmt(gain, stat) : attr + "已由其他图鉴强化";
       upgrade = `<span>${bookLoot(id, k)}<b>强化：${effect}</b></span>`;
     }
-    const unlock = i > 0 ? `<span>新增掉落 ${bookLoot(id, drops[i])}</span>` : "";
+    const added = step === 5 ? drops[1] : step === 50 ? drops[2] : null;
+    const unlock = added != null ? `<span>新增掉落 ${bookLoot(id, added)}</span>` : "";
     return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
       <strong>击败 ${step} 次</strong><div>${upgrade}${unlock}</div>
       <small>${earned ? "已达成" : step === next ? "下一档" : ""}</small>
     </div>`;
   }).join("");
-  const shared = bookSourceOpen(k) && seenEnemyDrop(id, k) && masterySources[k].some(r => r.id !== id && r.stat === stat && seenEnemyDrop(r.id, k));
+  const shared = seenEnemyDrop(id, k) && masterySources[k].some(r => r.id !== id && r.stat === stat && seenEnemyDrop(r.id, k));
   return `<section class="bookRewards">
     <div class="bookGoal"><b>击败进度奖励</b><small>累计 ${count} 次 · ${next ? "下一档 " + next + " 次" : "全部达成"}</small></div>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
@@ -21365,18 +21335,22 @@ function enemyProgress(id, count) {
     ${shared ? "<small>多个敌人强化同一器官的同一属性时，取最高值。</small>" : ""}
   </section>`;
 }
-function enemyDrops(id, count) {
-  const pool = dropChoices(id, count, g.meta).map(({ k }) => bookLoot(id, k)).join("");
-  return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${pool}</div>`;
+function enemyDrops(id, count, challenge) {
+  const pool = new Set(dropChoices(id, count, g.meta).map(({ k }) => k));
+  const regular = [...pool].map(k => bookLoot(id, k)).join("");
+  const gifts = (g.meta.seenDrops?.[id] ?? [])
+    .filter(k => k !== challenge && !pool.has(k) && seenEnemyDrop(id, k))
+    .map(k => bookLoot(id, k)).join("");
+  return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${regular}</div>
+    ${gifts ? `<div class="bookDrop"><b>额外获得</b>${gifts}</div>` : ""}`;
 }
 function enemyEntry(id) {
   const count = killCount(id);
-  if (!count) return portrait(enemyShadow(id), "<strong>未知敌人</strong><small>击败后揭晓</small>") +
-    '<p class="bookEmpty">击败敌人可查阅详情。亲眼见过的掉落会记在这里。</p>';
+  if (!metEnemy(id)) return portrait(enemyShadow(id), "<strong>未知敌人</strong><small>首次遭遇后揭晓</small>") +
+    '<p class="bookEmpty">进入战斗后可查阅敌人详情。亲眼见过的掉落才会记在这里。</p>';
   const profile = enemyProfile(id);
   const { area, boss, name } = profile;
   const base = monsterStats(id, area, boss);
-  const elite = boss ? null : eliteDrops.get(id);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title) =>
     `<div class="bookDrop"><b>${title}</b>${bookLoot(id, k)}</div>`;
@@ -21388,8 +21362,7 @@ function enemyEntry(id) {
     <p class="bookTraits">${skillList(base)}</p>
     ${formNotice(evolutions.find((f) => f.base === id && meetsGate(["main", f.unlock])))}
     ${enemyProgress(id, count)}
-    <div class="bookSource">${enemyDrops(id, count)}
-      ${elite == null ? "" : special(elite, "精英追加")}
+    <div class="bookSource">${enemyDrops(id, count, challenge)}
       ${challenge == null ? "" : special(challenge, challengeSource(biomes[area].id))}
     </div>`;
 }
@@ -22607,8 +22580,8 @@ function prizeKey() {
   const t = g.trip;
   return [g.meta.runs, t.seed, t.area, t.wins, t.mob].join("/");
 }
-function rememberPrize(report, gift) {
-  latestPrize = { key: prizeKey(), report, gift };
+function rememberPrize(report) {
+  latestPrize = { key: prizeKey(), report };
   try {
     sessionStorage.setItem(slotKey("gulu-last-victory"), JSON.stringify(latestPrize));
   } catch { /* A blocked session cache must never interrupt settlement. */ }
@@ -22775,13 +22748,8 @@ function prizeNotice(art, content, kind = "") {
 }
 function prizeNotes(t, p, added, gift) {
   const notes = [];
-  // Some first clears unlock an additional catalogue entry without awarding it.
-  const extra = added.filter(k => ![p.drop, p.bonus, gift].includes(k));
-  for (const k of extra) {
-    const shop = shopRegions(k).length > 0;
-    notes.push(prizeNotice(shop ? siteIcon("shop") : villageArt(5),
-      (shop ? "商店可购" : "图鉴新增") + " · " + organs[k].name, "found"));
-  }
+  for (const k of added.filter(k => ![p.drop, p.bonus, gift].includes(k)))
+    notes.push(prizeNotice(villageArt(5), "图鉴新增 · " + organs[k].name, "found"));
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
     "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
     p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
@@ -22817,9 +22785,9 @@ function spoilScreen(p, report) {
 }
 function prizeScreen(added = []) {
   const t = g.trip, p = g.prize;
-  const { report, gift: savedGift } = prizePresentation();
+  const { report } = prizePresentation();
   if (p.options) return spoilScreen(p, report);
-  const gift = p.gift ?? (Number.isInteger(savedGift) && organs[savedGift] ? savedGift : null);
+  const gift = p.gift;
   const route = regionRoutes[biomes[t.area].id];
   const final = t.boss && route.stage === t.limit;
   const completed = p.advanced && !!g.meta.mainQuest.body;
@@ -23254,7 +23222,7 @@ function saveSlotSummary(state) {
   const { meta, trip, phase } = state;
   const completed = meta.mainQuest.index;
   const known = organs.filter((_, i) => meetsGate(["known", i], meta)).length;
-  const defeated = monsters.filter((_, i) => meetsGate(["kills", i, 1], meta)).length;
+  const encountered = monsters.filter((_, i) => metEnemy(i, meta)).length;
   const percent = (count, total) => Math.round(100 * count / total);
   const area = biomes[trip.area]?.name ?? "";
   const marker = trip.boss ? "首领" : trip.step ? "第 " + trip.step + " 步" : "出发地";
@@ -23268,8 +23236,8 @@ function saveSlotSummary(state) {
     completed, total: mainQuests.length,
     ready: !!meta.mainQuest.body,
     organs: percent(known, organs.length),
-    enemies: percent(defeated, monsters.length),
-    catalogue: percent(known + defeated, organs.length + monsters.length),
+    enemies: percent(encountered, monsters.length),
+    catalogue: percent(known + encountered, organs.length + monsters.length),
   };
 }
 // Keep the exact revision shown on each card until the player chooses a slot.
