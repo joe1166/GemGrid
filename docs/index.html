@@ -1013,34 +1013,31 @@ textarea {
 #grid .cell.rangeGlow:not([data-k]):after {
   color: #bdffffc9;
 }
-/* Light the painted bevel itself. Keep the centre and the blue range independent. */
-@property --rim-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
+/* Fade the light out inside the socket. Keep the painted rim and range trace intact. */
 #desk :is(.tagGlow,.fitGlow,.linkGlow,.lossGlow) {
-  --rim-gold: #ffbb3d;
-  --rim-flare: #fff6b8;
-  --rim-low: .38;
-  --rim-high: .72;
+  --glow-core: #fff1ae;
+  --glow-halo: #ffbd43;
+  --glow-peak: .64;
 }
-#desk :is(.linkGlow,.lossGlow) { --rim-low: .62; --rim-high: 1; }
-#desk .lossGlow { --rim-gold: #ff4934; --rim-flare: #ffb18d; }
+#desk .fitGlow:not(.linkGlow,.lossGlow) {
+  --glow-core: #ffd67e;
+  --glow-peak: .38;
+}
+#desk :is(.linkGlow,.lossGlow) { --glow-peak: .96; }
+#desk .lossGlow { --glow-core: #ffb695; --glow-halo: #ff4934; }
 #game #desk :is(#grid,#list) :is(.tagGlow,.fitGlow,.linkGlow,.lossGlow)::before {
   inset: 0;
-  border-radius: 0;
-  box-shadow: none;
   pointer-events: none;
-  background: repeating-conic-gradient(from var(--rim-angle),
-    var(--rim-gold) 0deg, var(--rim-flare) 34deg, var(--rim-gold) 68deg,
-    transparent 124deg, var(--rim-gold) 180deg);
-  mask: var(--socket-rim, linear-gradient(transparent,transparent)) center / 100% 100% no-repeat;
-  opacity: var(--rim-high);
-  animation: rimLight 3.2s linear infinite;
+  background: radial-gradient(ellipse 44% 44% at center,
+    var(--glow-core) 18%, var(--glow-halo) 55%, transparent 100%);
+  opacity: var(--glow-peak);
+  animation: organBreath 1.05s ease-in-out infinite alternate;
 }
-#desk .tagGlow canvas { filter: drop-shadow(0 0 .15rem #ffd87688); }
-#desk .linkGlow canvas { filter: drop-shadow(0 0 .24rem #ffc344d9); }
+.cell.rangeGlow:is(.linkGlow,.lossGlow) .field {
+  background: none;
+  box-shadow: none;
+}
+#desk :is(.tagGlow,.linkGlow) canvas { filter: drop-shadow(0 1px 1px #36160466); }
 #grid .cell.lossGlow canvas {
   filter: grayscale(0.75);
   opacity: 0.65;
@@ -1061,10 +1058,8 @@ textarea {
 .dragging #grid .cell.target canvas {
   opacity: 0.25;
 }
-@keyframes rimLight {
-  0%, 100% { opacity: var(--rim-high); }
-  50% { opacity: var(--rim-low); }
-  100% { --rim-angle: 180deg; }
+@keyframes organBreath {
+  to { opacity: calc(var(--glow-peak) * .48); }
 }
 .stillEnvironment #game #desk :is(#grid,#list) :is(.cell,.pocket)::before {
   animation: none;
@@ -15891,7 +15886,7 @@ const glossary = {
   重铸: "普攻和反击分别蓄力，初始盾不计。核心停用时保留蓄力，战后清空。",
   共生: "植物与真菌相邻即激活，多对不叠加。",
   嫁接: "嫁接芽与原生真菌相邻时，其他相邻植物在联动时也算真菌。",
-  属性增幅: "只提高基础属性，不增加施毒层数和火焰等级。",
+  属性增幅: "只提高基础属性，不影响其他效果。",
   动能: "每卖出 1 件有回收价的器官，动能 +1。发条心共享 3 点上限。装备获胜或卖完发条心时清空。",
   魔力核心: "泉星心、月泉鹿心积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心积攒蒸压，触发铸盾。",
