@@ -75,8 +75,8 @@ button:focus-visible {
 button:hover:not(:disabled) {
   filter: brightness(1.12);
 }
-/* Map nodes use translate to anchor their hit areas to the route or hex grid. */
-button:active:not(:disabled, .regionNode, .hex) {
+/* Keep scene and map hit areas anchored while pressed. */
+button:active:not(:disabled, .regionNode, .hex, .villageHouse) {
   translate: 0 2px;
 }
 canvas,
@@ -2233,8 +2233,7 @@ button:disabled {
   justify-content: center;
   gap: 0.6em;
 }
-.partyStats .beast,
-.questReward .questPay .beast {
+.partyStats .beast {
   width: 2em;
 }
 .formChoice .miniBody {
@@ -2789,8 +2788,7 @@ button:disabled {
 }
 .questBoard header,
 .questFaces,
-.questPay,
-.unlockOrgan {
+.questPay {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2878,12 +2876,24 @@ button:disabled {
   color: var(--mint);
   font-size: 1.16em;
 }
-.questReward .unlockOrgan {
-  text-align: left;
-  margin-bottom: 0.8em;
+.chapterEnd {
+  width: min(27em, 100%);
+  margin: auto;
 }
-.unlockOrgan canvas {
-  width: 3.5em;
+.chapterStory {
+  margin: .9em auto;
+  max-width: 22em;
+  text-wrap: balance;
+  line-height: 1.7;
+}
+.chapterArrival {
+  color: var(--mint);
+  font-weight: 700;
+}
+.chapterEnd .questPay {
+  margin: .85em auto;
+  font-size: 1em;
+  color: var(--gold);
 }
 .routeQuest {
   display: block;
@@ -2984,7 +2994,7 @@ button:disabled {
   width: 14.5%;
   height: 16.5%;
 }
-/* The smaller pair clears the seventh ring and the scroll's printed compass. */
+/* The smaller pair clears the outer ring and the scroll's printed compass. */
 .chartOrnament.northeast {
   top: 4%;
   right: 5%;
@@ -3003,6 +3013,142 @@ button:disabled {
   box-shadow: 0 .18em .32em #2d211836, inset 0 1px #487272;
   text-shadow: 0 1px #092022;
 }
+@property --tide-count {
+  syntax:"<integer>";
+  inherits:false;
+  initial-value:0;
+}
+.chartHeading {
+  display:flex;
+  white-space:nowrap;
+  align-items:center;
+  align-self:end;
+  justify-content:center;
+  gap:clamp(.5rem,3vw,3rem);
+  margin-bottom:.25rem;
+}
+#tide {
+  display:flex;
+  position:relative;
+  align-items:center;
+  color:#174b4b;
+  font-size:min(1rem,1.48vw,2.55dvh);
+  font-weight:700;
+  gap:.38em;
+  padding:.2em .3em;
+  text-shadow:0 1px #fff2bb;
+}
+#tide.coached {
+  outline:2px solid #9d682c;
+  outline-offset:3px;
+  box-shadow:0 0 0 3px #fff2a8,0 0 .75rem #f8d46d;
+  background:#fff4b84f;
+  animation:none;
+}
+#coach.tideTip {
+  max-width:min(20em,87vw);
+  text-align:center;
+  white-space:pre-line;
+  line-height:1.55;
+}
+.tideMark {
+  width:2.4em;
+  aspect-ratio:1;
+  background:var(--atlas-resonance) center/contain no-repeat;
+  filter:drop-shadow(0 2px 1px #64350e40);
+}
+.tideGauge {width:12em}
+.tideLabel {display:flex;align-items:baseline;gap:.45em;line-height:1.28;margin:0 .25em .2em}
+.tideLabel strong {font:700 1em Georgia,serif;font-variant-numeric:tabular-nums}
+.tideLabel span {font-size:.86em;color:#973c20;margin-left:auto}
+.tideLabel em {margin-left:auto;color:#1f7462;font-style:normal;font-size:.9em}
+.tideLabel em + span {margin-left:0}
+.tideBed {position:relative; height:.84em; filter:drop-shadow(0 1px #fff4c7)}
+.tideTrack, .tideTrack::before, .tideForecast, .tideWater {
+  position:absolute;
+  inset:0;
+  mask:var(--paint-meter) center/100% 100% no-repeat;
+}
+.tideTrack {background:#513c29}
+.tideTrack::before {content:""; inset:1px 2px; background:linear-gradient(#153536,#2c5350)}
+.tideForecast,.tideWater {inset:2px 3px}
+.tideForecast {
+  background:linear-gradient(to right,#edbc5e var(--next,var(--level)),#ffdc8570 0 var(--possible,var(--level)),transparent 0);
+  clip-path:inset(0 0 0 var(--level));
+}
+.tideWater {
+  background:linear-gradient(#a9f4d5,#55d1bd 32%,#219e94 72%,#397f76);
+  clip-path:inset(0 calc(100% - var(--level)) 0 0);
+}
+.tideFoam {
+  position:absolute;
+  width:1.48em;
+  aspect-ratio:1;
+  top:50%;
+  left:var(--level);
+  translate:-50% -50%;
+  background:var(--flare) center/contain no-repeat;
+  filter:sepia(1) saturate(3.2) brightness(1.15) drop-shadow(0 0 2px #fff2ab);
+  pointer-events:none;
+}
+#tide[aria-valuenow="0"] .tideFoam {display:none}
+#tide>.mapSketch {width:1.7em;color:#765334;opacity:.8}
+#tide.crest>.mapSketch {color:#a9341c;opacity:1}
+.crest .tideWater {background:linear-gradient(#fff2ac,#ffba4d 40%,#df6726)}
+.crest .tideLabel {color:#8b321b}
+@media (prefers-reduced-motion:no-preference) {
+  .rising .tideLabel strong {
+    font-size:0;
+    --tide-count:var(--value);
+    counter-reset:tideAmount var(--tide-count);
+    animation:tideCount .85s cubic-bezier(.2,.72,.23,1) .12s both;
+  }
+  .rising .tideLabel strong::after {
+    content:counter(tideAmount) "%";
+    font-size:min(1rem,1.48vw,2.55dvh);
+  }
+  .rising.crest .tideLabel span {animation:tideAnnounce .35s .72s both}
+  .rising.crest .tideWater {animation-name:tideRise,tideGold}
+  .tideLabel em {animation:tideGainText 1.7s ease-out both}
+  .rising .tideWater {animation:tideRise .85s cubic-bezier(.2,.72,.23,1) .12s both}
+  .rising .tideFoam {animation:tideLead .85s cubic-bezier(.2,.72,.23,1) .12s both}
+  .rising .tideMark {animation:tideLift .75s ease-out}
+  .rising .tideFoam::before, .rising .tideFoam::after {
+    content:"";
+    position:absolute;inset:18%;
+    background:inherit;
+    animation:tideSpray .68s ease-out .56s both;
+  }
+  .rising .tideFoam::after {--arc:-1;animation-delay:.65s}
+  .crest>.mapSketch {animation:tideCall 1.4s ease-in-out infinite alternate}
+  .crest.rising>.mapSketch {animation-delay:.65s}
+}
+@keyframes tideCount {from {--tide-count:var(--start-value)}}
+@keyframes tideAnnounce {from {opacity:0;transform:translateY(.35em)}}
+@keyframes tideGold {0%,65% {background:linear-gradient(#a9f4d5,#55d1bd 32%,#219e94 72%,#397f76)}}
+@keyframes tideGainText {
+  from {opacity:0;transform:translateY(.25em)}
+  20%,73% {opacity:1;transform:none}
+  to {opacity:0;transform:translateY(-.25em)}
+}
+@keyframes tideRise {
+  from {clip-path:inset(0 calc(100% - var(--from)) 0 0);filter:brightness(1.45)}
+}
+@keyframes tideLead {
+  from {left:var(--from);scale:.4}
+  72% {scale:1.55}
+  to {left:var(--level);scale:1}
+}
+@keyframes tideLift {
+  32% {transform:translateY(-.24em) rotate(-10deg);filter:drop-shadow(0 0 5px #ffdf72)}
+  68% {transform:rotate(4deg)}
+}
+@keyframes tideSpray {
+  from {transform:scale(.2);opacity:0}
+  24% {opacity:1}
+  to {transform:translate(calc(var(--arc,1)*.95em),-1.12em) rotate(65deg) scale(.35);opacity:0}
+}
+@keyframes tideCall {to {scale:1.12;filter:drop-shadow(0 0 .22em #ffac46)}}
 .mapTitle {
   position: relative;
   font:
@@ -3039,7 +3185,7 @@ button:disabled {
   width: 78%;
   opacity: 1;
 }
-.hex:is(.blocked,.fading) .reaperMark { opacity: .33; }
+.hex.blocked .reaperMark { opacity: .33; }
 .mapKey .mapSketch {
   width: 1.95em;
   color: #efd291;
@@ -3146,12 +3292,6 @@ button:disabled {
 }
 .hex:is(.here, .chief) ~ .startFlag .mapSketch {
   width: 100%;
-}
-.hex.fading {
-  background: color-mix(in srgb, var(--nib) 20%, transparent);
-}
-.hex.fading :is(.mapSketch, .workshopMark) {
-  opacity: 0.33;
 }
 .plot:has(.walk, .here) {
   z-index: 1;
@@ -6765,7 +6905,7 @@ button:disabled {
 }
 .village, #staging { width: 100%; height: 100%; position: relative; }
 .village img, #staging img, .villageHouse span, .wanderer span { pointer-events: none; }
-.villageHead, #staging > header, .resident, .villageTools, .villageBar, .readyBar, .villageReward {
+.villageHead, #staging > header, .resident, .villageTools, .villageBar, .readyBar {
   display: flex; align-items: center; gap: .55rem;
 }
 .villageHead, #staging > header {
@@ -6877,8 +7017,6 @@ button:disabled {
 .villageNotice, .villageMissions, .herbs { text-align:center; }
 .villageNotice > img, .villageNotice > .beast { width:7rem; margin:auto; }
 .villageNotice canvas { width:2.4rem; }
-.villageReward { flex-wrap:wrap; justify-content:center; margin:.45em auto; }
-.villageReward img { width:3.1em; }
 #modal:has(.training,.herbs) { width: min(90vw,40rem); }
 #modal .training { padding:0; width:100%; }
 #modal .training [data-upgrade] {
@@ -6987,7 +7125,7 @@ button:disabled {
 .commissionCards article b { color:#96e9c0; }
 #modal .commissionCards button { min-height:2.6em; font-size:1rem; }
 
-#world:has(.village, #staging), .village img, #staging img, .villageReward img { image-rendering: auto; }
+#world:has(.village, #staging), .village img, #staging img { image-rendering: auto; }
 .village .questBoard, .prepSpread .paper, .commissionCards article { color: #fff0d0; }
 .village .questBoard :is(h2, h3, .questChapter), .village .questPay { color: #ffda89; }
 .village .questBoard > strong, .village .questTarget.done { color: #9de7c4; }
@@ -8767,7 +8905,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="63dec214fc094e349afd.js"></script><script>
+    <script src="b550c36811b5646f231f.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -10663,8 +10801,8 @@ const supplies = {
     weight: 1,
     get description() {
       return g.phase === "prep" && g.trip.boss
-        ? "退回首领前的地图。普通步数已用完，只能再次挑战首领。"
-        : "退回进入这场战斗前的地图，恢复当时的步数、布局和背包。";
+        ? "退回首领前的地图。星潮已满，只能再次挑战首领。"
+        : "退回进入这场战斗前的地图，恢复当时的星潮、布局和背包。";
     },
   },
   ward: {
@@ -12206,7 +12344,7 @@ function heads(a, d) {
   root.querySelector(".stage").innerHTML =
     "<small>" +
     (!duel && g.trip.challenge ? "挑战 · " : "") +
-    (run ? "第 " + round + " 回合" : g.intermission ? "第 " + g.intermission.round + " 回合 · 整备" : duel ? "分身切磋" : stageText() + (painted && !g.trip.boss ? " 步" : "")) +
+    (run ? "第 " + round + " 回合" : g.intermission ? "第 " + g.intermission.round + " 回合 · 整备" : duel ? "分身切磋" : stageText()) +
     "</small>" +
     zone()[0];
 }
@@ -14157,7 +14295,7 @@ function foeSheet(z, s) {
   const { bonus, pounce } = attackBonuses(s, stageRound());
   const panel = { ...s, shield: s.baseShield ?? s.shield, physical: s.physical + bonus + pounce };
   const context = [
-    z[0], t.boss ? "首领" : "第 " + t.step + " 步",
+    z[0], t.boss ? "首领" : "星潮 " + tideValue(t) + "%",
     currentElite() && "精英", s.form && "进化", t.challenge && "挑战",
     bonus && "狂怒", pounce && "猛扑",
   ].filter(Boolean).join(" · ");
@@ -14431,7 +14569,19 @@ function battleInfo(kind) {
       rules.unshift(["miru", '[data-supply="rewind"]', "点开沙漏，看看弥露留下的礼物"]);
     return rules;
   }
+  // Point to the rising tide once, then hand back to the existing spring cue.
+  // The player can select the spring immediately, even during this hint.
+  let tideTimer;
   function choose() {
+    if (introTrail() && g.phase === "map" && g.trip.step === 1 && !$("modal").open &&
+        !world.hidden && !world.querySelector(".hex.chosen") && $("tide") &&
+        (!prefs.seen.includes("tide") || currentHint?.id === "tide")) {
+      if (!tideTimer) tideTimer = setTimeout(() => {
+        tideTimer = null;
+        if (currentHint?.id === "tide") { hide(); update(); }
+      }, 4600);
+      return { id: "tide", target: $("tide"), required: true, text: "每走一步，星潮上涨，敌人变强。\n星潮涨满后，首领就会出现。" };
+    }
     const step = requiredStep();
     if (step) {
       const [id, selector, text] = step;
@@ -14479,8 +14629,9 @@ function battleInfo(kind) {
     if (slot) slot.classList.add("introSlot");
     currentHint = { target, id, slot: slot || null, required };
     release();
-    if (required) restrict(target, slot);
+    if (required) restrict(id === "tide" ? world.querySelector(".hex.walk") : target, slot);
     hint.querySelector("button").hidden = !!required;
+    hint.classList.toggle("tideTip", id === "tide");
     // A native modal lives above the document, so its hint belongs in that layer.
     const host = target.closest("dialog") || document.body;
     if (hint.parentNode !== host) host.append(hint);
@@ -14507,7 +14658,7 @@ function battleInfo(kind) {
     const top = id === "springConfirm" ? $("springHint").getBoundingClientRect().top : r.top;
     let y = top - hint.offsetHeight - 12;
     const below =
-      y < 5 ||
+      id === "tide" || y < 5 ||
       ((id === "trailMap" || target.matches(".pocket, #destination .go, #springConfirm, #prizeHome, #claimQuest, #confirmPrizeHome, #prizeNext")) &&
         r.bottom + hint.offsetHeight + 20 < innerHeight);
     const underButton = battleTip && r.bottom + hint.offsetHeight + 13 <= innerHeight;
@@ -14935,7 +15086,7 @@ function dailyCards() {
       const label = biomes.find(b => b.id === id).name + " · " + order.name;
       if (!targets.length) return "";
       const first = !state?.paid && order.organ != null ? " · 首奖 " + organs[order.organ].name : "";
-      const goals = targets.map(k => (state?.defeated?.includes(k) ? "✓ " : "") + monsters[k]).join("、");
+      const goals = targets.map(k => (state?.defeated?.includes(k) ? "✓ " : "") + (metEnemy(k) ? monsters[k] : "？")).join("、");
       const action = state?.paid >= today ? "✓ 今日已交付" :
         state?.accepted && !state.body ? "进行中 · " + state.defeated.length + "/2" :
         `<button data-daily="${id}" onclick="advanceDaily('${id}',${!!state?.body})">${state?.body ? "交付" : "接取"}</button>`;
@@ -15536,9 +15687,11 @@ const dirs = [
 const norm = ([x, y]) => Math.max(Math.abs(x), Math.abs(y), Math.abs(x + y));
 const dist = (a, b) => norm([a[0] - b[0], a[1] - b[1]]);
 const plus = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mapRadius = 5, maxTide = 100;
 const atlas = [];
-for (let q = -6; q <= 6; q++)
-  for (let r = -6; r <= 6; r++) if (norm([q, r]) <= 6) atlas.push([q, r]);
+for (let q = -mapRadius; q <= mapRadius; q++)
+  for (let r = -mapRadius; r <= mapRadius; r++)
+    if (norm([q, r]) <= mapRadius) atlas.push([q, r]);
 // Only the first departure uses this map. The same entries drive map icons,
 // movement, opponents and rewards, even when reloading or rewinding a step.
 const introPath = [
@@ -15562,7 +15715,8 @@ function mapLayout(t) {
     const path = t.gate ? introPath : introPath.slice(0, -1);
     return { cells: path.map(node => node.pos), end: introPath.at(-1).pos };
   }
-  return { cells: t.gate && norm(t.gate) > 6 ? [...atlas, t.gate] : atlas };
+  const outside = [t.pos, t.gate].filter(p => p && norm(p) > mapRadius);
+  return { cells: outside.length ? atlas.concat(outside) : atlas };
 }
 function introTile(p) {
   return introPath.find(node => !dist(node.pos, p));
@@ -15669,6 +15823,8 @@ function enterBiome(area, display = true) {
     seed,
     pos: [0, 0],
     step: 0,
+    tide: 0,
+    tideFrom: 0,
     visited: ["0,0"],
     rescue: null,
     workshopPos: null,
@@ -15770,7 +15926,7 @@ function stageText() {
   return (
     (t.challenge ? "" : "区域 ") + route.stage + " / " + t.limit +
     " · " +
-    (t.boss ? "首领" : t.step + " / 6")
+    (t.boss ? "首领" : "星潮 " + tideValue(t) + "%")
   );
 }
 const baseCritPower = 50;
@@ -15887,8 +16043,19 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   return s;
 }
 
+function tideValue(t) {
+  if (t.gate || t.boss) return maxTide;
+  return t.tide ?? (introTrail(t) ? trailTide[t.step] : Math.min(maxTide, (t.step || 0) * tideGains.normal));
+}
+// Map the tide onto the existing first, middle and last enemy budgets.
+function encounterStep(t) {
+  if (introTrail(t)) return t.step;
+  const tide = tideValue(t);
+  return tide < 60 ? Math.max(1, tide / 15) : 4 + (tide - 60) / 20;
+}
 function tripEnemy(s) {
-  const { area, step, boss, mob, pos, challenge } = g.trip;
+  const { area, boss, mob, pos, challenge } = g.trip;
+  const step = encounterStep(g.trip);
   const elite = currentElite();
   const teaching = biomes[area].id === "plain" && !meetsGate(["boss", "plain"]);
   const tutorial = teaching && (!boss && !elite && !g.trip.wins ? "opening" : "plain");
@@ -16078,12 +16245,39 @@ function underFog(p) {
     rollSites().fog.has(coord)
   );
 }
+// Teaching nodes have a fixed cadence, so the existing route ends exactly at high tide.
+const trailTide = [0, 15, 30, 50, 60, 75, maxTide];
+const tideGains = { past: 5, site: 10, rare: 15, normal: 15, elite: 25 };
+function tideGain(p) {
+  const t = g.trip;
+  if (isGate(p)) return 0;
+  if (introTrail(t)) return trailTide[t.step + 1] - trailTide[t.step];
+  if (t.visited.includes(p.join(","))) return tideGains.past;
+  const id = locationAt(p);
+  if (id === "battle") return isElite(p) ? tideGains.elite : tideGains.normal;
+  return id === "forge" || encounters[id]?.rare ? tideGains.rare : tideGains.site;
+}
+function tidePreview(p) {
+  const room = maxTide - tideValue(g.trip);
+  // A hidden battle must not give its rank away through the preview.
+  if (underFog(p)) return [tideGains.site, norm(p) < 2 ? tideGains.normal : tideGains.elite]
+    .map(value => Math.min(room, value));
+  const gain = Math.min(room, tideGain(p));
+  return [gain, gain];
+}
+function gateAfter(p, from) {
+  const ahead = plus(p, [p[0] - from[0], p[1] - from[1]]);
+  const adjacent = dirs.map(d => plus(p, d)).filter(q => norm(q) <= mapRadius);
+  const open = [ahead, ...adjacent].filter(q => norm(q) <= mapRadius && !reservedTile(q));
+  return open.find(q => !g.trip.visited.includes(q.join(",")))
+    ?? open.find(q => dist(q, from) && norm(q)) ?? open[0] ?? from.slice();
+}
 function reachable(p) {
   if (introTrail()) {
     const tile = introTile(p);
     return !!tile && (tile !== introPath.at(-1) || isGate(p));
   }
-  return isGate(p) || (norm(p) <= 6 && dist(p, g.trip.pos) <= 6 - g.trip.step);
+  return g.trip.gate ? isGate(p) || !dist(p, g.trip.pos) : norm(p) <= mapRadius;
 }
 function canWalk(p) {
   if (introTrail()) {
@@ -16106,19 +16300,15 @@ function moveTo(p) {
     t.mob = mapMonster(p);
     (g.meta.encounters ??= {})[t.mob] = true;
   }
-  if (!t.boss && ++t.step === 6 && !introTrail(t)) {
-    const ahead = plus(p, [p[0] - t.pos[0], p[1] - t.pos[1]]);
-    // A winding path can project the gate back onto a quest marker.
-    t.gate = isRescueTile(ahead) || isWorkshopTile(ahead)
-      ? dirs.map(d => plus(p, d)).find(q => !reservedTile(q) && norm(q) > norm(p))
-        ?? t.pos.slice()
-      : ahead;
+  if (!t.boss) {
+    t.tideFrom = tideValue(t);
+    t.tide = Math.min(maxTide, t.tideFrom + tideGain(p));
+    t.step++;
+    if (t.tide === maxTide)
+      t.gate = introTrail(t) ? introPath.at(-1).pos.slice() : gateAfter(p, t.pos);
   }
   t.pos = p.slice();
-  if (!t.boss && t.visited.includes(id)) {
-    g.lv++;
-    return resumeMap();
-  }
+  if (!t.boss && t.visited.includes(id)) return resumeMap(false, true);
   if (kind === "rescue") return completeRescue();
   if (kind === "workshop") {
     const found = completeWorkshopSearch();
@@ -16149,10 +16339,10 @@ function moveTo(p) {
   render();
   soundscape.play("ready");
 }
-function resumeMap(justCleared = false) {
+function resumeMap(justCleared = false, rose = justCleared) {
   g.phase = "map";
   save();
-  openMap(false, justCleared);
+  openMap(false, justCleared, rose);
 }
 function leaveSite() {
   if (!atSite() || drag || g.trip.giftResult) return;
@@ -16218,10 +16408,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   const areaId = biomes[t.area].id;
   const firstClear = t.boss && !bossCleared(areaId, m);
   if (firstClear) m.firstClears[areaId] = m.runs + 1;
-  if (introTrail(t)) {
-    if (t.boss) delete t.intro;
-    else if (t.step === 6) t.gate = introPath.at(-1).pos.slice();
-  }
+  if (introTrail(t) && t.boss) delete t.intro;
   t.visited.push(t.pos.join(","));
   if (!t.boss) g.lv++;
   t.wins++;
@@ -16376,7 +16563,7 @@ const evolutions = [
 function evolvedForm(id, area, meta = g.meta) {
   const t = g.trip;
   if (t?.area === area && t.mob === id &&
-      (t.boss || t.elite || t.step < 4 || (t.pos && reservedTile(t.pos)))) return;
+      (t.boss || t.elite || encounterStep(t) < 4 || (t.pos && reservedTile(t.pos)))) return;
   return evolutions.find(
     (form) =>
       form.base === id &&
@@ -16856,12 +17043,9 @@ function masteryProgress(t) {
     <script>
 // Release gates are independent of combat effects, rarity and shop supply.
 const buildReleases = [
-  { gate: ["main", 1], ids: [139, 141, 142, 150, 151, 152],
-    notice: "地区战利品新增锻甲与共生的基础、增幅器官" },
-  { gate: ["main", 2], ids: [135, 136, 137, 138, 140, 143, 144, 145, 146, 147, 148, 149, 153, 154],
-    notice: "第三层起，冰甲虫等甲壳魔物可掉落重铸之心，雪伞貂等菌类魔物可掉落共生之心。" },
-  { gate: ["main", 3], ids: [163, 164],
-    notice: "第四层起，寻找熔铠之心与万蕈之心。" },
+  { gate: ["main", 1], ids: [139, 141, 142, 150, 151, 152] },
+  { gate: ["main", 2], ids: [135, 136, 137, 138, 140, 143, 144, 145, 146, 147, 148, 149, 153, 154] },
+  { gate: ["main", 3], ids: [163, 164] },
 ];
 function buildGate(k) {
   return buildReleases.find(r => r.ids.includes(k))?.gate ?? null;
@@ -18144,6 +18328,7 @@ const atlasNames = [
   "amber",
   "smith",
   "reaper",
+  "resonance",
 ];
 atlasNames.forEach(
   (key, i) =>
@@ -19056,7 +19241,7 @@ const mainQuests = [
     targets: [9],
     seeds: seedShare(20),
     arrivals: [12, 13],
-    story: "蘑菇王：我拼命想松手，那根紫线却拽着我去抢星芽。瞧，线头上还沾着赤焰火山的灰。",
+    story: "蘑菇王终于松开了手。缠住它的紫线上，还沾着赤焰火山的灰。",
   },
   {
     name: "山巅的余烬",
@@ -19065,8 +19250,7 @@ const mainQuests = [
     targets: [11],
     seeds: seedShare(30),
     arrivals: [14, 15],
-    organ: 21,
-    story: "咕噜：熔岩王摇响铃铛，雪山的冰门也响了。紫线一绷，连火帽菇都能举起熔岩王的锤子！",
+    story: "熔岩王的锤子落了地。远处传来一声铃响，雪山的冰门裂开了一道缝。",
   },
   {
     name: "雪线之上",
@@ -19074,9 +19258,8 @@ const mainQuests = [
     boss: true,
     targets: [69],
     seeds: seedShare(40),
-    organ: 22,
     arrivals: [16, 17],
-    story: "咕噜：冰门背面刻着一幅画。有人用紫线替小鸟缝好了翅膀。门后的线顺着融雪流向了沼泽。",
+    story: "冰门背后刻着一幅画。有人用紫线缝好了小鸟的翅膀，线头一直垂进沼泽。",
   },
   {
     name: "松开那根线",
@@ -19086,7 +19269,7 @@ const mainQuests = [
     seeds: seedShare(55),
     arrivals: [28, 29],
     opens: ["琉璃峡谷", "倒悬花园"],
-    story: "咕噜：异变王身上的结一松，鸟儿才各自飞开。刚才，它们连扇翅膀都得一起扇！快追，黑影带着星芽潜进了深海！",
+    story: "异变王身上的结松开了，鸟儿们各自飞散。黑影攥着星芽，潜进了深海。",
   },
   {
     name: "留一盏灯",
@@ -19096,7 +19279,7 @@ const mainQuests = [
     seeds: seedShare(70),
     arrivals: [30, 31],
     opens: ["逐风空港", "悬星织巢"],
-    story: "咕噜：星芽回家了！空港的灯一亮，我看见黑影抬起了手。天上的织巢里，也有一只手跟着抬了起来。",
+    story: "星芽回家了。空港的灯一亮，黑影抬起了手，天上的织巢里也有一只手同时抬起。",
   },
   {
     name: "系在天上的结",
@@ -19104,7 +19287,7 @@ const mainQuests = [
     boss: true,
     targets: [68],
     seeds: seedShare(80),
-    story: "织巢之主：我想让星芽做这张网的心。只要还有一双翅膀能飞，就没有一只鸟会掉下来。<br>咕噜：可它们想飞去的地方不一样呀。<br>织巢之主松开了手。两只鸟一东一西飞走了，翅膀上还留着几针紫线。",
+    story: "织巢之主终于松开了手。两只鸟一东一西，各自飞向远方，翅膀上还留着几针紫线。",
   },
 ];
 function currentQuest() {
@@ -19178,9 +19361,6 @@ function questRouteHint(q) {
   if (!q || g.meta.mainQuest.body) return "";
   return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 回家依次交付") + "</small>";
 }
-function questOpening(q) {
-  return q.opens ? `<div class="errandNotice">新区域 · ${q.opens.join("、")}</div>` : "";
-}
 function questSummary() {
   const q = currentQuest(),
     progress = g.meta.mainQuest;
@@ -19206,13 +19386,7 @@ function questBoard() {
     return (
       '<aside class="questBoard paper">' +
       header +
-      '<h3>主线已完成</h3><div class="questFaces">' +
-      mainQuests
-        .filter((task) => task.arrivals)
-        .map((task) => task.arrivals[0])
-        .map((id) => creature(monsterSprite(id)))
-        .join("") +
-      "</div><p>天上的结解开了。<br>村口的灯为旅人亮着。</p></aside>"
+      '<h3>主线已完成</h3><p>天上的结解开了。<br>村口的灯为旅人亮着。</p></aside>'
     );
   const recipient = companionById(progress.body);
   const ready = !!recipient;
@@ -19227,7 +19401,7 @@ function questBoard() {
  <h3>${q.name}</h3>
  <div class="questFaces">${targets}</div>
  <p>${questGoal(q)}</p>
- <div class="questPay">${ready ? recipient.name + " · " : ""}星芽 +${q.seeds}${q.organ != null ? "　" + icon(q.organ) + organs[q.organ].name : ""}</div>
+ <div class="questPay">${ready ? recipient.name + " · " : ""}星芽 +${q.seeds}</div>
  ${ready ? `<button class="go" id="claimQuest" onclick="claimQuest(${progress.index})">完成任务</button>` : `<strong>进行中　${progress.defeated.length} / ${q.targets.length}</strong>`}
  </aside>`;
 }
@@ -19246,28 +19420,21 @@ function claimQuest(index) {
   const recipient = companionById(progress.body);
   meta.bodies[recipient.id].seeds += q.seeds;
   meta.mainQuest = mainProgress(index + 1, meta);
-  if (q.organ != null && meetsGate(["main", q.name], meta)) {
-    if (!meetsGate(["known", q.organ], meta)) meta.pool.push(q.organ);
-    recordOrigin(q.organ, "quest", meta);
-  }
   save();
   home();
   soundscape.play("reward");
-  const changes = q.arrivals && meetsGate(["main", q.name], meta)
-    ? `<h3>${biomes.find((b) => b.id === (q.habitat ?? q.region)).name}出现了新敌人</h3>
- <div class="questFaces">${q.arrivals.map((id) => `<div class="questTarget">${creature(monsterSprite(id))}<strong>${monsters[id]}</strong><small>可能掉落 · ${dropLabel(id, loot[id])}</small></div>`).join("")}</div>`
-    : "";
-  const release = buildReleases.find(r => r.gate[1] === index + 1);
-  const organ =
-    q.organ == null
-      ? ""
-      : `<div class="unlockOrgan">${icon(q.organ)}<div>${itemTitle(organs[q.organ])}<small>图鉴已收录</small></div></div>`;
+  const region = biomes.find(b => b.id === (q.habitat ?? q.region));
+  const arrival = q.arrivals?.length ? `<div class="chapterArrival">${region.name}出现了新怪物。</div>` : "";
   show(
-    `<section class="questReward"><div class="questChapter">主线完成 · ${q.name}</div><h2>任务奖励</h2>
- <div class="questPay">${creature(recipient.sprite)}${recipient.name} · 星芽 +${q.seeds}</div>${q.story ? `<div class="errandNotice">${q.story}</div>` : ""}${organ}${release ? `<div class="errandNotice">${release.notice}</div>` : ""}${changes}${formNotice(evolutions.find((f) => f.unlock === index + 1))}${questOpening(q)}${errandNotice(index + 1)}${villageReward(index + 1)}
- <p>${currentQuest() ? (meta.mainQuest.body ? "已达成 · " : "下一项 · ") + currentQuest().name + "<br>" + questGoal(currentQuest()) : "全部主线任务已完成"}</p>
- <div class="line"><button onclick="closeBox()">收好啦</button>
- ${meta.mainQuest.body ? `<button class="go" onclick="claimQuest(${index + 1})">领取下一项</button>` : ""}</div></section>`,
+    `<section class="questReward chapterEnd">
+      <h2>${q.name}</h2>
+      <div class="chapterStory">${q.story}</div>
+      ${arrival}
+      <div class="questPay">${recipient.name} · 星芽 +${q.seeds}</div>
+      <div class="line"><button onclick="closeBox()">知道了</button>
+        ${meta.mainQuest.body ? `<button class="go" onclick="claimQuest(${index + 1})">领取下一项</button>` : ""}
+      </div>
+    </section>`,
     true,
   );
 }
@@ -19438,14 +19605,6 @@ function recordSideVictory(t, triggers = {}) {
     return line.label + "委托达成 · 回家交付";
   }
   return "";
-}
-function errandNotice(index) {
-  const key = availableLines().find(k => errandLines[k].unlock === index);
-  if (!key) return "";
-  const line = errandLines[key];
-  const title = line.entry?.title ?? line.titles?.[0] ?? line.label;
-  const extra = key === "mana" ? "<br>开放琥珀沙丘、挑战难度、日常与解救" : "";
-  return `<div class="errandNotice">任务板新增支线 · 「${title}」${extra}</div>`;
 }
 function errandEntry() {
   if (!meetsGate(gates.sides) && !alchemistReady()) return "";
@@ -20065,7 +20224,7 @@ function mapLegend() {
   );
 }
 
-// Project every tile from the fixed departure point, including the outer boss ring.
+// Project every tile from the fixed departure point, including the chief when the tide crests.
 // Only the hero's hop uses a displacement relative to the current position.
 function mapOffset([q, r]) {
   return [q + r / 2, (r * Math.sqrt(3)) / 2];
@@ -20108,7 +20267,7 @@ function mapTile(p, justCleared, end) {
   // Reserve the last plot before it appears. A shared translation preserves hop deltas.
   const [x, y] = mapOffset(p),
     [endX, endY] = end ? mapOffset(end) : [0, 0],
-    size = 100 / (end ? endX + 1.6 : 15.35);
+    size = 100 / (end ? endX + 1.6 : mapRadius * 2 + 2.4);
   const left = 50 + size * (x - endX / 2),
     top = 50 + size * (y - endY / 2) * 1.14;
   const available = reachable(p),
@@ -20141,7 +20300,7 @@ function mapTile(p, justCleared, end) {
   const name = available
     ? 'data-tip="' + tip + '" aria-label="' + tip + " " + p + '"'
     : 'aria-hidden="true"';
-  // Running out of steps dims the existing drawing without erasing landmarks.
+  // The high tide dims the existing drawing without erasing landmarks.
   const pin = here || seen ? "" : symbol === "rescue"
     ? creature(rescuePerson().sprite) : sketch(symbol);
   const flag = showFlag ? '<i class="startFlag">' + sketch("start") + "</i>" : "";
@@ -20392,10 +20551,33 @@ function showDestination({ name, art, notes, mob, special }, footer) {
   linkTerms(panel.querySelector(".locationNotes"));
   drawIcons(panel);
 }
-function openMap(preview = false, justCleared = false) {
-  const t = g.trip,
-    z = biomes[t.area],
-    steps = 6 - t.step;
+function tideMeter(t, rose) {
+  const value = tideValue(t), from = rose ? t.tideFrom : value;
+  const high = value === maxTide;
+  return `<div id="tide" class="${high ? "crest " : ""}${from < value ? "rising" : ""}"
+    role="meter" aria-label="星潮" aria-valuemin="0" aria-valuemax="${maxTide}" aria-valuenow="${value}"
+    data-tip="星潮越高，敌人越强。涨满后首领出现。"
+    style="--start-value:${from};--value:${value};--from:${from}%;--level:${value}%;--flare:url('${sprites.casts[10].src}')">
+    <i class="tideMark"></i><div class="tideGauge">
+      <div class="tideLabel"><b>星潮</b><strong>${value}%</strong>${!high && from < value ? `<em>+${value - from}</em>` : ""}<span>${high ? "首领出现" : ""}</span></div>
+      <div class="tideBed"><div class="tideTrack"><i class="tideForecast"></i><i class="tideWater"></i></div>
+        <i class="tideFoam"></i></div>
+    </div>${sketch("chief")}</div>`;
+}
+function forecastTide(p) {
+  const meter = $("tide");
+  if (!meter || g.trip.gate) return;
+  const [low, high] = canWalk(p) ? tidePreview(p) : [0, 0];
+  const value = tideValue(g.trip);
+  meter.querySelector(".tideLabel em")?.remove();
+  meter.style.setProperty("--next", value + low + "%");
+  meter.style.setProperty("--possible", value + high + "%");
+  meter.querySelector(".tideLabel span").textContent = !low ? "" :
+    "+" + low + (low === high ? "" : "～" + high) +
+    (value + low === maxTide ? " · 首领" : "");
+}
+function openMap(preview = false, justCleared = false, rose = false) {
+  const t = g.trip, z = biomes[t.area];
   chosen = g.phase === "map" ? t.gate : null;
   const { cells, end } = mapLayout(t);
   const tiles = cells.map((p) => mapTile(p, justCleared, end)).join("");
@@ -20403,7 +20585,8 @@ function openMap(preview = false, justCleared = false) {
     ? '<span class="campShield">护盾 +' + pointText(t.restShield) + "</span>"
     : "";
   displayWorld(
-    `<div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}　<span>${t.gate ? "首领出现" : "剩余 " + steps + " 步"}</span></div>
+    `<header class="chartHeading"><div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}</div>
+      ${tideMeter(t, rose)}</header>
     <div class="hexView"><div class="hexes${end ? " trailMap" : ""}">${chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
@@ -20461,16 +20644,9 @@ function selectTile(p) {
   if (end && !walk) return;
   if (!chosen || dist(p, chosen)) soundscape.play("paper");
   chosen = p;
+  forecastTide(p);
   for (const el of world.querySelectorAll(".hex")) {
-    const other = el.dataset.tile.split(",").map(Number);
-    el.classList.toggle("chosen", !dist(p, other));
-    el.classList.toggle(
-      "fading",
-      walk && !end &&
-        !g.trip.gate &&
-        reachable(other) &&
-        dist(other, p) > 5 - g.trip.step,
-    );
+    el.classList.toggle("chosen", el.dataset.tile === p.join(","));
   }
   const info = seen
     ? {
@@ -20478,7 +20654,7 @@ function selectTile(p) {
         art: symbol === "start" ? sketch("start") : creature(player().sprite),
         notes: [
           "这里留下了" + player().name + "的足迹。",
-          "折返消耗一步，沿途没有新的收获。",
+          "折返时星潮少涨，不再获得历练和奖励。",
         ],
       }
     : kind === "rescue"
@@ -20561,13 +20737,6 @@ const villageBuildings = [
 function villageArt(i) {
   return `<img src="${sprites.village[i].src}" draggable="false" alt="">`;
 }
-function villageReward(index) {
-  const houses = villageBuildings.filter((b) => b.at === index);
-  const free = Object.values(supplies).filter((s) => s.packAt === index);
-  if (!houses.length && !free.length) return "";
-  return `<div class="villageReward">${houses.map(h => villageArt(h.sprite) + "<b>" + h.name + "开张了</b>").join("")}
-    ${free.length ? "<span>出发可选 · " + free.map((s) => s.name).join("、") + "</span>" : ""}</div>`;
-}
 function villageBuilding(b, i) {
   const locked = !meetsGate(["main", b.at]);
   return `<button class="villageHouse${locked ? " unopened" : ""}" data-house="${i}" onclick="enterBuilding(${i})">
@@ -20639,7 +20808,7 @@ function openMissions(view = "board", receipt = "") {
       <p>「听说你已收录 ${gates.spliceVisit[1]} 种器官。借我一口釜，试试把两件融成一件？」</p>
       <button class="go" id="welcomeAlchemist" onclick="welcomeAlchemist()">完成 · 开放炼金工坊</button>` : ""}
     ${q ? `<h3>主线 · ${q.name}</h3><p>${questGoal(q)}　${progress.defeated.length} / ${q.targets.length}</p>
-      <div class="questPay">星芽 +${q.seeds}${q.organ != null ? icon(q.organ)+organs[q.organ].name : ""}</div>
+      <div class="questPay">星芽 +${q.seeds}</div>
       ${progress.body ? `<button class="go" onclick="claimQuest(${progress.index})">完成任务</button>` : questRouteHint(q)}
       ` : "<b>主线已完成</b>"}
     ${tasks.length ? "<h3>伙伴支线</h3>" + tasks.join("") : ""}
@@ -23225,7 +23394,7 @@ function saveSlotSummary(state) {
   const encountered = monsters.filter((_, i) => metEnemy(i, meta)).length;
   const percent = (count, total) => Math.round(100 * count / total);
   const area = biomes[trip.area]?.name ?? "";
-  const marker = trip.boss ? "首领" : trip.step ? "第 " + trip.step + " 步" : "出发地";
+  const marker = trip.boss ? "首领" : trip.step ? "星潮 " + tideValue(trip) + "%" : "出发地";
   const location = {
     home: "家园", regions: "远征路线", echo: "分身整备",
   }[phase] ?? (area + " · " + marker);
