@@ -6002,13 +6002,32 @@ button:disabled {
 }
 .sourceRow .beast { width: 2em; }
 .sourceRow b { margin-right: .25em; }
+.organSources { margin-top: .58em; }
+.organSources h4 {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: 0 0 .2em;
+  color: var(--gold);
+  font: bold 1.13em/1.4 var(--script, serif);
+}
+.organSources h4::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--hairline);
+}
+.organSources h4 small { font: 600 .76em/1.4 sans-serif; }
+.organSources + .organSources h4 { color: var(--mint); }
+.organSources .sourceRow { line-height: 1.42; margin: .22em 0; }
+.bookStores { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; }
 .bookStores > div {
-  width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: .3em;
   font-size: .9em;
 }
+.bookStores .bookRegion { letter-spacing: 0; padding-right: 1.75em; }
+.bookStores .bookRegion img { width: 2.65em; height: 2.65em; }
 .bookRegion[data-habitat="glass"]  { --rim: #94faf6; --base: #38879d; --shade: #245078; }
 .bookRegion[data-habitat="garden"] { --rim: #ffdfb6; --base: #be658b; --shade: #933a61; }
 .bookRegion[data-habitat="port"]   { --rim: #ffe5a1; --base: #6286c1; --shade: #3d5789; }
@@ -20823,13 +20842,17 @@ function spoilAreas() {
       ? [{ area, items: regionSpoils(area) }] : [];
   });
 }
+// Events use the local pool directly. Shelves also require a nonzero tier weight.
+function bookShops(k) {
+  return shopRegions(k).filter(b => availableInLayer(k, regionRoutes[b.id].stage));
+}
 // Regional choices and shops are independent of observed enemy drops.
 function bookOrganRegions(profiles) {
   const areas = spoilAreas();
   const regions = organs.map((_, id) => {
     const set = new Set();
     if (!bookSourceOpen(id)) return set;
-    const shops = shopRegions(id);
+    const shops = bookShops(id);
     if (shops.length < biomes.length) for (const b of shops) set.add(b.id);
     for (const { area, items } of areas) if (items.includes(id)) set.add(biomes[area].id);
     return set;
@@ -21207,9 +21230,42 @@ function sourceMonster(id) {
   const { area, boss, name } = enemyProfile(id);
   return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${name}</button>`;
 }
+function organSources(id, shops, drops) {
+  const o = organs[id], sources = [...drops], extra = [];
+  const areas = spoilAreas();
+  const local = areas.filter(({ items }) => items.includes(id)).map(({ area }) => biomes[area]);
+  const needsDiscovery = shopNeedsDiscovery(id);
+  const shared = !needsDiscovery && local.length === shops.length && local.every(b => shops.includes(b));
+  const badges = regions => regions.map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
+  if (local.length && !shared)
+    sources.push(`<div class="bookStores"><b>地区战利品</b><div>${badges(local)}</div></div>`);
+  if (o.reaperCost) sources.push(`<b>暗星祭坛</b>限定交易 · 吞噬 ${o.reaperCost} 格`);
+  if (meetsGate(gates.splice) && canSpliceResult(id)) sources.push("<b>炼金工坊</b>融合获得");
+  if (shops.length) {
+    const label = shared ? "地区战利品 · 可购买地区" : "可购买地区";
+    (needsDiscovery ? extra : sources).push(
+      `<div class="bookStores bookShops"><b>${label}</b><div>${badges(shops)}</div></div>`);
+  }
+  if (!specialtyItems.has(id) && !o.challengeBoss && areas.some(({ area }) => shopAvailable(id, area)))
+    extra.push("<b>供货地奇遇</b>旅人的行囊、星芽精灵");
+  if (shareableSpoil(id) && areas.some(({ area }) => {
+    const stage = regionRoutes[biomes[area].id].stage;
+    return rarityConfig.layers[id] <= stage + 1 && availableInLayer(id, stage);
+  })) extra.push("<b>精英战</b>有机会从旅途回忆获得");
+  if (o.challengeBoss && meetsGate(gates.challenge))
+    extra.push("<b>挑战出发</b>可选作随行器官");
+
+  const group = (title, rows, hint = "") => `<section class="organSources">
+    <h4>${title}${hint ? `<small>${hint}</small>` : ""}</h4>
+    ${rows.map(row => `<div class="sourceRow">${row}</div>`).join("")}
+  </section>`;
+  if (!extra.length) return sources.length ? group("获取途径", sources) : "";
+  return (sources.length ? group("首次发现", sources, "收录后仍可获得") : "") +
+    group("再次获取", extra, "收录后新增");
+}
 function organEntry(id) {
   if (!meetsGate(["known", id])) return portrait(organShadow(id),
-    "<strong>未知器官</strong><small>发现后揭晓</small>");
+    "<strong>未知器官</strong><small>首次获得或完成指定任务后收录。</small>");
   const o = organs[id];
   if (!bookSourceOpen(id)) return portrait(icon(id),
     `<small>${gradeBadge(organRarity(id))}</small>${itemTitle(o)}`) +
@@ -21217,11 +21273,11 @@ function organEntry(id) {
   const sources = [];
   let hasDrop = o.eliteSources.length > 0 || !!o.challengeBoss;
   const elites = o.eliteSources.filter(mob => seenEnemyDrop(mob, id));
-  if (elites.length) sources.push("精英 " + elites.map(sourceMonster).join(""));
+  if (elites.length) sources.push("<b>精英掉落</b>" + elites.map(sourceMonster).join(""));
   if (o.challengeBoss) {
     const area = biomes.findIndex((b) => b.id === o.challengeBoss);
     const boss = biomes[area].boss;
-    if (seenEnemyDrop(boss, id)) sources.push("挑战掉落 " + sourceMonster(boss));
+    if (seenEnemyDrop(boss, id)) sources.push("<b>挑战掉落</b>" + sourceMonster(boss));
   }
   if (id === 13) sources.push("孢子囊生长");
   const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
@@ -21233,25 +21289,15 @@ function organEntry(id) {
     const goal = auraDrop !== id && loot[mob] !== id && slot > 0 ? masterySteps[slot] : 0;
     if (seenEnemyDrop(mob, id)) drops.get(goal).push(mob);
   }
-  const rows = [...drops].filter(([, ids]) => ids.length)
-    .map(([goal, ids]) => `<div class="sourceRow"><b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(sourceMonster).join("")}</div>`)
-    .join("");
-  const local = spoilAreas().filter(({ items }) => items.includes(id))
-    .map(({ area }) => habitatBadge({ area })).join("");
+  for (const [goal, ids] of drops)
+    if (ids.length) sources.push(`<b>${goal ? "击败 " + goal + " 次后" : "掉落"}</b>${ids.map(sourceMonster).join("")}`);
+  if (hasDrop && !sources.length) sources.push("敌人掉落 · ？");
   const status = hasMastery(id) ? "✦ 已强化" : "已收录";
-  const badges = shopRegions(id).map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
-  const scope = badges ? `<div class="sourceRow bookStores bookShops"><b>可购买地区</b><div>${badges}</div></div>` : "";
-  const price = `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>`;
+  const shops = bookShops(id);
+  const price = `<div class="bookPrice">${icon("coin")}${shops.length ? "售价 " + o.price : "商店不售"}　回收 ${o.resale}</div>`;
   return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
     itemDescription(id) +
-    `<div class="bookSource"><span class="entryLabel">获取途径</span>
-      ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
-      ${o.reaperCost ? '<div class="sourceRow"><b>暗星祭坛</b>限定交易 · 吞噬 ' + o.reaperCost + ' 格</div>' : scope || "<p>商店不售</p>"}
-      ${shopNeedsDiscovery(id) ? '<div class="sourceRow">收录后上架</div>' : ""}
-      ${meetsGate(gates.splice) && canSpliceResult(id) ? '<div class="sourceRow"><b>炼金工坊</b>可融合获得</div>' : ""}
-      ${local ? `<div class="sourceRow bookStores"><b>地区战利品</b><div>${local}</div></div>` : ""}${rows}
-      ${!hasDrop || rows || sources.length ? "" : '<div class="sourceRow">敌人掉落 · ？</div>'}
-    </div>`;
+    `<div class="bookSource">${organSources(id, shops, sources)}</div>`;
 }
 function enemyProfile(id) {
   const habitat = lanternHabitat(id);
