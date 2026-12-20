@@ -16035,7 +16035,7 @@ function upgrade(stat) {
   soundscape.play("upgrade");
 }
 function storyGoal() {
-  return currentQuest() ? questSummary() : "丝线已解开，星芽照亮了家园。";
+  return currentQuest() ? questSummary() : "星芽又点亮了家家户户的窗。";
 }
 
 </script>
@@ -18364,7 +18364,7 @@ const mainQuests = [
     seeds: seedShare(70),
     arrivals: [30, 31],
     opens: ["逐风空港", "悬星织巢"],
-    story: "咕噜：星芽回家了！空港的灯一亮，我才看清，黑影是织巢之主从天上投下的影子。它手里的线还牵着大家！",
+    story: "咕噜：星芽回家了！空港的灯一亮，我看见黑影抬起了手。天上的织巢里，也有一只手跟着抬了起来。",
   },
   {
     name: "系在天上的结",
@@ -18372,7 +18372,7 @@ const mainQuests = [
     boss: true,
     targets: [68],
     seeds: seedShare(80),
-    story: "织巢之主：我想让星芽做这张网的心。只要还有一双翅膀能飞，就没有一只鸟会掉下来。<br>咕噜：可它们想飞去的地方不一样呀。<br>织巢之主沉默了很久，终于松开了线。",
+    story: "织巢之主：我想让星芽做这张网的心。只要还有一双翅膀能飞，就没有一只鸟会掉下来。<br>咕噜：可它们想飞去的地方不一样呀。<br>织巢之主松开了手。两只鸟一东一西飞走了，翅膀上还留着几针紫线。",
   },
 ];
 function currentQuest() {
@@ -20956,9 +20956,9 @@ function trialTitle(entry) {
 function guardianGreeting(entry) {
   const chapter = g.meta.mainQuest.index;
   if (chapter >= mainQuests.length || (entry.region === "loom" && currentQuest()?.region === "loom"))
-    return "「当年，我把缝补生命的本领交给了织巢之主。它也像你一样，带着许多生命的力量走到我面前。<br>小家伙，你想成为怎样的生命？」";
+    return "「当年，织巢之主也来过这里。它问我，能不能让世上再也没有折断的翅膀。<br>小家伙，你想成为怎样的生命？」";
   if (chapter >= 3)
-    return "「我能剪断所有的线。可有些鸟儿，还靠着那几针才能飞。你愿意陪我守一会儿夜吗？」";
+    return "「剪断一根线很容易。可有些鸟儿，还靠着那几针才能飞。你愿意陪我守一会儿夜吗？」";
   return "「你一路上长出了许多新的本领。来，让我看看，你打算怎样用它们？」";
 }
 function offerTrial(entry) {
