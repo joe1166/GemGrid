@@ -8513,7 +8513,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="a095f3c776b5b501140d.js"></script><script>
+    <script src="b6a1a2e9adeeefbca608.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9156,7 +9156,7 @@ const itemStats = {
   iceRes: "冰霜抗性",
   critPower: "暴击伤害",
   fireLevel: "火焰等级",
-  venom: "普攻穿盾施毒",
+  venom: "普攻穿盾使敌人中毒",
   regenShield: "回合结束 · 护盾",
   drain: "吸血",
   hp: "最大生命",
@@ -9482,6 +9482,8 @@ const patterns = {
   10: "square",
   11: "cross",
   12: "cross",
+  73: "cross",
+  103: "row",
   119: "below",
   128: "cross",
   147: "cross",
@@ -9643,7 +9645,10 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   const matchTag =
     k === 12 ? elementTags.火 : (organs[k]?.link?.tag ?? organs[k]?.tag);
   // A thermal cell points back to all compatible organs, even in the backpack.
-  if (pos != null && !result) lightTags(elementAt(cells[pos][0]), pos);
+  if (pos != null && !result) {
+    const t = cells[pos][0];
+    lightTags(t.includes("毒") ? ["植物", "真菌"] : elementAt(t), pos);
+  }
   const area = new Set();
   lightLayouts(source, pos, board, cells, shape, area, !!result);
   if (k == null) {
@@ -9686,7 +9691,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
       [terrain, m] = cells[i];
     if (i === pos || !shape.live[i]) continue;
     // Suitable positions for the organ being dragged, including existing thermal zones.
-    if (hasTag(k, elementAt(terrain))) light(el, "fitGlow");
+    if (hasTag(k, elementAt(terrain)) || (terrain.includes("毒") && mistHost(k))) light(el, "fitGlow");
     if (pos == null) continue;
     const target = covers(k, pos, i, shape);
     // The outline describes geometry, even over disabled or empty terrain.
@@ -9707,9 +9712,11 @@ function showLinks(source, to = null, result = null, stats = prepared) {
           break;
         case 4:
         case 7:
+        case 73:
+        case 103:
         case 10: {
           // Exclude redundant protection (overlapping fields or no hazard).
-          if (other != null && m > 0) {
+          if (other != null && (m > 0 || k === 73)) {
             if (!unprotected) {
               const without = board.slice();
               without[pos] = null;
@@ -9717,7 +9724,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
             }
             const before = unprotected[i];
             bonus = before[1] < m;
-            if (k === 10 && before[1] > m) light(el, "lossGlow");
+            if ((k === 10 || k === 73) && before[1] > m) light(el, "lossGlow");
           }
           break;
         }
@@ -10732,7 +10739,30 @@ function glassRay(b, live, filled, n, r, boss) {
     : filled.find(i => sameRow(i) && i > mirror);
   return { x, mirror, left, target };
 }
-function terrainFrame(b, env, r, shape, hero, enemy) {
+// Only expeditionWin stores the next footprint. An empty footprint stays clear.
+function initialMist(shape) {
+  const edge = (row, right) => {
+    const start = row * shape.width;
+    const cells = shape.live.slice(start, start + shape.width);
+    const i = right ? cells.lastIndexOf(true) : cells.indexOf(true);
+    return i < 0 ? null : start + i;
+  };
+  return [edge(1,false), edge(shape.rows.length-2,true)].filter(i => i != null);
+}
+function spreadMist(fog, shape, blocked) {
+  const next = new Set(fog);
+  for (const i of fog) {
+    for (const j of [i-1,i+1,i-shape.width,i+shape.width]) {
+      if (!shape.live[j] || blocked.has(j)) continue;
+      if (Math.abs(i-j) === 1 && Math.floor(i/shape.width) !== Math.floor(j/shape.width)) continue;
+      next.add(j);
+    }
+  }
+  return [...next];
+}
+const mistHost = k => hasTag(k, "真菌") || hasTag(k, "植物");
+
+function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
   const n = shape.width, trip = g.trip;
   const live = b.flatMap((_, i) => shape.live[i] ? [i] : []);
   const frozen = i => frostAt(i) >= 3;
@@ -10761,7 +10791,7 @@ function terrainFrame(b, env, r, shape, hero, enemy) {
   const inRing = (a, i) => Math.max(Math.abs(row(i) - row(a)), Math.abs(col(i) - col(a))) === 1;
   const state = hero?.terrainState ?? {};
   const boss = trip.boss;
-  let hint = "";
+  let hint = "", nextMist;
   if (env === "sand") {
     const cols = [...new Set(open.map(col))].sort((a, b) => a - b);
     if (trip.elite && !boss) cols.reverse();
@@ -10783,25 +10813,32 @@ function terrainFrame(b, env, r, shape, hero, enemy) {
       (trip.elite && !boss ? "沙暴向左" : "沙暴向右") +
         (targets.length ? " · 扫过列停用一回合" : " · 本回合无风");
   } else if (env === "toxic") {
-    // Two rooted vines, each travelling from an edge to the centre.
+    const field = new Set(mist ?? initialMist(shape));
     const kidneys = filled.filter(i => b[i] === 7);
-    const depth = Math.min(Math.ceil(n / 2), 1 + Math.floor((r - 1) / 2));
-    const hosts = new Set();
-    for (const reverse of [false, true]) {
-      const y = reverse ? shape.rows.length - 2 : 1;
-      const path = live.filter(i => row(i) === y);
-      if (reverse) path.reverse();
-      for (const i of path.slice(0, depth)) {
-        if (kidneys.some(j => covers(7, j, i, shape))) break;
-        const host = filled.includes(i) && (hasTag(b[i], "真菌") || hasTag(b[i], "植物"));
-        if (host) hosts.add(i);
-        mark(i, "毒", host ? 1 : .75);
+    const blocked = new Set(live.filter(i => kidneys.some(j => covers(7, j, i, shape))));
+    const flames = new Set();
+    for (const i of open) {
+      if (!field.has(i) || blocked.has(i) || near(4,i) || near(10,i)) continue;
+      if (b[i] === 73 || near(73,i)) {
+        flames.add(i);
+        blocked.add(i);
+        mark(i, "火", hasTag(b[i], elementTags.火) ? 2 : 0);
       }
     }
-    const stacks = Math.min(2, hosts.size);
-    if (r % 2 === 0) payoff.poison = stacks;
-    hint = stacks ? "毒蔓寄生 · " + (r % 2 ? "下回合" : "本回合") + "施毒 " + stacks + " 层"
-      : "毒蔓 ×0.75 · 放置植物或真菌可施毒";
+    const fog = live.filter(i => field.has(i) && !blocked.has(i));
+    nextMist = spreadMist(fog, shape, blocked);
+    const coats = filled.filter(i => b[i] === 103 && !flames.has(i));
+    let hosts = 0;
+    for (const i of fog) {
+      if (!open.includes(i)) continue;
+      const host = filled.includes(i) && mistHost(b[i]);
+      if (host) hosts++;
+      mark(i, "毒", host || coats.some(j => row(i) === row(j)) ? 1 : .75);
+    }
+    const every = skillRules.毒素.mistEvery;
+    if (r % every === 0) payoff.mist = hosts;
+    hint = hosts ? "毒雾 · 每 " + every + " 回合使敌人中毒 " + hosts + " 层"
+      : fog.length ? "毒雾 · 放置植物或真菌可使敌人中毒" : "毒雾已清除";
   } else if (env === "deep") {
     let balanced = 0, carried = 0;
     for (let y = 0; y < shape.rows.length; y++) {
@@ -10923,14 +10960,14 @@ function terrainFrame(b, env, r, shape, hero, enemy) {
     hint = mutationActive(r) ? "异变格翻倍 · 低谷时机械可补充蒸压"
       : "异变格减半 · " + (payoff.steam ? "蒸压 +" + payoff.steam : "稳相格正常生效");
   }
-  return { marks, targets, hint, sails, saved, payoff };
+  return { marks, targets, hint, sails, saved, payoff, nextMist };
 }
 
 function environmentPreview(b, env, r = 1, shape = bodyOf()) {
   if (duel || !b.length) return { hint: "", targets: [], next: [], boost: [], disabled: [] };
   const [hero, enemy] = terrainActors();
   const now = terrainFrame(b, env, r, shape, hero, enemy);
-  const after = terrainFrame(b, env, r + 1, shape, hero, enemy);
+  const after = terrainFrame(b, env, r + 1, shape, hero, enemy, now.nextMist);
   return {
     hint: now.hint, targets: now.targets, next: after.targets,
     boost: now.targets.filter(i => now.marks[i]?.[1] > 1),
@@ -10982,10 +11019,10 @@ const zones = [
   ["蜜糖林地", 0, "", "橘尾狐", "触须与狼牙同行。商店可补充器官。"],
   ["熔火浅滩", 2, "fire", "火帽菇", "每列最下方的格子着火。"],
   ["极寒山麓", 1, "snow", "雪耳兔", "外圈格子受到寒冷影响。"],
-  ["剧毒沼泽", 3, "toxic", "毒雾团", "毒蔓上的器官 ×0.75。植物和真菌不受影响，还能在偶数回合给敌人施毒。净化肾能截断毒蔓。"],
+  ["剧毒沼泽", 3, "toxic", "毒雾团", "每次胜利后，毒雾向上下左右扩散一格。净化肾可清除毒雾，雾绒甲可保护同行，灯油腺可点燃毒雾。"],
   ["雷鸣工坊", 7, "bolt", "铜轮鼠", "第 2 列通电。"],
   ["星辉泉谷", 6, "spring", "月露蛙", "部分格子涌出泉眼。"],
-  ["琥珀沙丘", 4, "sand", "沙丘王", "沙暴逐列扫过，停用一回合。沙丘王半血后交替双风与单风。"],
+  ["琥珀沙丘", 4, "sand", "沙丘王", "沙暴逐列扫过，停用一回合。"],
   ["深海裂隙", 5, "deep", "深海王", "每行两端受水压，效果减半。两端都放器官或一端放鱼类可平衡水压，每三回合获盾。鱼类对面的非鱼类器官效果 ×1.5。"],
   [
     "孢光菌林",
@@ -11151,7 +11188,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     let near = (v) => base.some((a, j) => a === v && covers(v, j, i, shape));
     let cold = near(4),
       heat = near(12);
-    if (!near(10)) {
+    if (effect?.[0] !== "火" && !near(10)) {
       if (
         !cold &&
         (heat ||
@@ -11766,8 +11803,7 @@ function heads(a, d) {
     shield.hidden = bars.shield <= 0;
     if (!shield.hidden) updateMeter(shield, toPoints(bars.shield), toPoints(bars.shieldMax ?? bars.shield));
     const status = painted ? [
-      s.poison && "中毒 " + s.poison,
-      s.heavyPoison && "重毒",
+      s.poison && "中毒 " + s.poison + "/" + skillRules.毒素.max,
       s.burn && "燃烧",
     ].filter(Boolean).join(" · ") : "";
     const attributes = head.querySelector(".attributes");
@@ -12309,7 +12345,7 @@ const terrainTerms = {
   电: "通电",
   泉: "泉眼",
   压: "水压",
-  毒: "污染",
+  毒: "毒雾",
   沙: "沙暴", 折: "折射", 苞: "花苞", 花: "盛开",
   风: "迎风", 翼: "借风", 丝: "星丝", 缚: "抽丝", 稳: "稳相",
   变: "异变",
@@ -12329,7 +12365,7 @@ function cellPanels(pos, stats = prepared) {
     压: effect,
     火: k == null ? "" : hasTag(k, "火焰") ? "×2" : "失效",
     冰: hasTag(k, "冰霜") ? "×2" : stats.coldGuard?.[pos] ? "减益已免除" : k == null ? "" : "×0.5",
-    毒: effect,
+    毒: k != null && mistHost(k) && stats.cells[pos][1] ? "使敌人中毒" : factor === 1 ? "免减益" : effect,
     沙: "本回合失效", 折: effect, 苞: "周围留空可催花", 花: effect,
     风: effect, 翼: effect, 丝: effect, 缚: "本回合失效", 稳: effect,
     冻: "3/3 · 失效",
@@ -12434,7 +12470,7 @@ function effectNotes(k, pos, stats, m) {
   if (k === 11)
     notes.spore =
       sporeTarget(board, pos) < 0 ? "相邻格无空位" : "胜利后可长出 1 枚";
-  if ([4, 7, 9, 10, 12].includes(k)) {
+  if ([4, 7, 9, 10, 12, 73, 103].includes(k)) {
     const before = board.slice();
     before[pos] = null;
     const old = calc(before, g.n, zone()[2], stageRound(), g.lv).cells;
@@ -12451,10 +12487,12 @@ function effectNotes(k, pos, stats, m) {
       if (fire) notes.fire = "阻止 " + fire + " 个器官着火";
       if (ice) notes.ice = "保护 " + ice + " 个器官免受寒冷影响";
     }
-    if (k === 7) {
-      const clean = targets.filter(x => x.was.includes("毒") && !x.terrain.includes("毒")).length;
-      if (clean) notes.clean = "净化 " + clean + " 个器官所在格";
+    if (k === 7 || k === 73) {
+      const count = old.filter(([tag], i) => tag.includes("毒") &&
+        (k === 7 ? !stats.cells[i][0].includes("毒") : stats.cells[i][0].includes("火"))).length;
+      if (count) notes[k === 7 ? "clean" : "mistFire"] = (k === 7 ? "清除 " : "点燃 ") + count + " 格毒雾";
     }
+    if (k === 103 && up) notes.mistGuard = "保护 " + up + " 个同行器官";
     if (k === 9) notes.charge = "额外强化 " + up + " 个器官";
     if (k === 10 && targets.length)
       notes.protect = [
@@ -12490,7 +12528,7 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
         : "") +
       "</span><strong>" +
       adjusted(v, m, key, "+", o.base[key] ?? 0, stats?.auras?.[pos], learned[key] ?? 0) +
-      "</strong>",
+      (key === "venom" ? " 层" : "") + "</strong>",
   );
   if (pos != null && m && hasTag(k, "植物") &&
       boardTag(battleBoard(), stats.cells, pos, "真菌", bodyOf()))
@@ -13121,7 +13159,7 @@ const attributes = {
   firePen: "火减抗", icePen: "冰减抗", thunderPen: "雷减抗",
   fireCrit: "火伤暴击继承", iceCrit: "冰伤暴击继承",
   thunderCrit: "雷伤暴击继承", trueCrit: "真伤暴击继承",
-  extra: "暴击追加雷伤", venom: "毒素", reflect: "反击基础物伤",
+  extra: "暴击追加雷伤", venom: "使敌人中毒", reflect: "反击基础物伤",
   drain: "吸血", drainRes: "吸血抵抗", heal: "回合恢复",
   regenShield: "回合末护盾", healPct: "受疗加成", healCut: "治疗抑制",
   atkPct: "攻击力加成", defPct: "防御力加成", hpPct: "生命加成",
@@ -13491,9 +13529,10 @@ function terrainExample(env) {
       ["第 4 回合", "跳过已有器官，继续在下一个空格生长。", [3], {}, {1:13,3:13}],
     ]};
     case "toxic": return {tag:"毒", pieces:{5:0,9:1}, frames:[
-      ["毒蔓蔓延", "赤狼牙效果降低，嫩芽心是植物，不受影响。", [5,9], {5:"×0.75"}],
-      ["第 2 回合", "嫩芽心借毒蔓给敌人施加 1 层毒。", [5,9], {9:"+1"}],
-      ["换上真菌", "用菌生腺换下赤狼牙，每个偶数回合能施加 2 层毒。", [5,9], {5:"+1",9:"+1"}, {5:13}],
+      ["毒雾", "赤狼牙效果降低，嫩芽心是植物，效果不变。", [5,9], {5:"×0.75"}],
+      ["第 5 回合", "嫩芽心使敌人中毒 1 层。", [5,9], {9:"+1"}],
+      ["战斗胜利", "毒雾向上下左右各扩散一格。", [0,4,5,6,8,9,10,14], {5:"×0.75"}],
+      ["放入净化肾", "清除自身和周围一格的毒雾。", [4,8,9,14], {}, {5:7}],
     ]};
     case "deep": return {tag:"压", pieces:{5:0}, frames:[
       ["单端受压", "只有左端有器官，赤狼牙效果减半。", [5,9], {5:"×0.5"}],
@@ -13641,7 +13680,7 @@ function bossRules(z, s) {
   const names = {
     boss: "熔岩上涨",
     snow: "山巅寒流",
-    toxic: "毒蔓",
+    toxic: "毒雾",
     sand: "移动沙暴",
     glass: "琉璃折射", garden: "花苞轮开", port: "迎风", loom: "星丝交织",
     deep: "深海水压",
@@ -13737,18 +13776,21 @@ function forecastPane(env) {
   return `<section id="turnChart">
     <div class="miniLayout" role="img" style="--cols:${g.n}"></div>
     <div><div class="turnSelect">
-      <button aria-label="上一回合" onclick="chartTurn(-1)">‹</button>
+      <button aria-label="${env === "toxic" ? "本场" : "上一回合"}" onclick="chartTurn(-1)">‹</button>
       <strong></strong>
-      <button aria-label="下一回合" onclick="chartTurn(1)">›</button>
+      <button aria-label="${env === "toxic" ? "胜利后" : "下一回合"}" onclick="chartTurn(1)">›</button>
     </div><div class="turnNote"></div></div></section>`;
 }
 function chartTurn(delta = 0) {
   const chart = $("turnChart");
   if (!chart) return;
-  const turn = Math.max(1, Number(chart.dataset.turn || 1) + delta);
+  const shape = bodyOf(), env = zone()[2], mist = env === "toxic";
+  const turn = Math.min(mist ? 2 : Infinity, Math.max(1, Number(chart.dataset.turn || 1) + delta));
   chart.dataset.turn = turn;
-  const shape = bodyOf(), env = zone()[2];
-  const { marks, hint } = terrainFrame(g.board, env, turn, shape);
+  const frame = terrainFrame(g.board, env, turn, shape);
+  const { marks, hint } = mist && turn === 2
+    ? terrainFrame(g.board, env, 1, shape, undefined, undefined, frame.nextMist)
+    : frame;
   const grid = chart.querySelector(".miniLayout");
   grid.innerHTML = g.board.map((k, i) => {
     if (!shape.live[i]) return "<span></span>";
@@ -13758,10 +13800,12 @@ function chartTurn(delta = 0) {
       ${terrainArt(tag, i)}${k == null ? "" : icon(k)}${note ? "<b>" + note + "</b>" : ""}
     </span>`;
   }).join("");
-  const title = "第 " + turn + " 回合";
+  const title = mist ? (turn === 1 ? "本场" : "胜利后") : "第 " + turn + " 回合";
   grid.setAttribute("aria-label", title + " · " + hint);
   chart.querySelector("strong").textContent = title;
-  chart.querySelector("button").disabled = turn === 1;
+  const [prev, next] = chart.querySelectorAll("button");
+  prev.disabled = turn === 1;
+  next.disabled = mist && turn === 2;
   const note = chart.querySelector(".turnNote");
   note.textContent = (env === "sand" && g.trip.boss ? "半血前 · " : "") + hint;
   linkTerms(note);
@@ -14570,7 +14614,7 @@ const biomes = [
     foes: [4, 46, 74, 4, 46, 74],
     regionalExtras: [7, 11, 37, 38, 49],
     rare: 46,
-    description: ["毒蔓上放真菌或植物，效果不减，偶数回合还能施毒。", "用净化肾截断毒蔓，保护其他器官。"],
+    description: ["每次胜利后，毒雾向相邻格扩散。", "净化肾能清除毒雾，植物和真菌可借毒雾使敌人中毒。"],
   },
   {
     id: "sea",
@@ -14761,14 +14805,14 @@ const newcomers = {
     sprite: 28,
     drop: 29,
     traits: { venom: 3, drain: 6 },
-    notes: ["它的眼睛像两盏游动的菌灯。", "攻击带有毒素和吸血。"],
+    notes: ["它的眼睛像两盏游动的菌灯。", "普攻穿盾使敌人中毒并吸血。"],
   },
   23: {
     name: "菌伞鲸王",
     sprite: 29,
     drop: 29,
     traits: { heal: 8, venom: 4 },
-    notes: ["它背着一片发光的森林。", "每回合恢复 8 点生命，攻击带有毒素。"],
+    notes: ["它背着一片发光的森林。", "每回合恢复 8 点生命，普攻穿盾使敌人中毒。"],
   },
   24: {
     name: "磁牙鼹",
@@ -14791,7 +14835,7 @@ const newcomers = {
     drop: 35,
     supply: 71,
     traits: { venom: 2, armor: 12 },
-    notes: ["尾巴一晃，沙下就响起风铃声。", "钳甲护体，穿盾后施加 2 层毒素。"],
+    notes: ["尾巴一晃，沙下就响起风铃声。", "钳甲护体，普攻穿盾使敌人中毒。"],
   },
   27: {
     name: "琉璃蜥",
@@ -14921,7 +14965,7 @@ const newcomers = {
     afterBoss: "swamp",
     supply: 85,
     traits: { venom: 3, crit: 14 },
-    notes: ["它从浮萍下悄悄抬起头。", "暴击率 14%，穿盾后施加 3 层毒素。"],
+    notes: ["它从浮萍下悄悄抬起头。", "暴击率 14%，普攻穿盾使敌人中毒。"],
   },
   41: {
     name: "雾伞菇",
@@ -14975,7 +15019,7 @@ const newcomers = {
     traits: { venom: 4, armor: 23 },
     notes: [
       "螯尖的灯火指向沼泽深处的灯塔。",
-      "厚甲护身，穿盾后施加 4 层毒素。",
+      "厚甲护身，普攻穿盾使敌人中毒。",
     ],
   },
   47: {
@@ -15246,6 +15290,7 @@ function enterBiome(area, display = true) {
     visited: ["0,0"],
     rescue: null,
     workshopPos: null,
+    mist: null,
     boss: false,
     elite: false,
     gate: null,
@@ -15330,7 +15375,13 @@ function sceneData() {
   let t = g.trip,
     b = biomes[t.area],
     z = t.area === 1 && t.boss ? zones[11] : zones[g.z];
-  return [b.name, z[1], z[2], encounterName(t.mob, t.boss), z[4] + (z[2] === "glass" && t.boss ? "首领战偶数回合改向左转。" : "")];
+  let description = z[4];
+  if (z[2] === "glass" && t.boss) description += "首领战偶数回合改向左转。";
+  if (z[2] === "sand") {
+    if (t.boss) description += "沙丘王半血后交替双风与单风。";
+    else if (t.elite) description += "精英战从右向左扫。";
+  }
+  return [b.name, z[1], z[2], encounterName(t.mob, t.boss), description];
 }
 function stageText() {
   const t = g.trip;
@@ -15366,7 +15417,7 @@ const skillRules = Object.freeze({
   铃铠: { every: 2 },
   积寒: { every: 3 },
   冰镜: { hpPct: 0.5 },
-  毒素: { max: 12, base: 1, heavyAfter: 2, extra: 4 },
+  毒素: { max: 12, base: 1, burstPct: 10, mistEvery: 5 },
 });
 function rageBonus(s) {
   const { threshold, physicalPct } = skillRules.狂怒;
@@ -15739,6 +15790,8 @@ function discoverOrgans(ids) {
 }
 function expeditionWin(report, grown = [], triggers = {}, bars) {
   if (g.phase !== "prep") return;
+  if (zone()[2] === "toxic")
+    g.trip.mist = terrainFrame(g.board, "toxic", 1, bodyOf()).nextMist;
   clearCellLocks("battle");
   delete g.checkpoint;
   g.trip.restShield = 0;
@@ -15947,7 +16000,6 @@ function formTell(form) {
 </script>
     <script>
 // Descriptions use ordinary text. Match longer names before their short forms.
-const terrainGrowthNote = "图鉴和强化增量不享受地形增益。";
 const glossary = {
   重铸: "普攻和反击分别蓄力，初始盾不计。核心停用时保留蓄力，战后清空。",
   共生: "植物与真菌相邻即激活，多对不叠加。",
@@ -15960,17 +16012,17 @@ const glossary = {
   星落: "造成 " + pointText(circuits.mana.blast) + " 点雷伤，先扣护盾。不触发反击或受击效果。",
   蒸压: "普攻出手和受击都积攒蒸压，护盾全挡也算。核心共享，每满 " + chargeCap + " 点铸盾一次，保留余量。",
   铸盾: "立即增加 " + pointText(circuits.steam.guard) + " 点护盾，可叠加。",
-  着火: "火焰器官效果 ×2，其他器官失效。" + terrainGrowthNote,
-  寒冷: "冰霜器官效果 ×2，其他器官减半。" + terrainGrowthNote,
-  通电: "格内器官效果 ×1.5，不叠加。" + terrainGrowthNote,
-  强化格: "星落之泉使格内器官效果 ×1.5，持续至本轮远征结束。" + terrainGrowthNote,
-  泉眼: "格内器官效果 ×2。" + terrainGrowthNote,
+  着火: "火焰器官效果 ×2，其他器官失效。",
+  寒冷: "冰霜器官效果 ×2，其他器官减半。",
+  通电: "格内器官效果 ×1.5，不叠加。",
+  强化格: "星落之泉使格内器官效果 ×1.5，持续至本轮远征结束。",
+  泉眼: "格内器官效果 ×2。",
   水压: "每行两端都有生效器官或任一端有生效鱼类即平衡，否则两端效果减半。鱼类对面的生效非鱼类器官 ×1.5。第 3、6、9…回合开始，每个平衡行获得最大生命 2% 的护盾，合计最多 6%。",
-  污染: "毒蔓上器官效果 ×0.75，真菌和植物不减效。偶数回合毒发前，蔓上每件生效真菌或植物给敌人施毒 1 层，合计最多 2 层。净化肾可截断毒蔓。",
-  沙暴: "扫过的列停用 1 回合，精英战反向扫。有效列至少 4 列时，沙丘王半血后还会从两侧起风。",
-  折射: "光自上而下遇首件火焰器官后右转，下一件效果 ×2。首领战偶数回合改左转。列内无火焰器官时，最下方一件效果 ×2。" + terrainGrowthNote,
+  毒雾: `每次胜利后向相邻格扩散。格内器官效果 ×0.75，植物和真菌保持原效，每 ${skillRules.毒素.mistEvery} 回合各使敌人中毒 1 层。`,
+  沙暴: "扫过的列停用 1 回合。",
+  折射: "光自上而下遇首件火焰器官后右转，下一件效果 ×2。列内无火焰器官时，最下方一件效果 ×2。",
   花苞: "周围一格每个空位使盛开提前 1 回合。有菌生腺再提前 1 回合，最短等 1 回合。",
-  盛开: "本回合周围一格的器官效果 ×1.5，催花的菌生腺失效。" + terrainGrowthNote,
+  盛开: "本回合周围一格的器官效果 ×1.5，催花的菌生腺失效。",
   迎风: "每行沿风向数，首件正常，第二件借风。首件是飞禽或浮萍翼时，额外计 1 个空格。",
   借风: "迎风的前两件之间每空一格，第二件效果 +25%，最高 ×1.75。",
   避风: "本回合免受沙暴影响。",
@@ -15978,8 +16030,8 @@ const glossary = {
   同源: "交点、同行另一格、同列另一格的三件生效器官拥有相同的来源标签。",
   抽丝: "亮线上的器官本回合失效，已被丝线固定的除外。",
   稳相: "抵消异变格下一次减半，翻倍时不消耗。",
-  琥珀封存: "锁定器官至远征结束，地格倍率再乘 3，失效时仍为 0。" + terrainGrowthNote,
-  异变: "翻倍 2 回合、低谷减半 2 回合，循环交替。低谷每回合开始时，若蒸压核心生效，异变格上每件生效机械提供 1 点蒸压，合计最多 3 点。" + terrainGrowthNote,
+  琥珀封存: "锁定器官至远征结束，地格倍率再乘 3，失效时仍为 0。",
+  异变: "翻倍 2 回合、低谷减半 2 回合，循环交替。低谷每回合开始时，若蒸压核心生效，异变格上每件生效机械提供 1 点蒸压，合计最多 3 点。",
   寒气: "格子积满 3 层后，下回合冻结。换下器官不清除寒气。",
   冻结: "格内器官失效，换区仍冻结，直到解冻。",
   解冻: "清除格内寒气和冻结。每场战前首次免费，之后每格 1 金。",
@@ -15992,11 +16044,11 @@ const glossary = {
   同行: "与该器官同一行。",
   同列: "与该器官同一列。",
   暴击继承: "本段暴击率 = 物理暴击率 × 继承比例。继承比例上限 100%，各段分别定阶。",
-  韧性: "按比例降低每阶暴击的额外伤害，不改变暴击率和阶数。",
+  韧性: "按比例降低每阶暴击的额外伤害。",
   减抗: "扣除目标对应抗性的相同百分点，再应用上下限。",
   有效抗性: "下限 −100%，此时伤害翻倍。默认上限 100%，达到即免疫。提高上限后，超出 100% 的部分可转为治疗。",
-  冰抗上限: "只限制有效冰抗，不增加冰抗。有效冰抗超过 100% 时，吸收冰伤回血。",
-  真伤: "无视防御、元素抗性和护盾。仅直接真伤可继承暴击，毒发不暴击。",
+  冰抗上限: "有效冰抗的最高值。超过 100% 的部分可吸收冰伤回血。",
+  真伤: "无视防御、元素抗性和护盾。",
   火焰等级: "每级火伤 +10%。",
   狂怒: `出手时生命低于 ${skillRules.狂怒.threshold}%，本次基础物伤提高 ${skillRules.狂怒.physicalPct}%。`,
   猛扑: `每 ${skillRules.猛扑.every} 回合发动一次，本次攻击增加基础物伤。`,
@@ -16007,13 +16059,13 @@ const glossary = {
   回合叠盾: "每回合结束时增加护盾。",
   回合恢复: "每回合开始时恢复生命。",
   穿盾点燃: "普攻扣除生命时，施加燃烧。",
-  穿盾施毒: "普攻扣除生命时，施加毒素。",
+  穿盾施毒: "普攻造成生命损失时，使敌人中毒。",
   燃烧: "下回合开始前受到一次火伤，受火抗和护盾影响。",
-  毒素: `最多 ${skillRules.毒素.max} 层。每回合前毒发，随后减少 1 层。我方每层造成 ${pointText(skillRules.毒素.base)} 点基础真伤，敌方见技能数值。单次施加超过 ${skillRules.毒素.heavyAfter} 层触发重毒。`,
-  重毒: `单次施毒超出 ${skillRules.毒素.heavyAfter} 层的部分，每层为下次毒发追加 ${pointText(skillRules.毒素.extra)} 点基础真伤。多次触发取最高值。`,
+  中毒: `每回合开始时，每层默认造成 ${pointText(skillRules.毒素.base)} 点基础真伤，随后减少 1 层。毒伤不暴击。叠满 ${skillRules.毒素.max} 层立即毒发。`,
+  毒发: `立即结算全部毒伤并清空层数，额外造成目标生命上限 ${skillRules.毒素.burstPct}% 的真伤。`,
   吸血: "按普攻实际扣除的生命回复。真伤不计，不受治疗抑制影响。",
   吸血抵抗: "等量降低对方吸血率，最低为 0%。",
-  受疗加成: "提高生命回复和元素吸收治疗，不影响吸血或护盾。",
+  受疗加成: "提高生命回复和元素吸收治疗。",
   治疗抑制: "降低对手的生命回复和元素吸收治疗，最低为 0。",
   反击: "受到直接攻击后若存活，回击一次。可被护盾抵挡，不能暴击或触发反击。",
 };
@@ -16023,9 +16075,8 @@ const termAliases = {
   冰格: "寒冷",
   火格: "着火",
   灼热格: "着火",
-  毒蔓: "污染",
-  中毒: "毒素",
-  施毒: "毒素",
+  毒素: "中毒",
+  施毒: "中毒",
   点燃: "燃烧",
   继承物理暴击率: "暴击继承",
   真实伤害: "真伤",
@@ -20397,20 +20448,33 @@ function combatPulse(s, kind, amount) {
       (typeof activeTrial === "undefined" || !activeTrial))
     battlePulse(s, kind, amount);
 }
+function poisonDamage(target, source, phase, burst) {
+  const core = source.life && source.symbiosis;
+  const extra = core ? source.atk * core.pairDamage / 100 : 0;
+  const layers = target.poison;
+  const damage = layers * ((source.poisonDamage || skillRules.毒素.base) + extra);
+  const detonation = burst ? target.hp * skillRules.毒素.burstPct / 100 : 0;
+  target.poison = burst ? 0 : layers - 1;
+  const loss = applyLoss(target, 0, (damage + detonation) * statRate(source.finalPct));
+  const label = burst ? "毒发" : "中毒";
+  eventLog(phase, target.name + " " + (core ? "共生" : "") + label + " −" + damageText(loss));
+  combatPulse(target, burst ? "detonate" : "poison", loss.trueLoss);
+  if (core) {
+    combatPulse(source, "symbiosis", loss.trueLoss);
+    restoreLife(source, source.hp * core.pairHeal / 100, phase, target);
+  }
+  return loss.hurt;
+}
+function inflictPoison(target, source, amount, phase, label = "") {
+  if (!target.life || !amount) return 0;
+  const max = skillRules.毒素.max;
+  target.poison = Math.min(max, (target.poison || 0) + amount);
+  eventLog(phase, label + target.name + " 中毒 " + target.poison + " 层");
+  return target.poison === max ? poisonDamage(target, source, phase, true) : 0;
+}
 function statusDamage(s, source) {
   const final = statRate(source.finalPct);
-  if (s.poison && s.life) {
-    const core = source.life && source.symbiosis;
-    const bonus = core ? source.atk * core.pairDamage / 100 : 0;
-    const amount = (s.poison * ((source.poisonDamage || skillRules.毒素.base) + bonus) + (s.heavyPoison || 0)) * final;
-    const loss = applyLoss(s, 0, amount);
-    s.poison = Math.max(0, s.poison - 1);
-    s.heavyPoison = 0;
-    eventLog("before", s.name + (core ? " 共生毒发 −" : " 中毒 −") + damageText(loss));
-    combatPulse(s, "poison", loss.trueLoss);
-    if (core) combatPulse(source, "symbiosis", loss.trueLoss);
-    if (core) restoreLife(source, source.hp * core.pairHeal / 100, "before", s);
-  }
+  if (s.poison && s.life) poisonDamage(s, source, "before", false);
   const burn = s.burn;
   s.burn = 0;
   if (burn && s.life) {
@@ -20483,12 +20547,9 @@ function beginTurn(a, d, env, preparedTurn = false, feedback = null) {
     Object.assign(a, s);
   }
   const payoff = !duel && g.phase === "prep" ? commitEnvironment(a, d, round) : null;
-  if (payoff?.poison) {
-    d.poison = Math.min(skillRules.毒素.max, (d.poison || 0) + payoff.poison);
-    eventLog("before", "毒蔓 · " + d.name + " 中毒 " + d.poison + " 层");
-  }
   statusDamage(a, d);
   statusDamage(d, a);
+  if (a.life && payoff?.mist) inflictPoison(d, a, payoff.mist, "before", "毒雾 · ");
   reviveIfNeeded(a, "before");
   if (!a.life || !d.life) return false;
   if (payoff?.shieldPct) gainShield(a, a.hp * payoff.shieldPct / 100, "start", " · 涨潮");
@@ -20575,14 +20636,10 @@ function attackTurn(a, d, rand = Math.random) {
     const venom = a.poisonDamage ? 1 : a.venom;
     if (venom) {
       cues.poison = true;
-      const layers = d.poison || 0, heavy = d.heavyPoison || 0;
-      d.poison = Math.min(skillRules.毒素.max, layers + venom);
-      d.heavyPoison = Math.max(heavy, (venom - skillRules.毒素.heavyAfter) * skillRules.毒素.extra);
-      if (a.symbiosis && !a.poisonDamage && (d.poison > layers || d.heavyPoison > heavy))
-        cues.symbiosis = true;
-      eventLog("react", d.name + " 中毒 " + fmt(d.poison, "venom"));
+      cues.burst = inflictPoison(d, a, venom, "react");
+      if (a.symbiosis && !a.poisonDamage) cues.symbiosis = true;
     }
-    if (a.burnDamage) {
+    if (d.life && a.burnDamage) {
       cues.burn = true;
       d.burn = a.burnDamage;
       eventLog("react", d.name + " 被点燃");
@@ -22740,7 +22797,10 @@ const battleCasts = (() => {
   }
   function pulse({kind},v) {
     const a=Math.sqrt(arc(v));
-    if (kind==="mana") {
+    if (kind==="detonate") {
+      draw(tile("splash",v),108,70,73+12*v,0,1-v*v);
+      scatter("venom",v,70);
+    } else if (kind==="mana") {
       for (let j=0;j<3;j++) {
         const p=clamp((v-j*.12)*1.75);
         draw("star",95+16*j+25*(1-p),33+42*p,27,p*3,arc(p));
@@ -23051,7 +23111,8 @@ async function pop(i, h, cues) {
   if (!videoPrefs.numbers || !h.hurt) return;
   $("fx").querySelector('[data-hit-side="' + i + '"]')?.remove();
   let el = document.createElement("span");
-  el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt);
+  el.textContent = (h.crit ? "暴击 " : "") + "−" + combatNumber(h.hurt) +
+    (cues.burst ? " · 毒发 −" + combatNumber(cues.burst) : "");
   el.style.left = !i ? "22%" : !duel && g?.trip?.boss ? bossLane / 4.2 + "%" : "72%";
   el.dataset.hitSide = i;
   el.onanimationend = () => el.remove();
