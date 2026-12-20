@@ -1477,8 +1477,16 @@ dialog b.loss {
   font-size: 1rem;
   margin-bottom: 0.23rem;
 }
-#guideOptions {
-  text-align: center;
+.enemyMark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+  pointer-events: none;
+  image-rendering: auto;
 }
 #coach {
   position: fixed;
@@ -2861,7 +2869,7 @@ button:disabled {
   user-select: none;
   z-index: -1;
   object-fit: contain;
-  filter: drop-shadow(0 .18rem .1rem #48221440);
+  opacity: .82;
 }
 .chartOrnament.northwest {
   top: 0;
@@ -3325,21 +3333,21 @@ button:disabled {
 
 /* First journey: keep the whole chase on a single strip of parchment. */
 .trailMap .chartOrnament.northwest {
-  width: 36%;
-  height: 29%;
-  top: 3%;
-  left: 1%;
+  width: 28%;
+  height: 23%;
+  top: 5%;
+  left: 4%;
 }
 .trailMap .chartOrnament.southeast {
-  width: 31%;
-  height: 25%;
-  bottom: 6%;
-  right: 4%;
+  width: 25%;
+  height: 20%;
+  bottom: 7%;
+  right: 6%;
 }
 .trailMap .chartOrnament.northeast,
 .trailMap .chartOrnament.southwest {
-  width: 17%;
-  height: 15%;
+  width: 13%;
+  height: 11.5%;
 }
 .trailMap .chartOrnament.northeast {
   top: 8%;
@@ -3399,8 +3407,7 @@ button:disabled {
   border-radius: 50%;
   background: #0d3037;
   border: 1px solid #cca66a99;
-  font: bold min(15cqw, 40cqh, 3rem)/1 var(--script);
-  color: var(--gold);
+  position: relative;
 }
 </style>
     <style>/* Site scenes share the battle canvas, navigation and inventory. */
@@ -3416,7 +3423,7 @@ button:disabled {
   display: none;
 }
 #game:is([data-site="shop"], [data-site="rest"], [data-site="event"])
-  :is(#heads, #foot, #battleGuide) {
+  :is(#heads, #foot, #battleBook) {
   display: none;
 }
 #game:is([data-site="shop"], [data-site="rest"], [data-site="event"])
@@ -4073,6 +4080,219 @@ button:disabled {
   }
 }
 </style>
+    <style>/* Full-screen workshop. The top layer shares the site canvas and its anchors. */
+#spliceStage {
+  position:absolute; inset:0; pointer-events:none;
+  color:var(--cream); font-size:min(1rem,2.25dvh);
+}
+#spliceStage button, #spliceYield > div { pointer-events:auto; }
+#spliceLeave { position:absolute; top:5%; right:2%; padding:.62em 1.4em; }
+#splicePair > *, #spliceYield {
+  position:absolute; left:33%; top:49%; translate:-50% -50%;
+  display:grid; place-items:center;
+}
+#splicePair > :nth-child(2) { left:67%; }
+#splicePair i {
+  position:relative; display:grid; place-items:center; width:5.15em; aspect-ratio:1; border-radius:50%;
+  font:inherit; color:#f6e4ad; border:.12em solid var(--metal,#ead19c);
+  background:radial-gradient(#28605ed9,#0e3035eb);
+  box-shadow:inset 0 0 0 .2em #102f35, inset 0 0 0 .26em #ecdb9a80, 0 .28em .9em #13281f77;
+}
+#splicePair div i b { font-size:1.7em; }
+#splicePair > div { pointer-events:auto; }
+#splicePair div i { opacity:.85; }
+#splicePair > * span, #spliceYield span {
+  position:absolute; top:103%; left:50%; translate:-50% 0; white-space:nowrap;
+  font-weight:bold; padding:.22em .95em; color:var(--cream);
+  background:linear-gradient(90deg,transparent,#0c282bea 14% 86%,transparent);
+  text-shadow:0 .1em .14em #09222a;
+}
+#splicePair canvas { width:82%; height:auto; filter:drop-shadow(0 .15em .17em #081923aa); }
+#spliceStage.receiving i, #splicePair button:hover i {
+  box-shadow:0 0 1.35em #97ffdb, inset 0 0 1em #66cfb6;
+}
+#spliceStage[inert] #splicePair { visibility:hidden; }
+.spliceFlight { position:fixed; z-index:150; pointer-events:none; width:4rem; height:auto; filter:drop-shadow(0 .15rem .33rem #05292799); }
+/* The indoor set uses the same hand-painted floor and furnace in every region. */
+#siteHead:has(#spliceStage) .stage {
+  height:4.8rem; padding-top:1.05rem; width:14rem;
+}
+#siteHead:has(.brewing, #spliceYield > div) .stage { transform:translate(-50%,-110%); }
+#game[data-site="event"] #desk:has(#spliceDesk) {
+  background-image:radial-gradient(ellipse 34% 45% at 91% 0%,#ef9a4936,transparent),
+    radial-gradient(ellipse 29% 40% at 16% 0%,#edab4930,transparent),var(--site-ground);
+  box-shadow:inset 0 .55rem .82rem -.65rem #170e0b;
+}
+.brewFloor {
+  position:absolute; left:50%; top:89.5%; width:36dvh; height:9%; translate:-50% -50%;
+  background:radial-gradient(ellipse,#140d0bcc 4%,#2d1e1b88 41%,transparent 70%);
+}
+.brewRig {
+  position:absolute; left:50%; bottom:6%; translate:-50% 0; height:54%; aspect-ratio:640/515;
+  transform-origin:50% 94%; pointer-events:none;
+}
+.brewBody,.brewLip { position:absolute; inset:0; width:100%; height:100%; }
+.brewBody { filter:drop-shadow(0 .36em .21em #2c171884); }
+.brewLip {
+  z-index:2;
+  clip-path:polygon(0 9%,30% 9%,32% 11.5%,37% 13%,43% 13.8%,50% 14.2%,57% 13.8%,63% 13%,68% 11.5%,70% 9%,100% 9%,100% 100%,0 100%);
+}
+/* Origin at (320,54) on the 640×515 sprite. Percentages use its local axes. */
+.brewMouth { position:absolute; left:50%; top:10.49%; width:100%; height:100%; }
+.brewMouth > img, .brewMouth::before {
+  position:absolute; top:0; left:0; translate:-50% -50%; height:auto;
+}
+.brewMouth::before {
+  content:""; width:69%; height:42%; z-index:3; opacity:.3;
+  background:radial-gradient(ellipse,#d4fff9a8,#3bf6da54 30%,transparent 69%);
+}
+.primed .brewMouth::before { opacity:.65; }
+.brewParticle, .brewIdle { z-index:4; }
+.brewInside { z-index:1; }
+.brewIdle { opacity:0; width:25%; }
+@media (prefers-reduced-motion:no-preference) {
+  #spliceStage::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 18% 52% at 94% 58%,#ffac4c4d,transparent);
+    mix-blend-mode:screen; animation:brewFirelight 3.5s ease-in-out infinite alternate;
+  }
+  #siteHead:has(#spliceStage) .stage { transition:transform .24s ease; }
+  .brewIdle.left { animation:brewSteam 3.6s ease-out infinite; }
+  .brewIdle.right { animation:brewSteam 3.6s -1.8s ease-out infinite; scale:-1 1; }
+  .brewing .brewMouth::before { animation:brewCharge 1.66s ease-in both; }
+}
+@keyframes brewFirelight {
+  0%,47%,80% { opacity:.2; }
+  26%,63%,100% { opacity:.67; }
+}
+@keyframes brewSteam {
+  from { transform:translate(-23%,-30%) scale(.45); opacity:0; }
+  29% { opacity:.4; }
+  to { transform:translate(-45%,-110%) scale(.9); opacity:0; }
+}
+@keyframes brewCharge {
+  0%,21% { opacity:.55; }
+  26%,38%,68% { opacity:.95; transform:scale(1.3); }
+  32%,46% { opacity:.5; transform:scale(.8); }
+  87% { opacity:1; transform:scale(1.72); }
+  100% { opacity:.8; transform:scale(.66); }
+}
+#spliceYield { left:50%; top:25%; }
+#spliceYield > div { position:relative; }
+#spliceYield canvas { display:block; width:4.9em; height:auto; filter:drop-shadow(0 0 .45em #102e36) drop-shadow(0 0 .62em var(--metal)); }
+#spliceYield span { top:99%; }
+#spliceDesk {
+  display:grid; grid-template-columns:1.1fr 1fr 1.1fr; grid-template-rows:minmax(0,1fr);
+  height:100%; width:100%; min-height:0; gap:1.5vw;
+  font-size:min(1rem,2.13dvh); color:var(--cream); line-height:1.36;
+  text-shadow:0 .06em .1em #0f2528;
+}
+#spliceDesk > section {
+  display:flex; flex-direction:column; gap:.44em;
+  min-width:0; min-height:0; padding:.45em 1.05em;
+  background:linear-gradient(180deg,transparent,#0d2c32a6 12%,#102f34a6 88%,transparent);
+}
+.spliceBar, #spliceCash { display:flex; align-items:center; gap:.45em; }
+.spliceBar {
+  justify-content:space-between; flex:none; height:2.6em; padding-bottom:.48em;
+  background:var(--paint-rule) center bottom / 100% .24em no-repeat;
+}
+#spliceCash { font-weight:bold; color:var(--gold); font-size:1.18em; }
+#spliceCash canvas { width:1.25em; }
+#spliceDesk h3, #spliceDesk h4 { margin:0; color:var(--gold); }
+#spliceDesk h3 { font:700 1.32em var(--script); }
+#spliceDesk h4 { font-size:.87em; color:var(--subtle); padding:.28em 0; }
+.spliceScroll { min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#789d94 transparent; overscroll-behavior:contain; }
+.spliceGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.44em; padding:.22em .4em .3em .12em; }
+#spliceDesk .splicePick { touch-action:none; cursor:grab; }
+#spliceDesk .splicePick:is(:hover,:focus-visible) i { filter:brightness(1.2); }
+#spliceDesk .splicePick[aria-pressed="true"] { cursor:pointer; }
+#spliceDesk .splicePick[aria-pressed="true"] i { box-shadow:0 0 .45em #ffe4859c; border-color:var(--gold); }
+#spliceTags label:has(:checked) { background:#245957; border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+#spliceDesk .splicePick[aria-disabled="true"] { opacity:.64; cursor:default; }
+#spliceDesk .spliceResult:hover { background:#285654; }
+#spliceDesk .splicePick[aria-pressed="true"] .spliceIcon::before {
+  content: "✓";
+  position: absolute;
+  top: -.25em;
+  right: -.15em;
+  background: var(--gold);
+  color: var(--ocean);
+  width: 1.3em;
+  line-height: 1.3;
+  border-radius: 50%;
+}
+.spliceIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width:100%;
+  aspect-ratio: 1;
+  background: var(--paint-filled) center / contain no-repeat;
+  border: .14em solid var(--metal);
+  border-radius: .56em;
+  font-style: normal;
+}
+.spliceIcon canvas { width: 85%; height: auto; }
+.spliceIcon b { position: absolute; bottom: -.1em; right: -.32em; border-radius: .32em; padding: .1em .23em; background: var(--ocean); font-size: .9em; }
+
+.spliceAnvil { text-align:center; }
+#spliceDesk small, #spliceDesk p, #spliceTags { color:var(--subtle); }
+#spliceTags { flex:1; display: flex; align-items: center; justify-content: center; align-content:safe center; flex-wrap: wrap; gap: .4em; padding: .22em; }
+#spliceTags label {
+  display: flex; align-items: center; gap: .4em; padding: .47em .62em;
+  background: var(--ocean); border: 1px solid var(--hairline);
+  color: var(--cream); border-radius: .5em; cursor: pointer;
+}
+#spliceTags input {
+  appearance: none; width: 1.1em; height: 1.1em; margin: 0; cursor: inherit;
+  border: .1em solid #91bbb1; border-radius: .23em; background: #0b272b;
+}
+#spliceTags input:checked { background: var(--gold); border-color: var(--gold); }
+#spliceTags input:checked::before {
+  content: ""; display: block; width: 34%; height: 66%; margin: 0 auto;
+  border: solid var(--ocean); border-width: 0 .16em .16em 0; transform: rotate(42deg);
+}
+#spliceTags label:has(:disabled) { opacity: .45; cursor: default; }
+#spliceTags label:has(:focus-visible) { outline: 2px solid var(--cream); }
+#spliceNote { color: var(--gold); font-size: .9em; }
+#spliceNote.spliceError { color: var(--coral); }
+
+#spliceCommit {
+  margin:0 auto; width:88%; height:3.15em; flex:none; font-size:1.18em;
+  background:var(--goldbtn); color:#452817; text-shadow:none;
+}
+#spliceCommit:disabled { filter:saturate(.52); opacity:.7; }
+#spliceDesk #prizeBubble .itemBook { display:none; }
+#spliceHelp { font-size:.88em; color:var(--mint); border-bottom:1px dotted; }
+#spliceMore { background:var(--green); color:var(--cream); padding:.52em 1.3em; align-self:center; }
+#spliceDesk p { margin: .45em 0; text-align: center; }
+#spliceDesk .spliceRules p { margin: .8em .35em; line-height: 1.6; text-align: left; }
+#splicePool { flex: 1; }
+.spliceResult { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: .6em; padding: .38em; border-bottom: 1px solid var(--hairline); }
+.spliceResult .spliceIcon { width: 2.95em; }
+.spliceResult .bookGrade { font-size: .75em; }
+.spliceResult b { font-variant-numeric: tabular-nums; }
+#spliceRates { display: flex; flex-wrap: wrap; justify-content: center; gap: .33em; font-size: .82em; }
+#spliceRates:empty { display: none; }
+#spliceDesk .spliceResult:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+#spliceList table { width: 100%; text-align: center; font-variant-numeric: tabular-nums; font-size: .91em; }
+#spliceList :is(td,th) { padding: .33em 0; border-bottom: 1px solid var(--hairline); }
+#spliceList .currentPair { color: var(--gold); background: #38635d; }
+#spliceList table + p { font-size: .88em; text-align: left; }
+
+#spliceDetail { width: min(34rem, 88vw); padding: 2.1em; color: var(--cream); }
+#spliceTitle { margin-bottom: .5em; text-align: center; }
+#spliceList { max-height: 65dvh; padding-right: .35em; }
+#splicePool h3 { padding-top: .4em; border-top: 1px solid var(--hairline); }
+#splicePool h4 { padding: .15em 0; font-size: .9em; }
+.spliceChances { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .18em .65em; }
+.spliceChances div { display: flex; justify-content: space-between; align-items: center;
+  padding: .09em .32em; background: #47767430; border-radius: .3em; font-size: .87em; }
+.spliceChances b { font-variant-numeric: tabular-nums; color: var(--cream); }
+#splicePool .kept, #splicePool .kept b, #splicePool .spliceCertain { color: var(--gold); }
+#splicePool .spliceChances ~ p { font-size: .81em; }
+</style>
     <style>/* The art stays inside a narrow range of aspect ratios to keep both ends of a shot readable. */
 #prologue {
   position: fixed;
@@ -4157,7 +4377,7 @@ button:disabled {
 }
 @keyframes threadsPan {
   from {
-    transform: translate(-3%, -1%) scale(1.12);
+    transform: translate(1.2%, -1%) scale(1.045);
   }
   to {
     transform: scale(1.01);
@@ -4201,7 +4421,7 @@ button:disabled {
 }
 @keyframes homePan {
   from {
-    transform: translate(3%, -2.5%) scale(1.135);
+    transform: translate(1.5%, -1.5%) scale(1.07);
   }
   to {
     transform: translate(-1.5%, 1%) scale(1.04);
@@ -4209,7 +4429,7 @@ button:disabled {
 }
 @keyframes theftPan {
   0% {
-    transform: translate(7%, -5%) scale(1.23);
+    transform: translate(3%, -2%) scale(1.1);
   }
   17% {
     transform: translate(0) scale(1.005);
@@ -4228,7 +4448,7 @@ button:disabled {
 }
 @keyframes journeyPan {
   from {
-    transform: translate(3%, -3%) scale(1.14);
+    transform: translate(1.5%, -1.5%) scale(1.07);
   }
   to {
     transform: none;
@@ -4350,7 +4570,7 @@ button:disabled {
 }
 [data-shot="threads"] .storySpeech {
   left: 15%;
-  top: 12%;
+  top: 6%;
 }
 [data-shot="pursuit"] .storySpeech {
   left: 35%;
@@ -4385,16 +4605,14 @@ button:disabled {
 }
 .storyGlint {
   position: absolute;
-  width: 5%;
+  width: 2.5%;
   translate: -50% -50%;
   animation: twinkle 2.25s ease-in-out infinite both;
   filter: drop-shadow(0 0 0.6vmin #ffdf57);
 }
-[data-shot="spark"] .storyGlint {
-  width: 3%;
-}
-[data-shot="journey"] .storyGlint {
-  width: 2.3%;
+
+#prologue :is([data-shot="spark"], [data-shot="journey"]) .storyGlint {
+  width: 1.8%;
 }
 @keyframes twinkle {
   0%,
@@ -4413,6 +4631,7 @@ button:disabled {
   left: 0;
   top: var(--y);
   width: var(--size);
+  opacity: .58;
   animation: floatPast linear infinite;
 }
 [data-shot="theft"] .drift {
@@ -5826,12 +6045,6 @@ button:disabled {
   width: 100%;
   filter: brightness(0) opacity(.78);
 }
-#modal .enemyShadow b {
-  position: absolute;
-  color: var(--cream);
-  font-size: 1.6rem;
-}
-#modal .bookPortrait .enemyShadow b { font-size: 2.6rem; }
 .unknownLoot {
   display: inline-grid;
   place-items: center;
@@ -6510,6 +6723,29 @@ button:disabled {
 .villageReward img { width:3.1em; }
 #modal:has(.training,.herbs) { width: min(90vw,40rem); }
 #modal .training { padding:0; width:100%; }
+#modal .training [data-upgrade] {
+  grid-template-columns: 1fr 1.25fr minmax(5em,max-content);
+  gap: .45em;
+  font-variant-numeric: tabular-nums;
+}
+#modal .training [data-upgrade] .push { white-space: nowrap; }
+.companionTrait {
+  color: var(--cream);
+  font-size: .92em;
+  line-height: 1.5;
+  text-align: left;
+  margin: .2em .2em .7em;
+}
+.companionTrait span {
+  display: inline-block;
+  margin-right: .55em;
+  padding: 0 .5em;
+  border-radius: .36em;
+  background: #12373c;
+  color: var(--mint);
+  font-weight: 700;
+}
+.partyPane .companionTrait { text-align: center; margin-bottom: .95em; }
 #modal .formChoice, .prepSpread .formChoice { padding:.35em .15em; background:#235257; color:#fff0d0; border-color:#56817b; font-size:.92rem; text-shadow:none; box-shadow:0 .12rem #102d32; }
 #modal .formChoice[aria-pressed="true"], .prepSpread .formChoice[aria-pressed="true"] { background:#397969; color:#fff4ce; border-color:#ffd785; }
 #modal .villageMissions .go, #modal .herbs .go { height:3.45rem; font-size:1.05rem; width:12rem; }
@@ -6531,7 +6767,7 @@ button:disabled {
 .prepSpread .paper { position:relative; padding:2.6rem 2.55rem; text-align:center; }
 .prepSpread h2 { font-size:1.42em; color:#ffd88a; margin:.2em 0 .55em; }
 .partyLead, .packSummary, .provisions, .packItem { display:flex; align-items:center; justify-content:center; }
-.partyLead { gap:1.4em; margin:1em auto 1.3em; }
+.partyLead { gap:1.4em; margin:.6em auto .55em; }
 .partyLead .beast { width:7.6rem; filter:drop-shadow(0 .15em .1em #91643866); }
 .partyLead strong { font-size:1.42em; color:#ffe0a1; }
 .partyLead p { margin:.45em 0; font-weight:700; }
@@ -7965,7 +8201,7 @@ dialog.paper::before {filter:drop-shadow(0 .42rem .72rem #04191d77)}
 dialog.paper::before {border-width:2rem 2.15rem}
 dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 dialog .scroll {scrollbar-color:#78a49b #102e32}
-:is(#modal,#settings) button.cornerClose {
+:is(#modal,#settings,#spliceDetail) button.cornerClose {
   position:absolute;z-index:2;top:1.2rem;right:1.4rem;
   width:max(34px,1.88rem);height:max(34px,1.88rem);
   padding:0;line-height:1;background:var(--paint-close) center/contain no-repeat;
@@ -8051,7 +8287,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <button id="forecast" hidden onclick="zoneDetails()"></button>
         <nav aria-label="战斗工具">
           <button id="travel" data-tool="map" hidden aria-label="地图" onclick="travelMenu()"></button>
-          <button id="battleGuide" data-tool="book" aria-label="冒险手册" onclick="guide()"></button>
+          <button id="battleBook" data-tool="book" aria-label="图鉴" aria-haspopup="dialog" onclick="openBattleBook()"></button>
           <button id="sound" data-tool="settings" aria-label="设置" aria-haspopup="dialog" aria-controls="settings"></button>
           <button id="full" data-tool="full" aria-label="进入全屏"></button>
         </nav>
@@ -8118,6 +8354,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <button role="tab" id="volumeTab" aria-controls="mixer" aria-selected="false" tabindex="-1">音量</button>
       </div>
       <section id="gamePrefs" role="tabpanel" aria-labelledby="gameTab">
+        <label>新手引导<input type="checkbox" id="tutorialHints" checked></label>
         <label>始终显示提示框<input type="checkbox" id="alwaysHints" checked></label>
         <p id="hintHelp"></p>
       </section>
@@ -8133,7 +8370,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
     </dialog>
-    <script src="d8f4d0ae65d4620b6613.js"></script><script>
+    <script src="d2ae052a6518111abb70.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -8642,6 +8879,7 @@ const gates = (() => {
     return { show: access, open: access };
   }
   return {
+    splice: ["main", 1],
     sides: ["errand", "mana"],
     rescues: snow,
     daily: snow,
@@ -8819,7 +9057,7 @@ for (const [id, o] of organs.entries()) {
         (tag || "") +
         "器官生效，" +
         label +
-        " {perAlly}。",
+        " {perAlly}。" + (o.link.excludeSame ? "同名器官不计入。" : ""),
       result: "link",
     },
   ];
@@ -8843,6 +9081,7 @@ function linkedAt(board, cells, from, to, shape = bodyOf()) {
   return (
     !!link &&
     from !== to &&
+    (!link.excludeSame || board[to] !== k) &&
     board[to] != null &&
     cells[from][1] > 0 &&
     cells[to][1] > 0 &&
@@ -8891,17 +9130,34 @@ const companions = [
     id: "heart",
     name: "桃桃",
     sprite: 22,
+    trait: { name: "生生不息", repeatEvery: 2 },
     rescue: "花匠桃桃从菌丝里钻了出来。「我认得星芽的香味，带上我吧！」",
   },
   {
     id: "triangle",
     name: "小烬",
     sprite: 23,
+    trait: { tag: '牙齿', stat: 'atkPct', label: '攻击', step: 2, cap: 3 },
     rescue: "守炉人小烬推开了最后一块岩壳。「多亏你找到我！下次让我来带路吧！」",
   },
 ];
 function companionById(id) {
   return companions.find((person) => person.id === id);
+}
+function companionTraitText(id) {
+  const t = companionById(id)?.trait;
+  if (t?.repeatEvery) return t.name + " · 每 " + t.repeatEvery + " 回合，回合回复、魔力积累和回合叠盾各多触发一次。";
+  return t ? "每种生效的" + t.tag + "器官使" + t.label + " +" + t.step +
+    "%，最多 +" + t.step * t.cap + "%" : "规整的矩形布局，无额外特性";
+}
+function companionBonus(id, board, cells) {
+  const t = companionById(id)?.trait;
+  if (!t || t.repeatEvery) return t ?? null;
+  const types = new Set();
+  for (let i = 0; i < board.length && types.size < t.cap; i++) {
+    if (cells[i][1] && hasTag(board[i], t.tag)) types.add(board[i]);
+  }
+  return types.size ? { stat: t.stat, amount: t.step * types.size, tag: t.tag } : null;
 }
 function availableForms(meta) {
   return companions.filter(
@@ -9540,6 +9796,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       else if (row[0] < i && row.at(-1) > i) missing = "需留出一侧";
       else {
         mark(row);
+        if (row[0] > i)
+          return { ...result("雷转冰 " + o.tideShift + "% · 同名不叠加"), tideShift: o.tideShift };
         add("atk");
       }
       break;
@@ -10388,19 +10646,23 @@ function terrainFrame(b, env, r, shape, hero, enemy) {
     hint = stacks ? "毒蔓寄生 · " + (r % 2 ? "下回合" : "本回合") + "施毒 " + stacks + " 层"
       : "毒蔓 ×0.75 · 放置植物或真菌可施毒";
   } else if (env === "deep") {
-    let balanced = 0;
+    let balanced = 0, carried = 0;
     for (let y = 0; y < shape.rows.length; y++) {
       const ends = [...new Set([shape.left[y], shape.right[y]])]
         .map(x => y * n + x).filter(i => open.includes(i) && row(i) === y);
       const active = ends.filter(i => filled.includes(i));
-      const safe = active.length === 2 || active.some(i => hasTag(b[i], "鱼类"));
+      const fish = active.filter(i => hasTag(b[i], "鱼类"));
+      const safe = active.length === 2 || fish.length > 0;
       if (safe) balanced++;
-      for (const i of ends) mark(i, "压", safe ? 1 : .5);
+      const rider = fish.length === 1 ? active.find(i => i !== fish[0]) : null;
+      if (rider != null) carried++;
+      for (const i of ends) mark(i, "压", i === rider ? 1.5 : safe ? 1 : .5);
     }
     const shield = Math.min(balanced, 3) * 2;
     if (r % 3 === 0) payoff.shieldPct = shield;
     hint = shield ? "平衡 " + balanced + " 行 · " + (r % 3 ? "涨潮" : "本回合") + "获盾 " + shield + "% 生命"
       : "两端配对或放鱼类，涨潮时获得护盾";
+    if (carried) hint += " · 借潮 " + carried + " 格 ×1.5";
   } else if (env === "glass") {
     const { x, mirror, left, target } = glassRay(b, live, filled, n, r, boss);
     mark(mirror, "折");
@@ -10567,7 +10829,7 @@ const zones = [
   ["雷鸣工坊", 7, "bolt", "铜轮鼠", "第 2 列通电。"],
   ["星辉泉谷", 6, "spring", "月露蛙", "部分格子涌出泉眼。"],
   ["琥珀沙丘", 4, "sand", "沙丘王", "沙暴逐列扫过，停用一回合。沙丘王半血后交替双风与单风。"],
-  ["深海裂隙", 5, "deep", "深海王", "每行两端受水压，效果减半。两端都放器官，或一端放鱼类，就能抵消水压，每三回合还会获得护盾。"],
+  ["深海裂隙", 5, "deep", "深海王", "每行两端受水压，效果减半。两端都放器官或一端放鱼类可平衡水压，每三回合获盾。鱼类对面的非鱼类器官效果 ×1.5。"],
   [
     "孢光菌林",
     8,
@@ -10794,6 +11056,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       auras: auraTargets(b, cells, shape),
       forge: null, symbiosis: null,
     },
+    tideSource = null,
     titan = 0;
   b.forEach((k, i) => {
     let m = cells[i][1];
@@ -10811,6 +11074,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     const layout = organ.layout && layoutBonus(b, cells, i, shape);
     if (layout)
       for (const [key, bonus] of Object.entries(layout.stats)) s[key] += bonus;
+    if (layout?.tideShift && tideSource == null) tideSource = i;
     if (organ.build === "forge") s.forge = organ;
     if (organ.build === "symbiosis" && layout.hits.length && !s.symbiosis) {
       s.symbiosis = organ;
@@ -10837,8 +11101,18 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       const { stat, bonus } = supplies[id];
       if (stat) s[stat] += bonus;
     }
+  s.trait = b.length ? companionBonus(bodyId === "snapshot" ? snapshotCompanion(shape.rows).id : bodyId, b, cells) : null;
+  if (s.trait?.stat) s[s.trait.stat] += s.trait.amount;
   s.physicalPct += terrain?.payoff.physicalPct ?? 0;
   s.finalPct += terrain?.payoff.finalPct ?? 0;
+  // Resolve after every gear and supply contribution, before either percentage.
+  if (tideSource != null) {
+    const k = b[tideSource], shift = s.thunder * organs[k].tideShift / 100;
+    s.thunder -= shift;
+    s.ice += shift;
+    s.tideShift = { i: tideSource, amount: shift };
+    if (sources && shift) sources.push({ k, i: tideSource, thunder: -shift, ice: shift, tide: true });
+  }
   // Preserve the actual additive subtotal only when the player inspects sources.
   if (sources) s.additive = Object.fromEntries(Object.keys(attributes).map(key => [key, s[key] ?? 0]));
   s.venom = Math.floor(s.venom);
@@ -11831,7 +12105,14 @@ function effectNotes(k, pos, stats, m) {
     const { attack, counter } = forgeBonus(stats);
     notes.build = "共用蓄力 · 攻击 +" + pointText(attack) + " · 反击 +" + pointText(counter);
   }
-  if (o.layout) notes.layout = layoutBonus(board, stats.cells, pos).note;
+  if (o.layout) {
+    const layout = layoutBonus(board, stats.cells, pos);
+    notes.layout = layout.note;
+    if (layout.tideShift && stats.tideShift)
+      notes.layout = stats.tideShift.i === pos
+        ? "雷伤转为冰伤 " + fmt(stats.tideShift.amount, "ice")
+        : "同名转化已生效";
+  }
   if (o.engine) notes.engine = engineNote(o, pos, stats);
   if (o.link) {
     const { count, value } = linkBonus(board, stats.cells, pos);
@@ -12656,6 +12937,10 @@ function openItemBook(button) {
   const entry = supply ? id : Number(id);
   if (button.closest(".fieldBook")) return selectBook(tab, entry);
   if (button.closest(".prizePage")) return prizeChild(() => catalogue(tab, entry));
+  openBattleBook(tab, entry);
+}
+function openBattleBook(tab = "organs", entry = null) {
+  if (drag || $("modal").open || $("settings").open) return;
   const playing = run && !paused;
   if (playing) {
     pauseFight();
@@ -12714,6 +12999,8 @@ function showStats(openKey = "") {
       function contributions(stat) {
         const rows = [];
         if (raw[stat]) rows.push("<div>伙伴基础<b>" + fmt(raw[stat], stat) + "</b></div>");
+        if (totals.trait?.stat === stat)
+          rows.push("<div>伙伴特性 · " + totals.trait.tag + diff(totals.trait.amount, stat) + "</div>");
         if (stat === "shield" && !duel && g.trip.restShield)
           rows.push("<div>旅途护盾" + diff(g.trip.restShield, stat) + "</div>");
         for (const id of activeSupplies()) {
@@ -12724,8 +13011,8 @@ function showStats(openKey = "") {
           const converted = stat === "convertedAtk";
           if (!row[stat]) continue;
           const { k, i } = row, aura = totals.auras[i];
-          let note = "";
-          if (aura && !converted) {
+          let note = row.tide ? " · 雷转冰" : "";
+          if (aura && !converted && !row.tide) {
             const bonus = auraBonus(stat, organBase(k)[stat] ?? 0, totals.cells[i][1], aura);
             const source = aura.from.length > 1 ? aura.from.length + " 件增幅器官" : organs[board[aura.from[0]]].name;
             if (bonus) note = " · 含" + source + " +" + fmt(bonus, stat);
@@ -12914,7 +13201,8 @@ function terrainExample(env) {
     case "deep": return {tag:"压", pieces:{5:0}, frames:[
       ["单端受压", "只有左端有器官，赤狼牙效果减半。", [5,9], {5:"×0.5"}],
       ["两端平衡", "右端也放一件，赤狼牙恢复。每三回合获得 2% 生命的护盾。", [5,9], {5:"×1",9:"×1"}, {9:2}],
-      ["鱼类独立平衡", "晶鱼鳞只占一端，也能让这一行平衡。", [5,9], {5:"×1"}, {5:18}],
+      ["鱼类独立平衡", "晶鱼鳞只占一端，也能让这一行平衡。", [5,9], {5:"×1"}, {5:18,9:null}],
+      ["借潮", "鱼类对面放非鱼类，岩龟甲效果提高一半。", [5,9], {5:"×1",9:"×1.5"}, {5:18,9:2}],
     ]};
     case "mutant": return {tag:"变", pieces:{6:98,8:31}, frames:[
       ["第 1、2 回合", "赤铜牙在异变格，效果翻倍。", [6], {6:"×2"}],
@@ -13226,14 +13514,26 @@ function battleInfo(kind) {
     <script>
 // Guidance only narrows the interactive controls. Their original handlers own every action.
 (() => {
-  const prefs = { on: true, seen: [] };
+  const toggle = $("tutorialHints");
+  const prefs = { seen: [] };
+  const key = "starbud-tutorial";
+  let preference;
+  try { preference = localStorage.getItem(key); } catch {}
+  toggle.checked = preference !== "off";
+  toggle.onchange = () => {
+    preference = toggle.checked ? "on" : "off";
+    try { localStorage.setItem(key, preference); } catch {}
+    update();
+  };
   document.addEventListener("slotselected", ({ detail }) => {
+    prefs.seen = [];
+    toggle.checked = preference !== "off";
     prefs.firstJourney = introTrail();
     if (detail.fresh) return;
     try {
       const saved = JSON.parse(localStorage.getItem(slotKey("gulu-hints-v2")));
       if (Array.isArray(saved?.seen)) {
-        prefs.on = saved.on !== false;
+        if (preference == null) toggle.checked = saved.on !== false;
         prefs.seen = saved.seen;
         prefs.firstJourney ||= !!saved.firstJourney;
       }
@@ -13347,7 +13647,7 @@ function battleInfo(kind) {
       const target = document.querySelector(selector);
       if (target?.getClientRects().length) return { id, target, text, required: true };
     }
-    if (!prefs.on || sel || drag || !$("bubble").hidden) return null;
+    if (!toggle.checked || sel || drag || !$("bubble").hidden) return null;
     for (const rule of optionalHints()) {
       if (!rule) continue;
       const [id, selector, text] = rule;
@@ -13366,11 +13666,11 @@ function battleInfo(kind) {
     currentHint = null;
   }
   function save() {
-    localStorage.setItem(slotKey("gulu-hints-v2"), JSON.stringify(prefs));
+    localStorage.setItem(slotKey("gulu-hints-v2"), JSON.stringify({ ...prefs, on: toggle.checked }));
   }
   function update() {
     if (run || g?.phase !== "prep") giftPrompt = false;
-    if (!g || duel || run) return hide();
+    if (!g || duel || run || $("prologue")) return hide();
     if (prefs.firstJourney && g.phase === "home" && (g.meta.mainQuest.index || !g.meta.mainQuest.body)) {
       delete prefs.firstJourney;
       save();
@@ -13422,28 +13722,11 @@ function battleInfo(kind) {
     hint.style.setProperty("--arrow", mid - x + "px");
   }
   hint.querySelector("button").onclick = hide;
-  function menu() {
-    const slot = $("guideOptions");
-    if (!slot) return;
-    const toggle = document.createElement("button");
-    function label() {
-      toggle.textContent = "新手引导 " + (prefs.on ? "开" : "关");
-    }
-    label();
-    toggle.onclick = () => {
-      prefs.on = !prefs.on;
-      save();
-      label();
-      update();
-    };
-    slot.replaceChildren(toggle);
-  }
   // Victory and defeat render the board before opening their dialog in the same task.
   // Delay selection until that dialog is in place so it cannot consume an unseen tip.
   document.addEventListener("layoutchange", () => queueMicrotask(update));
   document.addEventListener("dialogopen", () => {
     hide();
-    menu();
     if (g?.phase === "prize") queueMicrotask(update);
   });
   $("modal").addEventListener("close", update);
@@ -13487,6 +13770,27 @@ function priceWeight(k) {
 
 function rareDropChance() {
   return 0.55;
+}
+
+// 15 percentage points = 100 organ points. A permanent 2% step costs 20 seeds.
+// Budget income as shares of one training step so changing the currency scales both sides.
+const growthBudget = {
+  percentPerHundred: 15, seedsPerHundred: 150, trainingPct: 2,
+  // Empty slots have no combat value. Discount for time empty and spare organ quality.
+  slotPoints: 20,
+};
+function trainingCost() {
+  return Math.round(growthBudget.trainingPct * growthBudget.seedsPerHundred / growthBudget.percentPerHundred);
+}
+function seedShare(percent) {
+  return percent ? Math.max(1, Math.round(trainingCost() * percent / 100)) : 0;
+}
+function expansionCost(id, tier) {
+  const spaces = formShape(id, tier + 1).count - formShape(id, tier).count;
+  return Math.round(spaces * growthBudget.slotPoints * growthBudget.seedsPerHundred / 100);
+}
+function victorySeeds(t) {
+  return seedShare(t.boss ? 20 : t.elite ? 10 : 5);
 }
 
 function victoryGold(t) {
@@ -13566,7 +13870,7 @@ function drawStock(pool, previous = [], rand = Math.random, stage = 1) {
   return stock;
 }
 
-if (typeof module !== "undefined") module.exports = { rarityName, rarityNames, organRarity, enemyRarity };
+if (typeof module !== "undefined") module.exports = { growthBudget, rarityName, rarityNames, organRarity, enemyRarity };
 
 </script>
     <script>
@@ -13595,15 +13899,15 @@ const foeBudgets = {
   "plainEndL": [180,180,510,30,620,27,710,23],
   "plainEndM": [180,180,540,31,650,28,750,24],
   "plainEndH": [180,180,570,32,680,29,790,25],
-  "secondInL": [180,180,540,39,660,32],
-  "secondInM": [180,180,570,40,690,33],
-  "secondInH": [180,180,600,41,720,34],
-  "secondMidL": [300,270,720,31,870,30],
-  "secondMidM": [300,270,750,32,900,31],
-  "secondMidH": [300,270,780,33,930,32],
-  "secondEndL": [420,400,840,29,1020,28,1110,22],
-  "secondEndM": [420,400,880,30,1060,29,1160,23],
-  "secondEndH": [420,400,920,31,1100,30,1210,24],
+  "secondInL": [180,180,660,46,800,43],
+  "secondInM": [180,180,700,47,840,44],
+  "secondInH": [180,180,740,48,880,45],
+  "secondMidL": [330,320,960,44,1150,44],
+  "secondMidM": [330,320,1000,45,1200,45],
+  "secondMidH": [330,320,1040,46,1250,46],
+  "secondEndL": [480,480,1180,40,1420,43,1480,44],
+  "secondEndM": [480,480,1240,41,1500,44,1560,45],
+  "secondEndH": [480,480,1300,42,1580,45,1640,46],
   "main2EndL": [600,600,1600,33,2080,36,2560,34],
   "main2EndM": [600,600,1800,36,2340,40,2880,38],
   "main2EndH": [600,600,1920,39,2500,43,3070,40],
@@ -13642,9 +13946,11 @@ const foeModifiers = {
   "well:19:boss": ["","","M",0.9,1,"heal","ice","base",{"res":-20,"iceRes":35,"thunderRes":0}],
   "works:20": ["L","","",0.74,1.35,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":-30}],
   "works:50": ["M","M","",0.9,1,"regen","thunder","base",{"res":-25,"iceRes":0,"thunderRes":45}],
+  "works:73": ["L","","",1,1,"none","thunder","base",{"res":0,"iceRes":-25,"thunderRes":35}],
   "works:21:boss": ["","","M",0.9,1,"regen","burn","base",{"res":40,"iceRes":0,"thunderRes":-35}],
   "volcano:2": ["L","","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0}],
   "volcano:44": ["M","L","",1,0.92,"none","burn","base",{"res":20,"iceRes":0,"thunderRes":-20}],
+  "volcano:71": ["M","","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0}],
   "volcano:11:boss": ["","","L",1,1,"none","burn","base",{"res":45,"iceRes":-25,"thunderRes":0}],
   "desert:45": ["L","","",1,0.9,"none","crit","base",{"res":0,"iceRes":0,"thunderRes":25}],
   "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":0,"iceRes":0,"thunderRes":-25}],
@@ -13657,9 +13963,11 @@ const foeModifiers = {
   "rift:25:boss": ["","","L",1,1,"none","stormReflect","base",{"res":0,"iceRes":-40,"thunderRes":50}],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":35,"thunderRes":0}],
   "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":0,"iceRes":20,"thunderRes":-30}],
+  "snow:72": ["L","","",0.9,1,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":0}],
   "snow:69:boss": ["","","L",0.72,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":0}],
   "swamp:4": ["L","","",1,1,"none","poison","base",{"res":-40,"iceRes":40,"thunderRes":0}],
   "swamp:46": ["M","L","",0.68,1.46,"none","poison","base",{"res":0,"iceRes":0,"thunderRes":-35}],
+  "swamp:74": ["M","","",0.95,1,"none","poison","base",{"res":-30,"iceRes":0,"thunderRes":30}],
   "swamp:10:boss": ["","","L",1,1,"none","poison","base",{"res":-45,"iceRes":0,"thunderRes":45}],
   "sea:47": ["L","","",0.76,1.3,"none","iceReflect","base",{"res":0,"iceRes":55,"thunderRes":-45}],
   "sea:48": ["M","M","",0.94,0.78,"drain","thunder","base",{"res":0,"iceRes":-45,"thunderRes":65}],
@@ -13707,7 +14015,7 @@ const foeModifiers = {
   "loom:67": ["M","","",0.9,0.76,"regen","thunder","base",{"res":0,"iceRes":-50,"thunderRes":65,"tenacity":40}],
   "loom:68:boss": ["","","M",0.85,1,"shield","poisonCrit","base",{"res":-55,"iceRes":65,"thunderRes":0}],
 };
-const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert"];
+const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp"];
 
 </script>
     <script>
@@ -13747,10 +14055,10 @@ function rescueCards() {
 
 // Targets follow the arrivals of the main chapter that introduces them.
 const dailyOrders = {
-  plain: { name: "林间来客", chapter: "风铃草的主人", seeds: 5, organ: 20 },
-  desert: { name: "一响一闪", boss: "desert", targets: [26, 27], seeds: 9 },
-  swamp: { name: "甲背上的水路", chapter: "松开那根线", seeds: 10 },
-  sea: { name: "海底的灯芯", chapter: "留一盏灯", seeds: 12 },
+  plain: { name: "林间来客", chapter: "风铃草的主人", seeds: seedShare(25), organ: 20 },
+  desert: { name: "一响一闪", boss: "desert", targets: [26, 27], seeds: seedShare(45) },
+  swamp: { name: "甲背上的水路", chapter: "松开那根线", seeds: seedShare(50) },
+  sea: { name: "海底的灯芯", chapter: "留一盏灯", seeds: seedShare(60) },
 };
 function dailySource(k) {
   const order = Object.values(dailyOrders).find(o => o.organ != null && o.organ === k);
@@ -13887,7 +14195,7 @@ const biomes = [
     name: "赤焰火山",
     zone: 2,
     boss: 11,
-    foes: [2, 44, 2, 44, 2, 44],
+    foes: [2, 44, 71, 2, 44, 71],
     starterStock: [3, 16, 17, 131, 132],
     rare: 44,
     description: ["岩浆沿着石缝缓缓流下。", "体内最底层的格子会着火。"],
@@ -13897,7 +14205,7 @@ const biomes = [
     name: "永冻雪山",
     zone: 3,
     boss: 69,
-    foes: [3, 6, 3, 6, 3, 6],
+    foes: [3, 6, 72, 3, 6, 72],
     starterStock: [4, 7, 18, 133, 134],
     rare: 6,
     description: ["山风吹过，体表覆上薄冰。", "外圈格子受到寒冷影响。"],
@@ -13907,7 +14215,7 @@ const biomes = [
     name: "幽光沼泽",
     zone: 4,
     boss: 10,
-    foes: [4, 46, 4, 46, 4, 46],
+    foes: [4, 46, 74, 4, 46, 74],
     starterStock: [7, 11, 37, 38, 49],
     rare: 46,
     description: ["毒蔓上放真菌或植物，效果不减，偶数回合还能施毒。", "用净化肾截断毒蔓，保护其他器官。"],
@@ -13918,14 +14226,14 @@ const biomes = [
     zone: 8,
     boss: 8,
     foes: [47, 48, 47, 48, 47, 48],
-    starterStock: [18, 39, 40, 51, 106],
+    starterStock: [18, 39, 40, 51, 106, 121],
     rare: 48,
-    description: ["每行两端都放器官，或单端放鱼类，就能平衡水压。", "每三回合，平衡的行会提供护盾。"],
+    description: ["两端都放器官，或单端放鱼类，可平衡水压并定期获盾。", "鱼类对面的非鱼类器官效果 ×1.5。"],
   },
   {
     id: "desert",
     name: "琥珀沙丘",
-    firstClearSeeds: 8,
+    firstClearShare: 40,
     zone: 7,
     boss: 70,
     foes: [45, 7, 45, 7, 45, 7],
@@ -13954,7 +14262,7 @@ const biomes = [
     name: "雷鸣工坊",
     zone: 5,
     boss: 21,
-    foes: [20, 50, 20, 50, 20, 50],
+    foes: [20, 50, 73, 20, 50, 73],
     starterStock: [3, 32, 98, 99, 132],
     rare: 50,
     signature: 20,
@@ -14405,6 +14713,10 @@ const newcomers = {
   68: { name: "织巢之主", sprite: 77, drop: 125, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
   69: { name: "霜甲王", sprite: 78, drop: 48, notes: ["冰甲下的长牙卷起寒气。"] },
   70: { name: "沙丘王", sprite: 8, drop: 119, notes: ["它贴着沙脊疾行，披风掀起两道旋风。"] },
+  71: { name: "炉芯蟹", sprite: 80, drop: 155, notes: ["每次挥钳，炉膛里就溅出几粒火星。"] },
+  72: { name: "雪伞貂", sprite: 81, drop: 157, notes: ["背上的雪菇一抖，藏身的雪堆就露了馅。"] },
+  73: { name: "磁鼓雀", sprite: 82, drop: 159, notes: ["它敲着胸前的铜鼓，给工坊的齿轮打拍子。"] },
+  74: { name: "伞灯鳗", sprite: 83, drop: 161, notes: ["水面亮起一圈菌伞。伞下的长尾游向了你。"] },
 };
 function monsterSprite(id, area, boss = false) {
   const form = area == null || boss || !g ? null : evolvedForm(id, area);
@@ -14697,9 +15009,9 @@ function roleBase(level = 0, bodyId = g.bodyId) {
     def: 100,
     hp: id === "heart" ? 760 : id === "triangle" ? 650 : 700,
     physical: 30, crit: 10, critPower: 200,
-    atkPct: steps + 2 * (body?.power ?? 0),
+    atkPct: steps + growthBudget.trainingPct * (body?.power ?? 0),
     defPct: steps,
-    hpPct: steps + 2 * (body?.vital ?? 0),
+    hpPct: steps + growthBudget.trainingPct * (body?.vital ?? 0),
   };
 }
 
@@ -14869,7 +15181,7 @@ const siteChances = [
   { id: "rest", chance: initialSpringChance },
   { id: "satchel", chance: 2 },
   { id: "spirit", chance: 1.5 },
-  { id: "forge", chance: 1.5 },
+  { id: "forge", chance: 1.5, minRadius: 2, limit: 2 },
   { id: "shrine", chance: 1, minRadius: 3, limit: 1 },
   { id: "chest", chance: 1, minRadius: 3, limit: 1 },
   { id: "rest", chance: springChance - initialSpringChance },
@@ -14897,7 +15209,9 @@ function reservedTile(p) {
 // favoring the left edge. Walking, scouting, and creating the gate never refill caps.
 let cachedSites;
 function rollSites() {
+  const forgeOpen = !introTrail() && meetsGate(gates.splice);
   const key = [
+    forgeOpen,
     g.trip.seed,
     g.trip.area,
     g.trip.dailyMob,
@@ -14907,21 +15221,25 @@ function rollSites() {
     g.trip.lantern?.pos,
   ].join("/");
   if (cachedSites?.key === key) return cachedSites;
+  // Reserve one guaranteed forge. Keep the original roll interval for the extra one.
   const kinds = new Map(),
-    counts = new Map(),
-    fog = new Set();
+    counts = new Map([["forge", 1]]),
+    fog = new Set(),
+    near = [];
   const positions = atlas
     .slice()
     .sort((a, b) => siteRoll(a, 3) - siteRoll(b, 3));
   for (const p of positions) {
     if (!norm(p) || reservedTile(p)) continue;
     const coord = p.join(",");
+    if (forgeOpen && norm(p) >= 2 && norm(p) <= 3) near.push(coord);
     if (rollPercent(p, 1) < fogChance) fog.add(coord);
     let roll = rollPercent(p);
     for (const rule of siteChances) {
       if (rule.region && rule.region !== biomes[g.trip.area].id) continue;
       roll -= rule.chance;
       if (roll >= 0) continue;
+      if (rule.id === "forge" && !forgeOpen) break;
       const count = counts.get(rule.id) ?? 0;
       if (
         norm(p) >= (rule.minRadius ?? 1) &&
@@ -14932,6 +15250,12 @@ function rollSites() {
       }
       break;
     }
+  }
+  if (near.length) {
+    // Prefer a battle so shops, springs and other events keep their seeded tiles.
+    const coord = near.find(key => !kinds.has(key)) ?? near[0];
+    kinds.set(coord, "forge");
+    fog.delete(coord);
   }
   cachedSites = { key, kinds, fog };
   return cachedSites;
@@ -15032,6 +15356,12 @@ function resumeMap(justCleared = false) {
 }
 function leaveSite() {
   if (!atSite() || drag || g.trip.giftResult) return;
+  if ($("spliceDesk")) {
+    if ($("spliceDesk").inert || $("spliceDetail").open) return;
+    $("spliceDesk").remove();
+    $("spliceStage").remove();
+    resetSpliceView();
+  }
   sel = null;
   fitting = false;
   clearPreview();
@@ -15103,7 +15433,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   t.visited.push(t.pos.join(","));
   if (!t.boss) g.lv++;
   t.wins++;
-  const gained = (t.boss ? 4 : 1) + (firstClear ? biomes[t.area].firstClearSeeds ?? 0 : 0);
+  const gained = victorySeeds(t) + (firstClear ? seedShare(biomes[t.area].firstClearShare) : 0);
   earnSeeds(gained);
   const gold = victoryGold(t);
   g.cash += gold;
@@ -15209,7 +15539,7 @@ function upgradeCost(stat) {
   const level = bodies[selected][stat];
   if (!Object.hasOwn(limit, stat) || !Number.isInteger(level) ||
       level < 0 || level >= limit[stat]) return null;
-  return 3 + 2 * level;
+  return stat === "sizeTier" ? expansionCost(selected, level) : trainingCost();
 }
 function upgrade(stat) {
   if (g.phase !== "home") return;
@@ -15301,7 +15631,7 @@ const glossary = {
   通电: "格内器官效果 ×1.5，不叠加。" + terrainGrowthNote,
   强化格: "星落之泉使格内器官效果 ×1.5，持续至本轮远征结束。" + terrainGrowthNote,
   泉眼: "格内器官效果 ×2。" + terrainGrowthNote,
-  水压: "每行两端都有生效器官或任一端有生效鱼类即平衡，否则两端效果减半。第 3、6、9…回合开始，每个平衡行获得最大生命 2% 的护盾，合计最多 6%。",
+  水压: "每行两端都有生效器官或任一端有生效鱼类即平衡，否则两端效果减半。鱼类对面的生效非鱼类器官 ×1.5。第 3、6、9…回合开始，每个平衡行获得最大生命 2% 的护盾，合计最多 6%。",
   污染: "毒蔓上器官效果 ×0.75，真菌和植物不减效。偶数回合毒发前，蔓上每件生效真菌或植物给敌人施毒 1 层，合计最多 2 层。净化肾可截断毒蔓。",
   沙暴: "扫过的列停用 1 回合，精英战反向扫。有效列至少 4 列时，沙丘王半血后还会从两侧起风。",
   折射: "光自上而下遇首件火焰器官后右转，下一件效果 ×2。首领战偶数回合改左转。列内无火焰器官时，最下方一件效果 ×2。" + terrainGrowthNote,
@@ -15598,9 +15928,10 @@ function masteryTier(count, id = 0) {
 }
 // Price influences stock separately. The four signature first kills still
 // receive their missing main item after the normal roll in expeditionWin.
-function dropChoices(id, count) {
+// A species-only query (no progression) is also used to seed regional pools.
+function dropChoices(id, count, meta = null) {
   const main = loot[id],
-    { drops, auraDrop } = masteryReward(id),
+    { drops, auraDrop, coreDrop } = masteryReward(id),
     tier = masteryTier(count, id);
   const weights = tier < 2
     ? masteryConfig.initialWeights
@@ -15610,10 +15941,13 @@ function dropChoices(id, count) {
   const sum = weights.reduce((n, w) => n + w, 0);
   // Keep the first two slots stable for the plains repeat adjustment.
   const auraPercent = auraDrop == null ? 0 : 20;
+  const corePercent = meta && coreDrop != null && meetsGate(buildGate(coreDrop), meta)
+    ? masteryConfig.corePercent : 0;
   const choices = [main, ...drops]
     .slice(0, weights.length)
-    .map((k, i) => ({ k, chance: weights[i] * (100 - auraPercent) / (sum * 100) }));
+    .map((k, i) => ({ k, chance: weights[i] * (100 - auraPercent - corePercent) / (sum * 100) }));
   if (auraDrop != null) choices.push({ k: auraDrop, chance: auraPercent / 100 });
+  if (corePercent) choices.push({ k: coreDrop, chance: corePercent / 100 });
   return choices;
 }
 function introBattleDrop(t) {
@@ -15625,7 +15959,7 @@ function introBattleDrop(t) {
 function encounterDrops(t) {
   const tile = introBattleDrop(t);
   if (tile?.drop != null) return [{ k: tile.drop, chance: 1 }];
-  const choices = dropChoices(t.mob);
+  const choices = dropChoices(t.mob, undefined, g.meta);
   if (!t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
     // The first fang came from the starter bag. Later, compare only the
     // last settlement so moving or selling organs cannot reroll this fight.
@@ -15740,7 +16074,7 @@ const buildReleases = [
   { gate: ["main", 1], ids: [139, 141, 142, 150, 151, 152],
     notice: "地区战利品新增锻甲与共生的基础、增幅器官" },
   { gate: ["main", 3], ids: [135, 136, 137, 138, 140, 143, 144, 145, 146, 147, 148, 149, 153, 154],
-    notice: "地区战利品新增重铸之心、共生之心与配套器官" },
+    notice: "甲壳魔物和熔岩王可能掉落重铸之心，菌菇魔物可能掉落共生之心。各地新增配套器官。" },
 ];
 function buildGate(k) {
   return buildReleases.find(r => r.ids.includes(k))?.gate ?? null;
@@ -15762,7 +16096,7 @@ function regionSpoils(area, meta = g.meta) {
   }
   for (const { gate, ids: batch } of buildReleases) {
     if (!meetsGate(gate, meta)) continue;
-    for (const k of batch) if (organs[k].shopRegions.includes(b.id)) ids.add(k);
+    for (const k of batch) if (!organs[k].core && organs[k].shopRegions.includes(b.id)) ids.add(k);
   }
   return [...ids].filter(shareableSpoil);
 }
@@ -15795,7 +16129,9 @@ function victorySpoils(t, meta) {
   const regional = pickStock(different.length ? different : local, stage, Math.random());
   if (regional != null) options.push({ k: regional, source: "region" });
   if (currentElite()) {
-    const known = meta.pool.filter(k => shareableSpoil(k) && k !== regional &&
+    // A memory can bring forward the next layer’s gear, not the endgame.
+    const known = meta.pool.filter(k => rarityConfig.layers[k] <= stage + 1 &&
+      shareableSpoil(k) && k !== regional &&
       !revealed.includes(k) && (!buildGate(k) || meetsGate(buildGate(k), meta)));
     const foreign = known.filter(k => !local.includes(k));
     const memory = pickStock(foreign.length ? foreign : known, stage, Math.random());
@@ -15821,6 +16157,609 @@ function claimSpoil(k) {
   delete p.discoveries;
   save();
   prizeScreen(added);
+}
+
+</script>
+    <script>
+// Each unordered pair has one row. Columns are common, rare, epic and legendary.
+// Never use a price, estimate, level, or hidden combat attribute to select a result.
+const spliceOdds = {
+  "00": [75, 25,  0,  0],
+  "01": [44, 49,  7,  0],
+  "02": [20, 50, 29,  1],
+  "03": [ 8, 32, 55,  5],
+  "11": [15, 64, 20,  1],
+  "12": [ 5, 39, 52,  4],
+  "13": [ 0, 16, 70, 14],
+  "22": [ 0, 15, 75, 10],
+  "23": [ 0,  5, 62, 33],
+  "33": [ 0,  0, 35, 65],
+};
+const spliceFees = [0, 2, 5, 10];
+function spliceRates(a, b) {
+  return spliceOdds[[a, b].sort().join("")].slice();
+}
+
+// A zero base rate is a hard exclusion. Transfer only between eligible tiers.
+// An empty pool stays empty, even if every original tier was filtered out.
+function spliceShares(base, totals) {
+  const rates = totals.map(() => 0);
+  for (const [tier, percent] of base.entries()) {
+    if (!percent) continue;
+    let nearest = -1;
+    for (let t = 0; t < totals.length; t++) {
+      if (base[t] && totals[t] && (nearest < 0 || Math.abs(t - tier) < Math.abs(nearest - tier)))
+        nearest = t;
+    }
+    if (nearest >= 0) rates[nearest] += percent;
+  }
+  return rates;
+}
+function canSpliceResult(k) {
+  const gate = buildGate(k);
+  return organs[k].shopRegions.length > 0 && (!gate || meetsGate(gate));
+}
+function atSplice() {
+  return g?.phase === "event" && !g.trip.giftResult && eventAt(g.trip.pos).id === "forge";
+}
+function spliceSources() {
+  if (!atSplice()) return [];
+  const shape = bodyOf();
+  return [
+    ...g.bag.map((k, bag) => ({ k, bag })),
+    ...g.board.map((k, pos) => ({ k, pos })),
+  ].filter(s => organs[s.k] &&
+    (s.pos == null || (shape.live[s.pos] && !cellLock(s.pos))) &&
+    !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
+}
+function splicePreview(pair, locks = []) {
+  const empty = { tags: [], copies: {}, tagChances: {}, cost: 0, options: [], rates: [0, 0, 0, 0] };
+  if (pair.length !== 2 || !pair[0] || !pair[1] || sameOrgan(pair[0], pair[1]))
+    return { ...empty, error: "请选择两件器官" };
+  const available = spliceSources();
+  if (!pair.every(s => available.some(item => sameOrgan(s, item))))
+    return { ...empty, error: "母本不可用，请重新选择" };
+
+  const inherited = pair.flatMap(s => organs[s.k].tags);
+  const copies = {};
+  for (const tag of inherited) copies[tag] = (copies[tag] ?? 0) + 1;
+  const tags = Object.keys(copies);
+  if (locks.length >= spliceFees.length || new Set(locks).size !== locks.length ||
+      locks.some(tag => !tags.includes(tag)))
+    return { ...empty, tags, error: "最多锁定三个不同的母本标签" };
+  const cost = spliceFees[locks.length];
+  const base = spliceRates(...pair.map(s => organRarity(s.k)));
+  const totals = [0, 0, 0, 0], candidates = [];
+  for (const [k, o] of organs.entries()) {
+    if (!locks.every(tag => o.tags.includes(tag)) || !canSpliceResult(k)) continue;
+    // One ticket per matching occurrence, including repeated tags on both parents.
+    const weight = inherited.filter(tag => o.tags.includes(tag)).length;
+    if (!weight) continue;
+    const tier = organRarity(k);
+    totals[tier] += weight;
+    candidates.push({ k, tier, weight });
+  }
+  const rates = spliceShares(base, totals);
+  if (!rates.some(Boolean)) {
+    const allowed = rarityNames.filter((_, t) => base[t]).join("、");
+    const error = candidates.length ? "品质不符，母本只能合出" + allowed :
+      "没有符合这些标签的器官";
+    return { ...empty, tags, copies, cost, error };
+  }
+  const options = candidates.filter(o => rates[o.tier] > 0)
+    .map(({ k, tier, weight }) => ({ k, chance: rates[tier] * weight / totals[tier] / 100 }))
+    .sort((a, b) => b.chance - a.chance || a.k - b.k);
+  // Tags overlap. Sum actual outcome probabilities, not ticket counts across tiers.
+  const tagChances = Object.fromEntries(tags.map(tag => [tag, 0]));
+  for (const { k, chance } of options) {
+    for (const tag of organs[k].tags) tagChances[tag] = (tagChances[tag] ?? 0) + chance;
+  }
+  return { tags, copies, tagChances, cost, options, rates, error: g.cash < cost ? "金币不足" : "" };
+}
+
+function commitSplice(pair, locks) {
+  const { options, cost, error } = splicePreview(pair, locks);
+  if (error) return { error };
+  let roll = Math.random();
+  const { k } = options.find(o => (roll -= o.chance) < 0) ?? options.at(-1);
+  // Preserve the physical positions of everything else, including loans.
+  const before = g, oldPage = page;
+  g = {
+    ...before, cash: before.cash - cost,
+    board: before.board.slice(), bag: before.bag.slice(),
+    boardRanks: ranksFor(before.board, before.boardRanks),
+    bagRanks: ranksFor(before.bag, before.bagRanks),
+    meta: { ...before.meta, pool: before.meta.pool.slice() },
+    trip: { ...before.trip, found: before.trip.found.slice() },
+  };
+  for (const { pos, bag } of pair) {
+    if (pos != null) {
+      g.board[pos] = null;
+      g.boardRanks[pos] = 0;
+    } else {
+      g.bag[bag] = null;
+      g.bagRanks[bag] = 0;
+    }
+  }
+  if (![...g.board, ...g.bag].some(isWindHeart) && windLevel())
+    g.trip.boosts = g.trip.boosts.filter(id => id !== windToken);
+  const novel = discoverOrgans([k]).length > 0;
+  storeOrgan(k);
+  try {
+    save();
+  } catch {
+    g = before;
+    page = oldPage;
+    return { error: "存档失败，已退还器官和金币" };
+  }
+  sel = null;
+  return { k, novel };
+}
+
+</script>
+    <script>
+// All motion is relative to the lip of the same illustrated vessel. The raised
+// front rim occludes the falling items, while spray and vapour pass in front.
+function workshopFurnace(stage) {
+  const [pot, bubble, splash, drop, puff, wisp, burst] = sprites.workshop;
+  const rig = document.createElement("div");
+  rig.className = "brewRig";
+  rig.setAttribute("aria-hidden", "true");
+  stage.querySelector(".brewFloor").after(rig);
+  function art(parent, image, name) {
+    const el = image.cloneNode();
+    el.className = name;
+    el.alt = "";
+    parent.append(el);
+    return el;
+  }
+  art(rig, pot, "brewBody");
+  const mouth = document.createElement("div");
+  mouth.className = "brewMouth";
+  rig.append(mouth);
+  art(rig, pot, "brewLip");
+  for (const side of ["left","right"]) art(mouth, wisp, "brewIdle " + side);
+
+  function particle(image, width, delay, duration, frames, behind = false) {
+    const el = art(mouth, image, behind ? "brewInside" : "brewParticle");
+    el.style.width = width;
+    // Only the two ingredients are visible while waiting for their cue.
+    el.style.visibility = "hidden";
+    const fx = el.animate(frames.map(frame => ({...frame, visibility:"visible"})),
+      {delay, duration, fill:behind ? "backwards" : "none"});
+    fx.onfinish = fx.oncancel = () => el.remove();
+  }
+  function toss(canvas, side, hit) {
+    const r = canvas.getBoundingClientRect(), target = mouth.getBoundingClientRect();
+    const x = r.left + r.width/2 - target.left;
+    const y = r.top + r.height/2 - target.top;
+    // An arcing throw with accelerating descent. Cross the rim at t = .8.
+    const frames = Array.from({length:21}, (_,i) => {
+      const t = i/20, u = t/.8;
+      const dx = x*(1-t) - side*target.width*.06*t;
+      const dy = y*(1-u) - target.height*1.72*u*(1-u);
+      return { transform:`translate(${dx}px,${dy}px) rotate(${-side*110*t}deg) scale(${1-.36*t*t})` };
+    });
+    particle(sprites.items[canvas.dataset.i], r.width+"px", hit-400, 500, frames, true);
+    soundscape.furnaceSound("clink", hit, side < 0 ? .86 : 1.06);
+    particle(splash, "38%", hit-25, 330, [
+      {transform:"scale(.25,.06)", opacity:0},
+      {transform:`translate(${side*8}%,-35%) scale(1)`, opacity:1, offset:.32},
+      {transform:"translateY(-20%) scale(1.25,.45)", opacity:0}
+    ]);
+    for (const dir of [-1,1]) {
+      particle(drop, "5%", hit+10, 360, [
+        {transform:"scale(.6)"},
+        {transform:`translate(${dir*230}%,-370%) rotate(${dir*45}deg)`, offset:.42},
+        {transform:`translate(${dir*420}%,70%) rotate(${dir*155}deg)`,opacity:0}
+      ]);
+    }
+  }
+
+  async function brew() {
+    const releaseAt = 1660;
+    stage.classList.add("brewing");
+    stage.querySelectorAll("[data-remove] canvas").forEach((canvas,i) =>
+      toss(canvas, i ? 1 : -1, i ? 565 : 400));
+    // Impacts, damped recoil, increasingly quick bubbles, then a short hold.
+    const rocks = [[0,0],[400,0],[458,-4.8],[545,1],[620,5],[700,-2.6],[800,1.2],
+      [913,-1],[1000,1.8],[1100,-1.9],[1200,2.6],[1280,-2.5],[1350,3],[1420,-3],[1480,1],[1540,0],[releaseAt,0]];
+    const rock = rig.animate(rocks.map(([time,angle]) => ({
+      offset:time/releaseAt, transform:"rotate("+angle+"deg)", easing:"ease-in-out"
+    })), releaseAt);
+    const pops = [[675,-12,10],[887,9,14],[1030,-4,11],[1150,16,9],
+      [1240,-14,16],[1330,5,12],[1400,-5,18],[1475,15,10]];
+    for (const [time,x,size] of pops) {
+      const start = "translateX(" + x * 100/size + "%)";
+      particle(bubble, size+"%", time-155, 230, [
+        {transform:start+" translateY(10%) scale(.06)",opacity:.2},
+        {transform:start+" translateY(-76%) scale(1)",opacity:1,offset:.68},
+        {transform:start+" translateY(-95%) scale(1.28)",opacity:0}
+      ]);
+      soundscape.furnaceSound("bubble", time, 13/size);
+    }
+    for (const dir of [-1,1]) {
+      particle(wisp,"42%",740+dir*165,880,[
+        {transform:`translateY(-20%) scale(${dir*.4},.4)`,opacity:0},
+        {opacity:.85,offset:.4},
+        {transform:`translate(${dir*62}%,-93%) scaleX(${dir})`,opacity:0}
+      ]);
+    }
+    await rock.finished.catch(() => {});
+    stage.classList.remove("brewing");
+  }
+
+  function reveal() {
+    soundscape.furnaceSound("release");
+    rig.animate([{transform:"none"},{transform:"translateY(1.5%)",offset:.14},
+      {transform:"translateY(-3.5%)",offset:.4},{transform:"none",offset:.8},
+      {transform:"rotate(.7deg)",offset:.9},{transform:"none"}],340);
+    particle(burst,"117%",0,370,[
+      {transform:"scale(.16)",opacity:0},{transform:"scale(1)",opacity:.98,offset:.21},
+      {transform:"scale(1.2) rotate(10deg)",opacity:0}
+    ]);
+    for (const dir of [-1,1]) {
+      particle(puff, "59%", 15, dir < 0 ? 820 : 950, [
+        {transform:`scale(${dir*.2},.2)`,opacity:.2},
+        {transform:`translate(${dir*47}%,-37%) scaleX(${dir})`,opacity:1,offset:.29},
+        {transform:`translate(${dir*99}%,-92%) scale(${dir*1.34},1.25)`,opacity:0}
+      ]);
+    }
+    const item = $("spliceYield").firstChild;
+    item.animate([
+      {transform:"translateY(10dvh) scale(.08)",opacity:0,easing:"ease-out"},
+      {transform:"translateY(-4dvh) rotate(-7deg) scale(1.18)",opacity:1,offset:.42,easing:"ease-in"},
+      {transform:"translateY(.7dvh) rotate(3deg) scale(.97)",offset:.78,easing:"ease-out"},
+      {transform:"none"}
+    ],560);
+    item.querySelector("span").animate([{opacity:0},{opacity:1}],{delay:340,duration:180,fill:"backwards"});
+  }
+  return {brew, reveal};
+}
+
+</script>
+    <script>
+// Workshop state is local to this visit. Bag offsets are invalid after a splice.
+let splicePair = [], spliceLocks = [], spliceProduct = null;
+function resetSpliceView() {
+  splicePair = [];
+  spliceLocks = [];
+  spliceProduct = null;
+}
+function spliceView() {
+  return `<section id="spliceDesk">
+    <section>
+      <div class="spliceBar"><h3>挑选母本</h3><span id="spliceCash"></span></div>
+      <div id="spliceInventory" class="spliceScroll"></div>
+    </section>
+    <section class="spliceAnvil">
+      <div class="spliceBar"><h3>锁定标签</h3><small id="spliceCount"></small></div>
+      <div id="spliceTags" class="spliceScroll"></div>
+      <small>勾选必留 · 共有标签 ×2，权重加倍</small>
+      <div id="spliceNote" role="status"></div>
+      <button id="spliceCommit"></button>
+    </section>
+    <section>
+      <div class="spliceBar"><h3 id="spliceHeading"></h3>
+        <button id="spliceHelp" aria-haspopup="dialog">品质概率表</button></div>
+      <div id="spliceRates"></div>
+      <div id="splicePool" class="spliceScroll"></div>
+      <button id="spliceMore" aria-haspopup="dialog" hidden>查看详情</button>
+    </section>
+    <dialog class="paper" id="spliceDetail" aria-labelledby="spliceTitle">
+      <button class="cornerClose" id="spliceBack" aria-label="关闭详情" autofocus>×</button>
+      <h2 id="spliceTitle"></h2>
+      <div class="spliceScroll" id="spliceList"></div>
+    </dialog>
+    <aside id="prizeBubble" hidden></aside>
+  </section>`;
+}
+
+function bindSpliceView() {
+  $("siteHead").insertAdjacentHTML("beforeend", `<div id="spliceStage">
+    <div class="brewFloor"></div>
+    <div id="splicePair"></div>
+    <div id="spliceYield"></div>
+    <button id="spliceLeave" class="siteButton">离开工坊</button>
+  </div>`);
+  const stage = $("spliceStage");
+  const furnace = workshopFurnace(stage);
+  const desk = $("spliceDesk"), bubble = desk.querySelector("#prizeBubble");
+  let sources, preview, firstSide = 0;
+  function art(k, rank = 0) {
+    return `<i class="spliceIcon" data-rarity="${organRarity(k)}">${icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</i>`;
+  }
+  function selected(s) {
+    return splicePair.findIndex(x => x.bag === s.bag && x.pos === s.pos);
+  }
+  function inventory() {
+    sources = spliceSources();
+    $("spliceInventory").innerHTML = ["bag", "pos"].map((key, i) => {
+      const available = sources.flatMap((s, index) => s[key] != null ? [index] : []);
+      if (!available.length) return "";
+      return `<h4>${i ? "体内" : "背包"} · ${available.length}</h4><div class="spliceGrid">` +
+        available.map(index => {
+          const s = sources[index];
+          const rank = fusionRank(s), name = organs[s.k].name;
+          const location = i ? "体内第" + (s.pos + 1) + "格" : "背包第" + (s.bag + 1) + "格";
+          return `<button class="splicePick" data-source="${index}" aria-label="${location} ${name} ${rarityNames[organRarity(s.k)]} +${rank}">
+            ${art(s.k, rank)}</button>`;
+        }).join("") + "</div>";
+    }).join("") || '<p>没有可用的器官</p>';
+    drawIcons($("spliceInventory"));
+  }
+  function percent(chance) {
+    if (chance > 0 && chance < .0001) return "&lt;0.01%";
+    if (chance < .999999999 && chance > .9999) return "&gt;99.99%";
+    return Number((chance * 100).toFixed(2)) + "%";
+  }
+  function result({k, chance}) {
+    const probability = chance == null ? "" : percent(chance);
+    return `<div tabindex="0" class="spliceResult" data-product="${k}">${art(k)}
+      <span>${organs[k].name}<br>${gradeBadge(organRarity(k))}</span><b>${probability}</b></div>`;
+  }
+  function qualityTable() {
+    const active = splicePair.map(s => organRarity(s.k)).sort().join("");
+    const rows = rarityNames.flatMap((name, a) => rarityNames.slice(a).map((other, i) => {
+      const pair = String(a) + (a + i);
+      return '<tr class="' + (pair === active ? 'currentPair' : '') + '"><th>' +
+        name + '＋' + other + '</th>' +
+        spliceRates(a, a + i).map(n => '<td>' + (n ? n + '%' : '—') + '</td>').join('') + '</tr>';
+    }));
+    return '<table><thead><tr><th>母本</th>' +
+      rarityNames.map(name => '<th>' + name + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+      '<p>横线表示无法合出。缺档概率只在母本允许的品质间转移，优先最近的一档，等距时向下。</p>';
+  }
+  const detail = $("spliceDetail");
+  function showSpliceDetail(table) {
+    bubble.dismiss();
+    const list = $("spliceList");
+    $("spliceTitle").textContent = table ? "基础品质概率" : "产物详情 · " + preview.options.length;
+    list.innerHTML = table ? qualityTable() : preview.options.map(result).join("");
+    detail.append(bubble);
+    drawIcons(list);
+    detail.showModal();
+    list.scrollTop = 0;
+  }
+  detail.onclose = () => {
+    bubble.dismiss();
+    desk.append(bubble);
+    $("spliceList").replaceChildren();
+  };
+  function tagSummary() {
+    const { tagChances, copies } = preview;
+    return Object.entries(tagGroups).map(([group, names]) => {
+      const rows = names.filter(name => name in tagChances)
+        .sort((a,b) => tagChances[b] - tagChances[a])
+        .map(tag => {
+          const suffix = copies[tag] === 2 ? " ×2" : "";
+          const mark = spliceLocks.includes(tag) ? "✓ " : "";
+          return `<div data-chance="${tag}" class="${mark ? "kept" : ""}">
+            <span>${mark}${tag}${suffix}</span><b>${percent(tagChances[tag])}</b></div>`;
+        }).join("");
+      return rows ? `<h4>${group}</h4><div class="spliceChances">${rows}</div>` : "";
+    }).join("") + "<p>同一件器官可带多个标签。</p>";
+  }
+  function refresh(error = "") {
+    bubble.dismiss();
+    const ready = splicePair.length === 2;
+    stage.classList.toggle("primed", ready);
+    preview = splicePreview(splicePair, spliceLocks);
+    const {tags, cost, options, rates} = preview;
+    $("spliceCash").innerHTML = icon("coin") + g.cash;
+    for (const el of desk.querySelectorAll("[data-source]")) {
+      const index = selected(sources[el.dataset.source]);
+      el.setAttribute("aria-pressed", index >= 0);
+      el.setAttribute("aria-disabled", ready && index < 0);
+    }
+    for (const canvas of stage.querySelectorAll("#splicePair canvas")) canvas.flight?.cancel();
+    $("splicePair").innerHTML = [0,1].map(i => {
+      const index = i === firstSide ? 0 : 1, s = splicePair[index];
+      return s ? `<button data-remove="${index}" aria-label="撤回${organs[s.k].name}" data-rarity="${organRarity(s.k)}">
+        <i>${icon(s.k)}</i><span>${organs[s.k].name}${fusionRank(s) ? " +" + fusionRank(s) : ""}</span></button>`
+        : `<div><i><b>＋</b></i><span>母本${i ? "二" : "一"}</span></div>`;
+    }).join("");
+    $("spliceYield").innerHTML = spliceProduct ? `<div tabindex="0" data-product="${spliceProduct.k}"
+      data-rarity="${organRarity(spliceProduct.k)}">${icon(spliceProduct.k)}
+      <span>${organs[spliceProduct.k].name}</span></div>` : "";
+    drawIcons(stage);
+    $("spliceCount").textContent = spliceLocks.length + " / 3";
+    const tagScroll = $("spliceTags").scrollTop;
+    $("spliceTags").innerHTML = tags.map((tag,i) => {
+      const on = spliceLocks.includes(tag);
+      return `<label><input type="checkbox" data-lock="${i}" ${on ? "checked" : ""}
+        ${!on && spliceLocks.length === 3 ? "disabled" : ""}>${tag}${preview.copies[tag] === 2 ? " ×2" : ""}</label>`;
+    }).join("") || (ready ? "没有可锁定的标签" : "点选两件器官，或拖到上方炼金炉");
+    $("spliceTags").scrollTop = tagScroll;
+    const reason = error || (sources.length < 2 ? "可用器官不足两件" : ready ? preview.error : "");
+    const note = $("spliceNote");
+    note.classList.toggle("spliceError", !!reason);
+    note.textContent = reason || "两件母本都会消耗，强化等级不继承";
+    const commit = $("spliceCommit");
+    commit.disabled = !ready || !!reason;
+    commit.textContent = "融合 · " + cost + " 金";
+    $("spliceHeading").textContent = ready ? (options.length ? "品质概率" : "无法融合") :
+      spliceProduct != null ? "融合成功" : "可能产物";
+    $("spliceRates").innerHTML = rates.map((rate, i) => rate ?
+      `<span class="bookGrade" data-rarity="${i}">${rarityNames[i]} ${rate}%</span>` : "").join("");
+    const pool = $("splicePool");
+    $("spliceMore").hidden = !options.length;
+    $("spliceMore").textContent = "查看详情 · " + options.length + " 种产物";
+    pool.innerHTML = ready ? options.length
+      ? (options.length === 1 ? '<p class="spliceCertain">产物已确定</p>' : "") + '<h3>标签概率</h3>' + tagSummary()
+      : "<p>请调整勾选的标签或更换母本</p>" :
+      spliceProduct != null ? result(spliceProduct) + "<p>" + (spliceProduct.novel ? "新收录 · " : "") + "已放入背包</p>" :
+      `<div class="spliceRules"><p>母本品质决定能合出的品质。锁定标签不能突破品质限制。</p>
+       <p>勾选的标签全部保留。不勾选也会继承至少一个标签。同品质下匹配越多越容易出现，重复标签各算一次。</p>
+       <p>只会产出主线已开放的可售器官，无需提前收录。</p></div>`;
+    pool.scrollTop = 0;
+    drawIcons(desk);
+  }
+  $("spliceTags").onchange = e => {
+    const input = e.target, tag = preview.tags[input.dataset.lock];
+    if (!tag || desk.inert) return;
+    if (input.checked) spliceLocks.push(tag);
+    else spliceLocks = spliceLocks.filter(t => t !== tag);
+    refresh();
+    desk.querySelector('[data-lock="' + input.dataset.lock + '"]')?.focus({preventScroll:true});
+  };
+  desk.onclick = stage.onclick = async e => {
+    const button = e.target.closest("button");
+    if (!button || button.disabled || desk.inert || !atSplice()) return;
+    if (button.id === "spliceLeave") return leaveSite();
+    const {source, remove} = button.dataset;
+    if (button.id === "spliceBack") return detail.close();
+    if (button.id === "spliceHelp" || button.id === "spliceMore")
+      return showSpliceDetail(button.id === "spliceHelp");
+    if (source != null || remove != null) {
+      const s = sources[source], index = remove != null ? Number(remove) : selected(s);
+      if (index >= 0) {
+        splicePair.splice(index, 1);
+        if (!index && splicePair.length) firstSide = 1 - firstSide;
+      } else {
+        if (splicePair.length === 2) return;
+        if (!splicePair.length) firstSide = dropping?.right ? 1 : 0;
+        splicePair.push(s);
+      }
+      spliceProduct = null;
+      spliceLocks = [];
+      refresh();
+      if (index < 0) {
+        soundscape.play("fit");
+        if (!reduceMotion()) {
+          const to = stage.querySelector('[data-remove="' + (splicePair.length - 1) + '"] canvas');
+          flyTo(to, dropping ?? button.querySelector("canvas").getBoundingClientRect());
+        }
+      }
+    } else if (button.id === "spliceCommit") {
+      const outcome = commitSplice(splicePair, spliceLocks);
+      if (outcome.error) return refresh(outcome.error);
+      // The transaction is already saved. The reveal never grants items or rolls again.
+      bubble.dismiss();
+      desk.inert = stage.inert = true;
+      button.textContent = "融合中…";
+      $("spliceCash").innerHTML = icon("coin") + g.cash;
+      drawIcons(desk);
+      try {
+        for (const el of stage.querySelectorAll("[data-remove] canvas")) el.flight?.cancel();
+        if (!reduceMotion()) await furnace.brew();
+      } finally {
+        desk.inert = stage.inert = false;
+      }
+      if (!desk.isConnected) return;
+      resetSpliceView();
+      spliceProduct = outcome;
+      soundscape.play("reward");
+      inventory();
+      refresh();
+      if (!reduceMotion()) furnace.reveal();
+      $("spliceInventory").scrollTop = 0;
+    }
+  };
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function floatingItem(k) {
+    const img = sprites.items[k].cloneNode();
+    img.className = "spliceFlight";
+    img.alt = "";
+    document.body.append(img);
+    return img;
+  }
+  function flyTo(to, a) {
+    const b = to.getBoundingClientRect();
+    const img = floatingItem(to.dataset.i);
+    const x = a.left + a.width/2 - b.left - b.width/2, y = a.top + a.height/2 - b.top - b.height/2;
+    img.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px`;
+    const duration = dropping ? 150 : 340;
+    const flight = img.animate([
+      { transform: `translate(${x}px,${y}px) scale(.67)` },
+      { transform: `translate(${x * .5}px,${y * .23}px) scale(1.08)` },
+      { transform: "none" }
+    ], { duration, easing: "ease-out" });
+    const hidden = to.animate([{opacity:0},{opacity:0}], duration * .78);
+    flight.onfinish = flight.oncancel = () => {
+      hidden.cancel();
+      img.remove();
+    };
+    to.flight = flight;
+  }
+  let moving, dropping;
+  $("spliceInventory").onpointerdown = e => {
+    const pick = e.target.closest("[data-source]");
+    if (!pick || !e.isPrimary || e.button || desk.inert || splicePair.length === 2 ||
+        pick.getAttribute("aria-pressed") === "true") return;
+    const s = sources[pick.dataset.source];
+    pick.setPointerCapture(e.pointerId);
+    pick.onpointermove = move => {
+      if (move.pointerId !== e.pointerId) return;
+      if (!moving) {
+        if (Math.hypot(move.clientX-e.clientX, move.clientY-e.clientY) < 6) return;
+        bubble.dismiss();
+        moving = floatingItem(s.k);
+        stage.classList.add("receiving");
+      }
+      moving.style.left = move.clientX + "px";
+      moving.style.top = move.clientY + "px";
+      moving.style.transform = "translate(-50%,-50%)";
+    };
+    pick.onpointerup = pick.onlostpointercapture = end => {
+      if (end.pointerId !== e.pointerId) return;
+      pick.onpointerup = pick.onpointermove = pick.onlostpointercapture = null;
+      if (!moving) return;
+      stage.classList.remove("receiving");
+      moving.remove();
+      moving = null;
+      const rect = stage.getBoundingClientRect();
+      if (end.type !== "pointerup") return;
+      if (end.clientY >= rect.top && end.clientY <= rect.bottom &&
+          end.clientX >= rect.left && end.clientX <= rect.right) {
+        dropping = { left:end.clientX, top:end.clientY, width:0, height:0,
+          right:end.clientX > rect.left + rect.width * .56 };
+        pick.click();
+        dropping = null;
+      }
+      // Suppress the native click from this same captured drag.
+      pick.onclick = click => click.stopPropagation();
+      setTimeout(() => { pick.onclick = null; }, 0);
+    };
+  };
+  const find = el => el?.closest?.("[data-source],[data-remove],[data-product]");
+  let active;
+  bubble.dismiss = () => {
+    active = null;
+    showStack(null, [], bubble);
+  };
+  function hint(el) {
+    if (desk.inert || moving || !el || !hints.visible) return bubble.dismiss();
+    if (active === el) return;
+    active = el;
+    const {source, remove, product} = el.dataset;
+    const item = sources[source] ?? splicePair[remove] ?? {k: Number(product)};
+    const rank = fusionRank(item);
+    showStack(el, [itemHeading(item.k, rank) + itemDescription(item.k, null, prepared, rank)], bubble);
+  }
+  bubble.refreshHint = () => {
+    for (const root of [desk, stage]) {
+      const el = find(root.querySelector(":focus-visible")) ||
+        root.querySelector("[data-source]:hover,[data-remove]:hover,[data-product]:hover");
+      if (el) return hint(el);
+    }
+    bubble.dismiss();
+  };
+  for (const root of [desk, stage]) {
+    root.onpointermove = root.onpointerover = e => {
+      if (e.pointerType !== "touch" && !bubble.contains(e.target)) hint(find(e.target));
+    };
+    root.onpointerleave = root.onfocusout = bubble.dismiss;
+    root.onfocusin = e => { if (e.target.matches(":focus-visible")) hint(find(e.target)); };
+  }
+  for (const list of desk.querySelectorAll(".spliceScroll"))
+    list.onscroll = () => requestAnimationFrame(() => { if (desk.isConnected && atSplice()) {
+      bubble.dismiss();
+      bubble.refreshHint();
+    }});
+  inventory();
+  refresh();
 }
 
 </script>
@@ -15856,6 +16795,10 @@ atlasNames.forEach(
     ),
 );
 const siteNames = { shop: "旅行商店", rest: "温泉", unknown: "未知地点" };
+function enemyMark() {
+  return '<img class="enemyMark" aria-hidden="true" draggable="false" alt="" src="' +
+    sprites.atlas[atlasNames.indexOf("unknown")].src + '">';
+}
 function siteIcon(kind) {
   const id = kind === "event" ? "satchel" : kind;
   return (
@@ -15890,15 +16833,15 @@ const encounters = {
     notes: ["花田里，精灵和金铃雀走散了，晒得脸颊红扑扑的。", "它踮起脚尖，朝花丛外张望。"],
   },
   forge: {
-    name: "流浪铁匠",
-    notes: ["铁匠敲了敲铁砧，炉火只剩一小簇。", "「想加固护盾，还是帮我拉一把风箱？」"],
+    name: "融合工坊",
+    notes: ["壁炉里的柴火噼啪作响，炼金炉里冒着气泡。", "每次消耗两件器官融合为一件。次数不限，可随时离开。"],
   },
   shrine: {
     rare: true,
     name: "回声祭坛",
     notes: [
       "水晶里有个小小的倒影，学着你招手。",
-      "它指了指镜面，又指了指脚边的嫩芽。",
+      "它指了指镜面，又晃了晃腰间的药袋。",
     ],
   },
   chest: {
@@ -15927,7 +16870,7 @@ const eventScenes = Object.fromEntries(
 const siteFooting = new Map([
   [siteScenes.shop, [110, 116]], [siteScenes.event, [214, 111]],
   [siteScenes.rest, [155, 111]], [eventScenes.satchel, [254, 108]],
-  [eventScenes.spirit, [155, 110]], [eventScenes.forge, [155, 110]],
+  [eventScenes.spirit, [155, 110]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
   [eventScenes.amber, [155, 111]],
 ]);
@@ -15936,6 +16879,7 @@ function atSite() {
 }
 function showSite() {
   if (!atSite()) return;
+  resetSpliceView();
   cancelDrag();
   sel = null;
   page = 0;
@@ -15949,12 +16893,8 @@ function showSite() {
   const scene = siteScenes[g.phase];
   const ground = [...sprites.sites, ...sprites.encounters].indexOf(scene);
   $("desk").style.setProperty("--site-ground", 'url("' + sprites.siteGrounds[ground].src + '")');
-  $("siteHead").innerHTML =
-    '<div class="stage"><small>' +
-    biomes[g.trip.area].name +
-    "</small>" +
-    (gift ? gift.name : siteNames[g.phase]) +
-    "</div>";
+  const location = gift?.id === "forge" ? "" : `<small>${biomes[g.trip.area].name}</small>`;
+  $("siteHead").innerHTML = `<div class="stage">${location}${gift?.name ?? siteNames[g.phase]}</div>`;
   $("siteNotice").textContent = "";
   $("changes").replaceChildren();
   $("siteChoices").innerHTML = gift
@@ -15964,9 +16904,11 @@ function showSite() {
       : "";
   linkTerms($("siteChoices"));
   render();
+  if ($("spliceDesk")) bindSpliceView();
 }
 function eventChoices(e) {
   if (g.trip.giftResult) return giftReceipt(e, g.trip.giftResult);
+  if (e.id === "forge") return spliceView();
   if (e.id === "blessing" || e.id === "amber") return blessingChoices(e);
   const cards = e.options
     .map((o, i) => {
@@ -16032,32 +16974,22 @@ function giftOptions() {
     action: "收下金币",
     cash,
   });
-  const seeds = (count) => ({
-    art: siteIcon("spirit"),
-    title: "星芽 × " + count,
-    detail: "带回家园，提升" + player().name + "的属性。",
-    action: "收下星芽",
-    seeds: count,
-  });
+  const provision = () => {
+    const supply = drawSupply(supplyPool(), siteRoll(p, 9) / 2 ** 32);
+    const { sprite, name, description } = supplies[supply];
+    return { supply, art: '<img src="' + sprites.supplies[sprite].src + '" alt="">',
+      title: name + " × 1", detail: description, action: "放进背包" };
+  };
   switch (e.id) {
     case "amber":
       e.options = [{ amber: true }, { leave: true }];
       break;
     case "blessing":
-      e.options = [{ blessing: true }, seeds(2)];
+      e.options = [{ blessing: true }, { leave: true }];
       break;
     case "forge":
-      e.options = [
-        {
-          art: siteIcon("forge"),
-          title: "下场护盾 +" + pointText(supplies.ward.bonus * 2),
-          detail: "「我还能给你补一层。」现有 " + g.cash + " 金币。",
-          action: "加固护盾",
-          cost: 2,
-          shield: supplies.ward.bonus * 2,
-        },
-        { ...gold(1), action: "帮忙拉风箱" },
-      ];
+      // Fusion has its own controls. The generic event action can only exit.
+      e.options = [{ leave: true }];
       break;
     case "shrine": {
       const carried = [...g.board, ...g.bag].filter(
@@ -16067,7 +16999,7 @@ function giftOptions() {
         ...(carried.length
           ? [organ(carried[roll % carried.length], "复制", 2)]
           : [{ ...gold(1), action: "敲敲空镜" }]),
-        { ...seeds(1), action: "摘下嫩芽" },
+        provision(),
       ];
       break;
     }
@@ -16090,35 +17022,21 @@ function giftOptions() {
       const gifts = shopPool().filter(
         (k) => meetsGate(["known", k]) && !specialtyItems.has(k) && !organs[k].challengeBoss,
       );
-      e.options = [
-        // A newly reached region may not have any local organs on record yet.
-        gifts.length ? organ(gifts[roll % gifts.length], "收下器官") :
-          e.id === "spirit" ? gold(3) : seeds(2),
-        e.id === "spirit" ? seeds(2) : gold(3),
-      ];
+      const gift = gifts.length ? organ(gifts[roll % gifts.length], "收下器官") : null;
       if (e.id === "spirit") {
-        if (siteRoll(p, 12) < 2 ** 31) e.options.reverse();
+        e.options = [gift ?? gold(3), provision()];
         e.options[0].mystery = {
           art: siteIcon("spirit"), title: "撑起大叶子",
-          detail: "摘一片宽宽的叶子，给精灵搭个小凉棚。",
+          detail: "陪精灵乘凉，它在翻找这片土地的特产。",
           action: "陪它乘凉",
         };
         e.options[1].mystery = {
           art: `<img src="${sprites.actors[monsterSprite(13)].src}" alt="">`, title: "学一声鸟叫",
-          detail: "树梢传来啾啾声，精灵头顶的小芽晃了晃。",
+          detail: "金铃雀在树梢应了一声，脚上系着补给袋。",
           action: "叫来金铃雀",
         };
-      }
-      if (e.id === "satchel") {
-        const supply = drawSupply(supplyPool(), siteRoll(p, 9) / 2 ** 32);
-        const { sprite, name, description } = supplies[supply];
-        e.options.push({
-          supply,
-          art: '<img src="' + sprites.supplies[sprite].src + '" alt="">',
-          title: name + " × 1",
-          detail: description,
-          action: "放进背包",
-        });
+      } else {
+        e.options = [gift, gold(3), provision()].filter(Boolean);
       }
   }
   return e;
@@ -16165,7 +17083,7 @@ function blessingChoices(e) {
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
       <button id="springReset" disabled onclick="selectBlessing(null)">取消</button></div>
-      <button class="springSeeds" onclick="takeGift(1)">${amber ? "直接离开" : "改领 " + e.options[1].seeds + " 星芽"}</button>
+      <button class="springSeeds" onclick="takeGift(1)">直接离开</button>
     </div></section>`;
 }
 function selectedBlessing() {
@@ -16184,38 +17102,37 @@ function selectBlessing(cell) {
   document.dispatchEvent(new Event("layoutchange"));
 }
 function giftReceipt(e, result) {
-  const { choice, id, supply, seeds, cash, shield, cost } = result;
+  const { choice, id, supply, cash, cost } = result;
+  // A saved smith receipt predates fusion. Its reward has already been granted.
+  const smith = e.id === "forge" || result.shield;
   let art, reward;
-  if (id != null) {
+  if (smith) {
+    art = siteIcon("forge");
+    reward = result.shield ? "下场护盾 +" + pointText(result.shield) : "金币 +" + cash;
+  } else if (id != null) {
     art = icon(id);
     reward = organs[id].name + " × 1";
   } else if (supply) {
     const item = supplies[supply];
     art = `<img src="${sprites.supplies[item.sprite].src}" alt="">`;
     reward = item.name + " × 1";
-  } else if (seeds) {
-    art = siteIcon("spirit");
-    reward = player().name + " · 星芽 +" + seeds;
-  } else if (shield) {
-    art = siteIcon("forge");
-    reward = "下场护盾 +" + pointText(shield);
   } else {
     art = icon("coin");
     reward = "金币 +" + cash;
   }
-  const story = {
+  const story = smith ? "铁匠已送上谢礼。" : {
     satchel: "你系好行囊，把纸条翻回了正面。风一吹，树枝朝你点了点头。",
     spirit: choice === 0
       ? "叶荫下，精灵哼起了歌。金铃雀循声找来时，它正把谢礼系在叶柄上。"
       : "金铃雀叮铃一声飞了过来！精灵坐上鸟背，从小包里掏出一份谢礼。",
     shrine: id != null ? "倒影把手伸出镜面，递给你一件一模一样的器官。" :
-      seeds ? "你摘下一颗星芽，镜里的小家伙也捧起一颗。" : "叮！倒影敲了回来，一枚金币掉进你手心。",
-    forge: shield ? "铁匠敲完最后一锤。护盾上多了一颗小小的星星。" :
-      "炉火呼地蹿了起来。铁匠笑着递过工钱，胡子上还沾着灰。",
+      supply ? "倒影解下药袋，轻轻往你手里一塞。" :
+      "叮！倒影敲了回来，一枚金币掉进你手心。",
     chest: choice === 0 ? "铜锁咔哒一响，夹层里整整齐齐放着两枚金币。" :
       cash === 5 ? "一只松鼠抱着果仁跳出来，身后滚出一串金币！" :
       "一只松鼠从箱底探出头，往你手里放了一枚金币。",
   }[e.id];
+  if (result.surprise) reward += " · 额外星芽 +" + result.surprise;
   return `<section class="paper giftReceipt" role="status">
     <p>${story}</p>
     <div${id != null || supply ? ` data-reward="${id ?? supply}"` : ""}>${art}<strong>${reward}</strong>${cost ? `<small>金币 −${cost}</small>` : ""}</div>
@@ -16249,13 +17166,14 @@ function takeGift(choice) {
   g.cash -= cost;
   if (item.id != null) storeOrgan(item.id);
   if (item.supply) g.meta.supplies[item.supply]++;
-  if (item.seeds) earnSeeds(item.seeds);
+  // Both choices share a hidden bonus roll. Re-opening the event never rerolls it.
+  const surprise = e.id === "spirit" && siteRoll(g.trip.pos, 12) < 0x100000000 / 10 ? seedShare(50) : 0;
+  if (surprise) earnSeeds(surprise);
   if (item.cash) g.cash += item.cash;
-  if (item.shield) g.trip.restShield += item.shield;
   if (e.id === "blessing" || e.id === "amber") return leaveSite();
   // Save the outcome with its payment. Only Continue marks the tile visited.
-  const { id, supply, cash, seeds, shield } = item;
-  g.trip.giftResult = { choice, cost, id, supply, cash, seeds, shield };
+  const { id, supply, cash } = item;
+  g.trip.giftResult = { choice, cost, id, supply, cash, surprise };
   save();
   showSite();
 }
@@ -16745,7 +17663,7 @@ const mainQuests = [
     region: "plain",
     boss: true,
     targets: [9],
-    seeds: 4,
+    seeds: seedShare(20),
     arrivals: [12, 13],
     story: "咕噜：蘑菇王的手腕上还缠着半截紫线。线头上沾着火山灰，快去赤焰火山！",
   },
@@ -16754,7 +17672,7 @@ const mainQuests = [
     region: "volcano",
     boss: true,
     targets: [11],
-    seeds: 6,
+    seeds: seedShare(30),
     arrivals: [14, 15],
     organ: 21,
     story: "咕噜：熔岩王攥着一枚发烫的铃铛。铃铛一响，雪山的冰门里也传来一声回响。",
@@ -16764,7 +17682,7 @@ const mainQuests = [
     region: "snow",
     boss: true,
     targets: [69],
-    seeds: 8,
+    seeds: seedShare(40),
     organ: 22,
     arrivals: [16, 17],
     story: "咕噜：冰门后面全是紫线！最粗的那一根顺着融雪，一直伸进沼泽的雾里。",
@@ -16774,7 +17692,7 @@ const mainQuests = [
     region: "swamp",
     boss: true,
     targets: [10],
-    seeds: 11,
+    seeds: seedShare(55),
     arrivals: [28, 29],
     opens: ["琉璃峡谷", "倒悬花园"],
     story: "咕噜：异变王身上的结一松，峡谷上方露出了一座倒悬的花园。快看，黑影抱着星芽钻进海里啦！",
@@ -16784,7 +17702,7 @@ const mainQuests = [
     region: "sea",
     boss: true,
     targets: [8],
-    seeds: 14,
+    seeds: seedShare(70),
     arrivals: [30, 31],
     opens: ["逐风空港", "悬星织巢"],
     story: "咕噜：星芽点亮了空港的引航灯。灯光照出天顶的一张网，那些紫线全系在一个结上！",
@@ -16794,7 +17712,7 @@ const mainQuests = [
     region: "loom",
     boss: true,
     targets: [68],
-    seeds: 16,
+    seeds: seedShare(80),
     story: "咕噜：最后的线结松开了！织巢之主打了个哈欠，收起了网。瞧，星星又能自己眨眼睛了。",
   },
 ];
@@ -16870,6 +17788,8 @@ function questRouteHint(q) {
   return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 回家依次交付") + "</small>";
 }
 function questOpening(q) {
+  if (q === mainQuests[gates.splice[1] - 1])
+    return '<div class="errandNotice">融合工坊已开放 · 远征地图上找到铁砧，用两件器官融合一件。</div>';
   return q.opens ? `<div class="errandNotice">新区域 · ${q.opens.join("、")}</div>` : "";
 }
 function questSummary() {
@@ -16987,7 +17907,7 @@ const errandLines = {
     unlock: 4,
     speaker: "咕噜",
     entry: {
-      title: "风沙里的汽笛", region: "desert", marker: "埋沙铁门", seeds: 2,
+      title: "风沙里的汽笛", region: "desert", marker: "埋沙铁门", seeds: seedShare(10),
       start: "明明听见了汽笛，怎么连工坊的烟囱都找不到？等等，声音是从沙子底下传来的！",
       found: "把耳朵贴在铁门上，里面有只小家伙正用螺帽敲门呢！",
     },
@@ -17007,7 +17927,7 @@ const errandLines = {
   // Uses existing mainland encounters, never an island or a loaned core.
   lantern: { label: "借来的灯火", unlock: 5, regions: [], rewards: [] },
 };
-const errandSeeds = [3, 4];
+const errandSeeds = [seedShare(15), seedShare(20)];
 function newErrands() {
   const fresh = () => ({ stage: 0, hunted: false, fired: false, body: null });
   return { mana: fresh(), steam: fresh(), lantern: { stage: 0, accepted: false, defeated: [], body: null } };
@@ -17502,7 +18422,7 @@ const huntList = {
     name: "风铃邮差",
     targets: [32, 33],
     rewards: [59, 60],
-    seeds: 2,
+    seeds: seedShare(10),
     ask: "桃桃：谁把信卷成了叶筒，又给它塞满了绒毛？",
     end: "叶筒里是六地的回信。绒球菇垫着它们，一封也没磕坏。",
   },
@@ -17510,7 +18430,7 @@ const huntList = {
     name: "不会熄的信",
     targets: [34, 35],
     rewards: [61, 62],
-    seeds: 3,
+    seeds: seedShare(15),
     ask: "小烬：信纸烤得乌黑，炉芯蛾却一直守在炭伞旁。",
     end: "炭伞遮住明火，蛾翅扇出暖风。纸上浮出一行金字「炉火正旺」。",
   },
@@ -17518,7 +18438,7 @@ const huntList = {
     name: "沙上的邮戳",
     targets: [36, 37],
     rewards: [63, 64],
-    seeds: 3,
+    seeds: seedShare(15),
     ask: "桃桃：信上扎满小孔，沙舟鸟也绕着刺球花打转。",
     end: "把信举向太阳，小孔在沙上投出了水井的位置！",
   },
@@ -17526,7 +18446,7 @@ const huntList = {
     name: "松针封蜡",
     targets: [38, 39],
     rewards: [65, 66],
-    seeds: 4,
+    seeds: seedShare(20),
     ask: "咕噜：冰甲虫推来一团松脂，里面冻着一封信！",
     end: "雪松灵融开封蜡，信上画着一双手套。原来有人在找失主。",
   },
@@ -17534,7 +18454,7 @@ const huntList = {
     name: "雾里送信人",
     targets: [40, 41],
     rewards: [67, 68],
-    seeds: 5,
+    seeds: seedShare(25),
     ask: "桃桃：浮萍上多了串蛇印，雾伞底下还藏着半张邮票。",
     end: "两半邮票拼成一叶小舟，顺着蛇印划过了浓雾。",
   },
@@ -17542,7 +18462,7 @@ const huntList = {
     name: "潮汐回邮",
     targets: [42, 43],
     rewards: [69, 70],
-    seeds: 6,
+    seeds: seedShare(30),
     ask: "咕噜：星冠藻系着一只漂流瓶，雷须鳐碰它一下就亮一下。",
     end: "瓶里的回信只有四个字「灯光收到」。咱家的灯能照到海底啦！",
   },
@@ -17828,7 +18748,7 @@ function mapTile(p, justCleared, end) {
       : `onclick="selectTile([${p}])"` +
         (active ? ` ondblclick="hopTo([${p}])"` : "");
   const tip = available && !here && !seen && !chief && kind === "battle"
-    ? label + " · " + mapCandidates(p).map(candidateName).join(" / ")
+    ? label + " · " + mapCandidates(p).map(id => candidateName(id) ?? "未知").join(" / ")
     : label;
   const name = available
     ? 'data-tip="' + tip + '" aria-label="' + tip + " " + p + '"'
@@ -18049,16 +18969,16 @@ function monsterInfo(id, chief) {
   };
 }
 function candidateName(id) {
-  return killCount(id) > 0 ? encounterName(id, false) : "？";
+  return killCount(id) > 0 ? encounterName(id, false) : null;
 }
 function battlePreview(p, rank) {
   if (rank === "chief") return { ...battleRanks.chief, art: sketch(rank) };
   const choices = mapCandidates(p).map(id => {
     const name = candidateName(id);
-    const art = name === "？"
-      ? '<i class="unknownFoe" aria-label="未知敌人">？</i>'
+    const art = !name
+      ? '<i class="unknownFoe" role="img" aria-label="未知敌人">' + enemyMark() + '</i>'
       : creature(monsterSprite(id, g.trip.area));
-    return '<span>' + art + (name === "？" ? "未知" : name) + '</span>';
+    return '<span>' + art + (name ?? "未知") + '</span>';
   });
   return {
     name: battleRanks[rank].name,
@@ -18385,6 +19305,9 @@ function wander(el, index) {
   setTimeout(hop, 400 + index * 610);
 }
 
+function companionTraitLine(id) {
+  return `<div class="companionTrait"><span>特性</span>${companionTraitText(id)}</div>`;
+}
 function formChoices() {
   const m = g.meta;
   return `<div class="formChoices">${availableForms(m).map(({id, name, sprite}) => {
@@ -18422,8 +19345,9 @@ function showTraining(id) {
   }
   show(`<section class="training camp"><h2>伙伴小屋</h2>${formChoices()}
     <h3>${selected.name}<b>星芽 ${body.seeds}</b></h3>
-    ${train("power","攻击","+"+base.atkPct+"%","+"+(base.atkPct+2)+"%")}
-    ${train("vital","生命","+"+base.hpPct+"%","+"+(base.hpPct+2)+"%")}
+    ${companionTraitLine(selected.id)}
+    ${train("power","攻击","+"+base.atkPct+"%","+"+(base.atkPct+growthBudget.trainingPct)+"%")}
+    ${train("vital","生命","+"+base.hpPct+"%","+"+(base.hpPct+growthBudget.trainingPct)+"%")}
     ${train("sizeTier","扩容",size(body.sizeTier),nextSize)}
   </section>`, false, "trainingClose");
 }
@@ -18466,6 +19390,7 @@ function prepareTrip() {
         <div class="partyLead">${creature(selected.sprite)}<div><strong>${selected.name}</strong>
           <p>生命 ${combatNumber(stats.hp * statRate(stats.hpPct))}　攻击 ${combatNumber(stats.atk * statRate(stats.atkPct))}　防御 ${combatNumber(stats.def)}</p>
           <button onclick="showTraining()">伙伴成长 ›</button></div></div>
+        ${companionTraitLine(selected.id)}
         ${formChoices()}
       </section>
       <section class="paper kitPane"><h2>随行道具</h2>
@@ -18516,8 +19441,8 @@ function bookOrganRegions(profiles) {
   profiles.forEach((profile, mob) => {
     if (!profile) return;
     const { area, boss } = profile;
-    const { drops, auraDrop } = masteryReward(mob);
-    const items = [loot[mob], ...drops, auraDrop];
+    const { drops, auraDrop, coreDrop } = masteryReward(mob);
+    const items = [loot[mob], ...drops, auraDrop, coreDrop];
     const region = biomes[area].id;
     items.push(boss ? challengeDrops.get(region) : eliteDrops.get(mob));
     for (const k of items) if (seenEnemyDrop(mob, k) && bookSourceOpen(k)) regions[k].add(region);
@@ -18563,7 +19488,7 @@ function bookRows() {
 }
 
 function enemyShadow(id) {
-  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id))}<b>?</b></span>`;
+  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id))}${enemyMark()}</span>`;
 }
 function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, active) {
   if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未击败"
@@ -18830,9 +19755,9 @@ function organEntry(id) {
   if (id === 13) sources.push("孢子囊生长");
   const drops = new Map([[0, []], ...masterySteps.slice(1).map((n) => [n, []])]);
   for (const mob of monsters.keys()) {
-    const { drops: pool, auraDrop } = masteryReward(mob);
+    const { drops: pool, auraDrop, coreDrop } = masteryReward(mob);
     const slot = pool.indexOf(id);
-    if (loot[mob] !== id && slot === -1 && auraDrop !== id) continue;
+    if (loot[mob] !== id && slot === -1 && auraDrop !== id && coreDrop !== id) continue;
     hasDrop = true;
     const goal = auraDrop !== id && loot[mob] !== id && slot > 0 ? masterySteps[slot] : 0;
     if (seenEnemyDrop(mob, id)) drops.get(goal).push(mob);
@@ -18855,6 +19780,7 @@ function organEntry(id) {
     `<div class="bookSource"><span class="entryLabel">获取途径</span>
       ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
       ${scope || "<p>商店不售</p>"}
+      ${meetsGate(gates.splice) && canSpliceResult(id) ? '<div class="sourceRow"><b>融合工坊</b>可融合获得</div>' : ""}
       ${local ? `<div class="sourceRow bookStores"><b>地区战利品</b><div>${local}</div></div>` : ""}${rows}
       ${!hasDrop || rows || sources.length ? "" : '<div class="sourceRow">敌人掉落 · ？</div>'}
     </div>`;
@@ -18928,7 +19854,7 @@ function enemyProgress(id, count) {
   </section>`;
 }
 function enemyDrops(id, count) {
-  const pool = dropChoices(id, count).map(({ k }) => bookLoot(id, k)).join("");
+  const pool = dropChoices(id, count, g.meta).map(({ k }) => bookLoot(id, k)).join("");
   return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${pool}</div>`;
 }
 function enemyEntry(id) {
@@ -19029,10 +19955,10 @@ function statusDamage(s, source) {
     if (fire.absorb) restoreLife(s, fire.absorb * final, "before", source);
   }
 }
-function restoreLife(s, amount, phase, opponent) {
+function restoreLife(s, amount, phase, opponent, label = "") {
   if (!amount) return;
   const actual = gainLife(s, amount, opponent);
-  if (actual > 0) eventLog(phase, s.name + " 恢复 " + combatNumber(actual));
+  if (actual > 0) eventLog(phase, s.name + label + " 恢复 " + combatNumber(actual));
 }
 // The two pending amounts survive panel recalculation, not a new combatant.
 function bankForge(s, amount, phase) {
@@ -19049,6 +19975,25 @@ function gainShield(s, amount, phase, label = "") {
   bankForge(s, amount, phase);
   s.shieldMax = Math.max(s.shieldMax ?? 0, s.shield);
   eventLog(phase, s.name + label + " 护盾 +" + combatNumber(amount));
+}
+// Repeat only the organ tick at its usual phase, never the entire turn.
+function periodicTrait(s) {
+  const trait = s.trait;
+  return trait?.repeatEvery && round % trait.repeatEvery === 0 ? trait : null;
+}
+function turnHealing(s, opponent) {
+  restoreLife(s, s.heal, "start", opponent);
+  const trait = periodicTrait(s);
+  if (trait && s.heal && s.life < s.hp)
+    restoreLife(s, s.heal, "start", opponent, " · " + trait.name);
+}
+function turnMana(s, opponent) {
+  charge(s, opponent, "mana", "turn");
+  const trait = periodicTrait(s), mana = s.engines?.mana;
+  if (trait && mana?.active && mana.turn && s.life && opponent.life) {
+    eventLog("start", s.name + " · " + trait.name + " 魔力 +" + fmt(mana.turn));
+    charge(s, opponent, "mana", "turn");
+  }
 }
 function beginTurn(a, d, env, preparedTurn = false) {
   if (round > 1 && !preparedTurn) {
@@ -19077,10 +20022,10 @@ function beginTurn(a, d, env, preparedTurn = false) {
     gainShield(d, d.form.guard, "start", " · 铃铠");
   else if (d.evenShield && round % skillRules.铃铠.every === 0)
     gainShield(d, d.evenShield, "start", " · 铃铠");
-  restoreLife(a, a.heal, "start", d);
-  restoreLife(d, d.heal, "start", a);
-  charge(a, d, "mana", "turn");
-  charge(d, a, "mana", "turn");
+  turnHealing(a, d);
+  turnHealing(d, a);
+  turnMana(a, d);
+  turnMana(d, a);
   reviveIfNeeded(a, "start");
   return a.life > 0 && d.life > 0;
 }
@@ -19169,8 +20114,12 @@ function attackTurn(a, d, rand = Math.random) {
   return { h, msg, cues };
 }
 function endTurn(a, d) {
-  for (const s of [a, d])
-    if (s.life && s.regenShield) gainShield(s, s.regenShield, "end");
+  for (const s of [a, d]) {
+    if (!s.life || !s.regenShield) continue;
+    gainShield(s, s.regenShield, "end");
+    const trait = periodicTrait(s);
+    if (trait) gainShield(s, s.regenShield, "end", " · " + trait.name);
+  }
 }
 function frostAt(i) {
   return !duel && g.frost && bodyOf().live[i] ? g.frost[i] || 0 : 0;
@@ -19520,24 +20469,14 @@ function playOpening(finish) {
       alt: "夜幕降临，咕噜守在星芽旁，村里的灯一盏盏亮起。",
       caption: "每到夜里，咕噜守护的星芽就会点亮全村。",
       duration: 4600,
-      glints: [
-        [68, 34],
-        [60, 43],
-        [79, 18],
-        [53, 52],
-      ],
+      glints: [[70, 37], [62, 46]],
     },
     {
       name: "theft",
       alt: "蘑菇王挥动法杖，卷走了星芽。",
       line: "哈哈！星芽归我啦！",
       duration: 4100,
-      glints: [
-        [46, 42],
-        [54, 33],
-        [34, 43],
-        [28, 65],
-      ],
+      glints: [[45, 41], [39, 49]],
     },
     {
       name: "spark",
@@ -19545,9 +20484,9 @@ function playOpening(finish) {
       alt: "村庄陷入黑暗。哭泣的咕噜面前只剩下星芽的虚线轮廓，一串光点通向远方。",
       duration: 4200,
       glints: [
-        [76, 67],
-        [83, 62],
-        [91, 57],
+        [73, 51],
+        [78, 48],
+        [83, 44],
       ],
     },
     {
@@ -19556,11 +20495,9 @@ function playOpening(finish) {
       caption: "咕噜循着星光，追向蘑菇王的城堡。",
       alt: "晨光里，咕噜系上红围巾，沿着金色的星光向蘑菇王的城堡出发。",
       glints: [
-        [77, 50],
-        [67, 60],
-        [62, 70],
-        [67, 76],
-        [86, 16],
+        [64, 69],
+        [72, 61],
+        [80, 54],
       ],
     },
   ];
@@ -19588,10 +20525,8 @@ function firstChapterEnding(goHome = false) {
         alt: "牵着断线的黑影夺走星芽，飞向雪山上锁着的巨门。星形的锁孔正好能嵌入星芽。",
         duration: 4500,
         glints: [
-          [42, 38],
-          [49, 31],
-          [71, 26],
-          [84, 45],
+          [43, 39],
+          [47, 46],
         ],
       },
       {
@@ -19628,6 +20563,7 @@ function playStory({ label, shots, opening = false, action, finish }) {
   $("game").hidden = true;
   world.hidden = false;
   world.replaceChildren(root);
+  document.dispatchEvent(new Event("layoutchange"));
   const frames = root.querySelector(".storyFrames");
   const steps = root.querySelector(".storySteps");
   const title = root.querySelector(".storyTitle");
@@ -19683,14 +20619,14 @@ function playStory({ label, shots, opening = false, action, finish }) {
       frame.append(caption);
     }
     if (shot.name !== "spark" && shot.name !== "seal") {
-      const wind = shot.name === "theft",
-        count = wind ? 12 : 7;
-      for (let i = 0; i < count; i++) {
+      const wind = shot.name === "theft";
+      const heights = wind ? [11, 78, 20, 69] : [11, 78];
+      for (let i = 0; i < heights.length; i++) {
         const leaf = art[final && i % 3 !== 0 ? 7 : 5].cloneNode();
         leaf.alt = "";
         leaf.className = "drift";
-        const duration = wind ? 1.1 + i * 0.08 : 7 + i * 0.81;
-        leaf.style.cssText = `--y:${(i * 37) % 92}%;--size:${1.4 + (i % 4) * 0.75}vmin;animation-duration:${duration}s;animation-delay:-${(duration * ((i * 31) % 97)) / 100}s`;
+        const duration = wind ? 1.7 + i * 0.16 : 7 + i * 0.81;
+        leaf.style.cssText = `--y:${heights[i]}%;--size:${1.4 + (i % 4) * 0.75}vmin;animation-duration:${duration}s;animation-delay:-${(duration * ((i * 31) % 97)) / 100}s`;
         frame.append(leaf);
       }
     }
@@ -19946,6 +20882,52 @@ const soundscape = (() => {
       voice.src.addEventListener("ended", advance, { once: true });
     } else advance();
   }
+  // Use the same clock offsets as the furnace. Short inharmonic rings give the
+  // vessel weight; individual bubbles sweep up in pitch as the liquid heats.
+  function furnaceSound(cue, delay = 0, pitch = 1) {
+    if (ctx?.state !== "running" || document.hidden || mute.checked || !$("sfxLevel").valueAsNumber) return;
+    const time = ctx.currentTime + delay / 1000;
+    function tone(hz, end, length, level, offset = 0) {
+      const at = time + offset, osc = ctx.createOscillator(), volume = ctx.createGain();
+      osc.frequency.setValueAtTime(hz * pitch, at);
+      osc.frequency.exponentialRampToValueAtTime(end * pitch, at + length);
+      volume.gain.setValueAtTime(0, at);
+      volume.gain.linearRampToValueAtTime(level, at + .006);
+      volume.gain.exponentialRampToValueAtTime(.0001, at + length);
+      osc.connect(volume).connect(buses.sfx);
+      osc.start(at);
+      osc.stop(at + length);
+    }
+    if (cue === "clink") {
+      tone(170, 77, .22, .22);
+      tone(412, 408, .37, .095);
+      tone(1085, 1081, .24, .037);
+      tone(1592, 1580, .12, .021);
+    } else if (cue === "bubble") {
+      tone(240, 1020, .112, .13);
+      tone(125, 370, .16, .07, .018);
+    } else {
+      tone(125, 54, .28, .24);
+      tone(310, 1280, .21, .13);
+      const hiss = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain();
+      hiss.buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .42), ctx.sampleRate);
+      const data = hiss.buffer.getChannelData(0);
+      // Keep the effect independent of the game's random draws.
+      let seed = 73;
+      for (let i = 0; i < data.length; i++) {
+        seed = Math.imul(1664525, seed) + 1013904223 | 0;
+        data[i] = seed / 2147483648;
+      }
+      band.type = "bandpass";
+      band.frequency.setValueAtTime(1740, time);
+      band.frequency.exponentialRampToValueAtTime(430, time + .4);
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(.28, time + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, time + .42);
+      hiss.connect(band).connect(gain).connect(buses.sfx);
+      hiss.start(time);
+    }
+  }
   const recent = new Map();
   async function play(id) {
     if (!ctx || document.hidden || mute.checked || !$("sfxLevel").valueAsNumber)
@@ -20014,7 +20996,7 @@ const soundscape = (() => {
     if ($("settings").open) $("settings").close();
     host.insertBefore(speaker, before);
   }
-  return { title, story, afterLine, scene, play, mount };
+  return { title, story, afterLine, scene, play, furnaceSound, mount };
 })();
 
 </script>
@@ -21448,25 +22430,6 @@ async function fight() {
     life, hp, shield, shieldMax,
   }));
   return expeditionWin(report, grown, a.triggers, bars);
-}
-function guide() {
-  if (echoEditing())
-    return show('<h2>分身整备</h2><p>可以使用这一轮背包里的器官，包括最后的首领掉落。拖动交换，双击装备或取下。</p><p>点「保存分身」选择一个位置。分身保留器官的强化等级，切磋时双方都不带训练、图鉴加成或旅途效果。</p><p>完成整备后，可以带着当前布局参加守夜试炼。</p>', false, "echoGuideClose");
-  show(
-    "<h2>旅团冒险手册</h2><div id=guideOptions></div><p>在背包和体内之间拖动器官，放在有器官的格子上可交换。双击背包器官装备，双击体内器官取下。也可依次点选器官和目标格。右键取下，Esc 取消拖动。战斗自动进行，我方先手。战败重试会恢复开战前的状态。</p>" +
-      (!duel && g.lv
-        ? "<p>每完成一步，生命、攻击和防御加成各提高 1 个百分点。物伤按基础物伤乘攻击再除以防御计算。护盾先挡常规伤害，真伤穿盾。战斗没有回合限制，暂停后可返回备战。</p><p>留意毒素、燃烧与寒气。可在战前或整备时解冻。</p>"
-        : "") +
-      (g.trip.blessed.length && !duel
-        ? "<p>星落之泉留下的 ★ 是强化格，持续到本轮远征结束。</p>"
-        : "") +
-      "<p>点击格子查看地形与器官，轻触下划线词语查看说明。</p>" +
-      (!duel && g.lv >= 3
-        ? "<p>冰晶腺能阻止同行格子着火。离开区域后，地形效果消失。</p>"
-        : "") +
-      "<p>进度自动保存在当前浏览器。战斗中刷新会回到最近的整备或战前。</p>" +
-      (!run && !duel && canReturnHome() ? '<button onclick="leaveTrip()">结束远征</button>' : ""),
-  );
 }
 showTitleScreen();
 
