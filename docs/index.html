@@ -19,19 +19,19 @@
   --subtle: #afccc3;
   --hairline: #8dc5b442;
   --script: STKaiti,KaiTi,"Kaiti SC",serif;
-  /* Fixed caps overlap the painted rail by a few pixels at normal button height. */
+  /* Start the rail inside the flat section of the wider caps, past their chamfers. */
   --goldbtn:
     var(--gold-left) left center / auto 100% no-repeat,
     var(--gold-right) right center / auto 100% no-repeat,
-    var(--gold-rail) center / calc(100% - 1.4em) 100% no-repeat;
+    var(--gold-rail) center / calc(100% - 2.1em) 100% no-repeat;
   --green:
     var(--green-left) left center / auto 100% no-repeat,
     var(--green-right) right center / auto 100% no-repeat,
-    var(--green-rail) center / calc(100% - 1.4em) 100% no-repeat;
+    var(--green-rail) center / calc(100% - 2.1em) 100% no-repeat;
   --warnbtn:
     var(--warn-left) left center / auto 100% no-repeat,
     var(--warn-right) right center / auto 100% no-repeat,
-    var(--warn-rail) center / calc(100% - 1.4em) 100% no-repeat;
+    var(--warn-rail) center / calc(100% - 2.1em) 100% no-repeat;
   --gold: #f3cc82;
   --u: min(1vw, 1.84dvh);
   font-size: max(10px, calc(1.25 * var(--u)));
@@ -84,6 +84,10 @@ i,
 svg {
   display: block;
   pointer-events: none;
+}
+:is(canvas,img)[data-reward], [data-loot] > canvas,
+:is(.ware,.supplyWare,.spliceResult,[data-remove]) > i, #spliceYield [data-product] > canvas {
+  pointer-events: auto;
 }
 canvas {
   image-rendering: auto;
@@ -460,31 +464,14 @@ footer button:not(.go) {
   aspect-ratio: 5/4;
   --n: 5;
 }
-/* Keep the rim inside the painted slot. Target previews stay above it. */
-[data-rarity="0"] { --metal: #83aca0; --grade: #355951; }
-[data-rarity="1"] { --metal: #72bdf4; --grade: #285675; }
-[data-rarity="2"] { --metal: #da9aef; --grade: #694978; }
-[data-rarity="3"] { --metal: #ffbd49; --grade: #86521b; }
+/* A single painted socket supplies both the face and its rim. */
+[data-rarity="0"] { --slot: var(--shelf-common); --metal: #83aca0; --grade: #355951; }
+[data-rarity="1"] { --slot: var(--shelf-rare); --metal: #72bdf4; --grade: #285675; }
+[data-rarity="2"] { --slot: var(--shelf-epic); --metal: #da9aef; --grade: #694978; }
+[data-rarity="3"] { --slot: var(--shelf-legend); --metal: #ffbd49; --grade: #86521b; }
 .supplySlot, :is(.ware,.supplyWare) > i {
   position: relative;
   isolation: isolate;
-}
-:is(.cell,.pocket,.supplySlot,.ware > i,.supplyWare > i)[data-rarity]::after {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  pointer-events: none;
-  inset: 2.5%;
-  border-radius: 10%;
-  border: max(1px, .14rem) solid color-mix(in srgb, var(--metal) 80%, transparent);
-  border-top-color: var(--metal);
-  box-shadow: inset 0 .12rem .42rem color-mix(in srgb, var(--metal) 26%, transparent);
-}
-:is(.cell,.pocket,.supplySlot,.ware > i,.supplyWare > i)[data-rarity="0"]::after {
-  opacity: .48;
-}
-:is(.cell,.pocket,.supplySlot):is(.sel,.target)[data-rarity]::after {
-  inset: 8%;
 }
 .cell,
 .pocket {
@@ -729,14 +716,6 @@ dialog::backdrop {
   line-height: 1.6;
   scrollbar-width: thin;
   scrollbar-color: #a96336 transparent;
-}
-.discovery {
-  margin-top: 0.5em;
-  font-weight: bold;
-}
-.discovery small {
-  display: block;
-  font-weight: 500;
 }
 dialog h2 {
   font-size: 1.45rem;
@@ -1107,7 +1086,7 @@ dialog b.loss {
   font-size: 0.85rem;
 }
 
-:is(#bubble, #prizeBubble) {
+:is(#bubble, #prizeBubble, #spliceBubble) {
   position: fixed;
   z-index: 10;
   width: min(21rem, 96vw);
@@ -1122,7 +1101,7 @@ dialog b.loss {
   font-weight: 600;
   font-size: 0.93rem;
 }
-:is(#bubble, #prizeBubble):not([hidden]) {
+:is(#bubble, #prizeBubble, #spliceBubble):not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1232,7 +1211,7 @@ dialog b.loss {
   color: #a5ebdb;
   font-size: 0.92em;
 }
-:is(#bubble, #prizeBubble) small {
+:is(#bubble, #prizeBubble, #spliceBubble) small {
   color: #ffcb78;
   font-size: 0.85em;
 }
@@ -1265,7 +1244,7 @@ dialog b.loss {
   line-height: 1.4;
   white-space: nowrap;
 }
-:is(#bubble,#prizeBubble) .hintHeading .itemBook {
+:is(#bubble,#prizeBubble, #spliceBubble) .hintHeading .itemBook {
   flex: none;
   display: grid;
   place-items: center;
@@ -1283,7 +1262,7 @@ dialog b.loss {
   object-fit: contain;
   pointer-events: none;
 }
-:is(#bubble,#prizeBubble) .hintHeading .itemBook:is(:hover,:focus-visible) {
+:is(#bubble,#prizeBubble, #spliceBubble) .hintHeading .itemBook:is(:hover,:focus-visible) {
   border-color: var(--gold);
   background: #ffffff14;
 }
@@ -1291,13 +1270,13 @@ dialog b.loss {
   width: 2.4rem;
   height: 2.4rem;
 }
-:is(#bubble, #prizeBubble) p {
+:is(#bubble, #prizeBubble, #spliceBubble) p {
   margin: 0.28em 0;
 }
-:is(#bubble, #prizeBubble) .gain {
+:is(#bubble, #prizeBubble, #spliceBubble) .gain {
   color: #b1f477;
 }
-:is(#bubble, #prizeBubble) .loss {
+:is(#bubble, #prizeBubble, #spliceBubble) .loss {
   color: #ff947c;
 }
 .contribution span {
@@ -1747,7 +1726,7 @@ dialog b.loss {
   font-size: 0.76em;
 }
 @media (max-height: 520px) {
-  :is(#bubble, #prizeBubble) {
+  :is(#bubble, #prizeBubble, #spliceBubble) {
     font-size: 1rem;
     line-height: 1.28;
   }
@@ -1797,14 +1776,14 @@ dialog b.loss {
   z-index: -1;
   background: #e9a544;
 }
-:is(#bubble, #prizeBubble) .effectResult {
+:is(#bubble, #prizeBubble, #spliceBubble) .effectResult {
   display: block;
   margin-top: 0.09em;
   font-size: 0.89em;
   color: #91ebcb;
   line-height: 1.45;
 }
-:is(#bubble, #prizeBubble) > .effectResult {
+:is(#bubble, #prizeBubble, #spliceBubble) > .effectResult {
   margin: 0.36em 0 0 0.85em;
 }
 .effectText {
@@ -1814,10 +1793,10 @@ dialog b.loss {
   white-space: nowrap;
   color: #ffebbe;
 }
-:is(#bubble, #prizeBubble) .better {
+:is(#bubble, #prizeBubble, #spliceBubble) .better {
   color: #b9fc83;
 }
-:is(#bubble, #prizeBubble) .worse {
+:is(#bubble, #prizeBubble, #spliceBubble) .worse {
   color: #ff9d85;
 }
 .cellRule strong {
@@ -3423,7 +3402,7 @@ button:disabled {
   display: none;
 }
 #game:is([data-site="shop"], [data-site="rest"], [data-site="event"])
-  :is(#heads, #foot, #battleBook) {
+  :is(#heads, #foot) {
   display: none;
 }
 #game:is([data-site="shop"], [data-site="rest"], [data-site="event"])
@@ -3476,7 +3455,7 @@ button:disabled {
 }
 /* Share the battle layout. The tabs occupy the outside edge of column one. */
 #game[data-site="shop"] #desk {
-  --tab-width: min(4.25vw, 8dvh);
+  --tab-width: min(3.65vw, 7dvh);
   --tab-height: min(7.5rem, 16dvh);
 }
 #game[data-site="shop"] #shopTabs {
@@ -3484,7 +3463,7 @@ button:disabled {
   flex-direction: column;
   justify-self: start;
   align-self: center;
-  gap: 0.45rem;
+  gap: .18rem;
 }
 #game[data-site="shop"] :is(#stockPanel, .bodyPanel, #shopTabs) {
   grid-area: 1 / 1;
@@ -3514,10 +3493,8 @@ button:disabled {
 #shopTabs button::before {
   content: "";
   position: absolute;
-  width: var(--tab-height);
-  height: calc(var(--tab-width) * 1.23);
-  background: var(--green);
-  transform: rotate(-90deg);
+  inset: 0 -.48rem 0 .25rem;
+  background: var(--shelf-page) center/100% 100% no-repeat;
   z-index: -1;
 }
 #shopTabs button[aria-selected="true"] {
@@ -3525,7 +3502,8 @@ button:disabled {
   text-shadow: 0 1px #ffec9b;
 }
 #shopTabs button[aria-selected="true"]::before {
-  background: var(--goldbtn);
+  left: 0;
+  background-image: var(--shelf-active);
 }
 #shopTabs span {
   writing-mode: vertical-rl;
@@ -3639,24 +3617,19 @@ button:disabled {
   opacity: 0.55;
 }
 #sellSlot {
-  border: 2px dashed #d8994f;
-  background: #102e33bf;
-  border-radius: 0.48em;
-  width: 96%;
-  padding: 0.47em 0.1em;
-  font-size: 0.95em;
+  background: var(--shelf-tray) center/100% 100% no-repeat;
+  height: 100%;
+  padding: .45em .2em;
+  font-size: .95em;
   color: #ffe6af;
 }
 #sellSlot.target {
-  background: #315729;
   color: #cfff94;
-  border-color: #cafa91;
-  box-shadow: 0 0 0.5em #9aec7588;
+  filter: brightness(1.25) drop-shadow(0 0 .3em #9aec75);
 }
 #sellSlot.target.bad {
-  background: #6f291d;
-  border-color: #ff8859;
-  box-shadow: none;
+  color: #ffac92;
+  filter: drop-shadow(0 0 .35em #ec654d);
 }
 #refreshShop {
   padding: 0.6em 1em;
@@ -4228,9 +4201,7 @@ button:disabled {
   place-items: center;
   width:100%;
   aspect-ratio: 1;
-  background: var(--paint-filled) center / contain no-repeat;
-  border: .14em solid var(--metal);
-  border-radius: .56em;
+  background: var(--slot) center / contain no-repeat;
   font-style: normal;
 }
 .spliceIcon canvas { width: 85%; height: auto; }
@@ -4263,7 +4234,7 @@ button:disabled {
   background:var(--goldbtn); color:#452817; text-shadow:none;
 }
 #spliceCommit:disabled { filter:saturate(.52); opacity:.7; }
-#spliceDesk #prizeBubble .itemBook { display:none; }
+#spliceDesk #spliceBubble .itemBook { display:none; }
 #spliceHelp { font-size:.88em; color:var(--mint); border-bottom:1px dotted; }
 #spliceMore { background:var(--green); color:var(--cream); padding:.52em 1.3em; align-self:center; }
 #spliceDesk p { margin: .45em 0; text-align: center; }
@@ -4891,6 +4862,9 @@ button:disabled {
   font-size: .85rem;
   padding: .82em 1.35em;
 }
+#titleActions { margin-top:1rem; text-align:center; }
+#settings #returnToTitle { min-width:10rem; padding:.8em 1.5em; }
+#returnNote:not(:empty) { display:block; margin-top:.5rem; color:var(--subtle); }
 #settings button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #sound svg, #world #sound svg { stroke-width: 2.1; }
 #world #sound {
@@ -5649,8 +5623,7 @@ button:disabled {
   color: #442b1c;
 }
 #modal .fieldBook .bookTabs button:hover { filter: brightness(1.12); }
-#modal .fieldBook button:focus-visible,
-#modal .bookFilters select:focus-visible {
+#modal .fieldBook button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
@@ -5660,29 +5633,71 @@ button:disabled {
   font-size: .83em;
 }
 .bookFilters {
+  position: relative;
+  z-index: 3;
   display: grid;
   grid-template-columns: 1fr 1.05fr 1.18fr auto;
   gap: .35em;
   padding: 0 .38em;
 }
 .bookFilters:has(#bookRegion[hidden]) { grid-template-columns: 1fr 1fr auto; }
-.bookFilters select, #modal #bookReset {
+#modal .bookFilters > button {
   min-width: 0;
-  font: inherit;
-  font-weight: 700;
-  font-size: .88em;
+  font: 700 .88em/1.2 "Microsoft YaHei",sans-serif;
   color: var(--cream);
-  cursor: pointer;
-  border: 1px solid var(--hairline);
-  border-radius: .48em;
-  height: 2.45em;
-  padding: 0 .5em;
-  background: var(--ocean);
-  box-shadow: none;
+  height: 2.55em;
+  padding: 0 1.5em 0 .6em;
   text-shadow: none;
+  white-space: nowrap;
+  background: var(--shelf-arrow) right .52em center / .85em auto no-repeat,
+    var(--shelf-field) center/100% 100% no-repeat;
 }
-#modal #bookReset { background: #305756; color: var(--gold); padding-inline: .9em; }
-#modal #bookReset:hover { background: #376665; }
+#modal .bookFilters > button[aria-expanded="true"] { color:var(--gold); }
+#modal #bookReset { background:var(--green); color:var(--cream); padding:0 .86em; }
+#bookOptions:not([hidden]) {
+  position:absolute;
+  top:100%;
+  display:grid;
+  width: 32%;
+  grid-template-columns: 1fr;
+  padding: .56em;
+  border-image: var(--shelf-menu) 68 fill / .85em stretch;
+  filter:drop-shadow(0 .4em .45em #031a20ab);
+}
+#bookOptions.regions:not([hidden]) { grid-template-columns:repeat(3,1fr); width:100%; }
+#modal #bookOptions button {
+  background:none;
+  color:var(--cream);
+  text-shadow:none;
+  font-size: .88em;
+  padding:.55em .1em;
+}
+#modal #bookOptions button[aria-selected=true] { color:var(--gold); }
+#modal #bookOptions button:is(:hover,:focus-visible) { background: var(--green); outline: none; }
+.bookViewport {
+  min-height:0;
+  min-width:0;
+  position:relative;
+  padding-right:1.06em;
+}
+.bookViewport .bookRail:not([hidden]) {
+  position:absolute;
+  inset:.28em 0 .28em auto;
+  width:.91em;
+  background:var(--shelf-track) center/46% 100% no-repeat;
+  touch-action:none;
+  cursor:pointer;
+}
+.bookRail i {
+  display:block;
+  pointer-events:auto;
+  position:absolute;
+  width:100%;
+  background:var(--shelf-handle) center/100% 100% no-repeat;
+  cursor:grab;
+}
+.bookViewport:has(#bookDetail) .bookRail { top: 2em; }
+.bookRail:active i { cursor:grabbing; }
 .bookEmpty {
   grid-column: 1 / -1;
   text-align: center;
@@ -5697,19 +5712,11 @@ button:disabled {
   background: var(--grade);
   border-radius: .36em;
 }
-.bookGrid .bookTile::before {
-  content: "";
-  position: absolute;
-  inset: 2%;
-  border: max(1px, .11em) solid var(--metal);
-  border-radius: 10%;
-  pointer-events: none;
-}
 #modal .bookGrid .bookTile[aria-pressed="true"] {
-  background-image: var(--paint-focus);
+  filter: brightness(1.22) drop-shadow(0 0 .22rem #ffca65);
+  translate: 0 -.1em;
 }
-.bookGrid .bookTile[aria-pressed="true"]::before { inset: 8%; }
-#modal .bookGrid .bookTile:hover { filter: brightness(1.15); }
+#modal .bookGrid .bookTile:not([aria-pressed="true"]):hover { filter: brightness(1.15); }
 .bookSpine {
   background: linear-gradient(var(--hairline), var(--hairline)) center / 1px 94% no-repeat;
 }
@@ -5719,8 +5726,8 @@ button:disabled {
   min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--subtle) transparent;
+  height:100%;
+  scrollbar-width:none;
   touch-action: pan-y;
 }
 .bookGrid:not([hidden]) {
@@ -5739,7 +5746,6 @@ button:disabled {
   width: 100%;
   aspect-ratio: 1;
   padding: 0;
-  border-radius: 12%;
   background: var(--slot) center / 100% 100% no-repeat;
   border: 0;
   box-shadow: none;
@@ -5769,10 +5775,6 @@ button:disabled {
 #supplyBook .bookTile[aria-pressed="true"] span { color: var(--gold); }
 #bookDetail .supplyEffect { margin-top: 1em; line-height: 1.7; }
 #bookDetail .supplyEffect small { display: block; margin-top: .65em; }
-.bookTile.undiscovered :is(canvas,.beast) {
-  filter: saturate(.35) brightness(.75);
-  opacity: .85;
-}
 .bookLock, .bookStar {
   position: absolute;
   z-index: 2;
@@ -5963,15 +5965,14 @@ button:disabled {
 .bookPoolTitle { margin-top: .65em; font-weight: bold; }
 .bookDrop { flex-wrap: wrap; margin: .38em 0; }
 #modal button:is([data-loot],[data-source-mob]) {
-  background: var(--ocean);
-  border-radius: .4em;
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  background: none;
+  border-image: var(--shelf-menu) 68 fill / .54em stretch;
   text-align: left;
   padding: .26em .46em;
   text-shadow: none;
   color: var(--cream);
 }
-#modal button:is([data-loot],[data-source-mob]):hover { background: #2f5c5b; }
+#modal button:is([data-loot],[data-source-mob]):hover { filter:brightness(1.18); }
 .bookPool {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
@@ -6032,8 +6033,8 @@ button:disabled {
   #bookDetail { padding-inline: .42em; }
 }
 
-/* Unknown enemies have no rarity frame or descriptive metadata. */
-.bookGrid .bookTile.fogged::before { display: none; }
+/* Unknown entries share a neutral socket. */
+#modal .bookGrid .bookTile.fogged { background-image:var(--paint-empty); }
 .enemyShadow {
   position: relative;
   display: grid;
@@ -6041,19 +6042,21 @@ button:disabled {
   width: 76%;
   aspect-ratio: 1;
 }
-.fieldBook .enemyShadow .beast {
+.fieldBook .enemyShadow :is(.beast,canvas) {
   width: 100%;
+  height:auto;
   filter: brightness(0) opacity(.78);
 }
 .unknownLoot {
-  display: inline-grid;
-  place-items: center;
-  border: 1px dashed var(--hairline);
-  background: var(--ocean);
-  color: var(--subtle);
-  min-width: 2.2em;
-  min-height: 1.9em;
-  border-radius: .4em;
+  display:inline-block;
+  position:relative;
+  width:2em;
+  height:2em;
+  background:var(--paint-empty) center/contain no-repeat;
+}
+.bookPool:has(.unknownLoot):not(:has(button)) {
+  display:flex;
+  flex-wrap:wrap;
 }
 </style>
     <style>.name .activeSupply {
@@ -6906,14 +6909,13 @@ button:disabled {
   width: 100%;
   padding: 0;
   background: var(--slot) center/100% 100% no-repeat;
-  border-radius: 10%;
   touch-action: pan-y;
 }
 #modal :is(.prizeSlots,.spoilsRow) .pocket:is(:hover, :focus-visible, [aria-expanded=true]) {
-  outline: .12rem solid #ffe570;
-  outline-offset: -.16rem;
-  filter: brightness(1.15);
+  filter: brightness(1.16) drop-shadow(0 0 .16rem #ffc875);
 }
+#modal :is(.prizeSlots,.spoilsRow) .pocket:before { content: none; }
+#modal .prizeSlots .pocket:empty { background-image: var(--paint-empty); }
 #modal .prizeSlots button canvas { filter: drop-shadow(0 .12rem .07rem #08212a91); }
 .spoilsRow {
   display: flex;
@@ -6931,7 +6933,33 @@ button:disabled {
   border-radius: .52rem;
   background: var(--ocean);
 }
-.spoilCard small { color: var(--mint); }
+#modal .spoilCard .spoilName {
+  padding: 0;
+  color: var(--cream);
+  background: none;
+  font-size: 1rem;
+  text-shadow: none;
+}
+#modal .spoilCard .spoilName:hover { color: var(--gold); }
+.prizeSlots .bookNew {
+  position: absolute;
+  z-index: 5;
+  top: -.18rem;
+  right: -.15rem;
+  display: flex;
+  align-items: center;
+  gap: .07rem;
+  padding: .04rem .16rem .04rem .08rem;
+  font-size: .72rem;
+  line-height: 1;
+  color: #ffdd8e;
+  font-weight: bold;
+  background: #123e42;
+  border: 1px solid #d7b472;
+  border-radius: .32rem .32rem .32rem .12rem;
+  pointer-events: none;
+}
+.bookNew img { width: 1rem; height: 1rem; }
 #modal .spoilsRow .pocket { width: 4.8rem; height: 4.8rem; }
 #modal .spoilsRow .pocket canvas { width: 86%; height: 86%; }
 #modal .spoilCard [data-claim] { margin-top: .35rem; min-width: 5.4rem; }
@@ -6950,7 +6978,6 @@ button:disabled {
 .prizeBody:has(.masteryPrize) .prizeNote { padding-block: .24rem; }
 .prizeBody:has(.masteryPrize) .prizeRewards { margin-bottom: .24rem; }
 .prizeBody:has(.masteryPrize) .prizeLoot { padding-bottom: 0; }
-.prizeMastery:hover { background-color: #21515a; }
 .prizePage .prizeNote {
   display: flex;
   align-items: center;
@@ -6974,8 +7001,6 @@ button:disabled {
   border-color: #498b79;
 }
 .prizePage .mainGoal { font-size: .94rem; }
-.prizeNote p.discovery { color: inherit; line-height: inherit; margin: 0; }
-.prizeNote p + p.discovery { margin-top: .23em; }
 .prizeNote small {
   display: block;
   font-weight: 500;
@@ -6984,16 +7009,28 @@ button:disabled {
   color: var(--subtle);
   margin-top: .06rem;
 }
-#modal #viewReport {
-  background: none;
-  align-self: center;
-  padding: .56em 1em .32em;
-  font-size: .9rem;
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: .2em;
+.prizeFooter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-top: .5rem;
 }
-#modal #viewReport:hover { color: var(--cream); }
+.prizeFooter:has(.prizeActions:empty):has([hidden]) { display: none; }
+.prizeFooter:has(.prizeActions:empty) #viewReport { grid-column: 2; }
+#modal .prizeFooter .prizeActions {
+  margin: 0;
+  gap: .6rem;
+}
+#modal .prizeFooter .prizeActions:has(:only-child) { padding-left: 2.85rem; }
+#modal #viewReport {
+  width: 2.85rem;
+  height: 2.85rem;
+  padding: .26rem;
+  border-radius: 24%;
+  background: var(--slot) center/100% 100% no-repeat;
+}
+#viewReport img { width: 100%; height: 100%; object-fit: contain; }
+#modal #viewReport:is(:hover,:focus-visible) { filter: brightness(1.2); }
 .prizeActions, .prizeConfirm .line { gap: 1.2rem; margin-top: .4rem; flex-wrap: nowrap; }
 #modal .prizeActions button, #modal .prizeConfirm button, #modal .prizeReport button {
   padding: 0;
@@ -7586,15 +7623,10 @@ button:disabled {
   height: 100%;
   object-fit: cover;
 }
-.titleShine {
-  position: absolute;
-  translate: -50% -50%;
-  filter: drop-shadow(0 0 .3rem #ffd962);
-}
 .titleMenu h1 {
   position: absolute;
-  inset: 6dvh 0 auto 5%;
-  width: min(45vw, 78dvh);
+  inset: 8dvh 0 auto 4%;
+  width: min(42vw, 74dvh);
   margin: auto;
   filter: drop-shadow(0 .4rem .13rem #471d145c);
 }
@@ -7837,31 +7869,54 @@ button:disabled {
 :is(#view,#world) button[data-tool], #world #sound[data-tool] {
   display:grid;place-items:center;position:relative;flex:none;
   width:2.85rem;height:2.25rem;margin:0;padding:0;border:0;
-  background:var(--paint-tool) center/100% 100% no-repeat;
+  background:var(--tool-surface,var(--nav-backing)) center/contain no-repeat;
   filter:none;color:#fff4d5;text-shadow:none;box-shadow:none;
 }
 :is(#view,#world) button[data-tool][hidden] {display:none}
-:is(#view,#world) button[data-tool]:hover {filter:brightness(1.25)}
-[data-tool="map"],[data-tool="route"] {--glyph:var(--paint-map)}
-[data-tool="book"] {--glyph:var(--paint-book)}
-[data-tool="settings"] {--glyph:var(--paint-settings)}
-[data-tool="full"] {--glyph:var(--paint-expand)}
-:fullscreen [data-tool="full"] {
-  --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6' fill='none' stroke='%23fff4d5' stroke-width='3'/%3E%3C/svg%3E");
+/* On paper and on the chart's own panel the pictogram stands alone. */
+#world :is(.routeSheet,.mapSidebar) {--tool-surface:none}
+#world .routeSheet {
+  --tool-size:2rem; --book-size:2.25rem;
+  --tool-shadow:drop-shadow(0 .07rem .06rem #3e230e) drop-shadow(0 0 .08rem #522e17a8);
 }
+#world .routeTools { margin-right:7vw; }
+#world .routeFoot { margin-inline:12vw 7vw; }
+#world .mapSidebar {--tool-size:1.89rem; --book-size:2.16rem}
+:is(#view,#world) button[data-tool]:is(:hover,:focus-visible)::before {
+  scale:1.09;
+  filter:var(--tool-shadow,drop-shadow(0 .06rem .1rem #031b1da8)) brightness(1.12);
+}
+:is(#view,#world) button[data-tool]:active::before {scale:.96}
+[data-tool="map"] {--glyph:var(--nav-map)}
+[data-tool="route"] {--glyph:var(--nav-route)}
+[data-tool="book"] {--glyph:var(--nav-book)}
+[data-tool="settings"] {--glyph:var(--nav-settings)}
+[data-tool="legend"] {--glyph:var(--nav-legend)}
+[data-tool="home"] {--glyph:var(--nav-home)}
+[data-tool="back"] {--glyph:var(--nav-back)}
+[data-tool="full"] {--glyph:var(--nav-full)}
+:fullscreen [data-tool="full"] {--glyph:var(--nav-exit)}
 :is(#view,#world) button[data-tool]:empty::before {
-  content:"";width:1.26rem;height:1.26rem;
+  content:"";width:var(--tool-size,1.63rem);height:var(--tool-size,1.63rem);
+  filter:var(--tool-shadow,none);
   background:var(--glyph) center/contain no-repeat;
 }
-#world button[data-tool] svg {
-  width:1.36rem;height:1.36rem;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;
+:is(#view,#world) button[data-tool="book"]:empty::before {width:var(--book-size,1.94rem);height:var(--book-size,1.94rem)}
+#world :is(.routeSheet header,.worldTop,.storyTools,.villageHead,#staging header) {
+  --tool-tip-inset:calc(100% + .24rem) 0 auto auto;
 }
+#world :is(.routeSheet header,.routeFoot):has([data-tool]:is(:hover,:focus-visible)) {z-index:8}
+#world .routeFoot [data-tool="book"] {--tool-tip-inset:auto auto calc(100% + .24rem) 0}
+#world .villageBack {--tool-tip-inset:calc(100% + .24rem) auto auto 0}
+:is(#view,#world) button[data-tool]:is(:hover,:focus-visible) {z-index:9}
 :is(#view,#world) button[data-tool]:is(:hover,:focus-visible)::after {
-  content:attr(aria-label);position:absolute;bottom:110%;right:0;z-index:10;
-  white-space:nowrap;background:#102d34;color:#fff4d5;font-size:.85rem;
-  padding:.32em .55em;border-radius:.35em;pointer-events:none;
+  content:attr(aria-label);position:absolute;inset:var(--tool-tip-inset,auto 0 calc(100% + .24rem) auto);
+  display:grid;place-items:center;width:max-content;min-width:100%;height:auto;
+  white-space:nowrap;color:var(--cream);font:700 max(14px,.96rem)/1.45 "Microsoft YaHei",sans-serif;
+  padding:.32em .76em;box-sizing:border-box;pointer-events:none;
+  border-image:var(--shelf-menu) 68 fill / .62em stretch;
+  filter:drop-shadow(0 .12rem .16rem #08232588);
 }
-#world :is(.routeTools,.worldTop,.storyTools,.villageTools) [data-tool]::after {top:110%;bottom:auto}
 
 #game.painted {
   --script: STKaiti,KaiTi,"Kaiti SC",serif;
@@ -7913,9 +7968,9 @@ button:disabled {
   background:var(--paint-empty) center / 100% 100% no-repeat;
   border-radius:10%;box-shadow:none
 }
-#game:is(.painted,[data-site="shop"]) #desk :is(.cell[data-k],.pocket[data-k],.supplySlot,.tempOrgan) {background-image:var(--paint-filled)}
+#game:is(.painted,[data-site="shop"]) #desk :is(.cell[data-k],.pocket[data-k],.supplySlot,.tempOrgan) {background-image:var(--slot)}
 #game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket,.supplySlot).sel:not(.target) {
-  background-image:var(--paint-focus);outline:none
+  filter:brightness(1.2) drop-shadow(0 0 .26rem #ffca65);outline:none
 }
 #game:is(.painted,[data-site="shop"]) #desk :is(.cell,.pocket)::before {
   background:transparent;inset:3%;border-radius:9%;
@@ -8285,7 +8340,7 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <div id="changes"></div>
         <div id="report"></div>
         <button id="forecast" hidden onclick="zoneDetails()"></button>
-        <nav aria-label="战斗工具">
+        <nav aria-label="冒险工具">
           <button id="travel" data-tool="map" hidden aria-label="地图" onclick="travelMenu()"></button>
           <button id="battleBook" data-tool="book" aria-label="图鉴" aria-haspopup="dialog" onclick="openBattleBook()"></button>
           <button id="sound" data-tool="settings" aria-label="设置" aria-haspopup="dialog" aria-controls="settings"></button>
@@ -8369,8 +8424,12 @@ dialog .scroll {scrollbar-color:#78a49b #102e32}
         <label>配音<input type="range" id="voiceLevel" value="90"><output for="voiceLevel"></output></label>
         <label>静音<input type="checkbox" id="silent"></label>
       </section>
+      <div id="titleActions" hidden>
+        <button type="button" id="returnToTitle" aria-describedby="returnNote">返回主界面</button>
+        <small id="returnNote" role="status"></small>
+      </div>
     </dialog>
-    <script src="d2ae052a6518111abb70.js"></script><script>
+    <script src="c035e77e8ab2395a9406.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -8434,8 +8493,9 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   ctx.drawImage(im, left, top, w, h);
   ctx.restore();
 }
-function icon(k) {
-  return '<canvas width="128" height="128" data-i="' + k + '"></canvas>';
+function icon(k, reward = false) {
+  const target = reward === true ? ` data-reward="${k}"` : "";
+  return `<canvas width="128" height="128" data-i="${k}"${target}></canvas>`;
 }
 function drawIcons(root) {
   root.querySelectorAll("[data-i]").forEach((el) => {
@@ -8829,6 +8889,10 @@ const battlePaint = (() => {
     art[key] = sprites.breeze[i];
     document.documentElement.style.setProperty("--paint-" + key, 'url("' + assetPaths.breeze[i] + '")');
   });
+  navigationNames.forEach((name,i) => {
+    document.documentElement.style.setProperty("--nav-" + name, 'url("' + assetPaths.navigation[i] + '")');
+  });
+  document.documentElement.style.setProperty("--nav-book", 'url("' + assetPaths.village[5] + '")');
   terrainNames.forEach((name, i) => {
     document.documentElement.style.setProperty("--tile-" + name, 'url("' + assetPaths.terrain[i] + '")');
   });
@@ -11470,6 +11534,9 @@ buttonPartNames.forEach((part, i) =>
     'url("' + assetPaths.buttonParts[i] + '")',
   ),
 );
+shelfNames.forEach((name,i) =>
+  document.documentElement.style.setProperty("--shelf-" + name, 'url("' + assetPaths.shelf[i] + '")')
+);
 const perPage = 20;
 let page = 0,
   prepared;
@@ -11922,8 +11989,20 @@ const hints = (() => {
     resume = run && !paused;
     if (resume) pauseFight();
     showStack(null, []);
+    $("titleActions").hidden = activeSlot === null;
+    $("returnNote").textContent = duel ? "返回后结束本场分身挑战。" :
+      run ? "下次从最近的战斗整备继续。" : "";
     dialog.showModal();
     selectTab(tabs[0]);
+  };
+  $("returnToTitle").onclick = () => {
+    if (activeSlot === null) return;
+    // Every committed action already has a checkpoint. In particular, never
+    // serialize a live fight over its preparation or intermission snapshot.
+    try {
+      if (loadSave()) return location.reload();
+    } catch { /* Storage can become unavailable while the game is open. */ }
+    $("returnNote").textContent = "无法读取当前存档，请稍后重试。";
   };
   $("settingsClose").onclick = () => dialog.close();
   dialog.onclose = () => {
@@ -12600,7 +12679,7 @@ desk.addEventListener("pointermove", (e) => {
       clearTimeout(inspectTimer);
       preview(sel, el?.dataset.supply ? null : el);
       if (hints.temporary && hints.visible) showBubble(el ? address(el) : null);
-    } else hoverSlot(el, e);
+    } else hoverSlot(itemHintTarget(el), e);
     return;
   }
   if (e.pointerId !== drag.id) return;
@@ -12699,7 +12778,7 @@ window.addEventListener("blur", () => {
 document.addEventListener("hintschange", () => {
   if (!world.hidden || drag || $("modal").open || $("settings").open) return;
   clearTimeout(inspectTimer);
-  const el = desk.querySelector(run ? ".cell:hover" : "[data-area]:hover,[data-supply]:hover,[data-reward]:hover");
+  const el = itemHintTarget(desk.querySelector(run ? ".cell:hover" : "[data-area]:hover,[data-supply]:hover,[data-reward]:hover"));
   if (!sel) hovered = el;
   if (el?.hasAttribute("data-reward")) return showRewardHint(el);
   showBubble(sel?.supply ? sel : el ? address(el) : null);
@@ -12819,9 +12898,11 @@ $("full").onclick = async () => {
     );
   }
 };
-document.addEventListener("fullscreenchange", () => {
-  $("full").setAttribute("aria-label", document.fullscreenElement ? "退出全屏" : "进入全屏");
-});
+function syncFullscreenLabels() {
+  for (const button of document.querySelectorAll('[data-tool="full"]'))
+    button.setAttribute("aria-label", document.fullscreenElement ? "退出全屏" : "进入全屏");
+}
+document.addEventListener("fullscreenchange", syncFullscreenLabels);
 
 </script>
     <script>
@@ -12911,6 +12992,11 @@ function showStack(el, panels, bubble = $("bubble")) {
   bubble.style.left = x + "px";
   bubble.style.top = clamp(y, innerHeight - h) + "px";
 }
+// In a mixed row the label can be clicked, but only its picture opens a hover card.
+function itemHintTarget(el) {
+  if (!el?.matches("[data-loot], .ware, .supplyWare, [data-remove], [data-product]")) return el;
+  return el.querySelector(":scope > :is(i,canvas):hover") ? el : null;
+}
 function showItemHint(el, source, bubble = $("bubble")) {
   if (!hints.visible || !el) return showStack(null, [], bubble);
   if (source.supply) return showStack(el, [supplyPreview(source.supply)], bubble);
@@ -12946,6 +13032,7 @@ function openBattleBook(tab = "organs", entry = null) {
     pauseFight();
     if (!paused) return;
   }
+  $("spliceBubble")?.dismiss?.();
   catalogue(tab, entry);
   $("modal").addEventListener("close", () => {
     if (playing && run && paused) pauseFight();
@@ -13610,7 +13697,7 @@ function battleInfo(kind) {
     const root = target.closest("dialog, #world, #game");
     if (!root) return;
     for (const el of root.querySelectorAll("button, [onclick], [tabindex]")) {
-      if (el.inert || el.contains(target) || target.contains(el) ||
+      if (el.id === "sound" || el.inert || el.contains(target) || target.contains(el) ||
           (slot && (el.contains(slot) || slot.contains(el))) || hint.contains(el)) continue;
       el.inert = true;
       blocked.push(el);
@@ -15146,6 +15233,7 @@ function rollShop(pool = shopPool(), previous = null) {
   const stock = drawStock(pool, old, Math.random, regionRoutes[biomes[g.trip.area].id].stage);
   const offers = drawOffers(oldOffers);
   if (!stock && !offers) return false;
+  if (!previous) g.trip.refreshes = 0;
   if (stock) {
     g.shop = stock;
     g.trip.shelf = stock.slice();
@@ -15387,22 +15475,6 @@ function discoverOrgans(ids) {
   }
   return added;
 }
-function discoveryNotes(ids) {
-  const groups = new Map();
-  for (const id of ids) {
-    const scope = shopScope(id);
-    if (!groups.has(scope)) groups.set(scope, []);
-    groups.get(scope).push(`<span data-reward="${id}">${organs[id].name}</span>`);
-  }
-  return Array.from(
-    groups,
-    ([scope, names]) =>
-      '<p class="gain discovery">图鉴新增 · ' +
-      names.join("、") +
-      (scope ? "<small>" + scope + "有机会出售</small>" : "") +
-      "</p>",
-  ).join("");
-}
 function expeditionWin(report, grown = [], triggers = {}, bars) {
   if (g.phase !== "prep") return;
   clearCellLocks("battle");
@@ -15618,7 +15690,7 @@ const glossary = {
   重铸: "战中新增护盾为普攻和反击分别蓄力，初始盾不计。两者各自消耗，核心停用时保留，战后清空。",
   共生: "植物与真菌相邻即激活，多对不叠加。共生之心也算真菌。毒发追加伤害不施毒，回复受受疗加成和治疗抑制影响。",
   嫁接: "嫁接芽与生效的原生真菌相邻时，其他相邻的生效植物也算真菌。仅用于场上联动，不改原标签。",
-  属性增幅: "按基础属性和图鉴成长计算，多个增幅相加。不计强化、地形加成、施毒层数和火焰等级。",
+  属性增幅: "提升器官的基础属性。",
   动能: "卖出器官获得金币后仍持有发条心，动能 +1。多颗共享，上限 3 点。装备获胜或卖完发条心时清空，只放背包则保留。",
   魔力核心: "泉星心、月泉鹿心积攒魔力，释放星落。",
   蒸压核心: "汽缸心、熔炉熊心积攒蒸压，触发铸盾。",
@@ -15756,7 +15828,7 @@ function trimTerms(depth) {
   termAnchor = termLayers[0]?.anchor ?? null;
 }
 function hideTerm() {
-  const owner = termAnchor?.closest("#bubble, #prizeBubble");
+  const owner = termAnchor?.closest("#bubble, #prizeBubble, #spliceBubble");
   trimTerms(0);
   // Release a hover-only item when the pointer has left both the item and its tips.
   if (owner) queueMicrotask(() => {
@@ -15890,7 +15962,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && termAnchor) {
-    if (!pinnedTerms && termAnchor.closest("#bubble, #prizeBubble")) return hideTerm();
+    if (!pinnedTerms && termAnchor.closest("#bubble, #prizeBubble, #spliceBubble")) return hideTerm();
     e.preventDefault();
     e.stopImmediatePropagation();
     hideTerm();
@@ -16029,20 +16101,8 @@ function masteryProgress(t) {
   const name = encounterName(id, t.boss, t.area);
   const next = masteryTier(count, id), step = masterySteps.indexOf(count);
   const goal = masterySteps[next] ?? masterySteps.at(-1);
-  let hint = "图鉴奖励已全部达成";
-  if (next < masterySteps.length) {
-    const rewards = [];
-    if (next < values.length && !seenEnemyDrop(id, k)) rewards.push('强化 · ？');
-    else if (next < values.length) {
-      const gain = masteryBonus(k, stat, id, goal) - masteryBonus(k, stat);
-      rewards.push(organs[k].name + " " + itemStats[stat] +
-        (gain > 0 ? " +" + fmt(gain, stat) : " · 已由其他图鉴强化"));
-    }
-    if (next > 0) rewards.push("新增掉落 · " + dropLabel(id, drops[next]));
-    hint = "再击败 " + (goal - count) + " 次 · " + rewards.join("，");
-  }
   const counter = count > goal ? count + " 次 · 已满" : count + " / " + goal;
-  const track = `<button class="huntTrack" data-tip="${hint}" onclick="openPrizeBook()" aria-label="查看${name}图鉴，击败 ${count} 次">
+  const track = `<button class="huntTrack" onclick="openPrizeBook()" aria-label="查看${name}图鉴，击败 ${count} 次">
     <span class="bookTile">${creature(monsterSprite(id, t.area, t.boss))}</span>
     <span>${name}</span>
     <progress max="${goal}" value="${Math.min(count, goal)}"></progress>
@@ -16057,12 +16117,12 @@ function masteryProgress(t) {
     if (now > before && !seenEnemyDrop(id, k))
       rewards.push('<div class="masteryPrize"><strong>永久强化 · ？</strong></div>');
     else if (now > before)
-      rewards.push(`<div class="masteryPrize" data-reward="${k}">${icon(k)}<strong>${organs[k].name}永久强化</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
+      rewards.push(`<div class="masteryPrize">${icon(k, true)}<strong>${organs[k].name}永久强化</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
   }
   if (step > 0) {
     const extra = drops[step];
     const known = seenEnemyDrop(id, extra);
-    rewards.push(`<div class="masteryPrize"${known ? ` data-reward="${extra}"` : ""}>${known ? icon(extra) : ""}<strong>新增掉落 · ${dropLabel(id, extra)}</strong></div>`);
+    rewards.push(`<div class="masteryPrize">${known ? icon(extra, true) : ""}<strong>新增掉落 · ${dropLabel(id, extra)}</strong></div>`);
   }
   return track + rewards.join("");
 }
@@ -16101,9 +16161,8 @@ function regionSpoils(area, meta = g.meta) {
   return [...ids].filter(shareableSpoil);
 }
 
-// Freeze the offer before changing kills. Only actual monster rolls count
-// towards a species' catalogue, even if the player keeps a regional item.
-function victorySpoils(t, meta) {
+// Generate distinct candidates without crediting unseen drops.
+function spoilCandidates(t, meta) {
   const first = rollDrop(t, rollPercent(t.pos, 7) / 100);
   const intro = introBattleDrop(t);
   const guarantee = firstSignature(t) ? loot[t.mob] : null;
@@ -16117,9 +16176,7 @@ function victorySpoils(t, meta) {
     const second = rest.find(d => (point -= d.chance) < 0) ?? rest.at(-1);
     if (second) native.push(second.k);
   }
-  const seen = (meta.seenDrops ??= {});
   const revealed = [...native, bonus].filter(k => k != null);
-  seen[t.mob] = [...new Set([...(seen[t.mob] ?? []), ...revealed])];
   if (intro?.drop != null) return { drop: first, bonus };
 
   const options = native.map(k => ({ k, source: "monster" }));
@@ -16138,6 +16195,25 @@ function victorySpoils(t, meta) {
     if (memory != null) options.push({ k: memory, source: "memory" });
   }
   return { options, bonus };
+}
+function victorySpoils(t, meta) {
+  const offer = spoilCandidates(t, meta);
+  const revealed = [offer.bonus];
+  let result = offer;
+  if (!offer.options) revealed.push(offer.drop);
+  else if (t.boss) {
+    for (const o of offer.options) if (o.source === "monster") revealed.push(o.k);
+  } else {
+    const picked = offer.options[Math.floor(Math.random() * offer.options.length)];
+    if (picked.source === "monster") revealed.push(picked.k);
+    result = { drop: picked.k, bonus: offer.bonus };
+  }
+  const visible = revealed.filter(k => k != null);
+  if (visible.length) {
+    const seen = (meta.seenDrops ??= {});
+    seen[t.mob] = [...new Set([...(seen[t.mob] ?? []), ...visible])];
+  }
+  return result;
 }
 function receiveSpoil(prize, k) {
   prize.drop = k;
@@ -16451,7 +16527,7 @@ function spliceView() {
       <h2 id="spliceTitle"></h2>
       <div class="spliceScroll" id="spliceList"></div>
     </dialog>
-    <aside id="prizeBubble" hidden></aside>
+    <aside id="spliceBubble" hidden></aside>
   </section>`;
 }
 
@@ -16464,7 +16540,7 @@ function bindSpliceView() {
   </div>`);
   const stage = $("spliceStage");
   const furnace = workshopFurnace(stage);
-  const desk = $("spliceDesk"), bubble = desk.querySelector("#prizeBubble");
+  const desk = $("spliceDesk"), bubble = desk.querySelector("#spliceBubble");
   let sources, preview, firstSide = 0;
   function art(k, rank = 0) {
     return `<i class="spliceIcon" data-rarity="${organRarity(k)}">${icon(k)}${rank ? "<b>+" + rank + "</b>" : ""}</i>`;
@@ -16730,7 +16806,7 @@ function bindSpliceView() {
     showStack(null, [], bubble);
   };
   function hint(el) {
-    if (desk.inert || moving || !el || !hints.visible) return bubble.dismiss();
+    if ($('modal').open || desk.inert || moving || !el || !hints.visible) return bubble.dismiss();
     if (active === el) return;
     active = el;
     const {source, remove, product} = el.dataset;
@@ -16741,14 +16817,14 @@ function bindSpliceView() {
   bubble.refreshHint = () => {
     for (const root of [desk, stage]) {
       const el = find(root.querySelector(":focus-visible")) ||
-        root.querySelector("[data-source]:hover,[data-remove]:hover,[data-product]:hover");
+        itemHintTarget(root.querySelector("[data-source]:hover,[data-remove]:hover,[data-product]:hover"));
       if (el) return hint(el);
     }
     bubble.dismiss();
   };
   for (const root of [desk, stage]) {
     root.onpointermove = root.onpointerover = e => {
-      if (e.pointerType !== "touch" && !bubble.contains(e.target)) hint(find(e.target));
+      if (e.pointerType !== "touch" && !bubble.contains(e.target)) hint(itemHintTarget(find(e.target)));
     };
     root.onpointerleave = root.onfocusout = bubble.dismiss;
     root.onfocusin = e => { if (e.target.matches(":focus-visible")) hint(find(e.target)); };
@@ -17110,11 +17186,11 @@ function giftReceipt(e, result) {
     art = siteIcon("forge");
     reward = result.shield ? "下场护盾 +" + pointText(result.shield) : "金币 +" + cash;
   } else if (id != null) {
-    art = icon(id);
+    art = icon(id, true);
     reward = organs[id].name + " × 1";
   } else if (supply) {
     const item = supplies[supply];
-    art = `<img src="${sprites.supplies[item.sprite].src}" alt="">`;
+    art = `<img data-reward="${supply}" src="${sprites.supplies[item.sprite].src}" alt="">`;
     reward = item.name + " × 1";
   } else {
     art = icon("coin");
@@ -17135,7 +17211,7 @@ function giftReceipt(e, result) {
   if (result.surprise) reward += " · 额外星芽 +" + result.surprise;
   return `<section class="paper giftReceipt" role="status">
     <p>${story}</p>
-    <div${id != null || supply ? ` data-reward="${id ?? supply}"` : ""}>${art}<strong>${reward}</strong>${cost ? `<small>金币 −${cost}</small>` : ""}</div>
+    <div>${art}<strong>${reward}</strong>${cost ? `<small>金币 −${cost}</small>` : ""}</div>
     <button class="siteButton" id="giftContinue" onclick="continueGift()">继续</button>
   </section>`;
 }
@@ -17225,14 +17301,15 @@ for (const tab of shopTabs) {
     target.focus();
   };
 }
-const refreshCost = 2;
+function refreshCost() {
+  return 2 + (g.trip.refreshes ?? 0);
+}
 const refreshButton = $("refreshShop");
-refreshButton.textContent = "刷新 " + refreshCost + " 金";
 function canRefreshShop(pool) {
   const stock = g.trip.shelf ?? g.shop;
   const offers = g.trip.supplyShelf ?? g.offers;
   return (
-    g.cash >= refreshCost &&
+    g.cash >= refreshCost() &&
     (pool.some((id) => !stock.includes(id)) ||
       supplyPool().some((id) => !offers.includes(id)))
   );
@@ -17241,7 +17318,8 @@ refreshButton.onclick = () => {
   if (g.phase !== "shop" || fitting || drag) return;
   const pool = shopPool();
   if (!canRefreshShop(pool) || !rollShop(pool, g.shop)) return;
-  g.cash -= refreshCost;
+  g.cash -= refreshCost();
+  g.trip.refreshes = (g.trip.refreshes ?? 0) + 1;
   save();
   sel = lastTap = null;
   clearPreview();
@@ -17250,6 +17328,7 @@ refreshButton.onclick = () => {
 };
 function renderShelf() {
   syncShopTabs();
+  refreshButton.textContent = "刷新 " + refreshCost() + " 金";
   refreshButton.disabled = !canRefreshShop(shopPool());
   $("wares").innerHTML =
     Array.from({ length: 3 }, (_, i) => {
@@ -18865,15 +18944,15 @@ function creature(i) {
 // Text labels remain available to assistive technology and the shared tooltip.
 const navigationTools = {
   route: ["远征路线", "openRegions()"],
-  legend: ["地图图例", "mapLegend()", '<svg viewBox="0 0 24 24"><path d="M4 5h2v2H4zm0 6h2v2H4zm0 6h2v2H4zM11 6h9m-9 6h9m-9 6h9"/></svg>'],
+  legend: ["地图图例", "mapLegend()"],
   book: ["图鉴", "catalogue()"],
-  home: ["回家", "leaveTrip()", '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 11 12 1l11 10h-3v10h-6v-7h-4v7H4V11Z"/></svg>'],
+  home: ["回家", "leaveTrip()"],
   map: ["返回地图", "openMap(g.phase==='prep')"],
   full: ["全屏", "$('full').click()"],
 };
 function worldTool(id) {
-  const [label, action, symbol = ""] = navigationTools[id];
-  return '<button data-tool="' + id + '" aria-label="' + label + '" onclick="' + action + '">' + symbol + '</button>';
+  const [label, action] = navigationTools[id];
+  return '<button data-tool="' + id + '" aria-label="' + label + '" onclick="' + action + '"></button>';
 }
 function leaveWorld() {
   soundscape.mount($("full").parentNode, $("full"));
@@ -18898,7 +18977,7 @@ function displayWorld(html, scene) {
   const tools = world.querySelector(".worldTop, .routeTools, .villageTools");
   soundscape.mount(
     tools,
-    tools?.matches(".routeTools") ? tools.firstChild : null,
+    tools?.querySelector('[data-tool="full"]') ?? null,
   );
   soundscape.scene();
   // The embedded scroll is too large for a CSS custom property in Chromium.
@@ -19383,7 +19462,7 @@ function prepareTrip() {
   if (g.phase !== "home") return;
   const selected = companionById(g.meta.selected), stats = roleBase(0,selected.id);
   displayWorld(`<section id="staging">
-    <header><button class="villageBack" onclick="home()">‹ 返回家园</button><h2>出发整备</h2><div class="villageTools"></div></header>
+    <header><button class="villageBack" data-tool="back" aria-label="返回家园" onclick="home()"></button><h2>出发整备</h2><div class="villageTools">${worldTool("book")}${worldTool("full")}</div></header>
     <div class="prepSpread">
       <section class="paper partyPane">
         <h2>出发伙伴</h2>
@@ -19451,34 +19530,130 @@ function bookOrganRegions(profiles) {
 }
 
 function bookFilters() {
-  const regions = biomes.filter(b => regionRoutes[b.id].visible(g.meta))
-    .sort((a, b) => regionRoutes[a.id].stage - regionRoutes[b.id].stage);
+  const field = (id, label) => `<button id="${id}" aria-label="${label}" aria-haspopup="listbox"
+    aria-expanded="false" aria-controls="bookOptions"></button>`;
   return `<div class="bookFilters" role="group" aria-label="排序和筛选">
-    <select id="bookSort" aria-label="排序">
-      <option value="known">已知优先</option>
-      <option value="high">稀有度 ↓</option>
-      <option value="low">稀有度 ↑</option>
-    </select>
-    <select id="bookRarity" aria-label="稀有度">
-      <option value="">全部稀有度</option>
-      ${rarityNames.map((name, i) => `<option value="${i}">${name}</option>`).join("")}
-    </select>
-    <select id="bookRegion" aria-label="来源地区">
-      <option value="">全部地区</option>
-      ${regions.map(b => `<option value="${b.id}">${b.name}</option>`).join("")}
-    </select>
+    ${field("bookSort","排序")}${field("bookRarity","稀有度")}${field("bookRegion","来源地区")}
     <button id="bookReset" aria-label="恢复全部，已知优先">重置</button>
+    <div id="bookOptions" role="listbox" hidden></div>
   </div>`;
 }
+function bookChoices(key, goods) {
+  if (key === "bookSort") return [["known", goods ? "默认顺序" : "已知优先"],["high","稀有度 ↓"],["low","稀有度 ↑"]];
+  if (key === "bookRarity") return [["","全部稀有度"], ...rarityNames
+    .slice(0, $("organBook").hidden ? 3 : 4).map((name,i) => [String(i),name])];
+  const regions = biomes.filter(b => regionRoutes[b.id].visible(g.meta))
+    .sort((a,b) => regionRoutes[a.id].stage - regionRoutes[b.id].stage);
+  return [["","全部地区"], ...regions.map(b => [b.id,b.name])];
+}
+function bindBookFilters(book) {
+  const menu = $("bookOptions"), filters = menu.parentElement;
+  let opener;
+  function close(refocus = false) {
+    if (!opener) return;
+    opener.setAttribute("aria-expanded","false");
+    menu.hidden = true;
+    if (refocus) opener.focus({preventScroll:true});
+    opener = null;
+  }
+  filters.sync = () => {
+    close();
+    for (const button of filters.querySelectorAll("[aria-haspopup]")) {
+      button.choices = bookChoices(button.id, !$("supplyBook").hidden);
+      const label = button.choices.find(([v]) => v === button.value)?.[1] ?? button.choices[0][1];
+      button.textContent = label;
+      button.setAttribute("aria-label", button.dataset.label + "，" + label);
+    }
+  };
+  for (const field of filters.querySelectorAll("[aria-haspopup]")) {
+    field.dataset.label = field.getAttribute("aria-label");
+    field.onclick = () => {
+      if (field === opener) return close(true);
+      close();
+      opener = field;
+      menu.setAttribute("aria-label",field.dataset.label);
+      menu.classList.toggle("regions",field.id === "bookRegion");
+      menu.innerHTML = field.choices.map(([v,label]) =>
+        `<button role="option" tabindex="-1" value="${v}" aria-selected="${v===field.value}">${label}</button>`).join("");
+      menu.hidden = false;
+      menu.style.left = Math.max(0,Math.min(field.offsetLeft,filters.clientWidth-menu.offsetWidth))+"px";
+      field.setAttribute("aria-expanded","true");
+      menu.querySelector('[aria-selected="true"]').focus({preventScroll:true});
+    };
+    field.onkeydown = e => {
+      if (["ArrowDown","ArrowUp"].includes(e.key)) { e.preventDefault(); field.click(); }
+    };
+  }
+  menu.onclick = e => {
+    const option = e.target.closest("[role=option]");
+    if (!opener || !option) return;
+    opener.value = option.value;
+    close(true);
+    filters.onchange();
+  };
+  menu.onkeydown = e => {
+    const cols = getComputedStyle(menu).gridTemplateColumns.split(" ").length;
+    const i = Array.from(menu.children).indexOf(e.target);
+    const next = {ArrowRight:i+1, ArrowLeft:i-1, ArrowUp:i-cols, ArrowDown:i+cols, Home:0, End:menu.childElementCount-1}[e.key];
+    if (e.key === "Escape" || e.key === "Tab") {
+      if (e.key === "Escape") e.preventDefault();
+      close(true);
+    } else if (next != null) {
+      e.preventDefault();
+      menu.children[next]?.focus({preventScroll:true});
+    }
+  };
+  book.addEventListener("pointerdown",e => {
+    if (!menu.contains(e.target) && e.target !== opener) close();
+  });
+}
+
+// Reuse the actual scroll container for touch, wheel and keyboard navigation.
+function bindBookScroll(book) {
+  for (const view of book.querySelectorAll(".bookViewport")) {
+    const track = view.querySelector(".bookRail"), thumb = track.firstElementChild;
+    const pane = () => view.querySelector(".bookGrid:not([hidden]),#bookDetail");
+    const sync = () => {
+      const p = pane();
+      if (!p || !p.clientHeight) return;
+      const range = p.scrollHeight - p.clientHeight;
+      track.hidden = range <= 1;
+      if (track.hidden) return;
+      const size = Math.min(track.clientHeight * .82, track.clientWidth * 3);
+      thumb.style.height = size+"px";
+      thumb.style.top = (track.clientHeight-size)*p.scrollTop/range+"px";
+    };
+    view.addEventListener("scroll", sync, true);
+    view.sync = sync;
+    let offset;
+    track.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      track.setPointerCapture(e.pointerId);
+      offset = thumb.contains(e.target) ? e.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2;
+      track.onpointermove(e);
+    };
+    track.onpointermove = e => {
+      if (!track.hasPointerCapture(e.pointerId)) return;
+      const p = pane();
+      const top = e.clientY - track.getBoundingClientRect().top - offset;
+      p.scrollTop = top / Math.max(1,track.clientHeight-thumb.offsetHeight) * (p.scrollHeight-p.clientHeight);
+    };
+    track.onwheel = e => { e.preventDefault(); pane().scrollTop += e.deltaY; };
+  }
+}
+function refreshBookScroll() {
+  document.querySelectorAll(".fieldBook .bookViewport").forEach(v => v.sync?.());
+}
+window.addEventListener("resize",refreshBookScroll);
 
 const bookPages = { organs: "organ", enemies: "enemy", supplies: "supply" };
 function bookRows() {
   const profiles = monsters.map((_, id) => killCount(id) > 0 ? enemyProfile(id) : null);
   const regions = bookOrganRegions(profiles);
-  const items = organs.map((o, id) => ({
-    id, known: meetsGate(["known", id]),
-    name: o.name, grade: organRarity(id), regions: regions[id],
-  }));
+  const items = organs.map((o, id) => meetsGate(["known",id])
+    ? { id, known:true, name:o.name, grade:organRarity(id), regions:regions[id] }
+    : { id, known:false });
   const foes = profiles.map((profile, id) => profile ? {
     id, known: true, ...profile, grade: enemyRarity(id), regions: new Set([biomes[profile.area].id]),
   } : { id, known: false, hiddenEnemy: true, regions: new Set() });
@@ -19490,19 +19665,24 @@ function bookRows() {
 function enemyShadow(id) {
   return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id))}${enemyMark()}</span>`;
 }
+function organShadow(id) {
+  return `<span class="enemyShadow" aria-hidden="true">${icon(id)}${enemyMark()}</span>`;
+}
 function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, active) {
   if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未击败"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${enemyShadow(id)}</button>`;
+  if (!known) return `<button class="bookTile fogged" data-organ="${id}" aria-label="未知器官，尚未发现"
+    tabindex="${active ? 0 : -1}" aria-pressed="${active}">${organShadow(id)}</button>`;
   const enemy = area != null;
-  const mark = known && !enemy && !supply && hasMastery(id);
+  const mark = !enemy && !supply && hasMastery(id);
   const art = supply ? bookSupplyArt(id) + `<span>${name}</span>`
     : enemy ? creature(monsterSprite(id, area, boss)) : icon(id);
-  return `<button class="bookTile${known ? "" : " undiscovered"}" data-rarity="${grade}"
+  return `<button class="bookTile" data-rarity="${grade}"
     data-${supply ? "book-supply" : enemy ? "mob" : "organ"}="${id}"
-    aria-label="${name}，${rarityNames[grade]}${known ? "" : enemy ? "，未击败" : "，未发现"}"
+    aria-label="${name}，${rarityNames[grade]}"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">
     ${art}
-    ${!known ? '<i class="bookLock"></i>' : mark ? '<span class="bookStar">✦</span>' : ""}
+    ${mark ? '<span class="bookStar">✦</span>' : ""}
   </button>`;
 }
 
@@ -19519,13 +19699,16 @@ function catalogue(tab = "organs", entry = null) {
         <button id="supplyTab" aria-controls="supplyBook" onclick="selectBook('supplies')">道具图鉴</button>
       </div>
       ${bookFilters()}
-      <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden></div>
-      <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden></div>
-      <div id="supplyBook" class="bookGrid" aria-labelledby="supplyTab" hidden></div>
+      <div class="bookViewport">
+        <div id="organBook" class="bookGrid" aria-labelledby="organTab" hidden></div>
+        <div id="enemyBook" class="bookGrid" aria-labelledby="enemyTab" hidden></div>
+        <div id="supplyBook" class="bookGrid" aria-labelledby="supplyTab" hidden></div>
+        <div class="bookRail" aria-hidden="true" hidden><i></i></div>
+      </div>
     </div>
     <div class="bookSpine" aria-hidden="true"><i></i><i></i><i></i></div>
     <aside id="prizeBubble" class="bookHint" hidden></aside>
-    <section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section>
+    <div class="bookViewport"><section id="bookDetail" tabindex="0" aria-live="polite" aria-label="图鉴详情"></section><div class="bookRail" aria-hidden="true" hidden><i></i></div></div>
   </div>`, false, "bookClose");
   const book = $("modal").querySelector(".fieldBook");
   book.style.setProperty("--book-lock", 'url("' + regionArt.lock + '")');
@@ -19534,6 +19717,8 @@ function catalogue(tab = "organs", entry = null) {
     grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known" };
   }
   bindBookHints(book);
+  bindBookFilters(book);
+  bindBookScroll(book);
   const activeGrid = () => book.querySelector(".bookGrid:not([hidden])");
   const filters = book.querySelector(".bookFilters");
   filters.onchange = () => {
@@ -19542,6 +19727,7 @@ function catalogue(tab = "organs", entry = null) {
       sort: $("bookSort").value, grade: $("bookRarity").value,
       region: $("bookRegion").hidden ? "" : $("bookRegion").value, id: null,
     });
+    filters.sync();
     refreshBook(grid);
     grid.scrollTop = 0;
   };
@@ -19580,13 +19766,11 @@ function catalogue(tab = "organs", entry = null) {
 // modal tooltip slot so inspect(), nested terms and the configured hint key work.
 function bindBookHints(book) {
   const bubble = book.querySelector(".bookHint");
-  const selector = "[data-loot], .bookTile[data-organ], [data-book-supply]";
+  const selector = "[data-loot]";
   let active, timer, point, frame;
   function itemAt(node) {
     if (!node || !book.contains(node)) return null;
-    // Each reward line describes one organ. Only its button navigates.
-    return node.closest(selector) ||
-      node.closest(".bookTier > div > span")?.querySelector("[data-loot]");
+    return itemHintTarget(node.closest(selector));
   }
   function dismiss() {
     clearTimeout(timer);
@@ -19600,8 +19784,7 @@ function bindBookHints(book) {
       return dismiss();
     if (active === button && !bubble.hidden && !reposition) return;
     active = button;
-    const { bookSupply, loot, organ } = button.dataset;
-    showItemHint(button, bookSupply ? { supply: bookSupply } : { k: Number(loot ?? organ) }, bubble);
+    showItemHint(button, { k: Number(button.dataset.loot) }, bubble);
   }
   function leave(e) {
     if (!active || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
@@ -19622,7 +19805,8 @@ function bindBookHints(book) {
     const node = point && document.elementFromPoint(...point);
     if (hints.visible && (bubble.contains(node) || readingTerms(bubble))) return;
     const focus = document.activeElement;
-    preview(itemAt(node || (focus?.matches(":focus-visible") ? focus : null)), true);
+    const focused = focus?.matches(selector + ":focus-visible") ? focus : null;
+    preview(node ? itemAt(node) : focused, true);
   }
   book.onpointerover = book.onpointermove = track;
   book.onpointerout = leave;
@@ -19656,8 +19840,6 @@ function selectBook(tab, entryId = null) {
   }
   const goods = tab === "supplies";
   $("bookRegion").hidden = goods;
-  $("bookRarity").querySelector('option[value="3"]').hidden = tab !== "organs";
-  $("bookSort").options[0].textContent = goods ? "默认顺序" : "已知优先";
   $("bookReset").setAttribute("aria-label", goods ? "恢复全部，默认顺序" : "恢复全部，已知优先");
   const grid = $(bookPages[tab] + "Book");
   const state = grid.bookState;
@@ -19670,6 +19852,7 @@ function selectBook(tab, entryId = null) {
   $("bookSort").value = state.sort;
   $("bookRegion").value = state.region;
   $("bookRarity").value = state.grade;
+  $("bookOptions").parentElement.sync();
   if (target || !grid.childElementCount) refreshBook(grid);
   else readEntry(grid.querySelector('[aria-pressed="true"]'));
   if (target) grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -19682,7 +19865,7 @@ function refreshBook(grid) {
   const direction = { high: -1, low: 1, known: 0 }[state.sort];
   // Stable ties keep the source order, including named supply IDs.
   rows.sort((a, b) => {
-    if (a.hiddenEnemy || b.hiddenEnemy) return b.known - a.known;
+    if (!a.known || !b.known) return b.known - a.known;
     return direction * (a.grade - b.grade) || b.known - a.known;
   });
   const active = rows.find(r => r.id === state.id) ?? rows[0];
@@ -19694,6 +19877,7 @@ function refreshBook(grid) {
 }
 function readEntry(tile, reveal = false) {
   const detail = $("bookDetail");
+  requestAnimationFrame(refreshBookScroll);
   $("prizeBubble")?.dismiss?.();
   hideTerm();
   if (!tile) {
@@ -19739,7 +19923,9 @@ function sourceMonster(id) {
   return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${name}</button>`;
 }
 function organEntry(id) {
-  const o = organs[id], known = meetsGate(["known", id]);
+  if (!meetsGate(["known", id])) return portrait(organShadow(id),
+    "<strong>未知器官</strong><small>发现后揭晓</small>");
+  const o = organs[id];
   if (!bookSourceOpen(id)) return portrait(icon(id),
     `<small>${gradeBadge(organRarity(id))}</small>${itemTitle(o)}`) +
     '<div class="bookSource">推进主线后揭晓获取途径</div>';
@@ -19767,16 +19953,16 @@ function organEntry(id) {
     .join("");
   const local = spoilAreas().filter(({ items }) => items.includes(id))
     .map(({ area }) => habitatBadge({ area })).join("");
-  const status = !known ? "未发现" : hasMastery(id) ? "✦ 已强化" : "已收录";
+  const status = hasMastery(id) ? "✦ 已强化" : "已收录";
   const shops = shopRegions(id);
   const scope = [true, false].map(initial => {
     const badges = shops.filter(b => b.starterStock.includes(id) === initial)
       .map(b => habitatBadge({ area: biomes.indexOf(b) })).join("");
     return badges ? `<div class="sourceRow bookStores"><b>商店</b><small>${initial ? "初始可售" : "收录后可售"}</small><div>${badges}</div></div>` : "";
   }).join("");
-  const price = known ? `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>` : "";
+  const price = `<div class="bookPrice">${icon("coin")}${scope ? "售价 " + o.price + "　" : ""}回收 ${o.resale}</div>`;
   return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
-    (known ? itemDescription(id) : "") +
+    itemDescription(id) +
     `<div class="bookSource"><span class="entryLabel">获取途径</span>
       ${sources.map((s) => '<div class="sourceRow">' + s + "</div>").join("")}
       ${scope || "<p>商店不售</p>"}
@@ -19821,7 +20007,7 @@ function habitatBadge({ area, requirement }) {
 function bookLoot(id, k) {
   return seenEnemyDrop(id, k) && bookSourceOpen(k)
     ? `<button data-loot="${k}">${icon(k)}${organs[k].name}</button>`
-    : '<span class="unknownLoot" aria-label="尚未见过此掉落">？</span>';
+    : `<span class="unknownLoot" aria-label="尚未见过此掉落">${enemyMark()}</span>`;
 }
 function enemyProgress(id, count) {
   const k = loot[id], { stat, values, drops } = masteryReward(id);
@@ -20995,6 +21181,7 @@ const soundscape = (() => {
     if (!host) return;
     if ($("settings").open) $("settings").close();
     host.insertBefore(speaker, before);
+    syncFullscreenLabels();
   }
   return { title, story, afterLine, scene, play, furnaceSound, mount };
 })();
@@ -21114,14 +21301,15 @@ function confirmPrizeHome() {
   });
 }
 
-function prizeLoot(drop, bonus, gift) {
+function prizeLoot(drop, bonus, gift, added) {
   const items = [drop, bonus, gift].filter(k => k != null);
   const slots = Array.from({ length: 6 }, (_, i) => {
     const k = items[i];
+    const fresh = added.includes(k) && items.indexOf(k) === i;
     return k == null
       ? '<span class="pocket" aria-hidden="true"></span>'
-      : `<button class="pocket" data-rarity="${organRarity(k)}" data-reward="${k}" aria-label="${organs[k].name}，${rarityNames[organRarity(k)]}"
-          aria-expanded="false">${icon(k)}</button>`;
+      : `<button class="pocket" data-rarity="${organRarity(k)}" data-reward="${k}" aria-label="${organs[k].name}，${rarityNames[organRarity(k)]}${fresh ? "，图鉴新增" : ""}"
+          aria-expanded="false">${icon(k)}${fresh ? `<span class="bookNew" aria-hidden="true">${villageArt(5)}新</span>` : ""}</button>`;
   });
   return `<div class="prizeSlots">${slots.join("")}</div>`;
 }
@@ -21195,22 +21383,20 @@ function bindPrizeLoot() {
   $("modal").oncancel = e => { e.preventDefault(); dismiss(); };
 }
 
-document.addEventListener("hintschange", () => $("prizeBubble")?.refreshHint?.());
+document.addEventListener("hintschange", () => ($("modal").open ? $("prizeBubble") : $("spliceBubble"))?.refreshHint?.());
 
-function prizeNotice(art, content, kind = "", reward = null) {
-  const data = reward == null ? "" : ` data-reward="${reward}"`;
-  return content ? `<div class="prizeNote ${kind}"${data}>${art}<div>${content}</div></div>` : "";
+function prizeNotice(art, content, kind = "") {
+  return content ? `<div class="prizeNote ${kind}">${art}<div>${content}</div></div>` : "";
 }
 function prizeNotes(t, p, added, gift) {
   const notes = [];
-  if (p.bonus != null) {
-    const label = organs[p.bonus].challengeBoss ? "挑战限定" :
-      currentElite() ? "精英掉落" : "首胜赠礼";
-    notes.push(prizeNotice(icon(p.bonus), label + " · " + organs[p.bonus].name, "", p.bonus));
+  // Some first clears unlock an additional catalogue entry without awarding it.
+  const extra = added.filter(k => ![p.drop, p.bonus, gift].includes(k));
+  for (const k of extra) {
+    const shop = shopRegions(k).length > 0;
+    notes.push(prizeNotice(shop ? siteIcon("shop") : villageArt(5),
+      (shop ? "商店可购" : "图鉴新增") + " · " + organs[k].name, "found"));
   }
-  if (gift != null)
-    notes.push(prizeNotice(icon(gift), "工坊赠礼 · " + organs[gift].name, "", gift));
-  if (added.length) notes.push(prizeNotice(villageArt(5), discoveryNotes(added), "found"));
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
     "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
     p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
@@ -21223,29 +21409,31 @@ function victoryPanel(title, contents, buttons, report) {
   show(`<section class="prizePage" tabindex="-1" autofocus>
     <h2>${title}</h2>
     <div class="prizeBody">${contents}</div>
-    <button id="viewReport" hidden>查看战斗记录</button>
-    <div class="line prizeActions">${buttons}</div>
+    <div class="prizeFooter">
+      <div class="line prizeActions">${buttons}</div>
+      <button id="viewReport" hidden aria-label="查看战斗记录" data-tip="战斗记录">${villageArt(8)}</button>
+    </div>
     <aside id="prizeBubble" hidden></aside>
   </section>`, true);
   prizeReport(report);
 }
-function spoilScreen(t, p, report) {
-  const labels = { monster: encounterName(t.mob, t.boss), region: biomes[t.area].name, memory: "旅途回忆" };
-  const cards = p.options.map(({ k, source }) => `<div class="spoilCard">
-    <small>${labels[source]}</small>
+function spoilScreen(p, report) {
+  const cards = p.options.map(({ k }) => `<div class="spoilCard">
     <button class="pocket" data-rarity="${organRarity(k)}" data-reward="${k}" aria-label="${organs[k].name}，${rarityNames[organRarity(k)]}" aria-expanded="false">${icon(k)}</button>
-    <strong data-reward="${k}">${organs[k].name}</strong>${gradeBadge(organRarity(k))}
+    <button class="spoilName" aria-label="收下${organs[k].name}" tabindex="-1"><strong>${organs[k].name}</strong></button>
     <button data-claim="${k}" aria-label="收下${organs[k].name}">收下</button>
   </div>`).join("");
   victoryPanel("选择一件战利品", `<div class="spoilsRow">${cards}</div>`, "", report);
   bindPrizeLoot();
-  for (const b of document.querySelectorAll("[data-claim]"))
+  for (const b of document.querySelectorAll("[data-claim]")) {
     b.onclick = () => claimSpoil(+b.dataset.claim);
+    b.closest(".spoilCard").querySelector(".spoilName").onclick = b.onclick;
+  }
 }
 function prizeScreen(added = []) {
   const t = g.trip, p = g.prize;
   const { report, gift: savedGift } = prizePresentation();
-  if (p.options) return spoilScreen(t, p, report);
+  if (p.options) return spoilScreen(p, report);
   const gift = p.gift ?? (Number.isInteger(savedGift) && organs[savedGift] ? savedGift : null);
   const route = regionRoutes[biomes[t.area].id];
   const final = t.boss && route.stage === t.limit;
@@ -21261,7 +21449,7 @@ function prizeScreen(added = []) {
         <span>${icon("coin")}金币 +${p.gold}</span>
         <span>星芽 +${p.gained}</span>
       </div>
-      ${prizeLoot(p.drop, p.bonus, gift)}
+      ${prizeLoot(p.drop, p.bonus, gift, added)}
     </div>
     <div class="prizeMastery">${masteryProgress(t)}</div>
     ${prizeNotes(t, p, added, gift)}`,
@@ -21794,11 +21982,6 @@ function showTitleScreen() {
     </div>`;
   const scene = root.querySelector(".titleLandscape");
   scene.append(picture(8, "titlePicture"));
-  for (const [x, y, size] of [[65, 74, 2.5], [71, 56, 1.6], [84, 16, 2]]) {
-    const star = picture(6, "titleShine");
-    star.style.cssText = `left:${x}%;top:${y}%;width:${size}%`;
-    scene.append(star);
-  }
   const menu = root.querySelector(".titleMenu");
   menu.querySelector("h1").append(picture(4, "titleMark", document.title));
   const full = root.querySelector(".titleFull");
