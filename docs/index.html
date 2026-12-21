@@ -7518,6 +7518,93 @@ button:disabled {
 .echoDuelResult small { font-variant-numeric: tabular-nums; }
 .echoDuelResult > b { color: var(--gold); }
 </style>
+    <style>/* The chart stays in view as each group of rewards reaches the reading area. */
+#modal:has(.journeySummary) { width:min(41rem,95vw); }
+#modal .scroll:has(.journeySummary) { padding:2rem 2.45rem 1.65rem; }
+.journeySummary { gap:.52rem; max-height:calc(91dvh - 4.2rem); }
+.journeySummary h2 { margin:0; }
+.journeyBest {
+  display:flex; align-items:center; gap:.75rem; padding:.5rem 1.25rem;
+  background:linear-gradient(90deg,transparent,#2b77776b 16%,#25707559 85%,transparent);
+  box-shadow:inset 0 1px #ffd98542,inset 0 -1px #ffd98542;
+}
+.journeyBest img { width:4.1rem; height:3.8rem; object-fit:contain; filter:drop-shadow(0 .12rem .13rem #051b258c); }
+.journeyBest div { display:grid; gap:.16em; text-align:left; }
+.journeyBest small { color:var(--mint); }
+.journeyBest strong { font:bold 1.23em var(--script); }
+.journeyBest div:last-child { text-align:right; margin-left:auto; font-size:.94em; }
+.journeySummary .paintViewport { flex:0 1 auto; display:flex; flex-direction:column; }
+.journeyList { min-height:0; overflow:hidden; padding:0 .3rem .3rem .55rem; text-align:left; scrollbar-width:none; }
+.journeySummary.finished .journeyList { overflow-y:auto; overscroll-behavior:contain; }
+.journeySummary:not(.finished) .paintRail { pointer-events:none; }
+.journeyList > * { visibility:hidden; }
+.journeyList > .shown { visibility:visible; }
+.journeySummary:not(.quiet) .journeyList > .shown { animation:journeyRise .27s cubic-bezier(.17,.87,.29,1.18) both; }
+.journeyList h3 {
+  display:flex; align-items:center; gap:.65rem;
+  margin:.7rem 0 .26rem; color:var(--gold); font:bold 1.04em var(--script);
+}
+.journeyList h3:after { content:""; height:1px; flex:1; background:linear-gradient(90deg,#dfbc6d9c,transparent); }
+.journeyList h3:first-child { margin-top:.3rem; }
+.tallyRow {
+  display:grid; align-items:center; grid-template-columns:2.55rem 7.6em 2.2em 1fr 5.5em;
+  gap:.4em; padding:.15em .3em; font-variant-numeric:tabular-nums;
+}
+.tallyRow strong { font-size:.94em; }
+.tallyRow b { color:var(--mint); }
+.tallyRow small { text-align:right; font-size:.92em; }
+.tallyBar {
+  position:relative; height:.69em; border-radius:1em; background:#081e25;
+  box-shadow:0 0 0 1px #bb986477,inset 0 2px 3px #061119;
+}
+.tallyBar i,.tallyBar em { position:absolute; inset:0; border-radius:inherit; }
+.tallyBar i {
+  background:linear-gradient(#b3f5d1,#57d2ae 37%,#29a884 79%,#68dabc);
+  transform-origin:left; box-shadow:0 0 .4em #55f4d959;
+}
+.tallyBar.lit em { background:#ffedac; animation:journeyFlare .28s forwards; }
+.tallyBar.lit:after {
+  content:""; position:absolute; right:-.52em; top:50%; width:1.7em; aspect-ratio:1;
+  background:#fff9cf; clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%);
+  animation:journeyStar .28s both;
+}
+#modal .journeyList .bookTile { width:2.55rem; display:grid; place-items:center; }
+.journeyList .enemyShadow .beast { width:100%; filter:brightness(0) opacity(.78); }
+.journeyList .tallyItems { grid-template-columns:repeat(4,minmax(0,1fr)); padding:.2em 0; }
+.tallyItems > div { display:flex; align-items:center; gap:.32em; font-size:.88em; }
+#modal .tallyItems .pocket { flex:none; width:2.78rem; height:2.78rem; }
+#modal .tallyItems canvas { width:85%; height:85%; }
+.tallyPlace,.tallyNote { display:flex; align-items:center; gap:.62em; padding:.16em .25em; flex-wrap:wrap; }
+.tallyPlace strong { min-width:6em; }
+.tallyPlace > span:nth-child(2) { color:var(--mint); font-size:.9em; }
+.tallyNote img { width:1.9em; height:1.9em; object-fit:contain; }
+.journeyFoot { display:grid; place-items:center; height:2.7rem; flex:none; }
+#modal #journeyDone {
+  background:none; border-image:var(--paint-confirm) 0 108 fill / 0 1.3em stretch;
+  text-shadow:none; color:#432a19; padding:.52em 2.45em; font-weight:bold;
+}
+#modal #journeyDone[hidden] { display:none; }
+.journeySummary:not(.quiet) #journeyDone { animation:journeyRise .24s both; }
+@keyframes journeyRise {
+  from { opacity:0; transform:translateY(.52em) scale(.975); }
+  to { opacity:1; transform:none; }
+}
+@keyframes journeyFlare {
+  0% { opacity:0; }
+  23% { opacity:1; box-shadow:0 0 .75em .13em #ffdf87; }
+  100% { opacity:0; }
+}
+@keyframes journeyStar {
+  from { transform:translateY(-50%) rotate(-30deg) scale(.25); }
+  44% { opacity:1; transform:translateY(-50%) scale(1.18); }
+  to { opacity:0; transform:translateY(-50%) rotate(25deg) scale(.5); }
+}
+@media (max-width:720px) {
+  .journeySummary { font-size:.9rem; }
+  .tallyRow { grid-template-columns:2.5rem 6.5em 2em 1fr 5em; }
+  .journeyList .tallyItems { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+</style>
     <style>#modal:has(.starTrial, .trialBook) {
   width: min(43rem, 90vw);
 }
@@ -16487,6 +16574,7 @@ function startExpedition(
 }
 function prepareDeparture(meta, bodyId, challenge = false, heirloom = null, provision = null) {
   newJourney(meta, bodyId);
+  g.trip.debrief = { foes: [], before: journeyMilestones() };
   meta.supplies = supplyLoadout(meta.mainQuest.index, provision);
   if (challenge && meetsGate(gates.challenge, meta)) {
     g.trip.challenge = true;
@@ -17166,6 +17254,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   g.trip.boosts = g.board.some(isWindHeart)
     ? []
     : g.trip.boosts.filter((id) => id === windToken);
+  g.trip.debrief ??= { foes: [], before: journeyMilestones() };
   const t = g.trip,
     m = g.meta,
     spoils = victorySpoils(t, m),
@@ -17187,6 +17276,7 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   // Roll drops using the pre-victory record. Reopening a prize never settles it again.
   const prior = killCount(t.mob, m);
   m.kills[t.mob] = prior + 1;
+  recordJourneyKill(t, prior);
   const areaId = biomes[t.area].id;
   const firstClear = t.boss && !bossCleared(areaId, m);
   if (firstClear) m.firstClears[areaId] = m.runs + 1;
@@ -17252,6 +17342,8 @@ function finishTrip(clear = false) {
     g.meta.clears++;
   }
   g.meta.runs++;
+  g.trip.debrief ??= { foes: [], before: journeyMilestones() };
+  g.trip.debrief.arrivals = Object.values(g.meta.pendingArrivals ?? {}).flat();
   g.meta.pendingArrivals = {};
   g.trip.complete = clear;
   if (clear) {
@@ -17262,13 +17354,16 @@ function finishTrip(clear = false) {
   }
   settleAtHome();
 }
-function settleAtHome() {
+function settleAtHome(trialEntry = null) {
   // Keep a debrief and the independent arena record. Never reuse a run inventory.
   const { meta, trip, wins } = g;
   const { bodyId, cleared, complete, earned, found, limit } = trip;
   newJourney(meta, meta.selected);
   Object.assign(g.trip, { bodyId, cleared, complete, earned, found, limit });
   enterHome(wins);
+  // Only an actual return, never a home reload or a village screen refresh.
+  if (trip.debrief?.arrivals) showJourneySummary(trip, trialEntry);
+  else if (trialEntry) offerTrial(trialEntry);
 }
 function enterHome(wins = 0) {
   g.phase = "home";
@@ -17467,7 +17562,7 @@ function linkTerms(root, ancestors = null) {
     const node = walker.currentNode;
     if (
       !node.parentElement.closest(
-        ".term, .tag, .itemTitle, .entryLabel, .siteButton, [role=img], textarea, button:not(.gift, .itemCard), .termCard, #termTip",
+        ".term, .tag, .itemTitle, .entryLabel, .journeySummary, .siteButton, [role=img], textarea, button:not(.gift, .itemCard), .termCard, #termTip",
       )
     )
       nodes.push(node);
@@ -23794,7 +23889,14 @@ const soundscape = (() => {
       osc.start(at);
       osc.stop(at + length);
     }
-    if (cue === "clink") {
+    if (cue === "tally") {
+      tone(540, 705, .087, .045);
+      tone(1080, 1410, .054, .012);
+    } else if (cue === "milestone") {
+      tone(784, 790, .21, .064);
+      tone(1175, 1180, .24, .042, .045);
+      tone(1568, 1570, .24, .032, .085);
+    } else if (cue === "clink") {
       tone(170, 77, .22, .22);
       tone(412, 408, .37, .095);
       tone(1085, 1081, .24, .037);
@@ -23950,7 +24052,7 @@ function prizePresentation() {
 // the original nodes so returning never settles a fight or replays notices.
 function prizeChild(open) {
   const dialog = $("modal"), parent = dialog.querySelector(".scroll");
-  const scroll = parent.querySelector(".prizeBody") || parent;
+  const scroll = parent.querySelector(".prizeBody, .journeyList") || parent;
   const top = scroll.scrollTop, focus = document.activeElement;
   const cancel = dialog.oncancel;
   $("prizeBubble")?.dismiss?.();
@@ -24182,6 +24284,221 @@ function prizeScreen(added = []) {
 
 </script>
     <script>
+// Record the state at departure; older unclaimed tasks do not belong to this run.
+function journeyMilestones() {
+  const m = g.meta, ready = [], opened = [];
+  if (m.mainQuest.body && currentQuest()) ready.push("主线 · " + currentQuest().name);
+  for (const [key, line] of Object.entries(errandLines)) {
+    const state = m.errands[key];
+    if (state.body) {
+      const name = key === "lantern" ? lanternChapters[state.stage - 1]?.title : errandTitle(line, state.stage);
+      ready.push(line.label + " · " + name);
+    }
+    if (key === "mana" && state.whaleBody && state.stage === 1)
+      ready.push(line.label + " · " + line.titles[1]);
+  }
+  for (const [id, order] of Object.entries(dailyOrders))
+    if (m.daily?.[id]?.body) ready.push("日常 · " + order.name);
+  for (const [id, h] of Object.entries(huntList))
+    if (huntReady(id)) ready.push("委托 · " + h.name);
+  for (const id of Object.keys(rescueOrders))
+    if (meetsGate(["rescued", id])) opened.push("伙伴加入 · " + companionById(id).name);
+  if (alchemistReady()) opened.push("可接取 · 炼金师来访");
+  if (m.echoes.some(Boolean)) opened.push("分身竞技场");
+  for (const id of huntAvailable())
+    if (m.hunts[id].reward == null && !m.hunts[id].accepted)
+      opened.push("可接取 · " + huntList[id].name);
+  for (const [id, order] of Object.entries(dailyOrders))
+    if (meetsGate(gates.daily) && dailyTargets(id).length)
+      opened.push("日常委托 · " + order.name);
+  return { ready, opened };
+}
+
+// Use the actual defeated form for the portrait, but one bar per shared bestiary entry.
+function recordJourneyKill(t, prior) {
+  if (!t.debrief) return;
+  const { mob, boss, area, elite } = t;
+  const rows = t.debrief.foes;
+  let row = rows.find(r => r.mob === mob);
+  if (!row) {
+    row = { mob, from: prior, gain: 0, name: encounterName(mob, boss, area, elite),
+      sprite: monsterSprite(mob, area, boss, elite) };
+    rows.push(row);
+  }
+  row.gain++;
+}
+
+function journeySections(t) {
+  const { before, foes, arrivals } = t.debrief;
+  const now = journeyMilestones();
+  const section = (title, entries) => entries.length
+    ? '<h3>' + title + '</h3>' + entries.join("") : "";
+  const rows = foes.map(({mob, name, gain, sprite, from}) =>
+    `<div class="tallyRow" data-from="${from}" data-gain="${gain}">
+      <span class="bookTile" data-rarity="${enemyRarity(mob)}">${creature(sprite)}</span>
+      <strong>${name}</strong><b>+${gain}</b>
+      <div class="tallyBar"><i></i><em></em></div><small></small>
+    </div>`);
+  const items = [];
+  for (let i = 0; i < t.found.length; i += 4) {
+    const group = t.found.slice(i, i + 4).map(id =>
+      `<div><button class="pocket" data-reward="${id}" data-rarity="${organRarity(id)}"
+          aria-label="${organs[id].name}">${icon(id)}</button><span>${organs[id].name}</span></div>`);
+    items.push('<div class="tallyItems prizeSlots">' + group.join("") + '</div>');
+  }
+  const places = [];
+  for (const region of biomes) {
+    const ids = arrivals.filter(id => foeHabitats[id] === region.id);
+    if (!ids.length) continue;
+    const faces = ids.map(id => metEnemy(id)
+      ? `<span class="bookTile" data-rarity="${enemyRarity(id)}">${creature(monsterSprite(id, null, false, knownElite(id)))}</span>${knownEnemyName(id)}`
+      : `<span class="bookTile fogged" aria-label="未遇见的怪物">${enemyShadow(id)}</span>`);
+    places.push(`<div class="tallyPlace"><strong>${region.name}</strong><span>新增 ${ids.length} 种</span>${faces.join("")}</div>`);
+  }
+  function changes(key, art) {
+    return now[key].filter(name => !before[key].includes(name)).map(name =>
+      `<div class="tallyNote">${villageArt(art)}${name}</div>`);
+  }
+  return section("击杀进度", rows) +
+    section("新收录器官 · " + t.found.length, items) + section("地区新怪物", places) +
+    section("任务达成", changes("ready", 4)) + section("新解锁", changes("opened", 5));
+}
+
+function showJourneySummary(t, trialEntry) {
+  const area = biomes[t.area], stage = regionRoutes[area.id].stage;
+  const progress = !t.path.length ? "尚未进入地区" :
+    (t.challenge ? "挑战 · " : "") + "第 " + stage + " 区 · " + area.name;
+  const status = !t.path.length ? "" : t.complete ? "冒险通关" :
+    t.cleared >= stage ? "已通关" : t.boss ? "首领战" :
+    t.rift ? "星隙空间" : "星潮 " + tideValue(t) + " / " + tideLimit(t);
+  const header = t.path.length ? '<img alt="" src="' + regionArt[area.id] + '">' : villageArt(6);
+  const content = journeySections(t);
+  show(`<section class="prizePage journeySummary" tabindex="-1">
+    <h2>冒险总结</h2>
+    <div class="journeyBest">${header}<div><small>最远进度</small><strong>${progress}</strong></div>
+      <div><b>${status}</b><span>击败 ${t.wins} 只　星芽 +${t.earned}</span></div>
+    </div>
+    ${scrollPane('<div class="journeyList" inert>' + content + '</div>')}
+    <div class="journeyFoot"><button id="journeyDone" hidden>我知道了</button></div>
+    <aside id="prizeBubble" hidden></aside>
+  </section>`, true);
+  const root = $("modal").querySelector(".journeySummary");
+  const pane = root.querySelector(".journeyList"), button = $("journeyDone");
+  bindPaintScroll(root);
+  root.focus({ preventScroll:true });
+  button.onclick = () => {
+    $("prizeBubble").dismiss?.();
+    closeBox();
+    if (trialEntry) offerTrial(trialEntry);
+  };
+  animateJourney(root, pane, button);
+}
+
+// Each segment ends at a real book milestone. Hold the filled bar through the
+// glint before advancing the denominator, including a kill exactly at the goal.
+function journeyBar(row) {
+  const from = +row.dataset.from, end = from + +row.dataset.gain;
+  const fill = row.querySelector(".tallyBar i"), label = row.querySelector("small");
+  const cap = masterySteps.at(-1);
+  const goal = n => masterySteps.find(x => x > n) ?? cap;
+  const steps = masterySteps.filter(x => x > from && x <= end);
+  if (steps.at(-1) !== end) steps.push(end);
+  let start = from, index = 0, elapsed = 0, flashed = false;
+  function paint(n, target) {
+    fill.style.transform = "scaleX(" + Math.min(1, n / target) + ")";
+    label.textContent = Math.floor(n) + (n >= cap ? " · 已满" : " / " + target);
+  }
+  paint(from, goal(from));
+  return (ms, quiet) => {
+    if (quiet) { paint(end, goal(end)); return true; }
+    const stop = steps[index], target = goal(start);
+    const p = Math.min(1, Math.max(0, (ms - elapsed) / 275));
+    paint(start + (stop - start) * (1 - (1 - p) ** 3), target);
+    if (p < 1) return false;
+    if (stop === target && start < cap) {
+      if (!flashed) {
+        row.querySelector(".tallyBar").classList.add("lit");
+        soundscape.furnaceSound("milestone");
+        flashed = true;
+      }
+      if (ms - elapsed < 560) return false;
+      row.querySelector(".tallyBar").classList.remove("lit");
+      flashed = false;
+    } else if (ms - elapsed < 345) return false;
+    if (++index === steps.length) {
+      paint(end, goal(end));
+      return true;
+    }
+    start = stop;
+    elapsed = ms;
+    return false;
+  };
+}
+
+function animateJourney(root, pane, button) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches || videoPrefs.effects === "off";
+  const lines = Array.from(pane.children);
+  let at = 210, sectionEnd = 0;
+  const queue = lines.map((line, i) => {
+    const isFoe = line.classList.contains("tallyRow"), title = line.tagName === "H3";
+    const entry = { line, at, title, tick: isFoe ? journeyBar(line) : null };
+    // Several bars can grow at once. Do not start a new section over a finishing glint.
+    if (isFoe) {
+      const start = +line.dataset.from, end = start + +line.dataset.gain;
+      const crossed = masterySteps.filter(n => n > start && n <= end);
+      sectionEnd = Math.max(sectionEnd, at + crossed.length * 560 + (crossed.at(-1) === end ? 0 : 345));
+      at += crossed.length ? 285 : 145;
+    } else {
+      entry.duration = 300;
+      at += title ? 115 : 200;
+    }
+    if (lines[i + 1]?.tagName === "H3") at = Math.max(sectionEnd, at + 120) + 60;
+    if (still) entry.tick?.(0, true);
+    return entry;
+  });
+  let clock = 0, last = performance.now(), index = 0, notes = 0, target = 0;
+  let active = [], settledAt = null, lastLine;
+  const connected = () => root.isConnected && $("modal").open;
+  function frame(now) {
+    if (!connected()) return;
+    const delta = Math.min(60, now - last);
+    last = now;
+    clock += delta;
+    while (index < queue.length && (still || queue[index].at <= clock)) {
+      const item = queue[index++];
+      lastLine = item.line;
+      lastLine.classList.add("shown");
+      if (still) continue;
+      if (!item.title)
+        soundscape.furnaceSound("tally", 0, [1, 1.125, 1.25, 1.5, 1.68][notes++ % 5]);
+      active.push(item);
+    }
+    active = active.filter(item => item.tick ? !item.tick(clock - item.at, false)
+      : clock - item.at < item.duration);
+    const done = index === queue.length && !active.length;
+    if (lastLine) {
+      const bottom = pane.scrollHeight - pane.clientHeight;
+      target = index === queue.length ? bottom : Math.min(bottom, Math.max(0,
+        pane.scrollTop + lastLine.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 8));
+      const gap = target - pane.scrollTop;
+      pane.scrollTop = still || Math.abs(gap) < 5 ? target : pane.scrollTop + gap * (1 - Math.exp(-delta / 57));
+    }
+    if (!done || Math.abs(pane.scrollTop - target) > 1) settledAt = null;
+    else settledAt ??= clock;
+    if (settledAt == null || clock - settledAt < 1000) return requestAnimationFrame(frame);
+    root.classList.add("finished");
+    pane.inert = false;
+    pane.tabIndex = 0;
+    button.hidden = false;
+    button.focus({preventScroll:true});
+    bindRewardHints(pane, $("prizeBubble"), true);
+  }
+  if (still) root.classList.add("quiet");
+  requestAnimationFrame(frame);
+}
+
+</script>
+    <script>
 // Editing is resumable. A match lives entirely in memory, never in the save.
 function echoEditing() {
   return g?.phase === "echo";
@@ -24265,8 +24582,7 @@ function leaveEcho() {
   const entry = g.board.some(k => k != null) ? captureTrial() : null;
   closeBox();
   duel = null;
-  settleAtHome();
-  if (entry) offerTrial(entry);
+  settleAtHome(entry);
 }
 
 // Reuse the fight renderer with a disposable copy. Refreshing or leaving
