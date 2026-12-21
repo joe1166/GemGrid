@@ -9062,7 +9062,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="3af97799661f7eead971.js"></script><script>
+    <script src="468e4cd5a9d3470302fe.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -16703,13 +16703,18 @@ function shopRegions(k, meta = g.meta) {
   return biomes.filter((b, area) => availableInLayer(k, regionRoutes[b.id].stage, meta) &&
     regionSpoils(area, meta).includes(k));
 }
+function travellingGoods(area, meta) {
+  const held = new Set(masteryConfig.regionalReleases
+    .filter(group => !meetsGate(group.gate, meta)).flatMap(group => group.imports));
+  return regionSpoils(area, meta).filter(k => !held.has(k));
+}
 function shopPool(area = g.trip.area, meta = g.meta) {
   const stage = regionRoutes[biomes[area].id].stage;
   const items = new Set(regionSpoils(area, meta));
   const cap = Math.max(initialDropCap(stage), ...Array.from(items, k => organRarity(k, meta)));
   for (const [other, b] of biomes.entries()) {
     if (area !== other && meta.visitedRegions?.[b.id])
-      for (const k of regionSpoils(other, meta)) if (organRarity(k, meta) <= cap) items.add(k);
+      for (const k of travellingGoods(other, meta)) if (organRarity(k, meta) <= cap) items.add(k);
   }
   return [...items].filter(k => availableInLayer(k, stage, meta));
 }
@@ -17640,13 +17645,19 @@ function formExclusions(id, elite, count, meta) {
   const present = new Set(open.filter(d => !exclusive.includes(d.k)).map(d => organRarity(d.k, meta)));
   return exclusive.filter(k => !present.has(organRarity(k, meta)));
 }
+// Only the named slots have a second prerequisite. The same organ can
+// already be available from its native species.
+function dropReleased(id, k, meta) {
+  return masteryConfig.regionalReleases.every(group =>
+    !group.drops[id]?.includes(k) || meetsGate(group.gate, meta));
+}
 // No form means the union for the region, catalogue and design tables.
 // Form assignments belong to individual organs in the species table.
 function dropChoices(id, count, meta = null, elite = null) {
   const main = loot[id], reward = masteryReward(id);
   const { drops, auraDrop, coreDrop, extras = [] } = reward;
   const excluded = elite == null ? null : formExclusions(id, elite, count, meta);
-  const allowed = k => k != null && !excluded?.includes(k);
+  const allowed = k => k != null && !excluded?.includes(k) && dropReleased(id, k, meta);
   const tier = masteryTier(count, id);
   const weights = tier < 1 ? masteryConfig.initialWeights
     : tier < 3 ? masteryConfig.expandedWeights : masteryConfig.weights;
@@ -20348,8 +20359,14 @@ function unlockedFoes(region, meta = g.meta) {
 function questRewardText(q) {
   return q.opens ? "开放" + [...q.opens, q.unlockText].join("、") : q.unlockText ?? "";
 }
+// Chapter one starts with the save. Delivery accepts the next chapter.
+// Knowing the target never writes an encounter, a victory or a drop.
+function enemyRevealed(id, meta = g.meta) {
+  return metEnemy(id, meta) || mainQuests.some((q, index) =>
+    index <= meta.mainQuest.index && q.boss && q.targets.includes(id));
+}
 function questFace(id, area, boss = false) {
-  return metEnemy(id) ? creature(monsterSprite(id, area, boss, knownElite(id))) : enemyMark();
+  return enemyRevealed(id) ? creature(monsterSprite(id, area, boss, knownElite(id))) : enemyMark();
 }
 function questNeeds(area, id, boss) {
   const q = currentQuest();
@@ -20395,7 +20412,7 @@ function questGoal(q) {
     "击败" +
     biomes[area].name +
     (q.boss ? "首领" : "的目标") +
-    q.targets.filter(id => metEnemy(id)).map(id => encounterName(id, q.boss, area)).join("和")
+    q.targets.map(id => encounterName(id, q.boss, area)).join("和")
   );
 }
 function questAccessHint(q) {
@@ -20440,7 +20457,7 @@ function questBoard() {
   const targets = q.targets
     .map((id) => {
       const done = progress.defeated.includes(id);
-      return `<div class="questTarget${done ? " done" : ""}">${questFace(id, questRegion(q), q.boss)}<span>${done ? "✓ " : ""}${metEnemy(id) ? encounterName(id, q.boss, questRegion(q)) : "未知首领"}</span></div>`;
+      return `<div class="questTarget${done ? " done" : ""}">${questFace(id, questRegion(q), q.boss)}<span>${done ? "✓ " : ""}${encounterName(id, q.boss, questRegion(q))}</span></div>`;
     })
     .join("");
   return `<aside class="questBoard paper">${header}
@@ -22155,7 +22172,7 @@ function bindBookFilters(book) {
 
 const bookPages = { organs: "organ", enemies: "enemy", supplies: "supply" };
 function bookRows() {
-  const profiles = monsters.map((_, id) => metEnemy(id) ? enemyProfile(id) : null);
+  const profiles = monsters.map((_, id) => enemyRevealed(id) ? enemyProfile(id) : null);
   // Build local shelves once per catalogue refresh, not once per known organ.
   const shelves = organs.map(() => []);
   biomes.forEach((b, area) => {
@@ -22570,8 +22587,7 @@ function variantTabs(id, area, elite) {
 }
 function enemyEntry(id, elite = knownElite(id)) {
   const count = killCount(id);
-  if (!metEnemy(id)) return portrait(enemyShadow(id), "<strong>未知敌人</strong><small>首次遭遇后揭晓</small>") +
-    '<p class="bookEmpty">进入战斗后可查阅敌人详情。亲眼见过的掉落才会记在这里。</p>';
+  if (!enemyRevealed(id)) return portrait(enemyShadow(id), "<strong>未知敌人</strong>");
   const profile = enemyProfile(id, elite);
   const { area, boss, name } = profile;
   const base = monsterStats(id, area, boss, 1, elite);
@@ -24445,7 +24461,7 @@ function saveSlotSummary(state) {
   const { meta, trip, phase } = state;
   const completed = meta.mainQuest.index;
   const known = organs.filter((_, i) => meetsGate(["known", i], meta)).length;
-  const encountered = monsters.filter((_, i) => metEnemy(i, meta)).length;
+  const knownFoes = monsters.filter((_, i) => enemyRevealed(i, meta)).length;
   const percent = (count, total) => Math.round(100 * count / total);
   const area = biomes[trip.area]?.name ?? "";
   const marker = trip.rift ? "星隙" : trip.boss ? "首领" : trip.step ? "星潮 " + tideValue(trip) : "出发地";
@@ -24459,8 +24475,8 @@ function saveSlotSummary(state) {
     completed, total: mainQuests.length,
     ready: !!meta.mainQuest.body,
     organs: percent(known, organs.length),
-    enemies: percent(encountered, monsters.length),
-    catalogue: percent(known + encountered, organs.length + monsters.length),
+    enemies: percent(knownFoes, monsters.length),
+    catalogue: percent(known + knownFoes, organs.length + monsters.length),
   };
 }
 // Keep the exact revision shown on each card until the player chooses a slot.
