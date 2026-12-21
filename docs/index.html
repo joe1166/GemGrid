@@ -6361,6 +6361,7 @@ button:disabled {
 }
 .bookPool button { min-width: 0; font-size: .95em; }
 .bookPool button b { white-space: nowrap; }
+#bookDetail [data-loot] small { color: var(--gold); white-space: nowrap; }
 .bookTier > div { display: grid; gap: .25em; min-width: 0; }
 #modal .bookTier button[data-loot] { white-space: nowrap; padding: .16em .35em; }
 .bookTier > strong { min-width: 5.2em; white-space: nowrap; }
@@ -9012,7 +9013,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="c60dc430ebf8c44ea2d1.js"></script><script>
+    <script src="71da706aa3ce2483537a.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9694,7 +9695,7 @@ const fmt = (value, k) => pointStats.has(k)
 const linkLabels = { regenShield: "回合结束护盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 // Elite eligibility belongs to the enemy, independently of its rewards.
-const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66,75,76,77,78,
+const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66,72,75,76,77,78,
   ...Array.from({ length: 84 }, (_, i) => 79 + i)]);
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
@@ -15067,7 +15068,7 @@ const foeModifiers = {
   "rift:25:boss": ["","","L",0.86,0.95,"none","stormReflect","base",{"drainRes":15,"res":40,"iceRes":-35,"thunderRes":60,"tenacity":45},""],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":40,"thunderRes":10},""],
   "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":-20,"iceRes":35,"thunderRes":10},""],
-  "snow:72": ["L","","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30},""],
+  "snow:72": ["L","L","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30},""],
   "snow:69:boss": ["","","L",0.9,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":15},""],
   "swamp:4": ["L","","",0.91,0.91,"none","plain","base",{"healCut":15,"res":-35,"iceRes":45,"thunderRes":20,"tenacity":45},"poison"],
   "swamp:46": ["M","L","",0.65,1.54,"none","plain","base",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},"poison"],
@@ -15479,7 +15480,7 @@ const biomes = [
     foes: [24, 52, 24, 52, 24, 52],
     rare: 52,
     signature: 24,
-    fallback: 128,
+    fallback: 174,
     core: 31,
     description: ["异变格先翻倍两回合，再减半两回合。", "格内的机械能在低谷为汽缸心积攒蒸压。"],
   },
@@ -15601,7 +15602,7 @@ const newcomers = {
   24: {
     name: "磁牙鼹",
     sprite: 30,
-    drop: 33,
+    drop: 176,
     notes: ["铁屑在它的牙尖噼啪作响。"],
   },
   25: {
@@ -15889,14 +15890,14 @@ const newcomers = {
   101: { name: "冰刃螳", sprite: 110, drop: 66 },
   102: { name: "霜角犀", sprite: 111, drop: 103 },
   103: { name: "发条蛙", sprite: 112, drop: 160 },
-  104: { name: "风箱鼠", sprite: 113, drop: 156 },
+  104: { name: "风箱鼠", sprite: 113, drop: 155 },
   105: { name: "齿轮蟹", sprite: 114, drop: 24 },
   106: { name: "铜管雀", sprite: 115, drop: 98 },
   107: { name: "磁轮蜗", sprite: 116, drop: 101 },
   108: { name: "弹簧兔", sprite: 117, drop: 102 },
   109: { name: "铆甲犀", sprite: 118, drop: 31 },
   110: { name: "汽笛鲸", sprite: 119, drop: 100 },
-  111: { name: "伞裙菇", sprite: 120, drop: 77 },
+  111: { name: "伞裙菇", sprite: 120, drop: 157 },
   112: { name: "苔耳狸", sprite: 121, drop: 157 },
   113: { name: "灯芯菌", sprite: 122, drop: 30 },
   114: { name: "菌盖蜗", sprite: 123, drop: 74 },
@@ -15907,7 +15908,7 @@ const newcomers = {
   119: { name: "折光蜗", sprite: 128, drop: 54 },
   120: { name: "晶片雀", sprite: 129, drop: 112 },
   121: { name: "镜甲蝎", sprite: 130, drop: 111 },
-  122: { name: "琉璃蜻蜓", sprite: 131, drop: 72 },
+  122: { name: "琉璃蜻蜓", sprite: 131, drop: 112 },
   123: { name: "虹尾貂", sprite: 132, drop: 20 },
   124: { name: "棱光蛙", sprite: 133, drop: 84 },
   125: { name: "镜羽鹤", sprite: 134, drop: 119 },
@@ -15968,7 +15969,7 @@ const monsters = [
   "熔岩王",
 ];
 const extraDiscoveries = {};
-const loot = [1, 0, 3, 4, 11, 6, 7, 10, 182, 5, 8, 12];
+const loot = [77, 0, 3, 4, 11, 23, 7, 10, 182, 5, 8, 12];
 for (const [id, foe] of Object.entries(newcomers)) {
   monsters[id] = foe.name;
   loot[id] = foe.drop;
@@ -17358,33 +17359,33 @@ function masteryTier(count, id = 0) {
 }
 // Price influences stock separately. The four signature first kills still
 // receive their missing main item after the normal roll in expeditionWin.
-// Each region uses this same table at the current kill count and release gates.
-function dropChoices(id, count, meta = null) {
-  const main = loot[id],
-    { drops, auraDrop, coreDrop, extras = [] } = masteryReward(id),
-    tier = masteryTier(count, id);
-  const weights = tier < 1
-    ? masteryConfig.initialWeights
-    : tier < 3
-      ? masteryConfig.expandedWeights
-      : masteryConfig.weights;
-  const sum = weights.reduce((n, w) => n + w, 0);
-  // Keep the first two slots stable for the plains repeat adjustment.
-  const auraPercent = auraDrop == null ? 0 : 20;
-  const corePercent = meta && coreDrop != null && meetsGate(buildGate(coreDrop), meta)
-    ? masteryConfig.corePercent : 0;
-  const active = extras.filter(k => {
+// No form means the union for the region, catalogue and design tables.
+// Form assignments belong to individual organs in the species table.
+function dropChoices(id, count, meta = null, elite = null) {
+  const main = loot[id], reward = masteryReward(id);
+  const { drops, auraDrop, coreDrop, extras = [] } = reward;
+  const excluded = elite == null ? null : elite ? reward.normalOnly : reward.eliteOnly;
+  const allowed = k => k != null && !excluded?.includes(k);
+  const tier = masteryTier(count, id);
+  const weights = tier < 1 ? masteryConfig.initialWeights
+    : tier < 3 ? masteryConfig.expandedWeights : masteryConfig.weights;
+  const side = [drops[0], ...extras].filter(k => {
+    if (!allowed(k)) return false;
     const gate = buildGate(k);
     return !gate || meta && meetsGate(gate, meta);
   });
-  const share = (100 - auraPercent - corePercent) / (sum * 100);
-  // Extra initial drops share the secondary slot, preserving the main and milestone rolls.
-  const choices = [{ k: main, chance: weights[0] * share }];
-  const side = [drops[0], ...active];
-  for (const k of side) choices.push({ k, chance: weights[1] * share / side.length });
+  // Designated slots keep their share. Split the rest between live slots.
+  const auraPercent = allowed(auraDrop) ? 20 : 0;
+  const corePercent = meta && allowed(coreDrop) && meetsGate(buildGate(coreDrop), meta)
+    ? masteryConfig.corePercent : 0;
+  const slots = [allowed(main) ? [main] : [], side];
   for (let i = 2; i < weights.length; i++)
-    choices.push({ k: drops[i - 1], chance: weights[i] * share });
-  if (auraDrop != null) choices.push({ k: auraDrop, chance: auraPercent / 100 });
+    slots.push(allowed(drops[i - 1]) ? [drops[i - 1]] : []);
+  const sum = slots.reduce((n, items, i) => items.length ? n + weights[i] : n, 0);
+  const share = (100 - auraPercent - corePercent) / (sum * 100);
+  const choices = slots.flatMap((items, i) =>
+    items.map(k => ({ k, chance: weights[i] * share / items.length })));
+  if (auraPercent) choices.push({ k: auraDrop, chance: auraPercent / 100 });
   if (corePercent) choices.push({ k: coreDrop, chance: corePercent / 100 });
   return choices;
 }
@@ -17397,8 +17398,8 @@ function introBattleDrop(t) {
 function encounterDrops(t) {
   const tile = introBattleDrop(t);
   if (tile?.drop != null) return [{ k: tile.drop, chance: 1 }];
-  const choices = dropChoices(t.mob, undefined, g.meta);
-  if (!t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
+  const choices = dropChoices(t.mob, undefined, g.meta, !!t.elite && !t.boss);
+  if (choices.length >= 2 && !t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
     // The first fang came from the starter bag. Later, compare only the
     // last settlement so moving or selling organs cannot reroll this fight.
     const previous = g.prize?.drop ?? starterOrgans[0];
@@ -17426,6 +17427,10 @@ function rollDrop(t, roll) {
 // Collecting an organ elsewhere never identifies this enemy's drops.
 function seenEnemyDrop(mob, k) {
   return k != null && killCount(mob) > 0 && knowsDrop(mob, k);
+}
+function dropFormLabel(mob, k) {
+  const r = masteryReward(mob);
+  return r.eliteOnly?.includes(k) ? "精英" : r.normalOnly?.includes(k) ? "普通" : "";
 }
 function dropLabel(mob, k) {
   return seenEnemyDrop(mob, k) ? organs[k].name : "？";
@@ -17488,7 +17493,7 @@ function masteryProgress(t) {
   if (step === 0 || step === 2) {
     const extra = drops[step === 0 ? 1 : 2];
     const known = seenEnemyDrop(id, extra);
-    rewards.push(`<div class="masteryPrize">${known ? icon(extra, true) : ""}<strong>新增掉落 · ${dropLabel(id, extra)}</strong></div>`);
+    rewards.push(`<div class="masteryPrize">${known ? icon(extra, true) : ""}<strong>新增${known ? dropFormLabel(id, extra) : ""}掉落 · ${dropLabel(id, extra)}</strong></div>`);
   }
   return track + rewards.join("");
 }
@@ -22122,9 +22127,9 @@ function bookSupplyEntry(id) {
     `<div class="bookSource supplyEffect"><span class="entryLabel">${id === "ward" ? "开战前使用" : "远征备战时使用"}</span>
       <p>${item.description}</p>${note}</div>`;
 }
-function sourceMonster(id) {
+function sourceMonster(id, k) {
   const { area, boss, name } = enemyProfile(id);
-  return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${name}</button>`;
+  return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${dropFormLabel(id, k)}${name}</button>`;
 }
 function organSources(id, { shops, rewards, mobs, fromMonster }) {
   const o = organs[id], sources = [];
@@ -22149,7 +22154,7 @@ function organSources(id, { shops, rewards, mobs, fromMonster }) {
     drops.get(label).push(mob);
   }
   for (const [label, ids] of drops)
-    if (ids.length) sources.push(`<b>${label}</b>${ids.map(sourceMonster).join("")}`);
+    if (ids.length) sources.push(`<b>${label}</b>${ids.map(mob => sourceMonster(mob, id)).join("")}`);
   badges("地区战利品", rewards);
   badges(fromMonster ? "商店可购买地区" : "商店购买记录", shops, " bookShops");
   if (hasOrigin(id, "splice")) sources.push("<b>炼金工坊</b>融合获得");
@@ -22190,9 +22195,10 @@ function habitatBadge({ area, requirement }) {
       ${hint ? '<i class="bookLock"></i>' : ""}
     </span>`;
 }
-function bookLoot(id, k) {
+function bookLoot(id, k, showForm = false) {
+  const form = showForm && dropFormLabel(id, k);
   return seenEnemyDrop(id, k)
-    ? `<button data-loot="${k}">${icon(k)}${organs[k].name}</button>`
+    ? `<button data-loot="${k}">${icon(k)}${organs[k].name}${form ? `<small>仅${form}</small>` : ""}</button>`
     : `<span class="unknownLoot" aria-label="尚未见过此掉落">${enemyMark()}</span>`;
 }
 function enemyProgress(id, count) {
@@ -22212,7 +22218,7 @@ function enemyProgress(id, count) {
       upgrade = `<span>${bookLoot(id, k)}<b>强化：${effect}</b></span>`;
     }
     const added = step === 5 ? drops[1] : step === 50 ? drops[2] : null;
-    const unlock = added != null ? `<span>新增掉落 ${bookLoot(id, added)}</span>` : "";
+    const unlock = added != null ? `<span>新增掉落 ${bookLoot(id, added, true)}</span>` : "";
     return `<div class="bookTier${earned ? " earned" : step === next ? " next" : ""}">
       <strong>击败 ${step} 次</strong><div>${upgrade}${unlock}</div>
       <small>${earned ? "已达成" : step === next ? "下一档" : ""}</small>
@@ -22228,7 +22234,7 @@ function enemyProgress(id, count) {
 }
 function enemyDrops(id, count, challenge) {
   const pool = new Set(dropChoices(id, count, g.meta).map(({ k }) => k));
-  const regular = [...pool].map(k => bookLoot(id, k)).join("");
+  const regular = [...pool].map(k => bookLoot(id, k, true)).join("");
   const gifts = (g.meta.seenDrops?.[id] ?? [])
     .filter(k => k !== challenge && !pool.has(k) && seenEnemyDrop(id, k))
     .map(k => bookLoot(id, k)).join("");
