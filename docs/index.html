@@ -1908,45 +1908,47 @@ dialog b.loss {
 }
 #game #desk #bodyPanel #grid {
   --pitch: min(calc((100cqw + .22rem) / var(--core-cols)),
-    calc((100cqw + var(--wings, 8.6vw)) / (var(--core-cols) + 2)),
-    calc((100cqh + var(--apron, 5.1dvh)) / (var(--core-rows) + 1.58)));
+    calc((100cqh + .22rem) / var(--core-rows)));
   width: calc(var(--pitch) * var(--n) - .22rem);
   height: calc(var(--pitch) * var(--rows) - .22rem);
   gap: .22rem;
   grid-template-rows: repeat(var(--rows), minmax(0,1fr));
   place-self: center;
   position: relative;
-  top: var(--hang, 1.65dvh);
+  pointer-events: none;
 }
-#game[data-site="shop"] #bodyPanel { --wings: 0px; --apron: 1dvh; --hang: 0px; }
+#game #desk #bodyPanel #grid .cell { pointer-events: auto; }
 #bodyStatuses { font-size: 1.9rem; }
 #bodyStatuses:empty { display: none; }
-#grid .overloadSlot.outerTop { scale: .76; transform-origin: bottom; }
-#grid .overloadSlot.outerBottom { scale: .76; transform-origin: top; }
+/* An occupied top socket can take the title's place, never the controls. */
+#bodyPanel .heading > .underSocket { translate: 0 -7.6dvh; }
+#bodyPanel .heading > :is(h2,#size).underSocket { visibility:hidden; translate:none; }
+@media (orientation:landscape) {
+  #game[data-site="shop"] #desk :is(#bodyPanel,#bag) {
+    padding-top: 2.5dvh;
+    padding-bottom: 5.6dvh;
+  }
+}
+#grid .overloadSlot { scale: .78; }
+#grid .outerTop { transform-origin: bottom; }
+#grid .outerBottom { transform-origin: top; }
+#grid .outerLeft { transform-origin: right; }
+#grid .outerRight { transform-origin: left; }
 #grid .overloadSlot:not([data-k]) { visibility:hidden; }
 #grid.placing .overloadSlot:not([data-k]) {
   visibility:visible;
   opacity:0;
 }
 #grid.placing .overloadSlot.target:not([data-k]) { opacity:1; }
-#ghost[data-overload]::after {
-  content: attr(data-overload);
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  bottom: 102%;
-  white-space: nowrap;
-  color: #f7dbff;
-  font: bold 1.1rem/1.3 var(--script);
-  text-shadow: 0 2px 2px #1b0836, 0 0 .35em #8d25d4;
-  -webkit-text-stroke: .18em #381847;
-  paint-order: stroke fill;
+.outerCrack {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
 }
-#game:has(.outerTop.target) ~ #ghost[data-overload]::after {
-  left: 115%;
-  top: 50%;
-  bottom: auto;
-  translate: 0 -50%;
+.outerCrack :is(svg,canvas) { position:absolute; inset:0; width:100%; height:100%; }
+.outerCrack svg {
+  overflow:visible;
+  filter:drop-shadow(0 0 2px #d073ff) drop-shadow(0 0 5px #8228ed);
 }
 #game #desk #grid .overloadSlot.target:not(.bad) {
   outline:none;
@@ -8344,7 +8346,12 @@ button:disabled {
     grid-template-columns:520fr 372fr 386fr;
     padding:2.45dvh 5vw 5.35dvh; gap:5.05vw;
   }
-  #game.painted #desk .panel {grid-template-rows:7.3dvh minmax(0,1fr);padding:0}
+  #game.painted #desk .panel {grid-template-rows:5.5dvh minmax(0,1fr);padding:0;margin-block:-1.65dvh 3.45dvh}
+  #game.painted #list .matrix {
+    width:min(100cqw,calc((100cqh + .22rem) * 1.25 - .22rem));
+    height:min(100cqh,calc((100cqw + .22rem) * .8 - .22rem));
+    aspect-ratio:auto;
+  }
   #game.painted #desk .right {
     padding:0; grid-template-rows:minmax(0,1fr) 6.9dvh; gap:1.3dvh;
   }
@@ -9030,7 +9037,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="e5c536819f43dd7aa758.js"></script><script>
+    <script src="fad05b017c6320ba3f8f.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -11084,6 +11091,7 @@ function useSupply(id) {
     // which may have arrived only after this step was taken.
     const meta = g.meta;
     meta.supplies = { ...held, rewind: meta.supplies.rewind };
+    if (g.trip.overloadReady) state.trip.overloadReady = true;
     g = { ...state, meta };
     page = 0;
     clearPreview();
@@ -12274,6 +12282,7 @@ const perPage = 20;
 let page = 0,
   prepared;
 const envColors = {
+  超: "#c997ff",
   折: "#337998ed", 苞: "#627929ec", 花: "#b8376be6",
   风: "#396496ec", 翼: "#14796dea", 丝: "#833799ed",
   缚: "#542567ed", 稳: "#0f747aea", 锁: "#995017ee",
@@ -12330,7 +12339,7 @@ function riftBadge(count = g.trip.riftCount) {
   if (!count) return "";
   const effect = count >= riftLimit ? "生命上限降至 1 点。" :
     "生命上限降至 " + riftLifePct(count) + "%。";
-  return statusIcon("rift", sprites.statusIcons[0], "星隙之门", effect + "回家恢复。", count);
+  return statusIcon("rift", sprites.statusIcons[0], "星隙之门", effect, count);
 }
 function overloadBadge(count) {
   return count ? statusIcon("overload", sprites.statusIcons[4], "超载",
@@ -12451,6 +12460,8 @@ function slot(k, i, body, cell = ["", 1], outer = false) {
     (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
   if (outer) {
     cls += " overloadSlot";
+    if (i % g.n === 0) cls += " outerLeft";
+    if (i % g.n === g.n - 1) cls += " outerRight";
     if (i < g.n) cls += " outerTop";
     if (i >= g.board.length - g.n) cls += " outerBottom";
   }
@@ -12556,10 +12567,6 @@ function overloadReadout(stats) {
     badge.replaceChildren();
     delete badge.dataset.layers;
   }
-  const ghost = $("ghost");
-  if (drag?.moving && hovered?.classList.contains("overloadSlot") && count)
-    ghost.dataset.overload = "超载 " + count;
-  else delete ghost.dataset.overload;
 }
 function bodyTiles(board, cells, shape, sockets = false) {
   return board.map((k, i) => shape.live[i] || (sockets && shape.outer?.[i])
@@ -12579,7 +12586,7 @@ function statsFor(a) {
   };
 }
 function info(source = sel, preview = null) {
-  overloadReadout(preview?.stats || prepared);
+  overloadReadout(prepared);
   summaryStats(preview?.stats || prepared, prepared);
   showBubble(preview ? sel : source);
   if (g.phase === "shop") tradeHint(source, preview);
@@ -12613,6 +12620,26 @@ function paintForecast() {
     label.hidden = false;
   }
 }
+// Measure each control in its normal, vertically centered position. Translating
+// one control must not move its siblings or change the next overlap check.
+function fitBodyHeading() {
+  const heading = $("bodyPanel").querySelector(".heading");
+  const slots = Array.from($("grid").querySelectorAll(".outerTop[data-k]"),
+    el => el.getBoundingClientRect());
+  const row = slots.length && heading.getBoundingClientRect();
+  for (const el of heading.children) {
+    let covered = false;
+    if (row && row.width) {
+      const { left, right, height } = el.getBoundingClientRect();
+      const top = row.top + (row.height - height) / 2;
+      covered = height > 0 && slots.some(s => s.left < right && s.right > left &&
+        s.top < top + height && s.bottom > top);
+    }
+    el.classList.toggle("underSocket", covered);
+  }
+}
+document.addEventListener("layoutchange", fitBodyHeading);
+window.addEventListener("resize", fitBodyHeading);
 function renderBody(b) {
   const shape = bodyOf(), grid = $("grid"), border = shape.outer ? 2 : 0;
   const cols = g.n - border, rows = b.length / g.n - border;
@@ -13022,6 +13049,8 @@ function cellPanels(pos, stats = prepared) {
   const blocks = Array.from(tags, (tag) =>
     panel(tag, tag === "翼" && stats.terrain?.env === "sand" ? "避风" : terrainTerms[tag], values[tag]),
   );
+  if (k != null && geometry(g.shape).outer?.[pos])
+    blocks.unshift(panel("超", "超载", "受到的所有伤害 +" + stats.overloadPct + "%"));
   if (frost > 0 && !tags.includes("冻"))
     blocks.push(
       panel("冻", "冻结进度", frost + "/3" + (frost === 3 ? " · 下回合冻结" : "")),
@@ -13419,7 +13448,11 @@ function address(el) {
 function targetAt(node) {
   return node?.closest("[data-area]");
 }
+function outerReady() {
+  return g.trip.overloadReady || overloadCount(g.board, geometry(g.shape)) > 0;
+}
 function preview(from, el) {
+  if (el?.classList.contains("overloadSlot") && !outerReady()) el = null;
   if (hovered === el) return;
   hovered?.classList.remove("target", "bad");
   hovered = el;
@@ -13605,6 +13638,7 @@ desk.addEventListener("pointerdown", (e) => {
   drag = {
     el,
     previous,
+    origin: el.getBoundingClientRect(),
     from: address(el),
     id: e.pointerId,
     x: e.clientX,
@@ -13677,6 +13711,36 @@ desk.addEventListener("pointermove", (e) => {
     node?.closest("[data-supply]") ? null : tradeTarget(node, from),
   );
 });
+function reboundOrgan(k, hit, origin) {
+  const flash = document.createElement("div");
+  flash.className = "outerCrack";
+  flash.setAttribute("aria-hidden", "true");
+  Object.assign(flash.style, {
+    left: hit.left + "px", top: hit.top + "px",
+    width: hit.width + "px", height: hit.height + "px",
+  });
+  flash.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="#f2dbff" stroke-linejoin="round">
+    <path stroke-width="1.9" d="M5 11L22 20L20 24L32 32L29 38L40 44L38 49L48 62M32 32L44 25L42 21L60 9M29 38L18 41L19 46L5 53"/>
+    <path d="M22 20L24 11L20 3M44 25L54 29L62 25M40 44L53 43L58 48M18 41L9 36"/>
+  </svg>`;
+  document.body.append(flash);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) {
+    flash.insertAdjacentHTML("beforeend", icon(k));
+    drawIcons(flash);
+    const dx = origin.left + origin.width / 2 - hit.left - hit.width / 2;
+    const dy = origin.top + origin.height / 2 - hit.top - hit.height / 2;
+    flash.lastElementChild.animate([
+      { transform: "scale(.84)" },
+      { transform: `translate(${dx * .38}px, ${dy * .38 - 32}px) rotate(-14deg) scale(1.1)`, offset: .35 },
+      { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 },
+    ], { duration: 290, easing: "ease-out", fill: "forwards" });
+  }
+  flash.firstElementChild.animate(still ? [{opacity:1},{opacity:0}] : [
+    { transform:"scale(.45)" }, { transform:"scale(1.12)", offset:.22 },
+    { transform:"scale(1)", opacity:1, offset:.5 }, { opacity:0 },
+  ], {duration: 490}).onfinish = () => flash.remove();
+}
 desk.addEventListener("pointerup", (e) => {
   if (e.pointerId !== drag?.id) return;
   const { el, from, moving, previous } = drag;
@@ -13692,6 +13756,17 @@ desk.addEventListener("pointerup", (e) => {
   const to = tradeTarget(node, moving ? from : null);
   const onBag = node?.closest("#list");
   const destination = to && moving ? address(to) : null;
+  if (!run && destination && to.classList.contains("overloadSlot") && !outerReady()) {
+    const attempt = exchange(from, destination);
+    const hit = to.getBoundingClientRect(), origin = drag.origin;
+    cancelDrag();
+    if (attempt && !attempt.error) {
+      g.trip.overloadReady = true;
+      save();
+      reboundOrgan(from.k, hit, origin);
+    }
+    return;
+  }
   cancelDrag(destination);
   if (run) return;
   if (moving) {
@@ -14626,7 +14701,7 @@ function battleInfo(kind) {
       if (g.phase !== "prize" || g.prize?.options) return null;
       if (reward && chapterEndingDue()) {
         if ($("confirmPrizeHome")) return ["confirmHome", "#confirmPrizeHome", "确认回家"];
-        return ["firstHome", "#prizeHome", "回家领取主线奖励吧！"];
+        return ["firstHome", "#prizeHome", "领取主线奖励吧！"];
       }
       if (introTrail() && g.trip.step === 1)
         return ["firstWin", "#prizeNext", "继续探索，前往星落之泉"];
@@ -15280,7 +15355,7 @@ function recordDailyVictory(t) {
   if (!targets.includes(t.mob)) return "";
   state.defeated.push(t.mob);
   if (targets.every(id => state.defeated.includes(id))) state.body = t.bodyId;
-  return "日常 · " + dailyOrders[region].name + (state.body ? "达成，回家交付" : " 1/2");
+  return "日常 · " + dailyOrders[region].name + (state.body ? "已达成" : " 1/2");
 }
 // A pending order survives midnight. Its delivery uses today's local quota.
 function dailyDate() {
@@ -15369,7 +15444,7 @@ function completeRescue() {
   soundscape.play("reward");
   show('<section class="rescueWelcome">' + creature(person.sprite) +
     '<h2>' + person.name + '加入旅团</h2><p>' + person.rescue +
-    '</p><p>回家后可选择' + person.name + '出发。</p>' +
+    '</p><p>下次可选择' + person.name + '出发。</p>' +
     '<button class="go" onclick="closeBox()">继续探索</button></section>', true);
 }
 
@@ -16308,6 +16383,7 @@ function newJourney(meta, bodyId) {
     found: [],
     wins: 0,
     riftCount: 0,
+    overloadReady: false,
     restShield: 0,
     boosts: [],
     blessed: [],
@@ -19156,7 +19232,7 @@ const specialPlaces = {
   } },
   reaper: {
     name: "暗星祭坛",
-    notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。回家后恢复。"],
+    notes: ["暗星收割者在等你。", "牺牲体内格子，换取传说器官。"],
   },
   amber: {
     name: "琥珀封存",
@@ -19492,7 +19568,7 @@ function blessingChoices(e) {
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
       <strong>${amber ? "本轮锁定原位 · 效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
-      ${amber ? "<small>回家前不能移动或卖出，失效时仍为零。</small>" : ""}
+      ${amber ? "<small>不能移动或卖出，失效时仍为零。</small>" : ""}
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
       <button id="springReset" disabled onclick="selectBlessing(null)">取消</button></div>
@@ -19626,7 +19702,7 @@ const portalVisit = (() => {
       <h2>门后的星潮静止了。</h2>
       <div class="portalCost">${riftBadge(next)}<div>
         <strong>进入后 · 星隙之门 ${next} 层</strong>
-        <p>${next === riftLimit ? "只剩 1 点生命，护盾不变。" : "生命上限降至 " + riftLifePct(next) + "%。"}回家恢复。</p>
+        <p>${next === riftLimit ? "只剩 1 点生命，护盾不变。" : "生命上限降至 " + riftLifePct(next) + "%。"}</p>
       </div></div>
       <div class="line"><button onclick="leaveSite()">离开</button>
       <button id="enterRift" onclick="portalVisit.cross()">进入星隙</button></div>
@@ -19745,6 +19821,7 @@ function selectShopTab(tab) {
   // Keep the captured drag source and both panels mounted while crossing tabs.
   if (drag) {
     syncShopTabs();
+    if (fitting) fitBodyHeading();
     info(drag.from);
     showLinks(drag.from);
   } else {
@@ -20337,13 +20414,13 @@ function questAccessHint(q) {
 }
 function questRouteHint(q) {
   if (!q || g.meta.mainQuest.body) return "";
-  return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 回家依次交付") + "</small>";
+  return "<small>" + (questAccessHint(q) || "首领战绩永久保留 · 按顺序交付") + "</small>";
 }
 function questSummary() {
   const q = currentQuest(),
     progress = g.meta.mainQuest;
   if (!q) return "主线已完成";
-  if (progress.body) return "「" + q.name + "」已达成，回家交付";
+  if (progress.body) return "「" + q.name + "」已达成";
   return (
     questGoal(q) +
     (q.targets.length > 1
@@ -20533,7 +20610,7 @@ function canRecordWhale(t) {
 function sideSummary(id) {
   const { entry } = errandLines.steam;
   if (id === entry.region && g.meta.errands.steam.searching)
-    return entry.title + " · " + (g.meta.errands.steam.body ? "回家交付" : "寻找" + entry.marker);
+    return entry.title + " · " + (g.meta.errands.steam.body ? "可交付" : "寻找" + entry.marker);
   if (id === "grove" && canRecordWhale(g.trip))
     return "魔法委托 · 本轮击败菌林首领可连交两篇";
   for (const [key, line] of Object.entries(errandLines)) {
@@ -20543,7 +20620,7 @@ function sideSummary(id) {
     return (
       line.label +
       "委托 · " +
-      (state.body ? "回家交付" : errandGoals(line, state).join("、"))
+      (state.body ? "可交付" : errandGoals(line, state).join("、"))
     );
   }
   return "";
@@ -20554,7 +20631,7 @@ function recordSideVictory(t, triggers = {}) {
   const id = biomes[t.area].id;
   if (id === "grove" && t.boss && t.mob === errandLines.mana.targets[1] && canRecordWhale(t)) {
     g.meta.errands.mana.whaleBody = t.bodyId;
-    return "已击败菌伞鲸王 · 回家依次交付两篇";
+    return "已击败菌伞鲸王 · 两篇均可交付";
   }
   for (const [key, line] of Object.entries(errandLines)) {
     if (!meetsGate(["errand", key])) continue;
@@ -20580,7 +20657,7 @@ function recordSideVictory(t, triggers = {}) {
       t.manaReady = true;
       return "泉谷目标达成 · 本轮再胜菌林首领可连交两篇";
     }
-    return line.label + "委托达成 · 回家交付";
+    return line.label + "委托已达成";
   }
   return "";
 }
@@ -20720,7 +20797,7 @@ const lanternChapters = [
       "猞猁的尾火分成两瓣，正好对上灯座的火印。",
       "雾绒龟用鼻尖在雪上画了两片蛾翅。",
     ],
-    ready: "找到送灯的朋友了，回家点灯。",
+    ready: "找到送灯的朋友了，可以点灯了。",
     ending:
       "白绒里的尾火亮了。一群小蛾落在窗边。咕噜轻声说：「小客人，今晚给你们留着灯。」",
   },
@@ -20732,7 +20809,7 @@ const lanternChapters = [
       "枯露蛾遮住亮光，小蛾们排着队朝水里闪烁的光点飞去。",
       "镜鳍映出一条星光小路，最细的一段被窗灯的倒影盖住了。",
     ],
-    ready: "水里藏着一条路。回家熄灯。",
+    ready: "水里藏着一条路。可以熄灯了。",
     ending:
       "桃桃吹熄窗灯，水里的星光连成了路。最后一只小蛾蹭蹭伸出的指尖，追上了队伍。窗帘里重新亮起灯，窗帘外只剩星星。",
   },
@@ -20748,7 +20825,7 @@ function lanternSource(k) {
   return ch ? "借来的灯火 · " + ch.title : "";
 }
 function lanternLock(part, meta = g.meta) {
-  if (!meetsGate(["errand", "lantern"], meta)) return "回家交付主线「" + mainQuests[errandLines.lantern.unlock - 1].name + "」";
+  if (!meetsGate(["errand", "lantern"], meta)) return "完成主线「" + mainQuests[errandLines.lantern.unlock - 1].name + "」";
   if (!part) return "";
   if (!meetsGate(["side","lantern",2],meta)) return "先交付「借来的灯火」上篇";
   return "";
@@ -20811,7 +20888,7 @@ function recordLanternVictory(t) {
   if (s.defeated.length === ch.targets.length) s.body = t.bodyId;
   return (
     "借来的灯火 · " +
-    (s.body ? "回家交付" : "1/2") +
+    (s.body ? "可交付" : "1/2") +
     "<small>" +
     ch.clues[i] +
     "</small>"
@@ -21025,7 +21102,7 @@ function recordHuntVictory(t) {
     return "";
   state.defeated.push(t.mob);
   if (state.defeated.length === 2) state.body = t.bodyId;
-  return h.name + (state.body ? " · 回家交付" : " · 1/2");
+  return h.name + (state.body ? " · 可交付" : " · 1/2");
 }
 function huntAvailable() {
   const eligible = Object.keys(huntList).filter(id => meetsGate(gates.hunt(id)) &&
@@ -21596,7 +21673,7 @@ function showWorkshopDiscovery() {
   soundscape.play("reward");
   show(`<section class="rescueWelcome">${sketch("workshop")}
     <h2>发现${mapLabel("workshop")}</h2>
-    <p>铁门后传来汽笛声。回家交付「${errandLines.steam.entry.title}」，就能前往雷鸣工坊。</p>
+    <p>铁门后传来汽笛声。完成「${errandLines.steam.entry.title}」，就能前往雷鸣工坊。</p>
     <button class="go" onclick="closeBox()">继续探索</button></section>`, true);
 }
 function selectTile(p) {
@@ -23659,18 +23736,18 @@ const soundscape = (() => {
   const travel = {
     plain: "trail",
     well: "spring",
-    works: "cinder",
-    grove: "mist",
-    rift: "frost",
+    works: "gears",
+    grove: "spores",
+    rift: "mine",
     volcano: "cinder",
     snow: "frost",
     swamp: "mist",
-    sea: "frost",
-    desert: "cinder",
-    glass: "cinder",
-    garden: "spring",
-    port: "trail",
-    loom: "mist",
+    sea: "abyss",
+    desert: "amber",
+    glass: "prism",
+    garden: "petals",
+    port: "sails",
+    loom: "threads",
   };
   function title() {
     story(null);
