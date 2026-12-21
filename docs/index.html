@@ -3062,10 +3062,18 @@ button:disabled {
   animation:none;
 }
 #coach.tideTip {
-  max-width:min(20em,87vw);
+  max-width:min(23em,87vw);
   text-align:center;
   white-space:pre-line;
   line-height:1.55;
+}
+#coach.tideTip button:not([hidden]) {
+  display:block;
+  margin:.42em auto 0;
+  padding:.32em 1.45em;
+  border-image:var(--paint-confirm) 0 108 fill / 0 1.3em stretch;
+  color:#432a19;
+  font:inherit;
 }
 .tideMark {
   width:2.4em;
@@ -12478,11 +12486,8 @@ function heads(a, d) {
     zone()[0];
 }
 function slot(k, i, body, cell = ["", 1], outer = false) {
-  let [t, m] = cell,
-    full = k != null,
-    active = sel && (body ? sel.pos === i : sel.bag === i);
-  let cls =
-    (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
+  const [t, m] = cell, full = k != null;
+  let cls = (body ? "cell" : "pocket") + (!m ? " off" : "");
   if (outer) {
     cls += " overloadSlot";
     if (i % g.n === 0) cls += " outerLeft";
@@ -12531,7 +12536,7 @@ function supplyPage(id, copy = 0, slots = bagSupplies()) {
 function supplySlot({ id, copy }) {
   const { sprite, name, grade, unstackable } = supplies[id];
   const quantity = g.meta.supplies[id];
-  const selected = sel?.supply === id && (sel.copy ?? 0) === copy;
+  const selected = g.phase !== "prize" && sel?.supply === id && (sel.copy ?? 0) === copy;
   const label = `${name}，${rarityNames[grade]}道具` + (unstackable ? `，第 ${copy + 1} 件` : ` × ${quantity}`);
   return `<button class="supplySlot${selected ? " sel" : ""}" data-rarity="${grade}" data-supply="${id}" data-copy="${copy}" aria-label="${label}" aria-expanded="${selected}" aria-controls="bubble">
     <img draggable="false" alt="" src="${sprites.supplies[sprite].src}">${unstackable ? "" : "<span>×" + quantity + "</span>"}
@@ -12558,9 +12563,7 @@ function renderBag() {
   }
   const slots = bagSupplies(),
     size = g.bag.length + slots.length;
-  const placing = [sel, drag?.from].some(
-    (s) => s?.stock != null || (s?.pos != null && s.k != null),
-  );
+  const placing = drag?.moving && (drag.from.stock != null || drag.from.pos != null);
   const count = Math.max(1, Math.ceil((size + (placing ? 1 : 0)) / perPage));
   page = Math.max(0, Math.min(count - 1, page));
   if (sel?.supply && supplyPage(sel.supply, sel.copy, slots) !== page)
@@ -12898,7 +12901,7 @@ const hints = (() => {
     $("bindingNote").textContent = listening ? "按 Esc 取消" : "点击按键可重新绑定";
     $("hintHelp").textContent = toggle.checked
       ? "鼠标悬停时显示物品、地格和词条说明。"
-      : "鼠标悬停时，按住 " + keyName(code) + " 查看说明。";
+      : "单击物品查看说明，或按住 " + keyName(code) + " 悬停查看。";
     reset.disabled = code === defaultKey && !listening;
   }
   function savePrefs() {
@@ -13377,32 +13380,16 @@ function commit(from, to) {
       " 金" + (next.windNotice ?? ""),
     );
 }
-function selectOrMove(to) {
-  if (run || (to.pos != null && !manualSlot(to.pos))) return;
-  if (to.offer) {
-    sel = sel?.offer === to.offer ? null : to;
-    render();
-    return;
-  }
-  if (sel?.offer) sel = null;
-  if (to.stock != null && sel?.stock !== to.stock) sel = null;
-  if (cellLock(sel?.pos)) sel = null;
-  if (sel?.k != null) return commit(sel, to);
-  if (to.sell != null) return;
-  if (to.k == null) {
-    sel = cellPanels(to.pos).length && sel?.pos !== to.pos ? to : null;
-    render();
-    return;
-  }
-  sel = to;
-  soundscape.play("pick");
-  render();
-}
-function pick(i) {
-  selectOrMove({ bag: i, k: g.bag[i] });
-}
-function place(i) {
-  selectOrMove({ pos: i, k: g.board[i] });
+// A click only inspects. A move always starts from the current drag.
+function inspectClick(el, source, pin = true) {
+  clearPreview();
+  const readable = source.k != null || source.offer || source.supply ||
+    (source.pos != null && cellPanels(source.pos).length);
+  sel = readable && pin ? source : null;
+  if (run) return showBubble(sel);
+  if (!sel) return inspectSlot(itemHintTarget(el));
+  info(sel);
+  showLinks(sel);
 }
 function take(from) {
   if (run || from.pos == null || from.k == null) return;
@@ -13427,18 +13414,17 @@ function equip(from) {
   render();
   flashNotice("没有可生效的空格", "drop");
 }
-// A single click rebuilds the grid. Match the slot, not the DOM node.
+// A redraw can replace the slot between two presses.
 let lastTap = null;
 function sameOrgan(a, b) {
   return a?.k === b.k && a.pos === b.pos && a.bag === b.bag;
 }
-function tapSlot(from, e, previous) {
+function tapSlot(el, from, e, previous) {
   const shelf = g.phase === "shop" && !fitting;
   const product = shelf && (from.offer != null || from.stock != null);
   const owned = from.k != null && (from.bag != null || from.pos != null);
   if (
     (product || owned) && previous &&
-    previous.selection === sel &&
     previous.pointer === e.pointerType &&
     e.timeStamp - previous.time <= 400 &&
     (from.offer != null
@@ -13451,16 +13437,8 @@ function tapSlot(from, e, previous) {
     if (shelf) return hintSale();
     return equip(from);
   }
-  const selecting = product || (owned && (sel?.k == null || sameOrgan(sel, from)));
-  if (from.offer != null && e.pointerType !== "touch") {
-    if (sel) {
-      sel = null;
-      render();
-    }
-    inspectSlot($("wares").querySelector('[data-offer="' + from.offer + '"]'));
-  } else selectOrMove(from);
-  if (selecting)
-    lastTap = { from, selection: sel, pointer: e.pointerType, time: e.timeStamp };
+  inspectClick(el, from, hints.temporary || e.pointerType === "touch");
+  if (product || owned) lastTap = { from, pointer: e.pointerType, time: e.timeStamp };
 }
 let drag = null,
   hovered = null;
@@ -13625,7 +13603,7 @@ function hoverSlot(el, e) {
   const index = el?.dataset.index;
   const inspect = () => {
     if (!fighting) return inspectSlot(el);
-    if (!run || (sel && !hints.temporary) || $("modal").open || $("settings").open) return;
+    if (!run || sel || $("modal").open || $("settings").open) return;
     // Combat can redraw the grid during the brief pointer crossing.
     hovered = index == null ? null : $("grid").children[index];
     showBubble(hovered ? address(hovered) : null);
@@ -13690,17 +13668,12 @@ desk.addEventListener("pointerdown", (e) => {
 desk.addEventListener("pointermove", (e) => {
   if (!e.isPrimary || (!drag && readingTerms($("bubble")))) return;
   if (run) {
-    if ((sel && !hints.temporary) || e.pointerType === "touch") return;
+    if (sel || e.pointerType === "touch") return;
     return hoverSlot(e.target.closest(".cell"), e);
   }
   if (!drag) {
-    if (e.pointerType === "touch" || sel?.supply || sel?.offer != null) return;
-    const el = e.target.closest(deskHints);
-    if (sel) {
-      clearTimeout(inspectTimer);
-      preview(sel, el?.dataset.supply ? null : el);
-      if (hints.temporary && hints.visible) showBubble(el ? address(el) : null);
-    } else hoverSlot(itemHintTarget(el), e);
+    if (e.pointerType === "touch" || sel) return;
+    hoverSlot(itemHintTarget(e.target.closest(deskHints)), e);
     return;
   }
   if (e.pointerId !== drag.id) return;
@@ -13711,6 +13684,7 @@ desk.addEventListener("pointermove", (e) => {
       Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5
     )
       return;
+    sel = null;
     drag.moving = true;
     document.body.classList.add("dragging");
     startOuterDrag();
@@ -13789,7 +13763,7 @@ desk.addEventListener("pointerup", (e) => {
   if (from.offer) {
     cancelDrag();
     if (moving && node?.closest("#list")) buyOffer(from.offer);
-    else if (!moving && targetAt(node) === el) tapSlot(from, e, previous);
+    else if (!moving && targetAt(node) === el) tapSlot(el, from, e, previous);
     return;
   }
   // Never let a supply fall through to the shop's empty-bag purchase target.
@@ -13813,17 +13787,17 @@ desk.addEventListener("pointerup", (e) => {
   if (moving) {
     if (destination) commit(from, destination);
     else if (onBag && from.pos != null) take(from);
-  } else if (to === el) tapSlot(from, e, previous);
+  } else if (to === el) tapSlot(el, from, e, previous);
 });
 function leaveInspection(e) {
   clearTimeout(inspectTimer);
   if (e.relatedTarget?.closest?.("#bubble") || readingTerms($("bubble"))) return;
   if (run) {
     hovered = null;
-    if (!sel || hints.temporary) showBubble(null);
+    if (!sel) showBubble(null);
   } else if (!drag) {
     clearPreview();
-    info(hints.temporary && !sel?.supply ? null : sel);
+    info(sel);
     showLinks(sel);
   }
 }
@@ -13844,9 +13818,10 @@ document.addEventListener("hintschange", () => {
   if (!world.hidden || drag || $("modal").open || $("settings").open) return;
   clearTimeout(inspectTimer);
   const el = itemHintTarget(desk.querySelector(run ? ".cell:hover" : `:is(${deskHints}):hover`));
-  if (!sel) hovered = el;
+  if (sel) return showBubble(sel);
+  hovered = el;
   if (inspectSpecial(el)) return;
-  showBubble(sel?.supply ? sel : el ? address(el) : null);
+  showBubble(el ? address(el) : null);
 });
 function closeSupplyCard() {
   if (!sel?.supply) return;
@@ -13857,12 +13832,18 @@ function closeSupplyCard() {
   showStack(null, []);
 }
 // Closing a card must not replace the button receiving the same pointer press.
-function dismissSupplyOutside(e) {
+function dismissInspectionOutside(e) {
+  if (e.type === "pointerdown" && sel && !sel.supply &&
+      !e.target.closest("#bubble, .termRail, dialog")) {
+    sel = null;
+    clearPreview();
+    showBubble(null);
+  }
   if (sel?.supply && !e.target.closest("[data-supply], #bubble, .termRail, .fieldBook, #bookClose"))
     closeSupplyCard();
 }
-document.addEventListener("pointerdown", dismissSupplyOutside, true);
-document.addEventListener("click", dismissSupplyOutside, true);
+document.addEventListener("pointerdown", dismissInspectionOutside, true);
+document.addEventListener("click", dismissInspectionOutside, true);
 $("bubble").addEventListener("click", (e) => {
   if (e.target.closest("[data-close-supply]")) return closeSupplyCard();
   const id = e.target.closest("[data-use-supply]")?.dataset.useSupply;
@@ -13882,7 +13863,10 @@ $("bubble").addEventListener("click", (e) => {
   useSupply(id);
 });
 desk.addEventListener("click", (e) => {
-  if (g.phase === "prize" && e.target.closest("[data-supply],[data-area]")) return;
+  if (g.phase === "prize") {
+    const slot = e.target.closest("[data-area],[data-supply]");
+    if (slot) return inspectClick(slot, address(slot));
+  }
   const button = e.target.closest("[data-supply]");
   if (button) {
     const id = button.dataset.supply,
@@ -13910,14 +13894,7 @@ desk.addEventListener("click", (e) => {
     return;
   }
   let el = targetAt(e.target);
-  if (run && el?.dataset.area === "pos") {
-    hovered = null;
-    const target = address(el);
-    sel = sel?.pos === target.pos ? null : target;
-    showBubble(sel);
-    return;
-  }
-  if (el && e.detail === 0) selectOrMove(address(el));
+  if (el && (run || e.detail === 0)) inspectClick(el, address(el));
 });
 desk.addEventListener("contextmenu", (e) => {
   let el = targetAt(e.target);
@@ -14053,17 +14030,17 @@ function itemHintTarget(el) {
   if (!el?.matches("[data-loot], .ware, .supplyWare, [data-remove], [data-product]")) return el;
   return el.querySelector(":scope > :is(i,canvas):hover") ? el : null;
 }
-function showItemHint(el, source, bubble = $("bubble")) {
-  if (!hints.visible || !el) return showStack(null, [], bubble);
+function showItemHint(el, source, bubble = $("bubble"), pinned = false) {
+  if ((!hints.visible && !pinned) || !el) return showStack(null, [], bubble);
   if (source.supply) return showStack(el, [supplyPreview(source.supply)], bubble);
   const panels = cellPanels(source.pos);
   if (source.k != null) panels.push(inspect(source.k, source.pos, prepared, source));
   showStack(el, panels, bubble);
 }
 // Reward views never expose bag actions. Organ IDs are numeric, supply IDs are named.
-function showRewardHint(el, bubble) {
+function showRewardHint(el, bubble, pinned = false) {
   const id = el.dataset.reward;
-  showItemHint(el, Object.hasOwn(supplies, id) ? { supply: id } : { k: Number(id) }, bubble);
+  showItemHint(el, Object.hasOwn(supplies, id) ? { supply: id } : { k: Number(id) }, bubble, pinned);
 }
 function dismissModalHint() {
   $("prizeBubble")?.dismiss?.();
@@ -14105,7 +14082,7 @@ function supplyPreview(id, selected = false) {
 }
 function showBubble(source) {
   if (!source || drag || $("modal").open || $("settings").open ||
-      (!hints.visible && !sel?.supply)) return showStack(null, []);
+      (!hints.visible && source !== sel)) return showStack(null, []);
   if (source.offer != null) return showOffer(source.offer);
   if (source.supply) {
     const id = source.supply;
@@ -14122,7 +14099,7 @@ function showBubble(source) {
         ? '.cell[data-index="' + source.pos + '"]'
         : '.pocket[data-index="' + source.bag + '"]',
   );
-  showItemHint(el, source);
+  showItemHint(el, source, $("bubble"), source === sel);
 }
 function showStats(openKey = "") {
   if (drag) return;
@@ -14697,6 +14674,10 @@ function battleInfo(kind) {
   hint.id = "coach";
   hint.hidden = true;
   hint.innerHTML = '<span></span><button aria-label="关闭此提示">×</button>';
+  const acknowledge = document.createElement("button");
+  acknowledge.textContent = "知道了";
+  acknowledge.hidden = true;
+  hint.append(acknowledge);
   document.body.append(hint);
   let currentHint = null;
   let giftPrompt = false;
@@ -14727,7 +14708,7 @@ function battleInfo(kind) {
       if (g.board[geometry(g.shape).live.indexOf(true)] === 0) return ["battle", "#startBattle:enabled", "准备好了，开始战斗！"];
       // An existing save may already have the tooth in another cell.
       const fang = '.pocket[data-k="0"], .cell[data-k="0"]';
-      return ["fang", fang, "把赤狼牙放进左上第一格"];
+      return ["fang", fang, "把赤狼牙拖到左上第一格"];
     }
     if (g.phase === "event" && step <= 2 && locationAt(pos) === "blessing") {
       if (!selectedBlessing())
@@ -14830,18 +14811,14 @@ function battleInfo(kind) {
       rules.unshift(["miru", '[data-supply="rewind"]', "点开沙漏，看看弥露留下的礼物"]);
     return rules;
   }
-  // Point to the rising tide once, then hand back to the existing spring cue.
-  // The player can select the spring immediately, even during this hint.
-  let tideTimer;
+  // Keep the first tide explanation visible until the player acknowledges it or selects the spring.
   function choose() {
     if (introTrail() && g.phase === "map" && g.trip.step === 1 && !$("modal").open &&
-        !world.hidden && !world.querySelector(".hex.chosen") && $("tide") &&
-        (!prefs.seen.includes("tide") || currentHint?.id === "tide")) {
-      if (!tideTimer) tideTimer = setTimeout(() => {
-        tideTimer = null;
-        if (currentHint?.id === "tide") { hide(); update(); }
-      }, 4600);
-      return { id: "tide", target: $("tide"), required: true, text: "每走一步，星潮上涨，敌人变强。\n星潮涨满后，首领就会出现。" };
+        !world.hidden && $("tide") && !prefs.seen.includes("tide")) {
+      if (!world.querySelector(".hex.walk.chosen"))
+        return { id: "tide", target: $("tide"), required: true,
+          text: `每走一步，星潮上涨，敌人变强。\n这里的星潮达到 ${tideLimit()} 点时，首领就会出现。` };
+      remember("tide");
     }
     const step = requiredStep();
     if (step) {
@@ -14875,6 +14852,15 @@ function battleInfo(kind) {
   function save() {
     localStorage.setItem(slotKey("gulu-hints-v2"), JSON.stringify({ ...prefs, on: toggle.checked }));
   }
+  function remember(id) {
+    if (prefs.seen.includes(id)) return;
+    prefs.seen.push(id);
+    save();
+  }
+  acknowledge.onclick = () => {
+    remember("tide");
+    update();
+  };
   function update() {
     if (run || g?.phase !== "prep") giftPrompt = false;
     if (!g || duel || run || $("prologue")) return hide();
@@ -14892,6 +14878,7 @@ function battleInfo(kind) {
     release();
     if (required) restrict(id === "tide" ? world.querySelector(".hex.walk") : target, slot);
     hint.querySelector("button").hidden = !!required;
+    acknowledge.hidden = id !== "tide";
     hint.classList.toggle("tideTip", id === "tide");
     // A native modal lives above the document, so its hint belongs in that layer.
     const host = target.closest("dialog") || document.body;
@@ -14902,11 +14889,7 @@ function battleInfo(kind) {
     hint.hidden = false;
     const battleTip = id === "battle" && $("game").classList.contains("painted");
     hint.classList.toggle("battleTip", battleTip);
-    // Only optional tips use "seen" to decide visibility. Required steps follow the screen.
-    if (!prefs.seen.includes(id)) {
-      prefs.seen.push(id);
-      save();
-    }
+    if (id !== "tide") remember(id);
     const r = target.getBoundingClientRect(),
       mid = r.left + r.width / 2;
     const x = Math.max(
@@ -15436,7 +15419,7 @@ function advanceDaily(id, deliver) {
 function dailyCards() {
   const today = dailyDate();
   if (!Object.keys(dailyOrders).some(id => dailyTargets(id).length)) return "<small>今天还没有可接的委托。</small>";
-  return "<small>接取后分轮击败 · 每项每天可交付一次，进度跨日保留</small>" +
+  return "<small>接取后可分多次冒险完成 · 每日可交付一次，进度跨日保留</small>" +
     Object.entries(dailyOrders).map(([id, order]) => {
       const targets = dailyTargets(id), state = g.meta.daily?.[id];
       const label = biomes.find(b => b.id === id).name + " · " + order.name;
@@ -17247,7 +17230,7 @@ function enterHome(wins = 0) {
 function leaveTrip() {
   if (!canReturnHome()) return;
   show(
-    '<h2>返回家园？</h2><p>星芽、图鉴和任务进度会保留。本轮器官、道具和金币都会清空。</p><div class="line"><button onclick="finishTrip()">确认回家</button></div>',
+    '<h2>返回家园？</h2><p>星芽、图鉴和任务进度会保留。本局的器官、道具和金币将清空。</p><div class="line"><button onclick="finishTrip()">确认回家</button></div>',
   );
 }
 function upgradeCost(stat) {
@@ -17349,7 +17332,7 @@ const glossary = {
   着火: "火焰器官效果 ×2，其他器官失效。",
   寒冷: "冰霜器官效果 ×2，其他器官减半。",
   通电: "格内器官效果 ×1.5，不叠加。",
-  强化格: "星落之泉使格内器官效果 ×1.5，持续至本轮远征结束。",
+  强化格: "星落之泉使格内器官效果 ×1.5，持续至本次冒险结束。",
   泉眼: "格内器官效果 ×2。",
   水压: "每行两端都有生效器官或任一端有生效鱼类即平衡，否则两端效果减半。鱼类对面的生效非鱼类器官 ×1.5。第 3、6、9…回合开始，每个平衡行获得最大生命 2% 的护盾，合计最多 6%。",
   毒雾: `每次胜利后向相邻格扩散。格内器官效果 ×0.75，植物和真菌保持原效，每 ${skillRules.毒素.mistEvery} 回合各使敌人中毒 1 层。`,
@@ -18866,7 +18849,7 @@ function bindReaper() {
       $("reaperTitle").innerHTML = itemTitle(organs[k], 0, organRarity(k));
       info.innerHTML = itemDescription(k);
       linkTerms(info);
-      note.textContent = (chosen ? "" : "点选上方器官 · ") + "亮起的格子本轮消失，器官退回背包";
+      note.textContent = (chosen ? "" : "点选上方器官 · ") + "本局失去亮起的格子，器官退回背包";
     } else {
       $("reaperArea").textContent = geometry(g.shape).count + " 格";
       $("reaperTitle").textContent = "暗星收割者";
@@ -19127,7 +19110,7 @@ function pactOptions() {
   if (amount === 32) return [{
     art: pactPurse(),
     title: "32 金币和一件史诗器官",
-    detail: "他递来钱袋。拿走后，本轮不会再遇到他。",
+    detail: "他递来钱袋。拿走后，本次冒险不会再遇到他。",
     action: "兑现约定",
     cash: amount,
   }];
@@ -19135,14 +19118,14 @@ function pactOptions() {
     {
       art: icon("coin"),
       title: amount + " 金币",
-      detail: "他解开了钱袋。拿走后，本轮不会再遇到他。",
+      detail: "他解开了钱袋。拿走后，本次冒险不会再遇到他。",
       action: "拿走金币",
       cash: amount,
     },
     {
       art: pactPurse(),
       title: `下次翻倍到 ${amount * 2} 金币`,
-      detail: "本轮再遇才能领，满 32 另送史诗器官。",
+      detail: "本局再次遇到他才能领，满 32 金币另送史诗器官。",
       action: "留下金币",
     },
   ];
@@ -19194,9 +19177,9 @@ function takePact(choice, item) {
 function pactReceipt(result) {
   const { choice, cash, id, pactAmount: amount } = result;
   const story = choice === 1 ? "他系紧袋口，朝你眨了眨眼。"
-    : "他挥手道别。本轮不会再遇到他。";
+    : "他挥手道别。本次冒险不会再遇到他。";
   const reward = choice === 1
-    ? pactPurse() + `<strong>本轮再遇可领 ${amount * 2} 金币</strong>`
+    ? pactPurse() + `<strong>本局再遇可领 ${amount * 2} 金币</strong>`
     : icon("coin") + "<strong>金币 +" + cash + "</strong>" +
       (id == null ? "" : icon(id, true) + "<strong>史诗 · " + organs[id].name + " × 1</strong>");
   return `<section class="paper giftReceipt" role="status">
@@ -19270,7 +19253,7 @@ const places = {
 };
 const specialPlaces = {
   rift: { name: "星隙之门", get notes() {
-    return [g.trip.riftCount >= riftLimit ? "本轮已无法再次穿越。" : "星潮在门内静止。"];
+    return [g.trip.riftCount >= riftLimit ? "本局穿越次数已用完。" : "星潮在门内静止。"];
   } },
   reaper: {
     name: "暗星祭坛",
@@ -19280,14 +19263,14 @@ const specialPlaces = {
     name: "琥珀封存",
     notes: [
       "蜜色的树脂里，藏着一整片森林。",
-      `本轮锁定一件器官，格内效果 ×${amberFactor}，也可离开。`,
+      `本局锁定一件器官，格内效果 ×${amberFactor}，也可离开。`,
     ],
   },
   blessing: {
     name: "星落之泉",
     notes: [
       "泉底的小星星游到了你的倒影上。",
-      "选一格，本轮格内器官效果 ×1.5。",
+      "选一格，本局格内器官效果 ×1.5。",
     ],
   },
   shrine: {
@@ -19315,7 +19298,7 @@ const randomEvents = {
   },
   pact: {
     get name() { return pactAmount() === 32 ? "兑现之夜" : "翻倍之约"; },
-    notes: ["神秘人敲了敲柜台。「这笔交易只在本轮远征有效。」"],
+    notes: ["神秘人敲了敲柜台。「这笔交易只在本次冒险中有效。」"],
   },
 };
 const mapSites = { ...places, ...specialPlaces,
@@ -19609,7 +19592,7 @@ function blessingChoices(e) {
     <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
-      <strong>${amber ? "本轮锁定原位 · 效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
+      <strong>${amber ? "本局锁定原位 · 效果 ×" + amberFactor : "本局格内器官效果 ×1.5"}</strong>
       ${amber ? "<small>不能移动或卖出，失效时仍为零。</small>" : ""}
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
@@ -19626,6 +19609,10 @@ function selectBlessing(cell) {
   if (prev) prev.setAttribute("aria-pressed", "false");
   if (cell === prev) cell = null;
   if (cell) cell.setAttribute("aria-pressed", "true");
+  if (hints.temporary) {
+    const pos = Number(cell?.dataset.cell);
+    showItemHint(cell, { pos, k: g.board[pos] }, $("bubble"), true);
+  }
   $("springHint").textContent = cell
     ? cell.getAttribute("aria-label")
     : $("springHint").dataset.hint;
@@ -19737,7 +19724,7 @@ const portalVisit = (() => {
     const next = (g.trip.riftCount ?? 0) + 1;
     if (next > riftLimit) return `<section id="portalChoice">
       <h2>星隙之门已关闭</h2>
-      <p>本轮已穿越 ${riftLimit} 次。</p>
+      <p>本局已穿越 ${riftLimit} 次。</p>
       <div class="line"><button onclick="leaveSite()">离开</button></div>
     </section>`;
     return `<section id="portalChoice">
@@ -19927,9 +19914,7 @@ function renderShelf() {
       }
       const purchasePrice = organs[k].price;
       return (
-        '<button class="ware ' +
-        (sel?.stock === i ? "sel" : "") +
-        '" data-area="stock" data-index="' +
+        '<button class="ware" data-area="stock" data-index="' +
         i +
         '" data-k="' +
         k +
@@ -19954,14 +19939,14 @@ function renderShelf() {
 function offerSlot(id) {
   if (!id) return '<div class="emptyWare"><i></i><span>售罄</span></div>';
   const { name, price, sprite, grade } = supplies[id];
-  return `<button class="supplyWare${sel?.offer === id ? " sel" : ""}" data-offer="${id}" data-area="offer" aria-label="${name}，购买 ${price} 金，${rarityNames[grade]}">
+  return `<button class="supplyWare" data-offer="${id}" data-area="offer" aria-label="${name}，购买 ${price} 金，${rarityNames[grade]}">
     <i data-rarity="${grade}"><img draggable="false" alt="" src="${sprites.supplies[sprite].src}"></i><span>${name}</span>
     <b class="${g.cash < price ? "short" : ""}">${icon("coin")}${price}</b></button>`;
 }
 function showOffer(id) {
   const el = $("wares").querySelector('[data-offer="' + id + '"]');
   if (!el || fitting || g.phase !== "shop") return showStack(null, []);
-  return showItemHint(el, { supply: id });
+  return showItemHint(el, { supply: id }, $("bubble"), sel?.offer === id);
 }
 function buyOffer(id) {
   if (
@@ -20101,7 +20086,7 @@ function tradeHint(source, preview) {
           ? "金币不足"
           : preview
             ? name + "　购买 −" + purchasePrice + " 金"
-            : (fitting ? name + " · 选择装入位置" : "拖入背包或切到体内") +
+            : (fitting ? name + " · 拖到体内格子" : "拖入背包或切到体内") +
               "　−" +
               purchasePrice +
               " 金";
@@ -20231,7 +20216,7 @@ function chooseRegion(id) {
     hint = (affinity ? "<strong>" + affinity + "</strong>" : "") +
       "<p>" + region.description.join("") + "</p>" +
       (objective ? "<p>" + objective + "</p>" : "") +
-      (status === "missed" ? "<strong>本次远征已错过</strong>" : "");
+      (status === "missed" ? "<strong>本局已错过</strong>" : "");
   }
   show('<div class="regionInfo"><img alt="" src="' + regionArt[id] +
     '"><h2>' + region.name + "</h2>" + hint + "</div>");
@@ -20265,7 +20250,7 @@ function openRegions() {
   }
   const statesText = {
     ready: "可进入", current: "所在区域", cleared: "已通过",
-    locked: "未解锁", later: "查看区域", missed: "本轮已错过",
+    locked: "未解锁", later: "查看区域", missed: "本局已错过",
   };
   const paths = { faded: [], future: [], next: [], taken: [] };
   const cards = [];
@@ -20654,7 +20639,7 @@ function sideSummary(id) {
   if (id === entry.region && g.meta.errands.steam.searching)
     return entry.title + " · " + (g.meta.errands.steam.body ? "可交付" : "寻找" + entry.marker);
   if (id === "grove" && canRecordWhale(g.trip))
-    return "魔法委托 · 本轮击败菌林首领可连交两篇";
+    return "魔法委托 · 本局击败菌林首领可连交两篇";
   for (const [key, line] of Object.entries(errandLines)) {
     if (!meetsGate(["errand", key])) continue;
     const state = g.meta.errands[key];
@@ -20697,7 +20682,7 @@ function recordSideVictory(t, triggers = {}) {
     state.body = t.bodyId;
     if (key === "mana" && i === 0) {
       t.manaReady = true;
-      return "泉谷目标达成 · 本轮再胜菌林首领可连交两篇";
+      return "泉谷目标达成 · 本局再胜菌林首领可连交两篇";
     }
     return line.label + "委托已达成";
   }
@@ -20757,9 +20742,9 @@ function openErrands(key, receipt = "") {
       <div class="questPay">${line.rewards.map((k) => icon(k) + organs[k].name).join("　")}</div>`
         : `<h3>${region} · ${line.paths[i]}</h3>
       <div>${state.body ? "✓ 目标达成" : errandGoals(line, state).join(" · ")}</div>
-      ${key === "mana" && !i ? `<small>${state.whaleBody ? "菌伞鲸王已击败 · 可依次交付两篇" : state.body ? "交付后可继续菌林委托" : "接取即开放泉谷和菌林 · 泉谷达标后同轮击败菌林首领可连交两篇"}</small>` : ""}
+      ${key === "mana" && !i ? `<small>${state.whaleBody ? "菌伞鲸王已击败 · 可依次交付两篇" : state.body ? "交付后可继续菌林委托" : "接取即开放泉谷和菌林 · 同一局内先完成泉谷目标，再击败菌林首领，可连交两篇"}</small>` : ""}
       ${i && !state.body ? "<small>进区赠送" + organs[line.rewards[0]].name + "，已携带则不重复赠送。</small>" : ""}
-      ${!i && !state.body ? `<small>入区试用${organs[reward].name}，装上后${line.charge}<br>首步向东找${metEnemy(line.targets[0]) ? monsters[line.targets[0]] : "目标"} · 两项目标可分轮完成</small>` : ""}
+      ${!i && !state.body ? `<small>入区试用${organs[reward].name}，装上后${line.charge}<br>首步向东找${metEnemy(line.targets[0]) ? monsters[line.targets[0]] : "目标"} · 两项目标可分多次冒险完成</small>` : ""}
       <div class="questPay">${speaker}星芽 +${errandSeeds[i]}　解锁 ${icon(reward)}${organs[reward].name}</div>`
     }
     <div class="line"><button onclick="closeBox()">返回</button>
@@ -20983,8 +20968,8 @@ function openLantern(
       : s.body
         ? ch.ready
         : s.accepted
-          ? "在地图第二圈找目标 · 可分轮击败"
-          : "接取后分别击败，可分轮完成");
+          ? "在地图第二圈找目标 · 可分多次冒险完成"
+          : "接取后分别击败，可分多次冒险完成");
   show(
     `<section class="questReward errandPanel lanternPanel">
     <div class="errandTabs">${errandTabs("lantern")}</div>
@@ -21196,7 +21181,7 @@ function openHunts(id, receipt = "") {
  <h2>${h.name}${done ? " · 已完成" : ""}</h2>
  <div class="errandNotice">${done ? h.end : travelDialogue(h.ask)}</div>
  <div class="questFaces">${goals}</div>
- <div>${receipt || (done ? "已领取" : ready ? companionById(state.body).name + " · 可交付" : state.accepted ? "分别击败 · " + state.defeated.length + "/2" : "接取后分别击败，可分轮")}</div>
+ <div>${receipt || (done ? "已领取" : ready ? companionById(state.body).name + " · 可交付" : state.accepted ? "分别击败 · " + state.defeated.length + "/2" : "接取后分别击败，可分多次冒险完成")}</div>
  <div class="questPay">星芽 +${h.seeds}　${icon(reward)}${organs[reward].name}</div>
  <div class="line"><button onclick="closeBox()">返回</button>
  ${meetsGate(gates.sides) ? "<button onclick=\"openErrands(availableLines()[0])\">伙伴支线</button>" : ""}
@@ -21766,7 +21751,7 @@ function selectTile(p) {
           art: siteIcon(symbol),
           notes: mapSites[symbol].notes,
         };
-  if (symbol === "reaper") info.notes = [...info.notes, "空洞持续本轮，超载也不能补回。"];
+  if (symbol === "reaper") info.notes = [...info.notes, "空洞持续至本次冒险结束，超载也不能补回。"];
   if (chief && g.trip.challenge) {
     const region = biomes[g.trip.area];
     info.mob = region.boss;
@@ -23834,7 +23819,7 @@ function showMiruGift() {
         <p>「这次没打赢也没关系。我把你来时的脚印，藏进了这只沙漏里。」</p>
         <div class="miruSand">
           <img src="${sprites.supplies[0].src}" alt="">
-          <div><b>获得回溯沙漏 ×1</b><br>本轮在背包里使用，退回上一步。</div>
+          <div><b>获得回溯沙漏 ×1</b><br>本局可在背包里使用，退回上一步。</div>
         </div>
         <p>「再试一次吧。今晚我替你守着灯。」</p>
         <div class="miruActions">
@@ -23926,7 +23911,7 @@ function confirmPrizeHome() {
   prizeChild(() => {
     show(`<section class="prizeConfirm">
       <h2>回家交付任务？</h2>
-      <p>星芽、图鉴和任务进度会保留。本轮的器官、道具和金币将清空。</p>
+      <p>星芽、图鉴和任务进度会保留。本局的器官、道具和金币将清空。</p>
       <div class="line">
         <button data-prize-back>取消</button>
         <button id="confirmPrizeHome" onclick="continueTrip(true)">确认回家</button>
@@ -23966,8 +23951,7 @@ function bindRewardHints(row, bubble, canPin = false) {
     showStack(null, [], bubble);
   }
   function preview(button, pin, reposition = false) {
-    if (!hints.visible || inDialog !== $("modal").open) return dismiss();
-    if (hints.temporary) pin = false;
+    if ((!pin && !hints.visible) || inDialog !== $("modal").open) return dismiss();
     clearTimeout(leaveTimer);
     if (active === button && !bubble.hidden && !reposition) {
       pinned = pin;
@@ -23977,7 +23961,7 @@ function bindRewardHints(row, bubble, canPin = false) {
     active = button;
     pinned = pin;
     button.setAttribute("aria-expanded", "true");
-    showRewardHint(button, bubble);
+    showRewardHint(button, bubble, pin);
   }
   function leave(e) {
     if (pinned || readingTerms(bubble) || bubble.contains(e.relatedTarget) ||
@@ -23995,13 +23979,15 @@ function bindRewardHints(row, bubble, canPin = false) {
       if (button.matches(":focus-visible") && !pinned) preview(button, false);
     };
     button.onblur = leave;
-    if (canPin) button.onclick = () => {
+    button.onclick = () => {
+      if (!canPin && !hints.temporary) return;
       if (pinned && button === active) dismiss();
       else preview(button, true);
     };
   }
   bubble.refreshHint = () => {
     const button = row.querySelector("[data-reward]:hover, [data-reward]:focus-visible");
+    if (pinned) return;
     if (!hints.visible) dismiss();
     else if (button && !pinned) preview(button, false);
   };
@@ -24011,7 +23997,7 @@ function bindRewardHints(row, bubble, canPin = false) {
   bubble.addEventListener("termsclosed", () => {
     if (!pinned && !active?.matches(":hover")) dismiss();
   });
-  row.closest(".prizePage")?.addEventListener("pointerdown", e => {
+  (row.closest(".prizePage, .herbs, #staging") || row).addEventListener("pointerdown", e => {
     if (!bubble.contains(e.target) && !e.target.closest("[data-reward]")) dismiss();
   });
   row.onscroll = () => {
