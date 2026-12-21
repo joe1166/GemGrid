@@ -16939,14 +16939,15 @@ const riftRoutes = [
   ["unknown", "normal", "elite", "shop", "smith"],
   ["normal", "smith", "unknown", "elite", "forge"],
   ["normal", "shop", "unknown", "normal", "smith"],
+  ["shop", "normal", "unknown", "elite", "forge"],
+  ["normal", "unknown", "shop", "elite", "smith"],
 ];
 const riftLimit = 5;
 function riftPath(p) {
-  const route = riftRoutes[siteRoll(p, 42) % riftRoutes.length];
-  // Borrow the cauldron inside the rift before the alchemist settles at home.
-  if (!meetsGate(gates.splice) && !route.includes("forge"))
-    return route.map(id => id === "smith" ? "forge" : id);
-  return route.slice();
+  const routes = meetsGate(gates.splice)
+    ? riftRoutes
+    : riftRoutes.filter(path => !path.includes("forge"));
+  return routes[siteRoll(p, 42) % routes.length].slice();
 }
 function riftLifePct(count) {
   return Math.max(0, 100 - 20 * count);
@@ -18026,7 +18027,7 @@ function carriedOrgans() {
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
 }
 function spliceSources() {
-  return atSplice() && (g.trip.rift || meetsGate(gates.splice)) ? carriedOrgans().filter(s => s.pos == null || !cellLock(s.pos)) : [];
+  return atSplice() && meetsGate(gates.splice) ? carriedOrgans().filter(s => s.pos == null || !cellLock(s.pos)) : [];
 }
 // Each organ has one type, one source and zero or one element. A missing
 // element votes for "无" but is not a lockable tag.
@@ -21352,7 +21353,7 @@ function mapLegend() {
   if (!g.trip.rift && g.trip.workshopPos) tasks.push("workshop");
   const rows = [
     ["战斗", Object.keys(battleRanks)],
-    ["地点", Object.keys(places)],
+    ["地点", Object.keys(places).filter(id => id !== "forge" || meetsGate(gates.splice))],
     ["特殊地点", [...Object.keys(specialPlaces).filter(id => id !== "riftExit" && id !== "rift"), g.trip.rift ? "riftExit" : "rift"]],
     ["奇遇", ["unknown"]],
     ...(tasks.length ? [["委托", tasks]] : []),
@@ -22600,7 +22601,7 @@ function organSources(id, { shops, rewards, mobs, fromMonster }) {
   badges(fromMonster ? "商店可购买地区" : "商店购买记录", shops, " bookShops");
   if (hasOrigin(id, "splice")) sources.push("<b>炼金工坊</b>融合获得");
   else if (fromMonster && canSpliceResult(id))
-    sources.push("<b>炼金工坊</b>" + (meetsGate(gates.splice) ? "可通过融合获得" : "可在星隙空间内融合"));
+    sources.push("<b>炼金工坊</b>" + (meetsGate(gates.splice) ? "可通过融合获得" : "完成「炼金师来访」后可融合"));
   if (!sources.length) return "";
   return `<div class="bookSource"><section class="organSources">
     <h4>获取途径</h4>
