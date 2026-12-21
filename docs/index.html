@@ -5991,6 +5991,28 @@ button:disabled {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
+#modal .bookVariants {
+  display: flex;
+  justify-content: center;
+  gap: .45em;
+  margin: 0 0 .5em;
+}
+#modal .bookVariants button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  background: var(--green);
+  color: var(--cream);
+  width: 7.5em;
+  height: 2.6em;
+  padding: .15em .7em;
+  font: bold 1em var(--script, serif);
+  text-shadow: none;
+}
+#modal .bookVariants button[aria-pressed="true"] { background: var(--goldbtn); color: #442b1c; }
+#modal .bookVariants button:disabled { opacity: .62; }
+#modal .bookVariants :is(.beast, .unknownLoot) { width: 2em; height: 2em; }
 .bookTabs small {
   display: block;
   margin-left: .25em;
@@ -9013,7 +9035,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="71da706aa3ce2483537a.js"></script><script>
+    <script src="2e9f870a270559b766ce.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9060,7 +9082,7 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   const im = painted?.naturalWidth ? painted : sprites.actors[id];
   if (!im.naturalWidth) return;
   const study = im === painted;
-  const size = boss ? (bossSizes[id] ?? 86) : evolutions.some(f => f.sprite === id) ? 58 :
+  const size = boss ? (bossSizes[id] ?? 86) : eliteSprites.has(id) ? 61 : evolutions.some(f => f.sprite === id) ? 58 :
     study ? (id === 0 ? 221 : 216) * 120 / 468 : 49;
   const land = $("land");
   const correction = land.clientHeight * 3.5 / land.clientWidth;
@@ -9694,9 +9716,6 @@ const fmt = (value, k) => pointStats.has(k)
   : Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
 const linkLabels = { regenShield: "回合结束护盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
-// Elite eligibility belongs to the enemy, independently of its rewards.
-const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66,72,75,76,77,78,
-  ...Array.from({ length: 84 }, (_, i) => 79 + i)]);
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
   if (!o.name?.trim() || !Array.isArray(o.tags) || !o.tags.length)
@@ -12402,7 +12421,7 @@ function combatStatuses(s, hero) {
 }
 let stageOpponent = 1;
 function heads(a, d) {
-  stageOpponent = duel ? duel.companion.sprite : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss);
+  stageOpponent = duel ? duel.companion.sprite : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss, g.trip.elite);
   // A reloaded prize uses the health totals from before drops and mastery gains.
   const savedBars = g.phase === "prize" ? g.prize?.bars : null;
   const root = $("heads");
@@ -14513,7 +14532,7 @@ function battleInfo(kind) {
     z = zone();
   const portrait = duel
     ? duel.companion.sprite
-    : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss);
+    : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss, g.trip.elite);
   const guide = !duel && (kind === "zone" || kind === "boss") && terrainExample(z[2]);
   const forecast = guide ? terrainGuide(forecastPane(z[2])) : "";
   show(
@@ -15322,7 +15341,7 @@ function dailyCards() {
       const label = biomes.find(b => b.id === id).name + " · " + order.name;
       if (!targets.length) return "";
       const first = !state?.paid && order.organ != null ? " · 首奖 " + organs[order.organ].name : "";
-      const goals = targets.map(k => (state?.defeated?.includes(k) ? "✓ " : "") + (metEnemy(k) ? monsters[k] : "？")).join("、");
+      const goals = targets.map(k => (state?.defeated?.includes(k) ? "✓ " : "") + (knownEnemyName(k))).join("、");
       const action = state?.paid >= today ? "✓ 今日已交付" :
         state?.accepted && !state.body ? "进行中 · " + state.defeated.length + "/2" :
         `<button data-daily="${id}" onclick="advanceDaily('${id}',${!!state?.body})">${state?.body ? "交付" : "接取"}</button>`;
@@ -15950,7 +15969,140 @@ const newcomers = {
   161: { name: "星茧蝶", sprite: 170, drop: 125 },
   162: { name: "剪线螳", sprite: 171, drop: 124 },
 };
-function monsterSprite(id, area, boss = false) {
+// Same family and kill milestones, distinct identities for each combat rank.
+const eliteForms = {
+  3: { name: "霜刃雪兔", sprite: 172 },
+  5: { name: "奔雷灵猫", sprite: 173 },
+  6: { name: "涌泉灵卫", sprite: 174 },
+  7: { name: "峭壁甲兽", sprite: 175 },
+  26: { name: "震铃毒蝎", sprite: 176 },
+  27: { name: "曜晶蜥", sprite: 177 },
+  28: { name: "流焰灯蛾", sprite: 178 },
+  29: { name: "磐苔巨龟", sprite: 179 },
+  30: { name: "弦月帆鱼", sprite: 180 },
+  31: { name: "雷矛鳍鲨", sprite: 181 },
+  32: { name: "盾绒菇", sprite: 182 },
+  33: { name: "金针卷叶蜂", sprite: 183 },
+  34: { name: "炽炭伞菇", sprite: 184 },
+  35: { name: "炉焰飞蛾", sprite: 185 },
+  36: { name: "荆冠球花", sprite: 186 },
+  37: { name: "疾沙舟鸟", sprite: 187 },
+  38: { name: "霜枝松灵", sprite: 188 },
+  39: { name: "霜刃甲虫", sprite: 189 },
+  40: { name: "棘萍毒蛇", sprite: 190 },
+  41: { name: "暮雾伞菇", sprite: 191 },
+  42: { name: "雷戟须鳐", sprite: 192 },
+  43: { name: "璀星冠藻", sprite: 193 },
+  44: { name: "燎尾火狸", sprite: 194 },
+  46: { name: "幽灯钳蟹", sprite: 195 },
+  48: { name: "红礁巨钳虾", sprite: 196 },
+  49: { name: "弦月泉螺", sprite: 197 },
+  50: { name: "重铜甲虫", sprite: 198 },
+  51: { name: "毒冠伞蛙", sprite: 199 },
+  52: { name: "晶刃翼蝠", sprite: 200 },
+  53: { name: "玄雾甲龟", sprite: 201 },
+  55: { name: "镜澜飞鳐", sprite: 202 },
+  57: { name: "裂镜蝎", sprite: 203 },
+  60: { name: "盾蕾花蜗", sprite: 204 },
+  63: { name: "裂风帆鸥", sprite: 205 },
+  66: { name: "银丝刀蛛", sprite: 206 },
+  72: { name: "霜披雪貂", sprite: 207 },
+  75: { name: "锋轨穿山甲", sprite: 208 },
+  76: { name: "凝露鹿蛾", sprite: 209 },
+  77: { name: "逐雷帆隼", sprite: 210 },
+  78: { name: "断夜刀螳", sprite: 211 },
+  79: { name: "露盔蜗", sprite: 212 },
+  80: { name: "长翎蒲雀", sprite: 213 },
+  81: { name: "金铃角羊", sprite: 214 },
+  82: { name: "烈花冠狸", sprite: 215 },
+  83: { name: "硫火棘螺", sprite: 216 },
+  84: { name: "炽钳蝎", sprite: 217 },
+  85: { name: "熔岩角羊", sprite: 218 },
+  86: { name: "焰脊冠蜥", sprite: 219 },
+  87: { name: "旋沙帆蜥", sprite: 220 },
+  88: { name: "重陶钳蟹", sprite: 221 },
+  89: { name: "刃晶刺猬", sprite: 222 },
+  90: { name: "耀日轮隼", sprite: 223 },
+  91: { name: "碧珠盾蚌", sprite: 224 },
+  92: { name: "翠苔棘蛙", sprite: 225 },
+  93: { name: "灵泉鳍鱼", sprite: 226 },
+  94: { name: "覆莲甲龟", sprite: 227 },
+  95: { name: "霜月长鹭", sprite: 228 },
+  96: { name: "珠光棘螺", sprite: 229 },
+  97: { name: "月刃鳐", sprite: 230 },
+  98: { name: "莲华角鹿", sprite: 231 },
+  99: { name: "霜果飞鼬", sprite: 232 },
+  100: { name: "雪冠夜鸮", sprite: 233 },
+  101: { name: "双刃冰螳", sprite: 234 },
+  102: { name: "破冰角犀", sprite: 235 },
+  103: { name: "重簧蛙", sprite: 236 },
+  104: { name: "鼓焰风箱鼠", sprite: 237 },
+  105: { name: "巨齿轮蟹", sprite: 238 },
+  106: { name: "鸣铜管雀", sprite: 239 },
+  107: { name: "磁轮甲蜗", sprite: 240 },
+  108: { name: "跃簧战兔", sprite: 241 },
+  109: { name: "铆甲重犀", sprite: 242 },
+  110: { name: "鸣笛巨鲸", sprite: 243 },
+  111: { name: "叠伞裙菇", sprite: 244 },
+  112: { name: "翡翠耳狸", sprite: 245 },
+  113: { name: "幽焰芯菌", sprite: 246 },
+  114: { name: "铁盖菌蜗", sprite: 247 },
+  115: { name: "绯孢翼蝶", sprite: 248 },
+  116: { name: "绞藤须蛇", sprite: 249 },
+  117: { name: "赤芝重龟", sprite: 250 },
+  118: { name: "绒冠灵鹿", sprite: 251 },
+  119: { name: "棱光甲蜗", sprite: 252 },
+  120: { name: "碎晶翎雀", sprite: 253 },
+  121: { name: "锋镜钳蝎", sprite: 254 },
+  122: { name: "流璃刃蜓", sprite: 255 },
+  123: { name: "霓尾疾貂", sprite: 256 },
+  124: { name: "棱辉角蛙", sprite: 257 },
+  125: { name: "银镜翼鹤", sprite: 258 },
+  126: { name: "裂晶棘兽", sprite: 259 },
+  127: { name: "鬼灯蟾", sprite: 260 },
+  128: { name: "破泥刃鳗", sprite: 261 },
+  129: { name: "长缨苇鹭", sprite: 262 },
+  130: { name: "巨颚苔鳄", sprite: 263 },
+  131: { name: "炽灯铁鼹", sprite: 264 },
+  132: { name: "刃轨蜥", sprite: 265 },
+  133: { name: "石英盾蟹", sprite: 266 },
+  134: { name: "磁极重甲虫", sprite: 267 },
+  135: { name: "螺钻尖鼠", sprite: 268 },
+  136: { name: "苍钴翼蝠", sprite: 269 },
+  137: { name: "熔核甲兽", sprite: 270 },
+  138: { name: "金蕊浮蜂", sprite: 271 },
+  139: { name: "幽兰铃雀", sprite: 272 },
+  140: { name: "长臂藤猴", sprite: 273 },
+  141: { name: "棘苞花蛙", sprite: 274 },
+  142: { name: "旋风藤蛇", sprite: 275 },
+  143: { name: "幻蝶翼鹿", sprite: 276 },
+  144: { name: "霜叶鬃狮", sprite: 277 },
+  145: { name: "怒潮鼓螺", sprite: 278 },
+  146: { name: "烈灯颚鱼", sprite: 279 },
+  147: { name: "月盾巨蟹", sprite: 280 },
+  148: { name: "霆棘巨鲨", sprite: 281 },
+  149: { name: "破云囊鱼", sprite: 282 },
+  150: { name: "疾旋翎雀", sprite: 283 },
+  151: { name: "铁舵巨蟹", sprite: 284 },
+  152: { name: "长帆羽鹭", sprite: 285 },
+  153: { name: "云翅灵鲸", sprite: 286 },
+  154: { name: "驭风舵鳐", sprite: 287 },
+  155: { name: "迅雷角隼", sprite: 288 },
+  156: { name: "幽绒线蛾", sprite: 289 },
+  157: { name: "银针足蛛", sprite: 290 },
+  158: { name: "流绸蛇", sprite: 291 },
+  159: { name: "飞梭刃鸦", sprite: 292 },
+  160: { name: "重簧战偶", sprite: 293 },
+  161: { name: "繁星茧蝶", sprite: 294 },
+  162: { name: "双剪刃螳", sprite: 295 },
+};
+const eliteMobs = new Set(Object.keys(eliteForms).map(Number));
+const eliteSprites = new Set(Object.values(eliteForms).map(f => f.sprite));
+function onlyElite(id) {
+  return !!newcomers[id]?.eliteOnly || biomes.some(b => b.rare === id && !b.foes.includes(id));
+}
+function monsterSprite(id, area, boss = false, elite = false) {
+  if (elite && !boss && eliteForms[id]) return eliteForms[id].sprite;
   const form = area == null || boss || !g ? null : evolvedForm(id, area);
   return form?.sprite ?? newcomers[id]?.sprite ?? (id === 7 ? 79 : id + 1);
 }
@@ -16224,7 +16376,8 @@ function enterBiome(area, display = true) {
 function isGate(p) {
   return !!g.trip.gate && dist(p, g.trip.gate) === 0;
 }
-function encounterName(id, boss, area = g.trip.area) {
+function encounterName(id, boss, area = g.trip.area, elite = false) {
+  if (elite && !boss && eliteForms[id]) return eliteForms[id].name;
   return boss ? monsters[id] : evolvedForm(id, area)?.name ?? monsters[id];
 }
 // Site placement also needs the rank roll before tileKind is available.
@@ -16284,7 +16437,7 @@ function sceneData() {
     if (t.boss) description += "沙丘王半血后交替双风与单风。";
     else if (t.elite) description += "精英战从右向左扫。";
   }
-  return [b.name, z[1], z[2], encounterName(t.mob, t.boss), description];
+  return [b.name, z[1], z[2], encounterName(t.mob, t.boss, t.area, t.elite), description];
 }
 function stageText() {
   const t = g.trip;
@@ -16721,7 +16874,7 @@ function moveTo(p) {
   t.elite = isElite(p);
   if (encounter) {
     t.mob = mapMonster(p);
-    (g.meta.encounters ??= {})[t.mob] = true;
+    recordEncounter(t.mob, t.elite);
   }
   t.eventId = fresh && kind === "event" ? (introTrail(t) ? introTile(p).eventId : drawEvent()) : null;
   const limit = tideLimit(t);
@@ -17352,6 +17505,23 @@ function killCount(id, meta = g.meta) {
 function metEnemy(id, meta = g.meta) {
   return !!meta.encounters?.[id] || killCount(id, meta) > 0;
 }
+// The family index still counts once. Bits 1 and 2 reveal each portrait independently.
+function recordEncounter(id, elite, meta = g.meta) {
+  const log = (meta.encounters ??= {});
+  log[id] = (log[id] || 0) | (elite ? 2 : 1);
+}
+function metVariant(id, elite, meta = g.meta) {
+  if (!metEnemy(id, meta)) return false;
+  if (onlyElite(id)) return elite;
+  return !!((meta.encounters?.[id] || 1) & (elite ? 2 : 1));
+}
+function knownElite(id, meta = g.meta) {
+  return onlyElite(id) || (metVariant(id, true, meta) && !metVariant(id, false, meta));
+}
+function knownEnemyName(id) {
+  if (!metEnemy(id)) return "？";
+  return knownElite(id) ? eliteForms[id].name : monsters[id];
+}
 function masteryTier(count, id = 0) {
   // A table preview passes its own count; never overwrite the player's record.
   const meta = count === undefined ? g.meta : { kills: { [id]: count } };
@@ -17469,12 +17639,12 @@ function masteryProgress(t) {
   const id = t.mob, count = killCount(id), k = loot[id];
   if (!count) return "";
   const { stat, drops } = masteryReward(id);
-  const name = encounterName(id, t.boss, t.area);
+  const name = encounterName(id, t.boss, t.area, t.elite);
   const next = masteryTier(count, id), step = masterySteps.indexOf(count);
   const goal = masterySteps[next] ?? masterySteps.at(-1);
   const counter = count > goal ? count + " 次 · 已满" : count + " / " + goal;
   const track = `<button class="huntTrack" onclick="openPrizeBook()" aria-label="查看${name}图鉴，击败 ${count} 次">
-    <span class="bookTile" data-rarity="${enemyRarity(id)}">${creature(monsterSprite(id, t.area, t.boss))}</span>
+    <span class="bookTile" data-rarity="${enemyRarity(id)}">${creature(monsterSprite(id, t.area, t.boss, t.elite))}</span>
     <span>${name}</span>
     <progress max="${goal}" value="${Math.min(count, goal)}"></progress>
     <b>${counter}</b>
@@ -20046,7 +20216,7 @@ function questRewardText(q) {
   return q.opens ? "开放" + [...q.opens, q.unlockText].join("、") : q.unlockText ?? "";
 }
 function questFace(id, area, boss = false) {
-  return metEnemy(id) ? creature(monsterSprite(id, area, boss)) : enemyMark();
+  return metEnemy(id) ? creature(monsterSprite(id, area, boss, knownElite(id))) : enemyMark();
 }
 function questNeeds(area, id, boss) {
   const q = currentQuest();
@@ -20338,7 +20508,7 @@ function recordSideVictory(t, triggers = {}) {
         return (
           line.label +
           "委托 1/2 · " +
-          (hunt ? "击败" + monsters[t.mob] : "已触发" + line.effect)
+          (hunt ? "击败" + knownEnemyName(t.mob) : "已触发" + line.effect)
         );
     } else if (!hit) return "";
     state.body = t.bodyId;
@@ -20619,7 +20789,7 @@ function openLantern(
         region = biomes.find((b) => b.id === foe.lantern);
       const checked = done || s.defeated.includes(id);
       return `<div class="questTarget${checked ? " done" : ""}">${questFace(id)}
-      <b>${checked ? "✓ " : ""}${metEnemy(id) ? foe.name : '？'}</b><small>${region.name} · ${foe.eliteOnly ? "精英" : "普通"}</small></div>`;
+      <b>${checked ? "✓ " : ""}${knownEnemyName(id)}</b><small>${region.name} · ${foe.eliteOnly ? "精英" : "普通"}</small></div>`;
     })
     .join("");
   const next = done && part === 0;
@@ -20832,7 +21002,7 @@ function openHunts(id, receipt = "") {
   const goals = h.targets
     .map(
       (k) =>
-        `<div class="questTarget">${questFace(k)}<span>${state.defeated.includes(k) ? "✓ " : ""}${metEnemy(k) ? monsters[k] : '？'}</span></div>`,
+        `<div class="questTarget">${questFace(k)}<span>${state.defeated.includes(k) ? "✓ " : ""}${knownEnemyName(k)}</span></div>`,
     )
     .join("");
   const action = !state.accepted ? "接取" : ready ? "交付" : "";
@@ -21003,7 +21173,7 @@ function mapTile(p, justCleared, end) {
     top = 50 + size * (y - endY / 2) * 1.14;
   const available = !!g.trip.rift || reachable(p),
     active = g.phase === "map" && canWalk(p);
-  const { kind, chief, here, seen, label, symbol } = tileData(p);
+  const { kind, chief, here, seen, label, symbol, rank } = tileData(p);
   // The starting point is visited from the outset, without an encounter.
   const origin = norm(p) === 0;
   const crossed = seen && !origin;
@@ -21027,7 +21197,7 @@ function mapTile(p, justCleared, end) {
       : `onclick="selectTile([${p}])"` +
         (active ? ` ondblclick="hopTo([${p}])"` : "");
   const tip = available && !here && !seen && !chief && kind === "battle"
-    ? label + " · " + mapCandidates(p).map(id => candidateName(id) ?? "未知").join(" / ")
+    ? label + " · " + mapCandidates(p).map(id => candidateName(id, rank === "elite") ?? "未知").join(" / ")
     : label;
   const name = available
     ? 'data-tip="' + tip + '" aria-label="' + tip + " " + p + '"'
@@ -21232,23 +21402,23 @@ function tileData(p) {
 function monsterInfo(id, chief) {
   const notes = foeMoves(enemy()).slice(0, 2).map(moveLabel);
   return {
-    name: (chief ? "首领 · " : currentElite() ? "精英 · " : "") + encounterName(id, chief),
-    art: creature(monsterSprite(id, g.trip.area, chief)),
+    name: (chief ? "首领 · " : currentElite() ? "精英 · " : "") + encounterName(id, chief, g.trip.area, currentElite()),
+    art: creature(monsterSprite(id, g.trip.area, chief, currentElite())),
     notes,
     mob: id,
     special: challengeReward(g.trip),
   };
 }
-function candidateName(id) {
-  return metEnemy(id) ? encounterName(id, false) : null;
+function candidateName(id, elite = false) {
+  return metVariant(id, elite) ? encounterName(id, false, g.trip.area, elite) : null;
 }
 function battlePreview(p, rank) {
   if (rank === "chief") return { ...battleRanks.chief, art: sketch(rank) };
   const choices = mapCandidates(p).map(id => {
-    const name = candidateName(id);
+    const name = candidateName(id, rank === "elite");
     const art = !name
       ? '<i class="unknownFoe" role="img" aria-label="未知敌人">' + enemyMark() + '</i>'
-      : creature(monsterSprite(id, g.trip.area));
+      : creature(monsterSprite(id, g.trip.area, false, rank === "elite"));
     return '<span>' + art + (name ?? "未知") + '</span>';
   });
   return {
@@ -21871,12 +22041,12 @@ function bookRows() {
 }
 
 function enemyShadow(id) {
-  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id))}${enemyMark()}</span>`;
+  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id, undefined, false, onlyElite(id)))}${enemyMark()}</span>`;
 }
 function organShadow(id) {
   return `<span class="enemyShadow" aria-hidden="true">${icon(id)}${enemyMark()}</span>`;
 }
-function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, active) {
+function bookTile({ id, name, known, grade, area, boss, elite, hiddenEnemy, supply }, active) {
   if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未遭遇"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${enemyShadow(id)}</button>`;
   if (!known) return `<button class="bookTile fogged" data-organ="${id}" aria-label="未知器官，尚未发现"
@@ -21884,7 +22054,7 @@ function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, a
   const enemy = area != null;
   const mark = !enemy && !supply && hasMastery(id);
   const art = supply ? bookSupplyArt(id) + `<span>${name}</span>`
-    : enemy ? creature(monsterSprite(id, area, boss)) : icon(id);
+    : enemy ? creature(monsterSprite(id, area, boss, elite)) : icon(id);
   return `<button class="bookTile" data-rarity="${grade}"
     data-${supply ? "book-supply" : enemy ? "mob" : "organ"}="${id}"
     aria-label="${name}，${rarityNames[grade]}"
@@ -21895,7 +22065,7 @@ function bookTile({ id, name, known, grade, area, boss, hiddenEnemy, supply }, a
 }
 
 // Each page owns its own selection, filters and sort order.
-function catalogue(tab = "organs", entry = null) {
+function catalogue(tab = "organs", entry = null, elite = null) {
   const rows = bookRows();
   const found = rows.organs.filter(r => r.known).length;
   const seen = rows.enemies.filter(r => r.known).length;
@@ -21923,6 +22093,7 @@ function catalogue(tab = "organs", entry = null) {
     const grid = $(prefix + "Book");
     grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known" };
   }
+  $("enemyBook").bookState.variants = new Map();
   bindBookHints(book);
   bindBookFilters(book);
   bindPaintScroll(book);
@@ -21951,7 +22122,14 @@ function catalogue(tab = "organs", entry = null) {
     const drop = e.target.closest("[data-loot]");
     if (drop) selectBook("organs", drop.dataset.loot);
     const source = e.target.closest("[data-source-mob]");
-    if (source) selectBook("enemies", source.dataset.sourceMob);
+    if (source) selectBook("enemies", source.dataset.sourceMob, source.dataset.elite === "1");
+    const variant = e.target.closest("[data-variant]");
+    if (variant && !variant.disabled) {
+      const grid = $("enemyBook");
+      grid.bookState.variants.set(grid.bookState.id, variant.dataset.variant === "elite");
+      readEntry(grid.querySelector('[aria-pressed="true"]'));
+      $("bookDetail").querySelector('[data-variant][aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
   });
   book.addEventListener("keydown", (e) => {
     const tile = e.target.closest(".bookTile");
@@ -21967,7 +22145,7 @@ function catalogue(tab = "organs", entry = null) {
       readEntry(next, true);
     }
   });
-  selectBook(tab, entry);
+  selectBook(tab, entry, elite);
 }
 // The victory dialog is detached while its child book is open. Use the same
 // modal tooltip slot so inspect(), nested terms and the configured hint key work.
@@ -22039,7 +22217,7 @@ function bindBookHints(book) {
     };
   }
 }
-function selectBook(tab, entryId = null) {
+function selectBook(tab, entryId = null, elite = null) {
   if (!Object.hasOwn(bookPages, tab)) tab = "organs";
   for (const [key, prefix] of Object.entries(bookPages)) {
     $(prefix + "Tab").setAttribute("aria-pressed", String(tab === key));
@@ -22053,6 +22231,7 @@ function selectBook(tab, entryId = null) {
   const target = entryId == null ? null : state.rows.find(row => String(row.id) === String(entryId));
   if (target) {
     state.id = target.id;
+    if (state.variants && elite != null) state.variants.set(target.id, elite);
     if (!target.regions?.has(state.region)) state.region = "";
     if (state.grade !== String(target.grade)) state.grade = "";
   }
@@ -22100,10 +22279,12 @@ function readEntry(tile, reveal = false) {
   if (reveal) tile.scrollIntoView({ block: "nearest" });
   const id = tile.dataset.bookSupply ?? Number(tile.dataset.mob ?? tile.dataset.organ);
   grid.bookState.id = id;
+  const variant = grid.bookState.variants?.get(id);
+  const elite = tile.dataset.mob != null && (variant != null && metVariant(id, variant) ? variant : knownElite(id));
   detail.innerHTML = tile.dataset.bookSupply ? bookSupplyEntry(id)
-    : tile.dataset.mob == null ? organEntry(id) : enemyEntry(id);
+    : tile.dataset.mob == null ? organEntry(id) : enemyEntry(id, elite);
   if (tile.hasAttribute("data-rarity"))
-    detail.querySelector(".bookPortrait").dataset.rarity = tile.dataset.rarity;
+    detail.querySelector(".bookPortrait").dataset.rarity = elite ? "2" : tile.dataset.rarity;
   detail.scrollTop = 0;
   linkTerms(detail);
   drawIcons(detail);
@@ -22128,8 +22309,10 @@ function bookSupplyEntry(id) {
       <p>${item.description}</p>${note}</div>`;
 }
 function sourceMonster(id, k) {
-  const { area, boss, name } = enemyProfile(id);
-  return `<button data-source-mob="${id}">${creature(monsterSprite(id, area, boss))}${dropFormLabel(id, k)}${name}</button>`;
+  const form = dropFormLabel(id, k);
+  const elite = form ? form === "精英" : knownElite(id);
+  const { area, boss, name } = enemyProfile(id, elite);
+  return `<button data-source-mob="${id}" data-elite="${+elite}">${creature(monsterSprite(id, area, boss, elite))}${name}</button>`;
 }
 function organSources(id, { shops, rewards, mobs, fromMonster }) {
   const o = organs[id], sources = [];
@@ -22175,12 +22358,12 @@ function organEntry(id) {
   return portrait(icon(id), `<small>${gradeBadge(organRarity(id))} · ${status}</small>${itemTitle(o)}${price}`) +
     itemDescription(id) + organSources(id, origins);
 }
-function enemyProfile(id) {
+function enemyProfile(id, elite = knownElite(id)) {
   const habitat = lanternHabitat(id);
-  if (habitat) return habitat;
+  if (habitat) return { ...habitat, elite, name: encounterName(id, false, habitat.area, elite) };
   for (const [area, b] of biomes.entries()) {
     if (b.foes.includes(id) || b.rare === id || arrivalsByBoss[b.id].includes(id))
-      return { area, boss: false, name: encounterName(id, false, area) };
+      return { area, boss: false, elite, name: encounterName(id, false, area, elite) };
     if (b.boss === id)
       return { area, boss: true, name: encounterName(id, true, area) };
   }
@@ -22232,34 +22415,47 @@ function enemyProgress(id, count) {
     ${shared ? "<small>多个敌人强化同一器官的同一属性时，取最高值。</small>" : ""}
   </section>`;
 }
-function enemyDrops(id, count, challenge) {
-  const pool = new Set(dropChoices(id, count, g.meta).map(({ k }) => k));
-  const regular = [...pool].map(k => bookLoot(id, k, true)).join("");
+function enemyDrops(id, count, challenge, elite) {
+  const pool = dropChoices(id, count, g.meta, elite);
+  const regular = pool.map(({k}) => bookLoot(id, k)).join("");
+  const family = new Set(dropChoices(id, count, g.meta).map(({k}) => k));
   const gifts = (g.meta.seenDrops?.[id] ?? [])
-    .filter(k => k !== challenge && !pool.has(k) && seenEnemyDrop(id, k))
+    .filter(k => k !== challenge && !family.has(k) && seenEnemyDrop(id, k))
     .map(k => bookLoot(id, k)).join("");
   return `<div class="bookPoolTitle"><b>常规掉落</b></div><div class="bookPool">${regular}</div>
     ${gifts ? `<div class="bookDrop"><b>额外获得</b>${gifts}</div>` : ""}`;
 }
-function enemyEntry(id) {
+function variantTabs(id, area, elite) {
+  if (!eliteMobs.has(id) || onlyElite(id)) return "";
+  const tab = isElite => {
+    const known = metVariant(id, isElite);
+    const art = known ? creature(monsterSprite(id, area, false, isElite))
+      : '<span class="unknownLoot">' + enemyMark() + '</span>';
+    const label = isElite ? "精英" : "普通";
+    return `<button data-variant="${isElite ? "elite" : "normal"}" aria-pressed="${isElite === elite}"
+      ${known ? "" : 'disabled aria-label="' + label + '形态，尚未遭遇"'}>${art}${label}</button>`;
+  };
+  return `<div class="bookVariants" role="group" aria-label="敌人变体">${tab(false)}${tab(true)}</div>`;
+}
+function enemyEntry(id, elite = knownElite(id)) {
   const count = killCount(id);
   if (!metEnemy(id)) return portrait(enemyShadow(id), "<strong>未知敌人</strong><small>首次遭遇后揭晓</small>") +
     '<p class="bookEmpty">进入战斗后可查阅敌人详情。亲眼见过的掉落才会记在这里。</p>';
-  const profile = enemyProfile(id);
+  const profile = enemyProfile(id, elite);
   const { area, boss, name } = profile;
-  const base = monsterStats(id, area, boss);
+  const base = monsterStats(id, area, boss, 1, elite);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title) =>
     `<div class="bookDrop"><b>${title}</b>${bookLoot(id, k)}</div>`;
-  const hero = portrait(creature(monsterSprite(id, area, boss)),
-    `<strong>${name}</strong><small>${gradeBadge(enemyRarity(id))} ${boss ? "· 首领" : ""}</small>
+  const hero = portrait(creature(monsterSprite(id, area, boss, elite)),
+    `<strong>${name}</strong><small>${elite ? '<span class="bookGrade" data-rarity="2">精英</span>' : gradeBadge(enemyRarity(id))}${boss ? " · 首领" : ""}</small>
     ${habitatBadge(profile)}`);
-  return `${hero}
+  return `${variantTabs(id, area, elite)}${hero}
     ${foeStatGrid(base)}
     <p class="bookTraits">${skillList(base)}</p>
     ${formNotice(evolutions.find((f) => f.base === id && activeClears(f.region) >= arrivalMilestones[f.wave]))}
     ${enemyProgress(id, count)}
-    <div class="bookSource">${enemyDrops(id, count, challenge)}
+    <div class="bookSource">${enemyDrops(id, count, challenge, elite)}
       ${challenge == null ? "" : special(challenge, challengeSource(biomes[area].id))}
     </div>`;
 }
@@ -23516,7 +23712,7 @@ function prizeChild(open) {
     button.onclick = back;
 }
 function openPrizeBook() {
-  prizeChild(() => catalogue("enemies", g.trip.mob));
+  prizeChild(() => catalogue("enemies", g.trip.mob, g.trip.elite));
 }
 function prizeReport(report) {
   if (!Array.isArray(report?.lines) || !report.lines.length) return;
