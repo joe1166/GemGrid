@@ -4280,6 +4280,7 @@ button:disabled {
   grid-auto-rows: var(--unit);
 }
 .springCell {
+  touch-action: none;
   position: relative;
   display: grid;
   place-items: center;
@@ -4289,10 +4290,13 @@ button:disabled {
 .springCell canvas {
   width: 74%;
 }
-.springCell:disabled {
+.springCell[data-unavailable] {
   cursor: default;
   background-color: #162438;
 }
+.springCell:has(canvas):not(:disabled) { cursor:grab; }
+.springCell.target { outline:2px solid #beff76; }
+.springCell.target.bad { outline-color:#ff6b46; }
 .springCell:disabled canvas {
   opacity: 0.4;
 }
@@ -13346,6 +13350,15 @@ function exchange(from, to) {
   [origin[i], target[j]] = [target[j] ?? 0, origin[i]];
   return { board, bag, back, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
 }
+function applyPlacement(from, to, next) {
+  moveBorrowed(from, to);
+  g.boardRanks = next.boardRanks;
+  g.bagRanks = next.bagRanks;
+  g.board = next.board;
+  g.bag = next.bag;
+  if (canResizeBody()) compactOverload();
+  save();
+}
 function commit(from, to) {
   const reason = lockReason(from.pos) || lockReason(to.pos) ||
     (placementBlocked(from, to) && "这里不能放入器官");
@@ -13374,13 +13387,7 @@ function commit(from, to) {
       if (from.stock != null) discoverOrgans([from.k], "shop:" + g.trip.area);
       if (next.focus != null) page = Math.floor(next.focus / perPage);
     }
-    moveBorrowed(from, to);
-    g.boardRanks = next.boardRanks;
-    g.bagRanks = next.bagRanks;
-    g.board = next.board;
-    g.bag = next.bag;
-    if (canResizeBody()) compactOverload();
-    save();
+    applyPlacement(from, to, next);
     soundscape.play(!trading ? "fit" : to.sell != null ? "sell" : "buy");
   }
   const old = prepared;
@@ -13598,7 +13605,7 @@ function cancelDrag(destination = null) {
       redrawPlacement();
     }
   }
-  if (moving && needsBagPage(from)) {
+  if (moving && !el.matches(".springCell") && needsBagPage(from)) {
     renderBag();
     drawIcons($("list"));
   }
@@ -13668,19 +13675,23 @@ desk.addEventListener("pointerdown", (e) => {
   const previous = lastTap;
   lastTap = null;
   clearTimeout(inspectTimer);
-  let el = targetAt(e.target);
+  const spring = e.target.closest(".springCell");
+  const el = spring || targetAt(e.target);
+  if (spring && (spring.disabled || spring.inert || introTrail())) return;
   if (!el || !e.isPrimary || e.button !== 0 || run || drag || g.phase === "prize") return;
   clearPreview();
   drag = {
     el,
     previous,
     origin: el.getBoundingClientRect(),
-    from: address(el),
+    spring,
+    from: spring ? springAddress(spring) : address(el),
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
   };
-  desk.setPointerCapture(e.pointerId);
+  // Keep native clicks on event cells until the pointer actually starts dragging.
+  (spring || desk).setPointerCapture(e.pointerId);
 });
 desk.addEventListener("pointermove", (e) => {
   if (!e.isPrimary || (!drag && readingTerms($("bubble")))) return;
@@ -13704,12 +13715,13 @@ desk.addEventListener("pointermove", (e) => {
     sel = null;
     drag.moving = true;
     document.body.classList.add("dragging");
-    startOuterDrag();
+    if (drag.spring) desk.setPointerCapture(e.pointerId);
+    else startOuterDrag();
     el = drag.el;
     el.classList.add("origin");
     let ghost = $("ghost");
     ghost.style.width = Math.max(42, el.clientWidth * 0.8) + "px";
-    if (needsBagPage(from)) {
+    if (!drag.spring && needsBagPage(from)) {
       renderBag();
       drawIcons($("list"));
     }
@@ -13720,12 +13732,27 @@ desk.addEventListener("pointermove", (e) => {
       : icon(from.k);
     drawIcons(ghost);
     ghost.hidden = false;
-    info(from);
-    showLinks(from);
+    if (drag.spring) showBubble(null);
+    else {
+      info(from);
+      showLinks(from);
+    }
   }
   $("ghost").style.transform =
     "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-55%)";
   const node = document.elementFromPoint(e.clientX, e.clientY);
+  if (drag.spring) {
+    const target = node?.closest(".springCell");
+    if (target !== hovered) {
+      clearPreview();
+      hovered = target;
+      if (target && target !== el) {
+        target.classList.add("target");
+        target.classList.toggle("bad", !exchange(from, springAddress(target)));
+      }
+    }
+    return;
+  }
   if (from.offer) {
     const overBag = node?.closest("#list");
     const short = g.cash < supplies[from.offer].price;
@@ -13777,6 +13804,12 @@ desk.addEventListener("pointerup", (e) => {
   if (e.pointerId !== drag?.id) return;
   const { el, from, moving, previous } = drag;
   const node = document.elementFromPoint(e.clientX, e.clientY);
+  if (drag.spring) {
+    const target = node?.closest(".springCell");
+    cancelDrag();
+    if (moving && target && !target.inert) moveSpringOrgan(from, target);
+    return;
+  }
   if (from.offer) {
     cancelDrag();
     if (moving && node?.closest("#list")) buyOffer(from.offer);
@@ -13825,7 +13858,8 @@ $("bubble").addEventListener("termsclosed", e => {
 });
 for (let type of ["pointercancel", "lostpointercapture"])
   desk.addEventListener(type, (e) => {
-    if (e.pointerId === drag?.id) cancelDrag();
+    if (e.pointerId === drag?.id && !(drag.spring && e.type === "lostpointercapture" &&
+        e.target === drag.spring && desk.hasPointerCapture(e.pointerId))) cancelDrag();
   });
 window.addEventListener("blur", () => {
   lastTap = null;
@@ -19594,8 +19628,8 @@ function blessingChoices(e) {
   const cells = eventCells();
   const allowed = amber ? live.map((on, i) => on && canSeal(i)) : blessingCells(cells);
   const hint = amber
-    ? (allowed.some(Boolean) ? "选择器官预览，不能与★叠加" : "没有可封存的器官")
-    : (allowed.some(Boolean) ? "点选一格，可选空格" : "没有可强化的格子");
+    ? (allowed.some(Boolean) ? "拖动调整位置，点选器官预览" : "没有可封存的器官")
+    : (allowed.some(Boolean) ? "拖动调整位置，点选一格" : "没有可强化的格子");
   const slots = live
     .map((on, i) => {
       if (!on) return "<span></span>";
@@ -19611,7 +19645,7 @@ function blessingChoices(e) {
       const note = tag === "冻" ? "（解冻后生效）" : m ? "" : "（暂时失效）";
       const preview = amber && allowed[i]
         ? ` · 首回合 ×${fmt(m)} → ×${fmt(m * sealMultiplier(i, amberFactor))}${note}` : "";
-      return `<button class="springCell" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "disabled"} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
+      return `<button class="springCell" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "data-unavailable"} ${cellLock(i) ? "disabled" : ""} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
     })
     .join("");
   return `<section class="springVisit${amber ? " amberVisit" : ""}">
@@ -19626,16 +19660,41 @@ function blessingChoices(e) {
       <button class="springSeeds" onclick="takeGift(1)">直接离开</button>
     </div></section>`;
 }
+function springAddress(cell) {
+  const pos = Number(cell.dataset.cell);
+  return { pos, k: g.board[pos] };
+}
+function moveSpringOrgan(from, target) {
+  if (g.phase !== "event" || g.trip.giftResult || !target.isConnected) return;
+  const to = springAddress(target);
+  const next = exchange(from, to);
+  if (!next) return;
+  const e = giftOptions();
+  let selected = Number(selectedBlessing()?.dataset.cell);
+  // The spring targets a position. Amber follows the selected organ until confirmation.
+  if (e.id === "amber") {
+    if (selected === from.pos) selected = to.pos;
+    else if (selected === to.pos) selected = from.pos;
+  }
+  applyPlacement(from, to, next);
+  soundscape.play("fit");
+  const choices = $("siteChoices");
+  choices.innerHTML = blessingChoices(e);
+  linkTerms(choices);
+  render();
+  const cell = choices.querySelector('.springCell[data-cell="' + selected + '"]');
+  if (cell) selectBlessing(cell, false);
+}
 function selectedBlessing() {
   return $("siteChoices").querySelector('.springCell[aria-pressed="true"]');
 }
-function selectBlessing(cell) {
-  if (g.phase !== "event" || cell?.disabled) return;
+function selectBlessing(cell, inspect = true) {
+  if (g.phase !== "event" || drag || cell?.disabled || cell?.hasAttribute("data-unavailable")) return;
   const prev = selectedBlessing();
   if (prev) prev.setAttribute("aria-pressed", "false");
   if (cell === prev) cell = null;
   if (cell) cell.setAttribute("aria-pressed", "true");
-  if (hints.temporary) {
+  if (inspect && hints.temporary) {
     const pos = Number(cell?.dataset.cell);
     showItemHint(cell, { pos, k: g.board[pos] }, $("bubble"), true);
   }
