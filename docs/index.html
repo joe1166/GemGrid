@@ -1901,7 +1901,6 @@ dialog b.loss {
   animation: none;
 }
 
-/* The violet wash follows the hand-painted socket. Quality and targeting remain above it. */
 /* The same pitch is used with or without the optional one-cell border. */
 #bodyPanel .boardArea {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -1924,13 +1923,12 @@ dialog b.loss {
 #bodyStatuses:empty { display: none; }
 #grid .overloadSlot.outerTop { scale: .76; transform-origin: bottom; }
 #grid .overloadSlot.outerBottom { scale: .76; transform-origin: top; }
-#grid .overloadSlot:not([data-k]) { visibility: hidden; }
+#grid .overloadSlot:not([data-k]) { visibility:hidden; }
 #grid.placing .overloadSlot:not([data-k]) {
-  visibility: visible;
-  opacity: .53;
-  transition: opacity .12s;
+  visibility:visible;
+  opacity:0;
 }
-#grid.placing .overloadSlot.target:not([data-k]) { opacity: 1; }
+#grid.placing .overloadSlot.target:not([data-k]) { opacity:1; }
 #ghost[data-overload]::after {
   content: attr(data-overload);
   position: absolute;
@@ -1950,37 +1948,14 @@ dialog b.loss {
   bottom: auto;
   translate: 0 -50%;
 }
-:is(#grid,#reaperBoard) .cell.overloadSlot, .echoCell.overloadSlot, .trialSlot.overloadSlot {
-  outline: 1px solid #d69cff;
-  outline-offset: -1px;
-}
-.overloadSlot .curse {
-  position: absolute;
-  pointer-events: none;
-  inset: 1%;
-  z-index: -3;
-  background: #7822b9a6;
-  border-radius: 12%;
-  box-shadow: inset 0 0 18cqmin 5cqmin #c360ff, 0 0 7cqmin #a336ed;
-  animation: overloadPulse 1.55s ease-in-out var(--tileTime,0ms) infinite alternate;
-}
-.overloadSlot[data-k] .curse { inset: 9%; }
-.overloadSlot:not([data-k]) .curse::after {
-  content: "✦";
-  color: #f4caff;
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font: bold 48cqmin/1 serif;
+#game #desk #grid .overloadSlot.target:not(.bad) {
+  outline:none;
+  filter:brightness(1.15) drop-shadow(0 0 .28rem #b470ed);
 }
 .overloadSlot[data-k] canvas {
   animation: overloadShake .31s linear var(--tileTime,0ms) infinite;
 }
 .overloadSlot:nth-child(even) canvas { animation-direction: reverse; }
-@keyframes overloadPulse {
-  from { opacity: .64; }
-  to { opacity: 1; box-shadow: inset 0 0 19cqmin 7cqmin #d682ff, 0 0 14cqmin #b743ff; }
-}
 @keyframes overloadShake {
   0%,100% { transform: translate(-3%,1%) rotate(-3deg); }
   22% { transform: translate(3%,-2%) rotate(2deg); }
@@ -1988,9 +1963,9 @@ dialog b.loss {
   71% { transform: translate(3%,0) rotate(4deg); }
   89% { transform: translate(-2%,-3%) rotate(-2deg); }
 }
-.stillTiles .overloadSlot :is(.curse,canvas) { animation-play-state: paused; }
+.stillTiles .overloadSlot canvas { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .overloadSlot .curse, .overloadSlot[data-k] canvas { animation: none; }
+  .overloadSlot[data-k] canvas { animation: none; }
 }
 </style>
     <style>#world {
@@ -6852,12 +6827,6 @@ button:disabled {
 #modal .foeStats small b.loss { color: var(--coral); }
 #modal .foeCaption { flex-wrap: wrap; }
 #modal .foeVitals { overflow-wrap: anywhere; }
-#bubble .itemName > button.go {
-  margin-left: auto;
-  flex-shrink: 0;
-  padding: .42em .8em;
-  font-size: .85em;
-}
 #bubble .entry > span:first-child { min-width: 0; }
 #bubble .entry:has(> strong .scaledValue) { flex-wrap: wrap; }
 
@@ -6931,10 +6900,6 @@ button:disabled {
   cursor: pointer;
   flex: 1;
   min-height: 2.6em;
-}
-.challengeSetup label:has(:disabled) {
-  cursor: default;
-  color: var(--subtle);
 }
 .challengeSetup:has(:checked) {
   color: var(--coral);
@@ -7219,7 +7184,6 @@ button:disabled {
 .packDetail p { color:#ffce88; margin:.1em 0 0; font-weight:700; }
 .readyBar { width:min(91vw,69rem); margin-top:1rem; }
 .readyBar .challengeSetup { padding:.3em 1.15em; margin:0; gap:1.2em; }
-.readyBar .challengeSetup label:has(:disabled) { color:#ffdf9b; }
 .readyBar .challengeSetup:has(:checked) { color:var(--cream); background:#823f36; }
 #modal:has(.missionTabs) { width:min(41rem,90vw); }
 #modal:has(.missionTabs) .scroll { padding:1.4rem 2rem; }
@@ -8764,7 +8728,9 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
     color-mix(in srgb, var(--env) 55%, #142634),
     color-mix(in srgb, var(--env) 86%, #11202a));
 }
-.cell[data-rarity] .tileArt::after {
+.tileArt.curse { --motif: var(--tile-curse); --period: 1.95s; --env: #58209c; }
+#modal :is(.echoCell,.trialSlot).overloadSlot { isolation:isolate; background:none; }
+[data-rarity] > .tileArt::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -8795,7 +8761,9 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .tileArt.star { --motif: var(--tile-star); --period: 3s; }
 @keyframes terrainStrip { to { transform: translateX(-100%); } }
 .stillTiles .tileArt::before { animation-play-state: paused; }
+.cell.overloadSlot:not([data-k],.target) .tileArt::before,
 .stillEnvironment .tileArt::before,
+:is(.echoCell,.trialSlot) .tileArt::before,
 .miniTile .tileArt::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .tileArt::before { animation: none; }
@@ -9062,7 +9030,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="444193407f399211d54d.js"></script><script>
+    <script src="e5c536819f43dd7aa758.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9620,7 +9588,7 @@ const gates = (() => {
     sides: ["errand", "steam"],
     rescues: snow,
     daily: snow,
-    challenge: snow,
+    challenge: ["main", "系在天上的结"],
     hunt: id => ["all", ["any", ["side", "mana", 2], ["main", "系在天上的结"]], ["boss", id]],
     companions: { sprout: start, heart: ["rescued", "heart"], triangle: ["rescued", "triangle"] },
     regions: {
@@ -11166,8 +11134,7 @@ function onSupplyRead(id) {
     <script>
 // Grades travel with physical slots. Inventory IDs remain compatible with all
 // tag, placement and drop rules. Empty slots and new awards always start at 0.
-// The low bits hold normal reinforcement. A smith's star travels with the same
-// item, independently of the two ranks paid for with duplicates.
+// Only the smith adds a star. Low bits may exist in earlier expedition snapshots.
 const smithStar = 4;
 function validRank(r) {
   return [0, 1, 2, smithStar, smithStar + 1, smithStar + 2].includes(r);
@@ -11238,73 +11205,6 @@ function applyFusionEffect(s, k, rank, linked) {
   if (k === 5 && !linked.count) return;
   const [stat, step] = fusionConditions[k];
   s[stat] += rankSteps(rank) * step;
-}
-function fusionPreview(source) {
-  if (!source || run || duel || g.intermission || !["prep", "event", "shop", "rest"].includes(g.phase))
-    return null;
-  const { k, pos, bag } = source, index = pos ?? bag;
-  if (!organs[k] || !Number.isInteger(index) || (pos == null ? g.bag : g.board)[index] !== k)
-    return null;
-  const borrowed = g.trip.borrowed ?? [];
-  if (borrowed.some(slot => sameOrgan(slot, source))) return null;
-  const rank = fusionRank(source);
-  if (rankLevel(rank) >= 2) return null;
-  const material = g.bag.findIndex((item, i) =>
-    item === k && i !== bag && !g.bagRanks?.[i] &&
-    !borrowed.some(slot => slot.bag === i));
-  if (material < 0) return null;
-  return { k, rank, material };
-}
-function fusionButton(source) {
-  if (!fusionPreview(source)) return "";
-  const { pos, bag, k } = source;
-  return '<button type="button" class="go" onclick="previewFusion({' +
-    (pos != null ? "pos:" + pos : "bag:" + bag) + ',k:' + k + '})">强化</button>';
-}
-function fusionChanges(pos, rank) {
-  const ranks = g.boardRanks.slice();
-  ranks[pos] = rank + 1;
-  const env = zone()[2];
-  const before = calc(g.board, g.n, env, 1);
-  const after = calc(g.board, g.n, env, 1, null, bodyOf(), windLevel(), ranks);
-  const changes = [];
-  for (const [key, label] of Object.entries(attributes)) {
-    const diff = after[key] - before[key];
-    if (diff) changes.push(label + (diff > 0 ? " +" : " ") + fmt(diff, key));
-  }
-  return changes.join(" · ") || "当前布局无变化";
-}
-function previewFusion(source) {
-  if (drag || $("modal").open) return;
-  const preview = fusionPreview(source);
-  if (!preview) return;
-  const { k, rank, material } = preview;
-  const [stat, step, condition] = fusionTerm(k);
-  const value = condition ? rankSteps(rank) * step : fusionBase(k, rank)[stat];
-  const name = organs[k].name;
-  show("<h2>" + name + (rank & smithStar ? "★" : "") + " +" + rankLevel(rank) + " → +" + (rankLevel(rank) + 1) + "</h2>" +
-    "<p>消耗背包第 " + (material + 1) + " 格的 " + name + " +0</p>" +
-    "<p>" + (condition ? condition + "时，额外" : "") + attributes[stat] +
-    " " + fmt(value, stat) + " → " + fmt(value + step, stat) + "</p>" +
-    (source.pos != null ? "<p>整套 · " + fusionChanges(source.pos, rank) + "</p>" : "") +
-    '<button class="go" id="confirmFusion">确认强化</button>');
-  $("confirmFusion").onclick = () => {
-    const check = fusionPreview(source);
-    if (!$("modal").open || check?.rank !== rank || check.material !== material) return;
-    const old = prepared;
-    if (source.pos != null) g.boardRanks[source.pos]++;
-    else g.bagRanks[source.bag]++;
-    g.bag[material] = null;
-    g.bagRanks[material] = 0;
-    while (g.bag.length && g.bag.at(-1) == null) g.bag.pop();
-    g.bagRanks.length = g.bag.length;
-    sel = null;
-    save();
-    closeBox();
-    render();
-    soundscape.play("fit");
-    if (source.pos != null) flashChanges(old, prepared);
-  };
 }
 
 </script>
@@ -12405,8 +12305,8 @@ function syncTileClock(grid, stopped) {
   grid.style.setProperty("--tileTime", (tilePauseTime - (tilePauseAt ?? now)) + "ms");
   grid.classList.toggle("stillTiles", stopped);
 }
-function terrainArt(tags, i) {
-  const motif = terrainMotifs[tags[0]];
+function terrainArt(tags, i, outer = false) {
+  const motif = outer ? "curse" : terrainMotifs[tags[0]];
   if (!motif) return "";
   return '<span class="tileArt ' + motif + '" aria-hidden="true" style="--offset:-' +
     (i * 379 % 1871) + 'ms"></span>';
@@ -12567,7 +12467,7 @@ function slot(k, i, body, cell = ["", 1], outer = false) {
     data-area="${body ? "pos" : "bag"}" data-index="${i}"
     ${full ? 'data-k="' + k + '"' : ""} ${grade == null ? "" : 'data-rarity="' + grade + '"'}
     ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
-    ${outer ? '<span class="curse" aria-hidden="true"></span>' : ""}${body && t ? terrainArt(t, i) : ""}${item == null ? "" : icon(item)}
+    ${body && (t || outer) ? terrainArt(t, i, outer) : ""}${item == null ? "" : icon(item)}
     ${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}
     ${rank ? `<span class="rankBadge">${rankSuffix(rank).trim()}</span>` : ""}
     ${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}
@@ -13310,8 +13210,7 @@ function itemHeading(id, rank = 0, action = "") {
 function inspect(k, pos, a = prepared, source = null) {
   const owned = source?.bag != null || source?.pos != null;
   const rank = owned && typeof fusionRank === "function" ? fusionRank(source) : 0;
-  const button = owned && typeof fusionButton === "function" ? fusionButton(source) : "";
-  return itemHeading(k, rank, button) + itemDescription(k, pos, a, rank);
+  return itemHeading(k, rank) + itemDescription(k, pos, a, rank);
 }
 function card(k, action = "", text = "") {
   return (
@@ -18363,7 +18262,7 @@ function bindSpliceView() {
     const reason = error || (sources.length < 2 ? "可用器官不足两件" : ready ? preview.error : "");
     const note = $("spliceNote");
     note.classList.toggle("spliceError", !!reason);
-    note.textContent = reason || "两件母本都会消耗，强化等级不继承";
+    note.textContent = reason || "两件母本都会消耗，星印不继承";
     const commit = $("spliceCommit");
     commit.disabled = !ready || !!reason;
     commit.textContent = "融合 · " + cost + " 金";
@@ -18657,7 +18556,7 @@ function bindCraftView(e) {
       preview.innerHTML = siteIcon(e.id) + "<strong>" + (sources.length ? "从左侧选择一件器官" : "没有可锻造的器官") + "</strong>";
     } else {
       const {k} = selected, rank = fusionRank(selected);
-      let detail = "保留原件，获得一件未强化的同款";
+      let detail = "保留原件，复制品不带星印";
       if (smith) {
         const [stat, step, condition] = fusionTerm(k);
         const before = condition ? rankSteps(rank) * step : fusionBase(k, rank)[stat];
@@ -20332,7 +20231,7 @@ const mainQuests = [
     boss: true,
     targets: [69],
     seeds: seedShare(40),
-    unlockText: "开放琥珀沙丘、挑战、委托所、日常、伙伴解救与工业支线",
+    unlockText: "开放琥珀沙丘、委托所、日常、伙伴解救与工业支线",
     story: "冰门背后刻着一幅画。有人用紫线缝好了小鸟的翅膀，线头一直垂进沼泽。",
   },
   {
@@ -20361,6 +20260,7 @@ const mainQuests = [
     boss: true,
     targets: [68],
     seeds: seedShare(80),
+    unlockText: "解锁挑战难度",
     story: "织巢之主终于松开了手。两只鸟一东一西，各自飞向远方，翅膀上还留着几针紫线。",
   },
 ];
@@ -20479,7 +20379,7 @@ function questBoard() {
  <h3>${q.name}</h3>
  <div class="questFaces">${targets}</div>
  <p>${questGoal(q)}</p>
- <div class="questPay">${ready ? recipient.name + " · " : ""}星芽 +${q.seeds}</div>
+ <div class="questPay">${ready ? recipient.name + " · " : ""}星芽 +${q.seeds}${q === mainQuests.at(-1) ? " · " + questRewardText(q) : ""}</div>
  ${ready ? `<button class="go" id="claimQuest" onclick="claimQuest(${progress.index})">完成任务</button>` : `<strong>进行中　${progress.defeated.length} / ${q.targets.length}</strong>`}
  </aside>`;
 }
@@ -21411,23 +21311,22 @@ function carriedLabel(k) {
 // Home redraws for upgrades and party changes. Keep the pending choice only
 // while this camp is open. An expedition takes its own copy at departure.
 function challengeSetup() {
-  const open = meetsGate(gates.challenge);
-  const enabled = open && $("challengeSwitch")?.checked;
+  if (!meetsGate(gates.challenge)) return "";
+  const enabled = $("challengeSwitch")?.checked;
   const previous = $("challengeCarry")?.dataset.item;
   const item = previous ? Number(previous) : null;
-  const owned = open && g.meta.pool.some((k) => organs[k].challengeBoss);
-  const hint = open ? "敌人生命、攻击 ×2" : "交付「雪线之上」解锁";
+  const owned = g.meta.pool.some((k) => organs[k].challengeBoss);
   const reward = owned
     ? `<button id="challengeCarry" data-item="${item ?? ""}" onclick="chooseChallengeItem()">${carriedLabel(item)}</button>`
     : "";
   return `<div class="challengeSetup">
     <label>
       <input type="checkbox" role="switch" id="challengeSwitch" aria-label="挑战难度"
-        aria-describedby="challengeHint" ${open ? "" : "disabled"} ${enabled ? "checked" : ""}>
+        aria-describedby="challengeHint" ${enabled ? "checked" : ""}>
       <span>挑战难度</span>
-      <small id="challengeHint">${hint}</small>
+      <small id="challengeHint">敌人生命、攻击 ×2</small>
     </label>
-    ${open ? '<small class="challengePrize">首领必掉挑战器官</small>' + reward : ""}
+    <small class="challengePrize">首领必掉挑战器官</small>${reward}
   </div>`;
 }
 function chooseChallengeItem() {
@@ -23237,7 +23136,7 @@ function trialFormation(record) {
     .map((k, i) => {
       if (!shape.live[i]) return "<span></span>";
       const rank = record.boardRanks[i] || 0;
-      return `<span class="trialSlot${shape.outer?.[i] ? " overloadSlot" : ""}" title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+      return `<span class="trialSlot${shape.outer?.[i] ? " overloadSlot" : ""}"${shape.outer?.[i] ? ` data-rarity="${organRarity(k)}"` : ""} title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${shape.outer?.[i] ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
     })
     .join("")}</div>`;
 }
@@ -24232,7 +24131,7 @@ function echoFormation(entry) {
     if (!shape.live[i]) return "<span></span>";
     const rank = ranks[i];
     const name = k == null ? "" : organs[k].name + (rank ? rankSuffix(rank) : "");
-    return `<span class="echoCell${shape.outer?.[i] ? " overloadSlot" : ""}"${name ? ` data-tip="${name}"` : ""}>${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+    return `<span class="echoCell${shape.outer?.[i] ? " overloadSlot" : ""}"${shape.outer?.[i] ? ` data-rarity="${organRarity(k)}"` : ""}${name ? ` data-tip="${name}"` : ""}>${shape.outer?.[i] ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
   });
   return `<div class="echoMap">
     <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
