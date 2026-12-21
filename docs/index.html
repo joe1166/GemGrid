@@ -5823,21 +5823,6 @@ button:disabled {
   filter: grayscale(1);
   opacity: 0.7;
 }
-/* The battle clock supplies the intensity, including paused frames. */
-#game #desk #grid .cell[data-strike] canvas[data-i] {
-  scale: calc(1 + .075 * var(--strike-strength));
-  filter: brightness(calc(1 + .28 * var(--strike-strength)))
-    drop-shadow(0 0 calc(.31rem * var(--strike-strength)) var(--strike-color, #ffdc7a));
-}
-#grid .cell:is([data-strike="mana"],[data-strike="ice"],[data-strike="thunder"]) {
-  --strike-color: #87e6ff;
-}
-#grid .cell:is([data-strike="heal"],[data-strike="venom"],[data-strike="symbiosis"]) {
-  --strike-color: #b2fa88;
-}
-#grid .cell:is([data-strike="fire"],[data-strike="drain"]) {
-  --strike-color: #ffa178;
-}
 @media (prefers-reduced-motion: reduce) {
   #fx span[data-hit-side] { animation-name: stillDamage; }
 }
@@ -7163,22 +7148,34 @@ button:disabled {
 .provisions { gap:.4em; margin:1rem auto; }
 .provisions .packItem, #modal .packItem {
   position:relative; flex:1; min-width:0; flex-direction:column; gap:.32em; font-size:.92em;
-  background:#21575b; border:.15rem solid #537b73; border-radius:.45rem;
-  color:#fff0cc; text-shadow:none; padding:.52em .06em;
-  box-shadow:0 .12rem #102d32;
+  background:none; border:0; color:#fff0cc; text-shadow:none; padding:.24em 0;
+  box-shadow:none;
 }
-.packItem img { width:3rem; aspect-ratio:1; object-fit:contain; }
-.packItem.packLocked img { filter:saturate(.38); opacity:.65; }
-.packItem .houseLock { position:absolute; top:0; right:0; font-size:.84em; background:#ebbc6d; }
-.packItem .houseLock::before { border-color:#ebbc6d; }
-.provisions .packItem[aria-pressed="true"], #modal .packItem[aria-pressed="true"] {
-  background:#267064; border-color:#ffd785; color:#fff6d2; box-shadow:0 .15rem #0e3537, inset 0 0 0 .13em #6ca692;
+.provisions .packItem::before { content:none; }
+.provisions .packSocket {
+  pointer-events:auto;
+  display:grid; place-items:center; position:relative; font-style:normal;
+  width:min(3.9rem,100%); aspect-ratio:1;
+  background:var(--slot) center/contain no-repeat;
 }
-.packItem[aria-pressed="true"]::after {
-  content:"✓"; position:absolute; top:-.5em; right:-.35em; padding:0 .22em;
-  background:#236055; color:white; border:2px solid #fff2a3; border-radius:50%;
+.packItem img { width:79%; aspect-ratio:1; object-fit:contain; }
+.packLocked .packSocket > img:first-child { opacity:.14; }
+.packLocked .packSocket .packLock {
+  position:absolute;
+  inset:6%;
+  width:88%;
+  height:88%;
+  pointer-events:none;
+  filter:drop-shadow(0 .08rem .1rem #170f1da3);
 }
-.packItem.previewPack { outline:.15em solid #df9428; }
+.packItem:is([aria-pressed="true"],.previewPack) .packSocket {
+  filter:brightness(1.13) drop-shadow(0 0 .22rem #ffc25c);
+}
+.packItem[aria-pressed="true"] .packSocket::after {
+  content:"✓"; position:absolute; top:-.38em; right:-.25em;
+  background:var(--socket-1) center/contain no-repeat;
+  color:#fff4a5; width:1.45em; line-height:1.45; font-weight:bold;
+}
 .packDetail {
   text-align:left; padding:.7em .85em; background:#0b262e63;
   border-radius:.4em; font-size:.95rem; line-height:1.45; min-height:5.8em;
@@ -7434,6 +7431,33 @@ button:disabled {
   text-shadow: none;
 }
 .prizeActions .go:before { content: none; }
+#modal #peekBag, #game #collectSpoils {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:.4em;
+  background:var(--paint-medium) center/100% 100% no-repeat;
+  color:var(--cream);
+  border:0;
+  box-shadow:none;
+  text-shadow:0 .08em .12em #452a1b;
+}
+#modal #peekBag .pack { width:1.35em; height:1.35em; background-image:var(--paint-bag); }
+#game #collectSpoils {
+  position:absolute;
+  left:50%;
+  top:50%;
+  translate:-50% -50%;
+  z-index:8;
+  width:10.8rem;
+  height:3.7rem;
+  font: bold 1.32rem var(--script);
+}
+#modal #peekBag::before, #game #collectSpoils::before { content:none; }
+#game #foot[hidden], #game #collectSpoils[hidden], body:has(#modal[open]) #game #collectSpoils { display:none; }
+#game #collectSpoils:is(:hover,:focus-visible), #modal #peekBag:is(:hover,:focus-visible) {
+  filter:brightness(1.14);
+}
 #modal:has(.prizeReport) { width: min(37rem, 94vw); }
 #modal .scroll:has(.prizeReport) { padding-block: 2.45rem 2.1rem; }
 .prizeReport h2, .prizeConfirm h2 { margin-top: 0; }
@@ -8920,6 +8944,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <div id="fx"></div>
         <div id="changes"></div>
         <div id="report"></div>
+        <button id="collectSpoils" class="go" hidden onclick="prizeScreen()">领取奖励</button>
         <button id="forecast" hidden onclick="zoneDetails()"></button>
         <nav aria-label="冒险工具">
           <button id="travel" data-tool="map" hidden aria-label="地图" onclick="travelMenu()"></button>
@@ -12687,9 +12712,11 @@ function render() {
     "role",
     g.phase === "shop" ? "tabpanel" : "region",
   );
-  $("travel").hidden = run || !!duel || !!g.intermission || atSite();
+  const choosing = g.phase === "prize" && !!g.prize?.options;
+  $("collectSpoils").hidden = !choosing;
+  $("travel").hidden = choosing || run || !!duel || !!g.intermission || atSite();
   $("freezeTools").innerHTML =
-    !run && !duel && !atSite() && g.frost?.some(Boolean)
+    !choosing && !run && !duel && !atSite() && g.frost?.some(Boolean)
       ? '<button onclick="thawPanel()">解冻</button>'
       : "";
   renderBody(b);
@@ -12704,6 +12731,7 @@ function render() {
     fast +
     "</button>";
   const foot = $("foot");
+  foot.hidden = choosing;
   // Don't replace controls during a held press as the combat log refreshes.
   if (editing) {
     foot.dataset.mode = "echo";
@@ -13611,6 +13639,19 @@ function hoverSlot(el, e) {
     inspectTimer = setTimeout(inspect, 95);
   else inspect();
 }
+const deskHints = "[data-area],[data-supply],[data-reward],.springCell";
+function inspectSpecial(el) {
+  if (el?.matches(".springCell")) {
+    const pos = Number(el.dataset.cell);
+    showItemHint(el, { pos, k: g.board[pos] });
+    return true;
+  }
+  if (el?.hasAttribute("data-reward")) {
+    showRewardHint(el);
+    return true;
+  }
+  return false;
+}
 function inspectSlot(el) {
   if (
     sel ||
@@ -13623,7 +13664,7 @@ function inspectSlot(el) {
   )
     return;
   hovered = el;
-  if (el?.hasAttribute("data-reward")) return showRewardHint(el);
+  if (inspectSpecial(el)) return;
   const source = el ? address(el) : null;
   info(source);
   showLinks(source);
@@ -13633,7 +13674,7 @@ desk.addEventListener("pointerdown", (e) => {
   lastTap = null;
   clearTimeout(inspectTimer);
   let el = targetAt(e.target);
-  if (!el || !e.isPrimary || e.button !== 0 || run || drag) return;
+  if (!el || !e.isPrimary || e.button !== 0 || run || drag || g.phase === "prize") return;
   clearPreview();
   drag = {
     el,
@@ -13654,7 +13695,7 @@ desk.addEventListener("pointermove", (e) => {
   }
   if (!drag) {
     if (e.pointerType === "touch" || sel?.supply || sel?.offer != null) return;
-    const el = e.target.closest("[data-area],[data-supply],[data-reward]");
+    const el = e.target.closest(deskHints);
     if (sel) {
       clearTimeout(inspectTimer);
       preview(sel, el?.dataset.supply ? null : el);
@@ -13802,9 +13843,9 @@ window.addEventListener("blur", () => {
 document.addEventListener("hintschange", () => {
   if (!world.hidden || drag || $("modal").open || $("settings").open) return;
   clearTimeout(inspectTimer);
-  const el = itemHintTarget(desk.querySelector(run ? ".cell:hover" : "[data-area]:hover,[data-supply]:hover,[data-reward]:hover"));
+  const el = itemHintTarget(desk.querySelector(run ? ".cell:hover" : `:is(${deskHints}):hover`));
   if (!sel) hovered = el;
-  if (el?.hasAttribute("data-reward")) return showRewardHint(el);
+  if (inspectSpecial(el)) return;
   showBubble(sel?.supply ? sel : el ? address(el) : null);
 });
 function closeSupplyCard() {
@@ -13841,6 +13882,7 @@ $("bubble").addEventListener("click", (e) => {
   useSupply(id);
 });
 desk.addEventListener("click", (e) => {
+  if (g.phase === "prize" && e.target.closest("[data-supply],[data-area]")) return;
   const button = e.target.closest("[data-supply]");
   if (button) {
     const id = button.dataset.supply,
@@ -13881,7 +13923,7 @@ desk.addEventListener("contextmenu", (e) => {
   let el = targetAt(e.target);
   if (el) {
     e.preventDefault();
-    if (el.dataset.offer) return;
+    if (g.phase === "prize" || el.dataset.offer) return;
     if (!drag && el.dataset.area === "stock")
       buy(+el.dataset.index, +el.dataset.k);
     else if (!drag) take(address(el));
@@ -14036,7 +14078,7 @@ function openItemBook(button) {
   const tab = supply ? "supplies" : "organs";
   const entry = supply ? id : Number(id);
   if (button.closest(".fieldBook")) return selectBook(tab, entry);
-  if (button.closest(".prizePage")) return prizeChild(() => catalogue(tab, entry));
+  if (button.closest(".prizePage, .herbs")) return prizeChild(() => catalogue(tab, entry));
   openBattleBook(tab, entry);
 }
 function openBattleBook(tab = "organs", entry = null) {
@@ -21993,8 +22035,10 @@ function provisionList() {
     .sort((a,b)=>a[1].packAt-b[1].packAt).map(([id,s]) => {
       const locked = !meetsGate(["main",s.packAt]);
       return `<button class="packItem${locked ? " packLocked" : ""}" data-pack="${id}" aria-pressed="${selectedProvision === id}"
-        onclick="pickProvision('${id}')"><img src="${sprites.supplies[s.sprite].src}" alt="">
-        <span>${s.name}</span>${locked ? '<i class="houseLock"></i>' : ""}</button>`;
+        onclick="pickProvision('${id}')">
+        <i class="packSocket" data-rarity="${s.grade}" data-reward="${id}"><img src="${sprites.supplies[s.sprite].src}" alt="">
+          ${locked ? '<img class="packLock" src="' + regionArt.lock + '" alt="未解锁">' : ""}</i>
+        <span>${s.name}</span></button>`;
     }).join("")}</div><div class="packDetail" aria-live="polite"></div>`;
 }
 function pickProvision(id) {
@@ -22013,7 +22057,8 @@ function pickProvision(id) {
 }
 function openHerbs() {
   show(`<section class="herbs"><h2>药草屋</h2><p>出发补给　<b class="packedName"></b></p>
-    ${provisionList()}<div class="line"><button class="go" onclick="prepareTrip()">准备出发</button></div></section>`, false, "herbClose");
+    ${provisionList()}<aside id="prizeBubble" hidden></aside><div class="line"><button class="go" onclick="prepareTrip()">准备出发</button></div></section>`, false, "herbClose");
+  bindRewardHints($("modal").querySelector(".provisions"), $("prizeBubble"));
   pickProvision(selectedProvision);
 }
 function prepareTrip() {
@@ -22036,8 +22081,10 @@ function prepareTrip() {
       </section>
     </div>
     <div class="readyBar">${challengeSetup()}<button class="depart go" onclick="departHome()">开始冒险</button></div>
+    <aside id="spliceBubble" hidden></aside>
   </section>`, 0);
   world.style.backgroundImage = 'url("' + sprites.village[0].src + '")';
+  bindRewardHints($("staging").querySelector(".provisions"), $("staging").querySelector("#spliceBubble"));
   pickProvision(selectedProvision);
 }
 function departHome() {
@@ -23829,7 +23876,7 @@ function prizePresentation() {
 // the original nodes so returning never settles a fight or replays notices.
 function prizeChild(open) {
   const dialog = $("modal"), parent = dialog.querySelector(".scroll");
-  const scroll = parent.querySelector(".prizeBody");
+  const scroll = parent.querySelector(".prizeBody") || parent;
   const top = scroll.scrollTop, focus = document.activeElement;
   const cancel = dialog.oncancel;
   $("prizeBubble")?.dismiss?.();
@@ -23904,7 +23951,11 @@ function prizeLoot(drop, bonus, gift, added, chimeDrop) {
 }
 function bindPrizeLoot() {
   const row = document.querySelector("#modal .prizeBody");
-  const bubble = $("prizeBubble");
+  bindRewardHints(row, $("prizeBubble"), true);
+  $("modal").oncancel = e => { e.preventDefault(); dismissModalHint(); };
+}
+function bindRewardHints(row, bubble, canPin = false) {
+  const inDialog = !!row.closest("dialog");
   let active = null, pinned = false, leaveTimer;
   function dismiss() {
     clearTimeout(leaveTimer);
@@ -23915,7 +23966,7 @@ function bindPrizeLoot() {
     showStack(null, [], bubble);
   }
   function preview(button, pin, reposition = false) {
-    if (!hints.visible || !$("modal").open) return dismiss();
+    if (!hints.visible || inDialog !== $("modal").open) return dismiss();
     if (hints.temporary) pin = false;
     clearTimeout(leaveTimer);
     if (active === button && !bubble.hidden && !reposition) {
@@ -23944,7 +23995,7 @@ function bindPrizeLoot() {
       if (button.matches(":focus-visible") && !pinned) preview(button, false);
     };
     button.onblur = leave;
-    button.onclick = () => {
+    if (canPin) button.onclick = () => {
       if (pinned && button === active) dismiss();
       else preview(button, true);
     };
@@ -23960,7 +24011,7 @@ function bindPrizeLoot() {
   bubble.addEventListener("termsclosed", () => {
     if (!pinned && !active?.matches(":hover")) dismiss();
   });
-  row.closest(".prizePage").addEventListener("pointerdown", e => {
+  row.closest(".prizePage")?.addEventListener("pointerdown", e => {
     if (!bubble.contains(e.target) && !e.target.closest("[data-reward]")) dismiss();
   });
   row.onscroll = () => {
@@ -23969,7 +24020,6 @@ function bindPrizeLoot() {
     if (!button || pinned) return dismiss();
     preview(button, false, true);
   };
-  $("modal").oncancel = e => { e.preventDefault(); dismiss(); };
 }
 
 document.addEventListener("hintschange", () => ($("modal").open ? $("prizeBubble") : $("spliceBubble"))?.refreshHint?.());
@@ -24012,7 +24062,16 @@ function spoilScreen(p, report) {
     <button class="spoilName" aria-label="收下${organs[k].name}" tabindex="-1"><strong>${organs[k].name}</strong></button>
     <button data-claim="${k}" aria-label="收下${organs[k].name}">收下</button>
   </div>`).join("");
-  victoryPanel("选择一件战利品", `<div class="spoilsRow">${cards}</div>`, "", report);
+  victoryPanel("选择一件战利品", `<div class="spoilsRow">${cards}</div>`,
+    '<button id="peekBag"><i class="pack" aria-hidden="true"></i>查看背包</button>', report);
+  $("peekBag").onclick = () => {
+    dismissModalHint();
+    closeBox();
+    $("modal").replaceChildren();
+    sel = hovered = null;
+    render();
+    $("collectSpoils").focus({ preventScroll: true });
+  };
   bindPrizeLoot();
   for (const b of document.querySelectorAll("[data-claim]")) {
     b.onclick = () => claimSpoil(+b.dataset.claim);
@@ -25070,10 +25129,45 @@ const battleFeedback = (() => {
   const canvas = $("land");
   let pending = null;
   let tremor = -Infinity;
+  // Sample the original sin(pi * sqrt(t)) pulse more densely near the attack.
+  // Only start/rebind on a new strike or when render() replaces the grid.
+  const pulseDuration = 300;
+  const colors = {
+    mana: "#87e6ff", ice: "#87e6ff", thunder: "#87e6ff",
+    heal: "#b2fa88", venom: "#b2fa88", symbiosis: "#b2fa88",
+    fire: "#ffa178", drain: "#ffa178",
+  };
+  const pulses = new Map();
+  function pulseFrames(kind) {
+    const color = colors[kind] ?? "#ffdc7a";
+    if (!pulses.has(color)) pulses.set(color, Array.from({length: 13}, (_, i) => {
+      const t = i / 12, v = Math.sin(Math.PI * t);
+      return {
+        offset: t * t,
+        scale: String(1 + .075 * v),
+        filter: `brightness(${1 + .28 * v}) drop-shadow(0 0 ${.31 * v}rem ${color})`,
+      };
+    }));
+    return pulses.get(color);
+  }
   function resetCell(i) {
-    const el = $("grid").children[i];
-    el?.removeAttribute("data-strike");
-    el?.style.removeProperty("--strike-strength");
+    const effect = cells.get(i);
+    effect?.animation?.cancel();
+    effect?.el?.removeAttribute("data-strike");
+  }
+  function bindPulse(effect, el, elapsed) {
+    const image = el.querySelector("canvas[data-i]");
+    effect.animation?.cancel();
+    effect.el = el;
+    effect.paused = paused;
+    effect.rate = fast;
+    if (!image) return;
+    el.dataset.strike = effect.kind;
+    const animation = image.animate(pulseFrames(effect.kind), pulseDuration);
+    animation.playbackRate = fast;
+    if (paused) animation.pause();
+    animation.currentTime = elapsed;
+    effect.animation = animation;
   }
   function clearVisuals() {
     events.length = 0;
@@ -25097,6 +25191,7 @@ const battleFeedback = (() => {
   }
   function highlight(i, start, kind) {
     if (videoPrefs.effects !== "full" || !current.cells[i]?.[1]) return;
+    resetCell(i);
     cells.set(i,{start,kind});
   }
   function tick(time) {
@@ -25104,13 +25199,13 @@ const battleFeedback = (() => {
       if (events[j].start+events[j].lifetime <= time) events.splice(j,1);
     for (const [i, effect] of cells) {
       const el=$("grid").children[i];
-      const p=(time-effect.start)/300;
-      if (!el || !current.cells[i]?.[1] || p>=1 || videoPrefs.effects!=="full") {
+      const elapsed = time - effect.start;
+      if (!el || !current.cells[i]?.[1] || elapsed >= pulseDuration || videoPrefs.effects !== "full") {
         resetCell(i);
         cells.delete(i);
-      } else if (p>=0) {
-        if (el.dataset.strike!==effect.kind) el.dataset.strike=effect.kind;
-        el.style.setProperty("--strike-strength",Math.sin(Math.PI*Math.sqrt(p)).toFixed(2));
+      } else if (elapsed >= 0 && (effect.el !== el || effect.paused !== paused ||
+                 effect.rate !== fast)) {
+        bindPulse(effect, el, elapsed);
       }
     }
     // Nudge only the arena. HUD, cursor targets and inventory stay stationary.
