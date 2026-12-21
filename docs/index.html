@@ -2369,10 +2369,8 @@ button:disabled {
 .worldTop .mapCash canvas {
   width: 1.6em;
 }
-.worldTop .campShield {
-  color: #a4ebff;
-  font-size: 0.88em;
-}
+.mapPlayer .statusRow { font-size: 1.6em; }
+.mapPlayer:has(.statusRow > :nth-child(2)) { font-size: .9em; }
 .worldPanel {
   color: #ffefd0;
   width: 100%;
@@ -3030,33 +3028,11 @@ button:disabled {
   gap:clamp(.5rem,3vw,3rem);
   margin-bottom:.25rem;
 }
-.chartHeading:has(.chartNotices) { gap: min(1.3rem, 1.65vw); }
-.chartNotices {
-  display: grid;
-  justify-items: center;
-  font-size: min(.95rem, 1.25vw, 2.3dvh);
-  line-height: 1.35;
-}
-.riftLife {
-  color: #8a2e2a;
-  border-bottom: 1px dashed currentColor;
-  text-shadow: 0 1px #fff2bb;
-}
-.riftCost { color: var(--coral); }
 .riftStatus, .riftProgress {
   font: bold min(1.14rem, 1.65vw)/1.6 "KaiTi", "STKaiti", serif;
   color: var(--nib);
 }
 .riftProgress { color: #713e75; }
-.chimePending {
-  display: inline-flex;
-  align-items: center;
-  gap: .25em;
-  font-size: min(.94rem, 1.32vw);
-  font-weight: bold;
-  color: #814517;
-}
-.chimePending .siteIcon { width: 1.7em; height: 1.7em; }
 #tide {
   display:flex;
   position:relative;
@@ -3675,7 +3651,6 @@ button:disabled {
   text-shadow: 0 1px 4px #211348, 0 0 8px #211348;
 }
 [data-chart="starfold"] .riftProgress { color: #e7e6ff; }
-[data-chart="starfold"] .riftLife { color: #ffcaa9; text-shadow: inherit; }
 .riftMap .hex:disabled:not(.here) { background: #ece8ff55; }
 .riftMap .hex:disabled:not(.here) + .cellLine { stroke: #4b488abb; }
 .riftMap .hex.here { background: #a5f5ff9c; }
@@ -3733,24 +3708,30 @@ button:disabled {
   position: relative;
 }
 </style>
-    <style>.riftPrompt { text-align:center; margin:auto; max-width:31rem; }
-.riftPrompt > .mapSketch {
-  display:block; width:4rem; margin:auto; color:#dbc8ff;
-  filter: drop-shadow(0 0 .48rem #9880f880);
+    <style>#portalChoice {
+  display:grid;
+  justify-items:center;
+  gap:min(1rem,2.2dvh);
+  color:#eee6ff;
+  text-shadow:0 2px 4px #171331;
+  text-align:center;
 }
-.riftPrompt h2 { margin:.3rem 0; }
-.riftPrompt strong { color:#ffd694; font-size:1.14em; }
-.riftPrompt p { margin:.55rem 0; }
-.riftPrompt .line { gap:1rem; margin-top:1.25rem; }
-#modal .riftPrompt .line button { width:9em; }
-#modal .riftPrompt .line button:first-child { background:var(--green); color:var(--cream); }
-.riftSteps {
-  display:grid; grid-template-columns: repeat(5,1fr); gap:.7em;
-  margin:1.2rem 0 1.55rem; color:#e6defe;
+#portalChoice h2 { color:#ffdf99; font: bold 1.65rem/1.3 KaiTi,STKaiti,serif; }
+#portalChoice .portalCost { display:flex; align-items:center; gap:.8rem; line-height:1.6; }
+#portalChoice .statusIcon { font-size:3.5rem; }
+#portalChoice .statusIcon b { font-size:.48em; }
+#portalChoice .portalCost div { text-align:left; }
+#portalChoice strong { font-size:1.14rem; color:#ffdc94; }
+#portalChoice .line { gap:1.5rem; margin-top:.55rem; }
+#portalChoice button { min-width:10rem; }
+#portalChoice button:first-child { background:var(--green); color:var(--cream); }
+#portalChoice::before {
+  content:"";
+  width:min(31rem,66vw);
+  height:.6rem;
+  background:var(--paint-rule) center/100% 100% no-repeat;
+  grid-row: 2;
 }
-.riftSteps span { display:grid; justify-items:center; gap:.45em; font-size:.9em; white-space:nowrap; }
-.riftSteps .mapSketch { width:2.4em; }
-.riftSteps span:last-child { color:#ffe1a5; }
 /* Site scenes share the battle canvas, navigation and inventory. */
 @media (orientation:landscape) {
   #game[data-site]:not([data-site=""]) {grid-template-rows:52% 48%}
@@ -6445,14 +6426,7 @@ button:disabled {
   flex-wrap:wrap;
 }
 </style>
-    <style>.name .activeSupply {
-  width: 1.35em;
-  height: 1.35em;
-  margin-left: 0.12em;
-  image-rendering: auto;
-  filter: drop-shadow(0 1px 2px #321c27);
-}
-.supplySlot {
+    <style>.supplySlot {
   display: grid;
   place-items: center;
   position: relative;
@@ -8495,39 +8469,44 @@ button:disabled {
   font: 600 calc(17 * var(--hud))/1.2 "Microsoft YaHei", sans-serif;
   color: var(--hud-gold);
 }
-#heads .riftMark {
-  position: relative;
+.statusRow {
   display: inline-flex;
   align-items: center;
-  color: #eddbff;
+  gap: .15em;
+  font-size: .9em;
+  line-height: 1;
+}
+.statusRow:empty { display: none; }
+.statusIcon {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
   pointer-events: auto;
   cursor: help;
-  filter: drop-shadow(0 1px 2px #241042);
+  filter: drop-shadow(0 1px 2px #120c38a6);
 }
-#heads .riftMark .mapSketch {
-  width: 1em;
-  pointer-events: none;
-}
-#heads .riftMark b {
+.statusIcon[data-status="poison"] b { padding-top: 23%; padding-left: 5%; }
+.statusIcon img { width: 100%; height: 100%; image-rendering: auto; pointer-events: none; }
+.statusIcon > b {
   position: absolute;
-  bottom: -.12em;
-  right: -.23em;
-  color: #fff3bb;
-  font: bold .56em/1 Georgia, serif;
-  text-shadow: 0 0 3px #17142b, 1px 1px 2px #17142b;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 16%;
+  color: #fff3c5;
+  font: 900 max(12px,.53em)/1 "Microsoft Yahei", sans-serif;
+  text-shadow: 0 1px 2px #15112b, 0 0 2px #15112b;
+  -webkit-text-stroke: .14em #201637;
+  paint-order: stroke fill;
   pointer-events: none;
 }
-#game.painted #heads .activeSupply {
-  width: calc(25 * var(--hud));
-  height: calc(25 * var(--hud));
-}
-#game.painted #heads .name:has(.activeSupply:nth-of-type(3)) {
-  gap: calc(5 * var(--hud));
-}
-#game.painted #heads .name:has(.activeSupply:nth-of-type(3)) img {
-  width: calc(21 * var(--hud));
-  height: calc(21 * var(--hud));
-}
+#game.painted #heads .name:has(.statusIcon:nth-child(4)) { gap: calc(5 * var(--hud)); }
+#game.painted #heads .statusRow:has(:nth-child(4)) { font-size: .7em; gap:.08em; }
+#termTip.statusTip { max-width:min(18rem,90vw); padding:.55rem .85rem; font-size:.94rem; }
+#termTip.statusTip strong { display:block; color:var(--gold); }
 #game.painted #heads #foeInfo {
   flex: none;
   width: 1em;
@@ -8627,7 +8606,6 @@ button:disabled {
   font-size: .95em;
   color: var(--hud-gold);
 }
-#game.painted #heads .ailment { color: #ffb49b; }
 #game.painted #heads .charges {
   grid-column: 1 / -1;
   justify-self: start;
@@ -9028,7 +9006,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="2b27d4a38a0eecd6edbb.js"></script><script>
+    <script src="c470783da86c3a5d3493.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9088,7 +9066,7 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   const top = y - h * foot;
   ctx.save();
   if (meadow) breezeStage.shadow(im, x, y, left, w, h, foot);
-  else breezeStage.groundShadow(im,x,y,left,w,h,foot);
+  else if (!pose?.airborne) breezeStage.groundShadow(im,x,y,left,w,h,foot);
   if (pose) {
     ctx.translate(x, y - pose.lift);
     ctx.rotate(pose.tilt);
@@ -11921,10 +11899,12 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
     s[key] *= statRate(s[key + "Pct"]);
   // Pay the accumulated cost once, after normal HP bonuses and before HP conversion.
   if (!duel && b.length && g.trip.riftCount)
-    s.hp = Math.max(10, s.hp * riftLifePct(g.trip.riftCount) / 100);
+    s.hp *= riftLifePct(g.trip.riftCount) / 100;
+  if (b.length) s.hp = Math.max(10, s.hp);
   s.def = Math.max(1, s.def);
   // Conversion uses finished HP and is outside the attack percentage bucket.
-  s.atk += s.hp * titan;
+  // Signed organ costs stack in full. Negative physical damage must not cancel elements.
+  s.atk = Math.max(0, s.atk + s.hp * titan);
   if (sources)
     for (const row of sources)
       if (organs[row.k].hpRatio)
@@ -12381,6 +12361,38 @@ function updateMeter(el, amount, maximum) {
   el.setAttribute("aria-valuemax", maximum);
   el.setAttribute("aria-valuenow", amount);
 }
+// One status badge for the map, site costs and either side of the battle.
+function statusIcon(id, image, name, detail, layers = null) {
+  const label = name + (layers == null ? "" : " · " + layers + " 层");
+  return `<i class="statusIcon" role="img" tabindex="0" aria-label="${label}"
+    data-status="${id}" data-tip="${detail}"><img alt="" draggable="false" src="${image.src}">${layers == null ? "" : "<b>" + layers + "</b>"}</i>`;
+}
+function riftBadge(count = g.trip.riftCount) {
+  if (!count) return "";
+  const effect = count >= riftLimit ? "生命上限降至 1 点。" :
+    "生命上限降至 " + riftLifePct(count) + "%。";
+  return statusIcon("rift", sprites.statusIcons[0], "星隙之门", effect + "回家恢复。", count);
+}
+function travelStatuses() {
+  const t = g.trip;
+  return riftBadge() +
+    (t.restShield ? statusIcon("guard", sprites.breeze[17], "开场护盾",
+      "下一场战斗初始护盾 +" + pointText(t.restShield) + "。") : "") +
+    (t.chime === "pending" ? statusIcon("chime", sprites.supplies[supplies.ward.sprite], "逆流的风铃",
+      t.rift ? "回到原图后生效。" : "下场普通或精英战星潮额外 +10，胜利加赠稀有及以上器官。战前满潮失效。") : "");
+}
+function combatStatuses(s, hero) {
+  let html = hero && !duel ? riftBadge() : "";
+  if (hero) for (const id of activeSupplies()) {
+    if (id === "feather" && s.revived) continue;
+    const supply = supplies[id];
+    html += statusIcon(id, sprites.supplies[supply.sprite], supply.name, supply.description);
+  }
+  if (s.poison) html += statusIcon("poison", sprites.statusIcons[1], "中毒", glossary.中毒, s.poison);
+  if (s.burn) html += statusIcon("burn", sprites.statusIcons[2], "燃烧", glossary.燃烧);
+  if (rageBonus(s)) html += statusIcon("rage", sprites.statusIcons[3], "狂怒", glossary.狂怒);
+  return html;
+}
 let stageOpponent = 1;
 function heads(a, d) {
   stageOpponent = duel ? duel.companion.sprite : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss);
@@ -12404,7 +12416,7 @@ function heads(a, d) {
       '<button id="bossGuide" hidden onclick="battleInfo(\'boss\')">机制说明</button>';
     root.children[1].querySelector(".name").innerHTML =
       '<button id="foeInfo" aria-label="怪物详情" onclick="battleInfo(\'enemy\')">i</button>' +
-      '<span class="foeName"></span><small></small><span class="foeMove"></span>';
+      '<span class="foeName"></span><span class="statusRow"></span><small></small><span class="foeMove"></span>';
   }
   $("bossGuide").hidden = !!duel || !g.trip.boss;
   $("foeInfo").hidden = !!duel;
@@ -12428,33 +12440,26 @@ function heads(a, d) {
   [a, d].forEach((s, i) => {
     const head = root.children[i],
       shield = head.querySelector(".shieldBar");
-    if (!i)
-      head.querySelector(".name").innerHTML =
-        player().name +
-        (g.lv && !duel ? " <small>历练 +" + g.lv + "%</small>" : "") +
-        (!duel && g.trip.riftCount
-          ? `<span class="riftMark" data-tip="星隙之门 ×${g.trip.riftCount}　${riftLifeText()}，回家恢复。">${sketch("rift")}<b>${g.trip.riftCount}</b></span>`
-          : "") +
-        activeSupplies()
-          .filter((id) => id !== "feather" || !s.revived)
-          .map(
-            (id) =>
-              '<img class="activeSupply" src="' +
-              sprites.supplies[supplies[id].sprite].src +
-              '" alt="' +
-              supplies[id].name +
-              '">',
-          )
-          .join("");
+    const title = head.querySelector(".name");
+    if (!i) {
+      const key = player().name + ":" + (duel ? 0 : g.lv);
+      if (title.dataset.owner !== key) {
+        title.dataset.owner = key;
+        title.innerHTML = player().name + '<span class="statusRow"></span>' +
+          (g.lv && !duel ? " <small>历练 +" + g.lv + "%</small>" : "");
+      }
+    }
+    const row = title.querySelector(".statusRow");
+    const badges = combatStatuses(s, !i);
+    if (row.lastBadges !== badges) {
+      if (termAnchor && row.contains(termAnchor)) hideTerm();
+      row.innerHTML = row.lastBadges = badges;
+    }
     const bars = savedBars?.[i] ?? s;
     updateMeter(head.querySelector(".lifeBar"), toPoints(bars.life ?? bars.hp), toPoints(bars.hp));
     renderCharges(head, s, !!i);
     shield.hidden = bars.shield <= 0;
     if (!shield.hidden) updateMeter(shield, toPoints(bars.shield), toPoints(bars.shieldMax ?? bars.shield));
-    const status = painted ? [
-      s.poison && "中毒 " + s.poison + "/" + skillRules.毒素.max,
-      s.burn && "燃烧",
-    ].filter(Boolean).join(" · ") : "";
     const attributes = head.querySelector(".attributes");
     const readouts = attributes.querySelector(".readouts") ?? attributes.appendChild(document.createElement("div"));
     readouts.className = "readouts";
@@ -12465,8 +12470,7 @@ function heads(a, d) {
       combatNumber(s.def) +
       "</span>" +
       (s.fire ? "<span>火伤 "+ combatNumber(s.fire) + "</span>" : "") +
-      (i && !duel ? foeMatchup(s) : s.res ? "<span>火抗 " + s.res + "%</span>" : "") +
-      (status ? `<span class="ailment">${status}</span>` : "");
+      (i && !duel ? foeMatchup(s) : s.res ? "<span>火抗 " + s.res + "%</span>" : "");
     if (painted && i && move.parentElement !== attributes) attributes.prepend(move);
   });
   root.querySelector(".stage").innerHTML =
@@ -14028,7 +14032,7 @@ function showStats(openKey = "") {
           if (aura && !converted && !row.tide) {
             const bonus = auraBonus(stat, organBase(k)[stat] ?? 0, totals.cells[i][1], aura);
             const source = aura.from.length > 1 ? aura.from.length + " 件增幅器官" : organs[board[aura.from[0]]].name;
-            if (bonus) note = " · 含" + source + " +" + fmt(bonus, stat);
+            if (bonus) note = " · 含" + source + (bonus > 0 ? " +" : " ") + fmt(bonus, stat);
           }
           rows.push("<div>" + icon(k) + organs[k].name + " <small>" +
             (1 + Math.floor(i / g.n)) + " 行 " + (1 + i % g.n) + " 列" + note +
@@ -14868,11 +14872,12 @@ function victorySeeds(t) {
   return seedShare(t.boss ? 20 : t.elite ? 10 : 5);
 }
 
-// A late purchase should cost several fights. Only the income follows route depth.
-const goldPerBattle = [3, 3, 4, 7, 14, 24];
+// A normal win never pays for an epic. A boss pays two elite premiums.
+const goldPerBattle = [3, 4, 5, 7, 9, 11];
+const eliteGoldBonus = [1, 1, 2, 2, 3, 3];
 function victoryGold(t) {
-  const stage = regionRoutes[biomes[t.area].id].stage;
-  return goldPerBattle[stage - 1] + (t.boss ? 2 : t.elite ? 1 : 0);
+  const index = regionRoutes[biomes[t.area].id].stage - 1;
+  return goldPerBattle[index] + eliteGoldBonus[index] * (t.boss ? 2 : t.elite ? 1 : 0);
 }
 
 // Each entry owns a separate interval, including repeated encounter IDs.
@@ -16384,7 +16389,7 @@ function rollSites() {
   cachedSites = { key, kinds };
   return cachedSites;
 }
-// A door fixes its itinerary on the outer map. Actual encounters still roll on entry.
+// Resolve the hidden itinerary only when the player commits to the crossing.
 const riftRoutes = [
   ["normal", "normal", "shop", "forge", "unknown"],
   ["unknown", "normal", "elite", "shop", "smith"],
@@ -16397,10 +16402,6 @@ function riftPath(p) {
   return route.map(id => id === "forge" && !meetsGate(gates.splice)
     ? (route.includes("smith") ? "shop" : "smith") : id);
 }
-function riftPathText(p) {
-  const names = { normal: "战斗", elite: "精英", shop: "商店", forge: "炼金", smith: "铁匠", unknown: "奇遇" };
-  return riftPath(p).map(id => names[id]).join(" → ");
-}
 function riftLifePct(count) {
   return Math.max(0, 100 - 20 * count);
 }
@@ -16411,23 +16412,17 @@ function riftLifeText() {
   const count = g.trip.riftCount;
   return count ? "生命上限 " + (count < riftLimit ? "×" : "") + riftLifeLabel(count) : "";
 }
-function riftPriceText() {
-  const count = g.trip.riftCount ?? 0;
-  return "本轮生命上限 " + riftLifeLabel(count) + " → " + riftLifeLabel(count + 1);
-}
-function decideRift(enter) {
+function enterRift() {
   const t = g.trip;
-  if (g.phase !== "map" || !t.riftPrompt || t.rift || (enter && t.riftCount >= riftLimit)) return;
-  delete t.riftPrompt;
-  closeBox();
-  if (!enter) return resumeMap();
+  if (g.phase !== "event" || t.rift || t.riftCount >= riftLimit ||
+      locationAt(t.pos) !== "rift" || t.visited.includes(t.pos.join(","))) return;
+  settleSite();
   // Only the map is suspended. Inventory, growth, quests and the cost belong to the journey.
   t.rift = { path: riftPath(t.pos), pos: t.pos, visited: t.visited, gate: t.gate };
   t.riftCount = (t.riftCount ?? 0) + 1;
   t.pos = [0, 0];
   t.visited = ["0,0"];
   t.gate = null;
-  soundscape.play("mystery");
   resumeMap();
 }
 function exitRift(t) {
@@ -16491,7 +16486,6 @@ function reachable(p) {
   return g.trip.gate ? isGate(p) || !dist(p, g.trip.pos) : norm(p) <= regionRadius();
 }
 function canWalk(p) {
-  if (g.trip.riftPrompt) return false;
   if (g.trip.rift) return reachable(p) && p[0] === g.trip.pos[0] + 1;
   if (introTrail()) {
     const next = introPath[g.trip.step + 1];
@@ -16548,13 +16542,6 @@ function moveTo(p) {
     // Shop and spring have dedicated controls. The other destinations share the choice screen.
     const site = t.eventId ?? locationAt(p);
     g.phase = site === "shop" || site === "rest" ? site : "event";
-    if (site === "rift") {
-      t.visited.push(id);
-      t.riftPrompt = true;
-      g.lv++;
-      delete g.checkpoint;
-      return resumeMap(true);
-    }
     if (site === "shop") rollShop();
     if (site === "reaper") t.reaper = reaperOffers();
     if (kind === "event") soundscape.play("mystery");
@@ -16578,7 +16565,7 @@ function resumeMap(justCleared = false, rose = justCleared) {
   openMap(false, justCleared, rose);
 }
 function leaveSite() {
-  if (!atSite() || drag || g.trip.giftResult) return;
+  if (!atSite() || drag || g.trip.giftResult || $("game").inert) return;
   if (g.trip.reaper) {
     if ($("reaperDesk")?.inert) return;
     delete g.trip.reaper;
@@ -16591,6 +16578,10 @@ function leaveSite() {
     $("spliceStage")?.remove();
     resetSpliceView();
   }
+  settleSite();
+  resumeMap(true);
+}
+function settleSite() {
   sel = null;
   fitting = false;
   clearPreview();
@@ -16601,7 +16592,6 @@ function leaveSite() {
   g.lv++;
   g.shop = [];
   g.offers = [];
-  resumeMap(true);
 }
 function earnSeeds(amount) {
   g.meta.bodies[g.bodyId].seeds += amount;
@@ -17053,7 +17043,12 @@ function explainTerm(el, pin = false) {
   card.className = tip ? "shortTip" : "termCard";
   card.setAttribute("role", "tooltip");
   el.setAttribute("aria-describedby", card.id);
-  if (tip) card.textContent = tip;
+  if (tip && el.dataset.status) {
+    card.classList.add("statusTip");
+    const title = document.createElement("strong");
+    title.textContent = el.getAttribute("aria-label");
+    card.append(title, tip);
+  } else if (tip) card.textContent = tip;
   else {
     const title = document.createElement("strong"), text = document.createElement("div");
     title.textContent = term;
@@ -18760,19 +18755,6 @@ const randomEvents = {
 const mapSites = { ...places, ...specialPlaces,
   unknown: { name: "奇遇", notes: ["走近看看，会遇到什么呢？"] },
 };
-function showRiftPrompt() {
-  const last = g.trip.riftCount === riftLimit - 1;
-  show(`<section class="riftPrompt">
-    ${sketch("rift")}<h2>星隙之门</h2>
-    <p>门内星潮静止。走完五格，回到这里。</p>
-    <div class="riftSteps">${riftPath(g.trip.pos).map(id =>
-      `<span>${sketch(id)}${mapLabel(id)}</span>`).join("")}</div>
-    <strong>${riftPriceText()}</strong>
-    <p>${last ? "进门后只剩 1 点生命，护盾不变。" : "每次进门，生命上限减少原值的 20%。回家恢复。"}</p>
-    <div class="line"><button onclick="decideRift(false)">离开</button>
-    <button id="enterRift" onclick="decideRift(true)">进入星隙</button></div>
-  </section>`, true);
-}
 function springChance() {
   const frozen = g.frost.filter((_, i) => frostAt(i) >= 3).length;
   return frozen / (frozen + 4);
@@ -18808,6 +18790,7 @@ const eventScenes = {
   amber: sprites.encounters[5],
   smith: sprites.encounters[6],
   reaper: sprites.encounters[7],
+  rift: sprites.encounters[8],
 };
 // Foot positions on the 420 × 120 scene canvas, measured along each path.
 const siteFooting = new Map([
@@ -18816,7 +18799,7 @@ const siteFooting = new Map([
   [eventScenes.wolf, [420 * .32, 120 * .9]], [eventScenes.forge, [63, 106]],
   [eventScenes.shrine, [114, 111]], [eventScenes.blessing, [134, 111]],
   [eventScenes.amber, [145, 111]], [eventScenes.smith, [136, 110]],
-  [eventScenes.reaper, [88, 105]],
+  [eventScenes.reaper, [88, 105]], [eventScenes.rift, [81, 111]],
 ]);
 function atSite() {
   return Object.hasOwn(siteScenes, g.phase);
@@ -18835,7 +18818,8 @@ function showSite() {
   if (gift) siteScenes.event = eventScenes[gift.id] ?? sprites.sites[1];
   const indoor = gift && gift.id !== "blessing";
   const [shop, rest, room, spring] = sprites.siteGrounds;
-  const ground = gift?.id === "reaper" ? sprites.siteGrounds[4] :
+  const ground = gift?.id === "rift" ? sprites.siteGrounds[5] :
+    gift?.id === "reaper" ? sprites.siteGrounds[4] :
     gift ? (indoor ? room : spring) : g.phase === "shop" ? shop : rest;
   $("desk").style.setProperty("--site-ground", 'url("' + ground.src + '")');
   const location = indoor ? "" : `<small>${biomes[g.trip.area].name}</small>`;
@@ -18887,6 +18871,7 @@ function storyEnding(id, choice) {
 }
 function eventChoices(e) {
   if (g.trip.giftResult) return giftReceipt(e, g.trip.giftResult);
+  if (e.id === "rift") return portalVisit.choices();
   if (e.id === "forge") return spliceView();
   if (e.id === "reaper") return reaperView();
   if (e.id === "smith" || e.options[0]?.copy) return craftView(e);
@@ -18966,9 +18951,10 @@ function giftOptions() {
     case "blessing":
       e.options = [{ blessing: true }, { leave: true }];
       break;
+    case "rift":
     case "reaper":
     case "forge":
-      // Fusion has its own controls. The generic event action can only exit.
+      // These sites have their own controls. The generic event action can only exit.
       e.options = [{ leave: true }];
       break;
     case "smith":
@@ -19174,6 +19160,115 @@ function takeGift(choice, source) {
   save();
   showSite();
 }
+
+</script>
+    <script>
+// Keep the approach on the normal site canvas. No itinerary is resolved until entry.
+const portalVisit = (() => {
+  const center = [297, 72], radius = [36, 33], tau = Math.PI * 2;
+  let flight = null;
+  function choices() {
+    const next = (g.trip.riftCount ?? 0) + 1;
+    return `<section id="portalChoice">
+      <h2>门后的星潮静止了。</h2>
+      <div class="portalCost">${riftBadge(next)}<div>
+        <strong>进入后 · 星隙之门 ${next} 层</strong>
+        <p>${next === riftLimit ? "只剩 1 点生命，护盾不变。" : "生命上限降至 " + riftLifePct(next) + "%。"}回家恢复。</p>
+      </div></div>
+      <div class="line"><button onclick="leaveSite()">离开</button>
+      <button id="enterRift" onclick="portalVisit.cross()">进入星隙</button></div>
+    </section>`;
+  }
+  function cross() {
+    if (flight || g.phase !== "event" || !$("enterRift") || locationAt(g.trip.pos) !== "rift") return;
+    hideTerm();
+    soundscape.play("mystery");
+    const full = videoPrefs.effects === "full";
+    if (!full) return enterRift();
+    const start = performance.now(), duration = 1650;
+    const trip = g.trip;
+    flight = { start, duration };
+    $("game").inert = true;
+    const fade = $("portalChoice").animate([{opacity:1},{opacity:0}], {duration:430,fill:"forwards"});
+    setTimeout(() => {
+      flight = null;
+      fade.cancel();
+      $("game").inert = false;
+      if (g.trip !== trip || g.phase !== "event") return;
+      enterRift();
+      world.animate([{opacity:0},{opacity:1}], {duration:300, easing:"ease-out"});
+    }, duration);
+  }
+  function ease(value, from, to) {
+    const u = Math.min(1, Math.max(0, (value - from) / (to - from)));
+    return u * u * (3 - 2 * u);
+  }
+  function light(size, power) {
+    const [x, y] = center;
+    const glow = ctx.createRadialGradient(x,y,0,x,y,size);
+    glow.addColorStop(0,"#fffffc");
+    glow.addColorStop(.24,"#c1efffe0");
+    glow.addColorStop(.61,"#958aff60");
+    glow.addColorStop(1,"#7d51ff00");
+    ctx.globalAlpha = power;
+    ctx.fillStyle = glow;
+    ctx.fillRect(x-size,y-size,size*2,size*2);
+  }
+  function paint(t, x, y) {
+    const [cx, cy] = center;
+    const p = flight ? Math.max(0, Math.min(1,(t-flight.start)/flight.duration)) : 0;
+    const charge = ease(p,0,.42), close = ease(p,.72,.91), travel = ease(p,.24,.84);
+    const spin = (videoPrefs.ambient ? t * .00048 : 0) + p*p*9;
+    const pull = 1 - close * .95;
+    if (flight || videoPrefs.ambient && videoPrefs.effects !== "off") {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      light((42 + charge * 30)*pull, .14 + .56*charge);
+      ctx.translate(cx,cy);
+      ctx.scale(radius[0]*pull,radius[1]*pull);
+      ctx.lineCap = "round";
+      // Tapered streams spiral into the same point as the travelling actor.
+      for (let i=0; i<5; i++) {
+        const angle = spin + i*tau/5;
+        ctx.strokeStyle = i % 2 ? "#c2aeff" : "#a2faff";
+        for (let j=0; j<12; j++) {
+          const r = .96 - .056*j, a = angle + j*.14;
+          ctx.lineWidth = .006 + .038 * Math.sin(Math.PI*j/12);
+          ctx.globalAlpha = (.17+.47*charge) * (1-j/13);
+          ctx.beginPath();
+          ctx.moveTo(r*Math.cos(a),r*Math.sin(a));
+          ctx.lineTo((r-.056)*Math.cos(a+.14),(r-.056)*Math.sin(a+.14));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    if (!flight) return actor(x,y,player().sprite,t,false,false,false);
+    const scale = 1 - ease(p,.39,.84), lift = ease(p,.09,.38);
+    const ax = x+(cx-x)*travel, ay = y-21+(cy-y+21)*travel - 17*lift*(1-travel);
+    if (scale > .001) {
+      ctx.save();
+      ctx.translate(ax,ay);
+      ctx.rotate(-.16*lift+travel*1.22);
+      ctx.scale(scale,scale);
+      actor(0,21,player().sprite,t,false,false,false,{airborne:true,lift:0,tilt:0});
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const star = sprites.casts[10];
+    for (let i=0; i<26; i++) {
+      const u = (i*.618 + p*1.6) % 1, angle = i*2.4+spin*.63+u;
+      const distance = (1-u)*(1-u)*pull;
+      const size = (2+i%4)*Math.sin(Math.PI*u);
+      ctx.globalAlpha = charge*(1-close)*.9;
+      ctx.drawImage(star,cx+Math.cos(angle)*distance*95-size/2,cy+Math.sin(angle)*distance*55-size/2,size,size);
+    }
+    if (close) light(5 + 76*Math.sin(close*Math.PI),close*.85);
+    ctx.restore();
+  }
+  return { choices, cross, paint };
+})();
 
 </script>
     <script>
@@ -21002,24 +21097,18 @@ function openMap(preview = false, justCleared = false, rose = false) {
   const end = t.rift ? cells.at(-1) : layout.end;
   chosen = g.phase !== "map" ? null : t.rift ? cells.find(canWalk) : t.gate;
   const tiles = cells.map((p) => mapTile(p, justCleared, end)).join("");
-  const cover = t.restShield
-    ? '<span class="campShield">护盾 +' + pointText(t.restShield) + "</span>"
-    : "";
-  const life = riftLifeText();
-  const notices = (life ? `<strong class="riftLife">${life}</strong>` : "") +
-    (!t.rift && t.chime === "pending" ? `<span class="chimePending" data-tip="下场普通或精英战星潮额外 +10，胜利加赠本区稀有及以上器官。战前满潮失效。">${siteIcon("chime")}下战 +10 · 胜利加赠</span>` : "");
   const heading = t.rift
     ? `<div class="mapTitle">星隙空间</div><span class="riftStatus">星潮停滞　只可前进</span>
        <b class="riftProgress">已通过 ${cells.slice(1,-1).filter(p => t.visited.includes(p.join(","))).length} / ${cells.length - 2}</b>`
     : `<div class="mapTitle"><b>${(t.challenge ? "挑战 " : "区域 ") + regionRoutes[z.id].stage + " / " + t.limit}</b>　${z.name}</div>
       ${tideMeter(t, rose)}`;
   displayWorld(
-    `<header class="chartHeading">${heading}${notices ? `<div class="chartNotices">${notices}</div>` : ""}</header>
+    `<header class="chartHeading">${heading}</header>
     <div class="hexView"><div class="hexes${end ? " trailMap" : ""}${t.rift ? " riftMap" : ""}">${t.rift ? "" : chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
-        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b>${g.lv ? "　历练 +" + g.lv + "%" : ""}</span>
-        ${cover}<span class="mapCash" aria-label="金币 ${g.cash}">${icon("coin")}${g.cash}</span>
+        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b><i class="statusRow">${travelStatuses()}</i>${g.lv ? "历练 +" + g.lv + "%" : ""}</span>
+        <span class="mapCash" aria-label="金币 ${g.cash}">${icon("coin")}${g.cash}</span>
       </header>
       <section class="worldPanel paper" aria-label="地点介绍">
         <div id="destination" aria-live="polite"></div>
@@ -21056,7 +21145,6 @@ function openMap(preview = false, justCleared = false, rose = false) {
       "",
     );
   }
-  if (t.riftPrompt) showRiftPrompt();
 }
 function showWorkshopDiscovery() {
   soundscape.play("reward");
@@ -21087,11 +21175,7 @@ function selectTile(p) {
         ],
       }
     : symbol === "rift"
-      ? {
-          name: label,
-          art: sketch("rift"),
-          notes: ["可进门走五格，门内星潮静止。", `<strong class="riftCost">${riftPriceText()}</strong>`, riftPathText(p)],
-        }
+      ? { name: label, art: sketch(symbol), notes: specialPlaces.rift.notes }
     : symbol === "riftExit"
       ? {
           name: label,
@@ -21124,7 +21208,7 @@ function selectTile(p) {
     info.special = challengeDrops.get(region.id);
   }
   const act = symbol === "riftExit" ? "返回原图"
-    : symbol === "rift" ? "前往查看"
+    : symbol === "rift" ? "前往"
     : chief ? "挑战首领"
     : seen
       ? "折返"
@@ -24604,7 +24688,8 @@ function anim(t) {
   }
   if (site) {
     const [x, y] = siteFooting.get(bg);
-    actor(x, y, player().sprite, t, false, false, bg === eventScenes.reaper ? false : null);
+    if (bg === eventScenes.rift) portalVisit.paint(t, x, y);
+    else actor(x, y, player().sprite, t, false, false, bg === eventScenes.reaper ? false : null);
     const guest = g.phase === "event" ? storyActors[g.trip.eventId] : null;
     if (guest != null) actor(420 * .66, y, guest, t + 421, false);
     requestAnimationFrame(anim);
