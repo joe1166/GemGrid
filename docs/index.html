@@ -9062,7 +9062,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="468e4cd5a9d3470302fe.js"></script><script>
+    <script src="19c2bc2717f29984140f.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -16227,7 +16227,7 @@ const monsters = [
   "熔岩王",
 ];
 const extraDiscoveries = {};
-const loot = [77, 0, 3, 4, 11, 23, 7, 10, 182, 5, 8, 12];
+const loot = [77, 0, 3, 4, 11, 15, 7, 10, 182, 5, 8, 12];
 for (const [id, foe] of Object.entries(newcomers)) {
   monsters[id] = foe.name;
   loot[id] = foe.drop;
@@ -16703,18 +16703,13 @@ function shopRegions(k, meta = g.meta) {
   return biomes.filter((b, area) => availableInLayer(k, regionRoutes[b.id].stage, meta) &&
     regionSpoils(area, meta).includes(k));
 }
-function travellingGoods(area, meta) {
-  const held = new Set(masteryConfig.regionalReleases
-    .filter(group => !meetsGate(group.gate, meta)).flatMap(group => group.imports));
-  return regionSpoils(area, meta).filter(k => !held.has(k));
-}
 function shopPool(area = g.trip.area, meta = g.meta) {
   const stage = regionRoutes[biomes[area].id].stage;
   const items = new Set(regionSpoils(area, meta));
   const cap = Math.max(initialDropCap(stage), ...Array.from(items, k => organRarity(k, meta)));
   for (const [other, b] of biomes.entries()) {
     if (area !== other && meta.visitedRegions?.[b.id])
-      for (const k of travellingGoods(other, meta)) if (organRarity(k, meta) <= cap) items.add(k);
+      for (const k of regionSpoils(other, meta)) if (organRarity(k, meta) <= cap) items.add(k);
   }
   return [...items].filter(k => availableInLayer(k, stage, meta));
 }
@@ -17645,19 +17640,13 @@ function formExclusions(id, elite, count, meta) {
   const present = new Set(open.filter(d => !exclusive.includes(d.k)).map(d => organRarity(d.k, meta)));
   return exclusive.filter(k => !present.has(organRarity(k, meta)));
 }
-// Only the named slots have a second prerequisite. The same organ can
-// already be available from its native species.
-function dropReleased(id, k, meta) {
-  return masteryConfig.regionalReleases.every(group =>
-    !group.drops[id]?.includes(k) || meetsGate(group.gate, meta));
-}
 // No form means the union for the region, catalogue and design tables.
 // Form assignments belong to individual organs in the species table.
 function dropChoices(id, count, meta = null, elite = null) {
   const main = loot[id], reward = masteryReward(id);
   const { drops, auraDrop, coreDrop, extras = [] } = reward;
   const excluded = elite == null ? null : formExclusions(id, elite, count, meta);
-  const allowed = k => k != null && !excluded?.includes(k) && dropReleased(id, k, meta);
+  const allowed = k => k != null && !excluded?.includes(k);
   const tier = masteryTier(count, id);
   const weights = tier < 1 ? masteryConfig.initialWeights
     : tier < 3 ? masteryConfig.expandedWeights : masteryConfig.weights;
