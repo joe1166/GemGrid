@@ -22600,9 +22600,11 @@ function organSources(id, { shops, rewards, mobs, fromMonster }) {
     if (ids.length) sources.push(`<b>${label}</b>${ids.map(mob => sourceMonster(mob, id)).join("")}`);
   badges("地区战利品", rewards);
   badges(fromMonster ? "商店可购买地区" : "商店购买记录", shops, " bookShops");
-  if (hasOrigin(id, "splice")) sources.push("<b>炼金工坊</b>融合获得");
-  else if (fromMonster && canSpliceResult(id))
-    sources.push("<b>炼金工坊</b>" + (meetsGate(gates.splice) ? "可通过融合获得" : "完成「炼金师来访」后可融合"));
+  if (meetsGate(gates.splice)) {
+    if (hasOrigin(id, "splice")) sources.push("<b>炼金工坊</b>融合获得");
+    else if (fromMonster && canSpliceResult(id))
+      sources.push("<b>炼金工坊</b>可通过融合获得");
+  }
   if (!sources.length) return "";
   return `<div class="bookSource"><section class="organSources">
     <h4>获取途径</h4>
