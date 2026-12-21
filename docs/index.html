@@ -1902,27 +1902,54 @@ dialog b.loss {
 }
 
 /* The violet wash follows the hand-painted socket. Quality and targeting remain above it. */
-#bodyPanel #overload {
-  flex: none;
-  margin-left: auto;
-  padding: .3em .77em;
-  font: bold .94rem/1.3 "Microsoft YaHei", sans-serif;
-  background: #482966;
-  color: #f6d9ff;
-  border: 1px solid #be89eb;
-  border-radius: 1em;
-  box-shadow: inset 0 0 .55em #a556de66;
+/* The same pitch is used with or without the optional one-cell border. */
+#bodyPanel .boardArea {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: visible;
+}
+#game #desk #bodyPanel #grid {
+  --pitch: min(calc((100cqw + .22rem) / var(--core-cols)),
+    calc((100cqw + var(--wings, 8.6vw)) / (var(--core-cols) + 2)),
+    calc((100cqh + var(--apron, 5.1dvh)) / (var(--core-rows) + 1.58)));
+  width: calc(var(--pitch) * var(--n) - .22rem);
+  height: calc(var(--pitch) * var(--rows) - .22rem);
+  gap: .22rem;
+  grid-template-rows: repeat(var(--rows), minmax(0,1fr));
+  place-self: center;
+  position: relative;
+  top: var(--hang, 1.65dvh);
+}
+#game[data-site="shop"] #bodyPanel { --wings: 0px; --apron: 1dvh; --hang: 0px; }
+#bodyStatuses { font-size: 1.9rem; }
+#bodyStatuses:empty { display: none; }
+#grid .overloadSlot.outerTop { scale: .76; transform-origin: bottom; }
+#grid .overloadSlot.outerBottom { scale: .76; transform-origin: top; }
+#grid .overloadSlot:not([data-k]) { visibility: hidden; }
+#grid.placing .overloadSlot:not([data-k]) {
+  visibility: visible;
+  opacity: .53;
+  transition: opacity .12s;
+}
+#grid.placing .overloadSlot.target:not([data-k]) { opacity: 1; }
+#ghost[data-overload]::after {
+  content: attr(data-overload);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 102%;
   white-space: nowrap;
+  color: #f7dbff;
+  font: bold 1.1rem/1.3 var(--script);
+  text-shadow: 0 2px 2px #1b0836, 0 0 .35em #8d25d4;
+  -webkit-text-stroke: .18em #381847;
+  paint-order: stroke fill;
 }
-#bodyPanel #overload::before { content: "✦ "; color: #e5baff; }
-#bodyPanel #overload[aria-pressed="true"] {
-  background: #682a90;
-  color: #fff1ff;
-  box-shadow: inset 0 0 .6em #b370ef, 0 0 .6em #b842ff88;
+#game:has(.outerTop.target) ~ #ghost[data-overload]::after {
+  left: 115%;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
 }
-#bodyPanel #overload:disabled { cursor: default; opacity: 1; }
-#bodyPanel #overload:not([hidden]) + #size { margin-left: 0; }
-#bodyPanel #size[hidden] { display: none; }
 :is(#grid,#reaperBoard) .cell.overloadSlot, .echoCell.overloadSlot, .trialSlot.overloadSlot {
   outline: 1px solid #d69cff;
   outline-offset: -1px;
@@ -8949,7 +8976,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
             </button>
             <h2>体内布局</h2>
             <div id="freezeTools"></div>
-            <button id="overload" type="button" onclick="toggleOverload()" hidden>超载</button>
+            <span class="statusRow" id="bodyStatuses"></span>
             <span id="size"></span>
           </div>
           <div class="boardArea"><div id="grid" class="matrix"></div></div>
@@ -9035,7 +9062,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="08aa9c33cd38dd7dcd64.js"></script><script>
+    <script src="7bdc65bd5f801cf3f541.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9714,7 +9741,7 @@ const meterPoints = n => Math.ceil(toPoints(n));
 const fmt = (value, k) => pointStats.has(k)
   ? pointText(value)
   : Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
-const linkLabels = { regenShield: "回合结束护盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
+const linkLabels = { regenShield: "回合叠盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
@@ -9737,26 +9764,25 @@ for (const [id, o] of organs.entries()) {
     throw Error("Invalid tags on " + o.name);
   if (!o.link) continue;
   if (
-    !["row", "column"].includes(o.link.pattern) ||
+    !["row", "column", "cross"].includes(o.link.pattern) ||
     !Object.hasOwn(linkLabels, o.link.stat) ||
     !Number.isFinite(o.link.amount) ||
     o.effects?.some(effect => effect.result === "link")
   )
     throw Error("Invalid link on " + o.name);
   const { pattern, stat, tag } = o.link;
-  const direction = pattern === "row" ? "同行" : "同列";
+  const direction = { row: "同行", column: "同列", cross: "相邻" }[pattern];
   const label = linkLabels[stat];
   o.effects = [
     ...(o.effects ?? []),
     {
       text:
         direction +
-        "每有 1 件" +
-        (o.link.excludeSame || (tag && !o.tags.includes(tag)) ? "" : "其他") +
+        "每有 1 件生效的" +
         (tag || "") +
         "器官，" +
         label +
-        " {perAlly}。" + (o.link.excludeSame ? "同名不计。" : ""),
+        " {perAlly}。" + (o.link.excludeSame ? "同名不计。" : pattern !== "cross" && (!tag || o.tags.includes(tag)) ? "自身不计。" : ""),
       result: "link",
     },
   ];
@@ -9982,6 +10008,11 @@ function manualSlot(i) {
   const shape = geometry(g.shape);
   return shape.live[i] || shape.outer?.[i];
 }
+// A slot can accept an organ even when the terrain suppresses its effect.
+// Item locks prevent moves separately, without removing the slot from the board.
+function acceptsOrgan(i, shape = geometry(g.shape)) {
+  return !!(shape.live[i] || shape.outer?.[i]) && frostAt(i) < 3;
+}
 // Resize the live snapshot only. Checkpoints own separate masks and index spaces.
 function resizeBody(state) {
   const old = geometry(state.shape), t = state.trip;
@@ -10140,7 +10171,7 @@ function auraTargets(board, cells, shape) {
   return targets;
 }
 function sporeTarget(board, from, shape = bodyOf()) {
-  return board.findIndex((v, j) => v === null && !shape.outer?.[j] && covers(11, from, j, shape));
+  return board.findIndex((v, j) => v === null && !shape.outer?.[j] && acceptsOrgan(j, shape) && covers(11, from, j, shape));
 }
 function elementAt(t) {
   return elementTags[t[0]];
@@ -10305,7 +10336,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
             if (!unprotected) {
               const without = board.slice();
               without[pos] = null;
-              unprotected = calc(without, n, zone()[2], stageRound(), g.lv).cells;
+              unprotected = calc(without, n, zone()[2], stageRound()).cells;
             }
             const before = unprotected[i];
             bonus = before[1] < m;
@@ -10353,9 +10384,10 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
   const m = cells[i][1],
     n = shape.width,
     x = i % n;
-  const open = (j) => shape.live[j] && (!cells[j][0].includes("冻") || cells[j][1] > 0);
+  const placeable = (j) => shape.live[j] && acceptsOrgan(j, shape);
+  const open = (j) => shape.live[j] && (placeable(j) || cells[j][1] > 0);
   const active = (j) => open(j) && cells[j][1] > 0 && board[j] != null;
-  const empty = (j) => open(j) && cells[j][1] > 0 && board[j] == null;
+  const empty = (j) => placeable(j) && board[j] == null;
   const result = (note) => ({
     stats,
     area: [...area],
@@ -10365,10 +10397,10 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
   });
   if (!active(i)) return result("当前格失效");
 
-  function at(j, dx, dy) {
+  function at(j, dx, dy, allowed = open) {
     const col = (j % n) + dx,
       k = j + dx + dy * n;
-    if (col < 0 || col >= n || !open(k)) return -1;
+    if (col < 0 || col >= n || !allowed(k)) return -1;
     if (k !== i) area.add(k);
     return k;
   }
@@ -10445,8 +10477,9 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "sporeBreath": {
       tags.push("植物");
-      mark(line().filter(j => tagged(j, "植物")).slice(0, 2));
-      add("venom", hits.size);
+      const plants = line().filter(j => tagged(j, "植物")).slice(0, 2);
+      mark(plants);
+      add("venom", plants.length);
       missing = "同行缺植物";
       break;
     }
@@ -10466,18 +10499,6 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       }
       if (hits.size || /[变稳]/.test(cells[i][0])) add("healPct");
       missing = "斜邻缺植物，自身不在异变格";
-      break;
-    }
-    case "sand": {
-      tags.push("囊体");
-      const up = at(i, 0, -1),
-        down = at(i, 0, 1);
-      if (!empty(up)) missing = "正上方需留空";
-      else if (!tagged(down, "囊体")) missing = "正下方缺囊体";
-      else {
-        mark([up, down]);
-        add("venom");
-      }
       break;
     }
     case "prism": {
@@ -10546,7 +10567,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       for (const dir of [-1, 1]) {
         const gaps = [];
         for (let d = dir; ; d += dir) {
-          const j = at(i, d, 0);
+          const j = at(i, d, 0, placeable);
           if (j < 0) break;
           if (empty(j)) gaps.push(j);
           if (!active(j)) continue;
@@ -10565,7 +10586,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     case "hanging": {
       const above = at(i, 0, -1);
       const below = [-1, 0, 1].map(dx => at(i, dx, 1)).filter(active);
-      if (!empty(above)) missing = "正上方需留空";
+      if (!empty(above)) missing = "正上方需要可摆空格";
       else if (!below.length) missing = "下方三格缺生效器官";
       else {
         mark([above, ...below]);
@@ -10676,8 +10697,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     case "mirror": {
       tags.push("雷电");
       for (let d = 1; d < n; d++) {
-        const left = at(i, -d, 0),
-          right = at(i, d, 0);
+        const left = at(i, -d, 0, placeable),
+          right = at(i, d, 0, placeable);
         if (left < 0 || right < 0) break;
         if (tagged(left, "雷电") && tagged(right, "雷电")) mark([left, right]);
       }
@@ -11185,8 +11206,6 @@ function fusionRank(source) {
 const fusionConditions = {
   5: ["atk", 18, "同行有其他生效器官"],
   8: ["atk", 18, "生命转攻生效"],
-  53: ["atk", 18, "上空下囊生效"],
-  63: ["def", 9, "相邻有可摆空格"],
 };
 function fusionTerm(k) {
   if (fusionConditions[k]) return fusionConditions[k];
@@ -11200,11 +11219,9 @@ function fusionBase(k, rank = 0, base = organBase(k)) {
   const [stat, step] = fusionTerm(k);
   return { ...base, [stat]: base[stat] + rankSteps(rank) * step };
 }
-function applyFusionEffect(s, k, rank, linked, layout) {
+function applyFusionEffect(s, k, rank, linked) {
   if (!fusionConditions[k]) return;
   if (k === 5 && !linked.count) return;
-  if (k === 53 && !layout.stats.venom) return;
-  if (k === 63 && !layout.stats.def) return;
   const [stat, step] = fusionConditions[k];
   s[stat] += rankSteps(rank) * step;
 }
@@ -11234,8 +11251,8 @@ function fusionChanges(pos, rank) {
   const ranks = g.boardRanks.slice();
   ranks[pos] = rank + 1;
   const env = zone()[2];
-  const before = calc(g.board, g.n, env, 1, g.lv);
-  const after = calc(g.board, g.n, env, 1, g.lv, null, bodyOf(), windLevel(), ranks);
+  const before = calc(g.board, g.n, env, 1);
+  const after = calc(g.board, g.n, env, 1, null, bodyOf(), windLevel(), ranks);
   const changes = [];
   for (const [key, label] of Object.entries(attributes)) {
     const diff = after[key] - before[key];
@@ -11657,7 +11674,6 @@ function slotKey(base, slot = activeSlot) {
 const key = "gulu-v1",
   fresh = (bodyId = "sprout", sizeTier = 0) => ({
     saveVersion: SAVE_VERSION,
-    lv: 0,
     z: 0,
     ...initialBody(bodyId, sizeTier),
     bag: [0],
@@ -11765,7 +11781,10 @@ function scaledBase(value, printed, m, key, aura, base = printed) {
   return terrain + auraBonus(key, base, m, aura);
 }
 const scaledAttributes = ['hp', 'atk', 'def', 'physical', 'fire', 'ice', 'thunder'];
-function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), winding = windLevel(), ranks = g.boardRanks) {
+function overloadCount(b, shape) {
+  return shape.outer ? b.reduce((sum,k,i) => sum + Number(k != null && shape.outer[i]), 0) : 0;
+}
+function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding = windLevel(), ranks = g.boardRanks) {
   if (duel) {
     env = "";
     winding = 0;
@@ -11833,7 +11852,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
   });
   const bodyId = duel ? snapshotCompanion(shape.rows).id ?? "sprout" : g.bodyId;
   const activeCores = new Set();
-  const overload = shape.outer ? b.reduce((sum,k,i) => sum + Number(k != null && shape.outer[i]), 0) : 0;
+  const overload = overloadCount(b, shape);
   let s = {
       hp: 0, atk: 0, def: 1, physical: 0, tenacity: 0,
       atkPct: 0, defPct: 0, hpPct: 0, physicalPct: 0, finalPct: 0,
@@ -11847,7 +11866,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       heal: 0, healPct: 0, healCut: 0, drain: 0, drainRes: 0,
       shield: !duel && b.length ? g.trip.restShield : 0,
       regenShield: 0,
-      ...(b.length ? roleBase(duel ? 0 : l, bodyId) : {}),
+      ...(b.length ? roleBase(bodyId) : {}),
       cells, overload, overloadPct: overloadPenalty(overload),
       auras: auraTargets(b, cells, shape),
       forge: null, symbiosis: null,
@@ -11882,7 +11901,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
       for (const key of keys) core[key] = (core[key] ?? 0) + organ[key];
       if (organ.build === "symbiosis") s.venom += organ.pairVenom;
     }
-    if (rank) applyFusionEffect(s, k, rank, linked, layout);
+    if (rank) applyFusionEffect(s, k, rank, linked);
     if (isWindHeart(k)) {
       const bonus = windBonus(organ, winding, m);
       s.atk += bonus.atk;
@@ -11951,7 +11970,7 @@ function calc(b, n, env = "", r = 1, l = 0, sources = null, shape = bodyOf(), wi
 }
 function enemy() {
   if (duel)
-    return calc(duel.board, duel.shape.width, "", 1, 0, null, duel.shape, 0, duel.ranks ?? []);
+    return calc(duel.board, duel.shape.width, "", 1, null, duel.shape, 0, duel.ranks ?? []);
   return tripEnemy(calc([], 3));
 }
 function statRate(points = 0) {
@@ -12226,14 +12245,14 @@ function stagePreview(board = g.board, ranks = g.boardRanks, sources = null) {
   const rest = g.intermission;
   const env = zone()[2], turn = stageRound();
   if (sources) sources.length = 0;
-  if (!rest) return calc(board, g.n, env, turn, g.lv, sources, bodyOf(), windLevel(), ranks);
+  if (!rest) return calc(board, g.n, env, turn, sources, bodyOf(), windLevel(), ranks);
   const next = stageBoard(board);
   growBattleGland(next, env, turn);
   const previous = stagePlacement;
   stagePlacement = board;
   let s;
   try {
-    s = calc(next, g.n, env, turn, g.lv, sources, bodyOf(), windLevel(), ranks);
+    s = calc(next, g.n, env, turn, sources, bodyOf(), windLevel(), ranks);
   } finally {
     stagePlacement = previous;
   }
@@ -12399,9 +12418,13 @@ function riftBadge(count = g.trip.riftCount) {
     "生命上限降至 " + riftLifePct(count) + "%。";
   return statusIcon("rift", sprites.statusIcons[0], "星隙之门", effect + "回家恢复。", count);
 }
+function overloadBadge(count) {
+  return count ? statusIcon("overload", sprites.statusIcons[4], "超载",
+    "受到的所有伤害 +" + overloadPenalty(count) + "%。移出紫格可降低层数。", count) : "";
+}
 function travelStatuses() {
   const t = g.trip;
-  return riftBadge() +
+  return riftBadge() + overloadBadge(overloadCount(g.board, geometry(g.shape))) +
     (t.restShield ? statusIcon("guard", sprites.breeze[17], "开场护盾",
       "下一场战斗初始护盾 +" + pointText(t.restShield) + "。") : "") +
     (t.chime === "pending" ? statusIcon("chime", sprites.supplies[supplies.ward.sprite], "逆流的风铃",
@@ -12409,6 +12432,7 @@ function travelStatuses() {
 }
 function combatStatuses(s, hero) {
   let html = hero && !duel ? riftBadge() : "";
+  html += overloadBadge(s.overload);
   if (hero) for (const id of activeSupplies()) {
     if (id === "feather" && s.revived) continue;
     const supply = supplies[id];
@@ -12468,11 +12492,10 @@ function heads(a, d) {
       shield = head.querySelector(".shieldBar");
     const title = head.querySelector(".name");
     if (!i) {
-      const key = player().name + ":" + (duel ? 0 : g.lv);
+      const key = player().name;
       if (title.dataset.owner !== key) {
         title.dataset.owner = key;
-        title.innerHTML = player().name + '<span class="statusRow"></span>' +
-          (g.lv && !duel ? " <small>历练 +" + g.lv + "%</small>" : "");
+        title.innerHTML = player().name + '<span class="statusRow"></span>';
       }
     }
     const row = title.querySelector(".statusRow");
@@ -12512,7 +12535,11 @@ function slot(k, i, body, cell = ["", 1], outer = false) {
     active = sel && (body ? sel.pos === i : sel.bag === i);
   let cls =
     (body ? "cell" : "pocket") + (!m ? " off" : "") + (active ? " sel" : "");
-  if (outer) cls += " overloadSlot";
+  if (outer) {
+    cls += " overloadSlot";
+    if (i < g.n) cls += " outerTop";
+    if (i >= g.board.length - g.n) cls += " outerBottom";
+  }
   const frost = body && frostAt(i);
   const lock = body && cellLock(i);
   const sprout = body && !full && g.intermission && previewBoard[i] === 13;
@@ -12563,7 +12590,7 @@ function supplySlot({ id, copy }) {
 function renderBag() {
   $("bagTitle").textContent = run ? "战斗记录" : "背包";
   $("money").innerHTML =
-    (g.phase === "shop" || g.lv || g.meta?.runs || $("game").classList.contains("painted")) && !run && !duel
+    (g.phase === "shop" || g.trip?.visited?.length || g.meta?.runs || $("game").classList.contains("painted")) && !run && !duel
       ? icon("coin") + g.cash
       : "";
   $("pager").innerHTML = "";
@@ -12603,31 +12630,22 @@ function bagTiles(index, slots) {
 function canResizeBody() {
   return !run && !g.intermission && (g.phase === "prep" || g.phase === "shop" || echoEditing());
 }
-function toggleOverload() {
-  if (!canResizeBody() || drag || $("modal").open) return;
-  const shape = geometry(g.shape);
-  if (shape.outer) {
-    if (g.board.some((k,i) => k != null && shape.outer[i]))
-      return flashNotice("先卸下紫格中的器官", "drop");
-    if (shape.outer.some((on,i) => on && (g.frost[i] || g.trip.blessed.includes(i) || cellLock(i))))
-      return flashNotice("外圈仍有寒气、祝福或锁定，暂不能收起", "drop");
-  }
-  sel = lastTap = null;
-  resizeBody(g);
-  save();
-  render();
-}
 function overloadReadout(stats) {
-  const el = $("overload"), expanded = !!geometry(g.shape).outer;
-  const count = stats.overload ?? 0;
-  el.hidden = !expanded && !canResizeBody();
-  el.disabled = !canResizeBody();
-  el.setAttribute("aria-pressed", expanded);
-  el.textContent = count ? "超载 " + count + " · 承伤 +" + stats.overloadPct + "%" :
-    expanded ? "收起超载" : "超载";
-  el.dataset.tip = count ? "每多一格，承伤增幅再多10个百分点。再放一件后总承伤 +" + overloadPenalty(count+1) + "%" :
-    "手动放入紫格即超载，首格承伤 +20%，卸下恢复。";
-  $("size").hidden = expanded;
+  const count = stats?.overload ?? 0;
+  const badge = $("bodyStatuses");
+  if (g.phase === "shop" || echoEditing()) {
+    if (badge.dataset.layers !== String(count)) {
+      badge.innerHTML = overloadBadge(count);
+      badge.dataset.layers = count;
+    }
+  } else if (badge.firstChild) {
+    badge.replaceChildren();
+    delete badge.dataset.layers;
+  }
+  const ghost = $("ghost");
+  if (drag?.moving && hovered?.classList.contains("overloadSlot") && count)
+    ghost.dataset.overload = "超载 " + count;
+  else delete ghost.dataset.overload;
 }
 function bodyTiles(board, cells, shape, sockets = false) {
   return board.map((k, i) => shape.live[i] || (sockets && shape.outer?.[i])
@@ -12681,6 +12699,21 @@ function paintForecast() {
     label.hidden = false;
   }
 }
+function renderBody(b) {
+  const shape = bodyOf(), grid = $("grid"), border = shape.outer ? 2 : 0;
+  const cols = g.n - border, rows = b.length / g.n - border;
+  const slots = geometry(g.shape).count;
+  $("size").textContent = slots === rows * cols ? rows + " × " + cols : slots + " 格";
+  grid.classList.toggle("irregular", shape.count !== b.length);
+  grid.style.setProperty("--n", g.n);
+  grid.style.setProperty("--rows", b.length / g.n);
+  grid.style.setProperty("--core-cols", cols);
+  grid.style.setProperty("--core-rows", rows);
+  syncTileClock(grid, run && paused);
+  grid.innerHTML = bodyTiles(b, prepared.cells, shape, canResizeBody());
+  if (shape.count !== b.length) drawRim(shape);
+  paintForecast();
+}
 function render() {
   if (world.hidden) soundscape.scene();
   drawPortrait(player());
@@ -12688,8 +12721,7 @@ function render() {
   const inspectedPos = run && (!sel || hints.temporary) && hovered?.dataset.area === "pos"
     ? hovered.dataset.index : null;
   clearPreview();
-  let n = g.n,
-    b = run ? tmp : g.board;
+  const b = run ? tmp : g.board;
   if (run && sel) {
     const k = b[sel.pos];
     sel =
@@ -12719,20 +12751,7 @@ function render() {
     !run && !duel && !atSite() && g.frost?.some(Boolean)
       ? '<button onclick="thawPanel()">解冻</button>'
       : "";
-  const shape = bodyOf(),
-    irregular = shape.count !== b.length;
-  $("size").textContent = irregular
-    ? shape.count + " 格"
-    : b.length / n + " × " + n;
-  $("grid").classList.toggle("irregular", irregular);
-  $("grid").style.setProperty("--n", n);
-  $("grid").style.setProperty("--rows", b.length / n);
-  // Rendering replaces the buttons between attacks. Keep the animation phase continuous.
-  const grid = $("grid");
-  syncTileClock(grid, run && paused);
-  grid.innerHTML = bodyTiles(b, prepared.cells, shape, !run && g.phase !== "duel");
-  if (irregular) drawRim(shape);
-  paintForecast();
+  renderBody(b);
   if (!editing && !atSite()) heads(prepared, run ? foe : g.intermission?.foe ?? enemy());
   renderBag();
   if (g.phase === "shop") renderShelf();
@@ -13075,7 +13094,7 @@ function cellPanels(pos, stats = prepared) {
     毒: k != null && mistHost(k) && stats.cells[pos][1] ? "使敌人中毒" : factor === 1 ? "免减益" : effect,
     沙: "本回合失效", 折: effect, 苞: "周围留空可催花", 花: effect,
     风: effect, 翼: effect, 丝: effect, 缚: "本回合失效", 稳: effect,
-    冻: stats.cells[pos][1] ? "冰霜 ×0.5" : "失效",
+    冻: k == null ? "不可放入" : stats.cells[pos][1] ? "冰霜 ×0.5" : "失效",
     变: effect,
   };
   const panel = (tag, title, value) =>
@@ -13149,7 +13168,7 @@ function effectNotes(k, pos, stats, m) {
     if (layout.tideShift && stats.tideShift)
       notes.layout = stats.tideShift.i === pos
         ? "雷伤转为冰伤 " + fmt(stats.tideShift.amount, "ice")
-        : "同名转化已生效";
+        : "已有其他器官转化雷伤";
   }
   if (o.build && stats[o.build] && !stats[o.build].slots?.includes(pos))
     notes[o.effects[0].result] = "同名已生效";
@@ -13158,7 +13177,7 @@ function effectNotes(k, pos, stats, m) {
     const { count, value } = linkBonus(board, stats.cells, pos);
     const label = linkLabels[o.link.stat];
     notes.link =
-      (o.link.pattern === "row" ? "同行 " : "同列 ") +
+      ({ row: "同行 ", column: "同列 ", cross: "相邻 " }[o.link.pattern]) +
       count +
       " 个" +
       (o.link.tag || "") +
@@ -13177,11 +13196,11 @@ function effectNotes(k, pos, stats, m) {
   }
   if (k === 11)
     notes.spore =
-      sporeTarget(board, pos) < 0 ? "相邻格无空位" : "胜利后可长出 1 枚";
+      sporeTarget(board, pos) < 0 ? "相邻格没有可生长的空位" : "胜利后可长出 1 枚";
   if ([4, 7, 9, 10, 12, 73, 103].includes(k)) {
     const before = board.slice();
     before[pos] = null;
-    const old = calc(before, g.n, zone()[2], stageRound(), g.lv).cells;
+    const old = calc(before, g.n, zone()[2], stageRound()).cells;
     const targets = stats.cells.flatMap(([terrain, mult], i) =>
       i !== pos && board[i] != null && covers(k, pos, i) && mult !== old[i][1]
         ? [{ was: old[i][0], terrain, up: mult > old[i][1] }]
@@ -13193,7 +13212,7 @@ function effectNotes(k, pos, stats, m) {
       const fire = targets.filter((x) => x.was.includes("火")).length;
       const ice = targets.filter((x) => x.was.includes("冰")).length;
       if (fire) notes.fire = "阻止 " + fire + " 个器官着火";
-      if (ice) notes.ice = "保护 " + ice + " 个器官免受寒冷影响";
+      if (ice) notes.ice = "保护 " + ice + " 个器官免受寒冷减益";
     }
     if (k === 7 || k === 73) {
       const count = old.filter(([tag], i) => tag.includes("毒") &&
@@ -13298,8 +13317,14 @@ function card(k, action = "", text = "") {
 </script>
     <script>
 // Preview and commit share the same swap so placement cannot diverge from the displayed stats.
+function placementBlocked(from, to) {
+  if (to.pos != null && !acceptsOrgan(to.pos)) return true;
+  if (from.pos == null || to.sell != null) return false;
+  const back = to.pos != null ? g.board[to.pos] : g.bag[to.bag];
+  return back != null && !acceptsOrgan(from.pos);
+}
 function exchange(from, to) {
-  if (cellLock(from.pos) || cellLock(to.pos)) return null;
+  if (cellLock(from.pos) || cellLock(to.pos) || placementBlocked(from, to)) return null;
   if (from.sell != null || to.stock != null) return null;
   if (from.stock != null || to.sell != null) return tradeQuote(from, to);
   let board = g.board.slice(),
@@ -13314,7 +13339,6 @@ function exchange(from, to) {
     i < 0 ||
     j < 0 ||
     (src === board && !bodyOf().live[i]) ||
-    (dst === board && !manualSlot(j)) ||
     src[i] !== from.k ||
     from.k == null
   )
@@ -13333,8 +13357,10 @@ function exchange(from, to) {
   return { board, bag, back, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
 }
 function commit(from, to) {
-  const reason = lockReason(from.pos) || lockReason(to.pos);
+  const reason = lockReason(from.pos) || lockReason(to.pos) ||
+    (placementBlocked(from, to) && "这里不能放入器官");
   if (reason) {
+    if (canResizeBody()) compactOverload();
     sel = null;
     render();
     flashNotice(reason, "drop");
@@ -13342,6 +13368,7 @@ function commit(from, to) {
   }
   let next = exchange(from, to);
   if (next?.error) {
+    if (canResizeBody()) compactOverload();
     sel = null;
     render();
     $("siteNotice").textContent = next.error;
@@ -13362,6 +13389,7 @@ function commit(from, to) {
     g.bagRanks = next.bagRanks;
     g.board = next.board;
     g.bag = next.bag;
+    if (canResizeBody()) compactOverload();
     save();
     soundscape.play(!trading ? "fit" : to.sell != null ? "sell" : "buy");
   }
@@ -13417,7 +13445,7 @@ function equip(from) {
   const board = g.board.slice(),
     shape = bodyOf();
   for (let pos = 0; pos < board.length; pos++) {
-    if (!shape.live[pos] || shape.outer?.[pos] || board[pos] != null) continue;
+    if (!shape.live[pos] || shape.outer?.[pos] || board[pos] != null || !acceptsOrgan(pos, shape)) continue;
     // A burning cell may be inactive until a fire organ is placed in it.
     board[pos] = from.k;
     const active = stagePreview(board).cells[pos][1] > 0;
@@ -13488,8 +13516,8 @@ function preview(from, el) {
     return;
   }
   let to = address(el);
-  if (cellLock(from.pos) || cellLock(to.pos)) {
-    if (cellLock(to.pos) && !cellLock(from.pos)) el.classList.add("target", "bad");
+  if (cellLock(from.pos) || cellLock(to.pos) || placementBlocked(from, to)) {
+    if (!cellLock(from.pos)) el.classList.add("target", "bad");
     clearLights();
     info(cellLock(to.pos) ? to : from);
     return;
@@ -13508,7 +13536,7 @@ function preview(from, el) {
     return;
   }
   const stats = g.intermission ? stagePreview(result.board, result.boardRanks)
-    : calc(result.board, g.n, zone()[2], 1, g.lv, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
+    : calc(result.board, g.n, zone()[2], 1, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
   let blocked = to.pos != null && !stats.cells[to.pos][1];
   el.classList.add("target");
   if (blocked) el.classList.add("bad");
@@ -13555,13 +13583,52 @@ function needsBagPage(from) {
     (g.bag.length + bagSupplies().length) % perPage === 0
   );
 }
-function cancelDrag() {
+// Expand only for a deliberate drag. Ordinary drops and cancellation restore
+// the original coordinates before any save, including frost and borrowed slots.
+function compactOverload() {
+  const shape = geometry(g.shape);
+  if (!shape.outer || shape.outer.some((on,i) => on &&
+    (g.board[i] != null || g.frost[i] || g.trip.blessed.includes(i) || cellLock(i)))) return false;
+  resizeBody(g);
+  return true;
+}
+function redrawPlacement() {
+  previewBoard = battleBoard();
+  prepared = stagePreview();
+  renderBody(g.board);
+  drawIcons($("grid"));
+}
+function startOuterDrag() {
+  if (!canResizeBody() || drag.from.k == null || $("modal").open) return;
+  const from = drag.from;
+  if (!geometry(g.shape).outer) {
+    const n = g.n;
+    sel = null;
+    drag.opened = g;
+    resizeBody(g);
+    if (from.pos != null) from.pos = (Math.floor(from.pos / n) + 1) * g.n + from.pos % n + 1;
+    redrawPlacement();
+    if (from.pos != null) drag.el = $("grid").children[from.pos];
+  }
+  $("grid").classList.add("placing");
+}
+function cancelDrag(destination = null) {
   clearPreview();
   if (!drag) return;
   clearTimeout(drag.timer);
   drag.arrow?.classList.remove("tabHover");
   let { el, id, from, moving } = drag;
+  const opened = drag.opened === g;
   drag = null;
+  $("grid").classList.remove("placing");
+  if (opened) {
+    const shape = geometry(g.shape);
+    if (!shape.outer?.[destination?.pos] && compactOverload()) {
+      if (from.pos != null) from.pos = terrainIndex(shape, from.pos);
+      if (destination?.pos != null) destination.pos = terrainIndex(shape, destination.pos);
+      redrawPlacement();
+    }
+  }
   if (moving && needsBagPage(from)) {
     renderBag();
     drawIcons($("list"));
@@ -13658,6 +13725,8 @@ desk.addEventListener("pointermove", (e) => {
       return;
     drag.moving = true;
     document.body.classList.add("dragging");
+    startOuterDrag();
+    el = drag.el;
     el.classList.add("origin");
     let ghost = $("ghost");
     ghost.style.width = Math.max(42, el.clientWidth * 0.8) + "px";
@@ -13709,10 +13778,11 @@ desk.addEventListener("pointerup", (e) => {
   if (node?.closest("[data-supply]")) return cancelDrag();
   const to = tradeTarget(node, moving ? from : null);
   const onBag = node?.closest("#list");
-  cancelDrag();
+  const destination = to && moving ? address(to) : null;
+  cancelDrag(destination);
   if (run) return;
   if (moving) {
-    if (to) commit(from, address(to));
+    if (destination) commit(from, destination);
     else if (onBag && from.pos != null) take(from);
   } else if (to === el) tapSlot(from, e, previous);
 });
@@ -14030,8 +14100,8 @@ function showStats(openKey = "") {
   if (playing) pauseFight();
   const sources = [],
     board = battleBoard();
-  const totals = calc(board, g.n, zone()[2], stageRound(), g.lv, sources);
-  const raw = {iceCap: 100, ...roleBase(g.lv, g.bodyId)};
+  const totals = calc(board, g.n, zone()[2], stageRound(), sources);
+  const raw = {iceCap: 100, ...roleBase()};
   const percentKeys = scaledAttributes.map(k => k + "Pct");
   const list = Object.keys(attributes)
     .filter(key => !percentKeys.includes(key) && (key !== "iceCap" || totals.iceCap > 100))
@@ -14090,7 +14160,7 @@ function showStats(openKey = "") {
     '<h2 class="partyStats">' +
       creature(player().sprite) +
       player().name +
-      (duel ? " · 分身属性" : "　已结算 " + g.lv + " 步") +
+      (duel ? " · 分身属性" : "") +
       "</h2>" +
       (activeSupplies().includes("feather")
         ? '<p class="circuitDetails">返生羽　' +
@@ -14118,7 +14188,7 @@ function summaryStats(a, old) {
   const changed = a !== old;
   $("stats").classList.toggle("preview", changed);
   $("statLink").innerHTML =
-    (changed ? "放置预览" : player().name + (duel ? " · 分身" : " · " + g.lv + " 步")) +
+    (changed ? "放置预览" : player().name + (duel ? " · 分身" : "")) +
     "<small>详情 ›</small>";
   $("stats").innerHTML = battleSummaryKeys
     .map((key) => {
@@ -14898,12 +14968,13 @@ function victorySeeds(t) {
   return seedShare(t.boss ? 20 : t.elite ? 10 : 5);
 }
 
-// A normal win never pays for an epic. A boss pays two elite premiums.
-const goldPerBattle = [3, 4, 5, 7, 9, 11];
+// Keep boss payouts independent of repeatable encounter income.
+const goldPerBattle = [2, 3, 4, 5, 7, 9];
+const bossGold = [5, 6, 9, 11, 15, 17];
 const eliteGoldBonus = [1, 1, 2, 2, 3, 3];
 function victoryGold(t) {
   const index = regionRoutes[biomes[t.area].id].stage - 1;
-  return goldPerBattle[index] + eliteGoldBonus[index] * (t.boss ? 2 : t.elite ? 1 : 0);
+  return t.boss ? bossGold[index] : goldPerBattle[index] + (t.elite ? eliteGoldBonus[index] : 0);
 }
 
 // Each entry owns a separate interval, including repeated encounter IDs.
@@ -15016,87 +15087,87 @@ const foeRegions = {
   "loom": ["seaEnd","loomMid","loomEnd",0.95,"火","雷"],
 };
 const foeBudgets = {
-  "tutorialL": [150,150,400,28],
-  "plainInL": [150,150,450,29,560,30],
-  "plainInM": [150,150,470,30,590,31],
-  "plainInH": [150,150,490,31,630,32],
-  "plainEndL": [180,180,530,32,680,31,870,33],
-  "plainEndM": [180,180,560,33,710,32,910,34],
-  "plainEndH": [180,180,590,34,740,33,960,35],
-  "secondInL": [180,180,660,33,820,36],
-  "secondInM": [180,180,690,34,860,37],
-  "secondInH": [180,180,720,35,910,38],
-  "secondMidL": [330,320,1050,53,1290,55],
-  "secondMidM": [330,320,1090,54,1340,56],
-  "secondMidH": [330,320,1130,55,1400,58],
-  "secondEndL": [480,480,1320,52,1630,57,1930,70],
-  "secondEndM": [480,480,1390,53,1720,58,2030,71],
-  "secondEndH": [480,480,1460,54,1820,59,2120,73],
-  "main2EndL": [510,510,1220,35,1580,41,3050,48],
-  "main2EndM": [510,510,1380,39,1770,44,3430,54],
-  "main2EndH": [510,510,1610,43,1940,46,3650,57],
-  "snowEndL": [800,800,2600,68,3370,78,5600,113],
-  "snowEndM": [800,800,3080,76,3990,88,5990,116],
-  "snowEndH": [800,800,3370,83,4390,95,6480,124],
-  "swampMidL": [1200,1200,4850,113,6430,134],
-  "swampMidM": [1200,1200,5620,128,7420,150],
-  "swampMidH": [1200,1200,6260,141,8280,164],
-  "swampEndL": [2200,2200,8610,174,11490,204,17300,283],
-  "swampEndM": [2200,2200,10430,204,13930,238,20590,329],
-  "swampEndH": [2200,2200,12000,231,16020,270,23270,371],
-  "seaInL": [2100,2100,7890,155,10070,176],
-  "seaInM": [2100,2100,9540,180,12150,205],
-  "seaInH": [2100,2100,10940,207,13990,233],
-  "seaMidL": [3250,3250,14160,234,17460,255],
-  "seaMidM": [3250,3250,17010,270,21000,295],
-  "seaMidH": [3250,3250,19620,305,24170,333],
-  "seaEndL": [5700,5700,24460,321,30060,348,48540,564],
-  "seaEndM": [5700,5700,30580,378,37450,408,59660,682],
-  "seaEndH": [5700,5700,38730,455,47430,490,74580,799],
-  "loomMidL": [7800,7800,32630,350,39200,374],
-  "loomMidM": [7800,7800,40850,418,49060,445],
-  "loomMidH": [7800,7800,51060,498,61260,532],
-  "loomEndL": [10200,10200,44130,440,53580,464,77950,602],
-  "loomEndM": [10200,10200,55100,520,66800,551,97440,717],
-  "loomEndH": [10200,10200,68880,625,83450,661,121800,855],
+  "tutorialL": [160,160,420,29],
+  "plainInL": [160,160,468,31,582,36],
+  "plainInM": [160,160,489,32,614,37],
+  "plainInH": [160,160,510,33,655,39],
+  "plainEndL": [195,195,557,35,714,41,914,49],
+  "plainEndM": [195,195,588,36,746,43,956,50],
+  "plainEndH": [195,195,620,37,777,44,1008,51],
+  "secondInL": [195,195,693,35,861,38],
+  "secondInM": [195,195,725,36,903,39],
+  "secondInH": [195,195,756,37,956,40],
+  "secondMidL": [350,340,1092,56,1342,58],
+  "secondMidM": [350,340,1134,57,1394,59],
+  "secondMidH": [350,340,1175,58,1456,61],
+  "secondEndL": [505,505,1373,55,1695,60,2007,74],
+  "secondEndM": [505,505,1446,56,1789,61,2111,75],
+  "secondEndH": [505,505,1518,57,1893,62,2205,77],
+  "main2EndL": [535,535,1257,36,1627,43,3142,50],
+  "main2EndM": [535,535,1421,41,1823,46,3533,56],
+  "main2EndH": [535,535,1658,45,1998,48,3760,59],
+  "snowEndL": [830,830,2665,70,3454,81,5740,117],
+  "snowEndM": [830,830,3157,79,4090,91,6140,120],
+  "snowEndH": [830,830,3454,86,4500,98,6642,128],
+  "swampMidL": [1240,1240,4947,116,6559,138],
+  "swampMidM": [1240,1240,5732,132,7568,155],
+  "swampMidH": [1240,1240,6385,145,8446,169],
+  "swampEndL": [2260,2260,8782,178,11720,209,17646,290],
+  "swampEndM": [2260,2260,10639,209,14209,244,21002,337],
+  "swampEndH": [2260,2260,12240,237,16340,277,23735,380],
+  "seaInL": [2160,2160,8048,159,10271,180],
+  "seaInM": [2160,2160,9731,184,12393,210],
+  "seaInH": [2160,2160,11159,212,14270,239],
+  "seaMidL": [3350,3350,14514,241,17897,263],
+  "seaMidM": [3350,3350,17435,278,21525,304],
+  "seaMidH": [3350,3350,20111,314,24774,343],
+  "seaEndL": [5900,5900,25071,331,30811,358,49753,581],
+  "seaEndM": [5900,5900,31344,389,38386,420,61151,702],
+  "seaEndH": [5900,5900,39698,469,48616,505,76445,823],
+  "loomMidL": [8060,8060,33446,362,40180,387],
+  "loomMidM": [8060,8060,41871,433,50286,461],
+  "loomMidH": [8060,8060,52336,515,62791,551],
+  "loomEndL": [10600,10600,45454,458,55187,483,80289,626],
+  "loomEndM": [10600,10600,56753,541,68804,573,100363,746],
+  "loomEndH": [10600,10600,70946,650,85954,687,125454,889],
 };
 const foeModifiers = {
-  "plain:0": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:1": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:0": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},"",[1.04,1.02,1.02,1.02]],
+  "plain:1": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},"",[1.04,1.02,1.02,1.02]],
   "plain:5": ["L","L","",1,1,"none","thunder","base",{"res":0,"iceRes":0,"thunderRes":0},""],
   "plain:9:boss": ["","","L",0.85,1,"shield","rage","base",{"res":0,"iceRes":0,"thunderRes":0},""],
   "well:18": ["L","L","",0.9,1,"heal","ice","base",{"res":0,"iceRes":25,"thunderRes":-20},""],
   "well:49": ["M","L","",0.78,1.3,"none","plain","base",{"res":10,"iceRes":30,"thunderRes":-25},""],
   "well:19:boss": ["","","L",0.9,1,"heal","ice","base",{"res":10,"iceRes":40,"thunderRes":-30},""],
-  "works:20": ["L","L","",0.74,1.35,"none","plain","base",{"res":30,"iceRes":15,"thunderRes":-30},""],
-  "works:50": ["M","L","",0.85,0.82,"regen","thunder","base",{"res":35,"iceRes":10,"thunderRes":-20,"tenacity":35},""],
+  "works:20": ["L","L","",0.74,1.35,"none","plain","base",{"res":30,"iceRes":15,"thunderRes":-30},"",[1.01,1.02,1.02,1.01]],
+  "works:50": ["M","L","",0.85,0.82,"regen","thunder","base",{"res":35,"iceRes":10,"thunderRes":-20,"tenacity":35},"",[1.01,1.02,1.04,1.03]],
   "works:73": ["L","L","",1,1,"none","thunder","base",{"res":35,"iceRes":5,"thunderRes":-25},""],
   "works:21:boss": ["","","L",0.84,0.85,"regen","plain","base",{"res":45,"iceRes":20,"thunderRes":-35,"tenacity":40},"burn"],
   "volcano:2": ["L","L","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0},""],
-  "volcano:44": ["M","L","",1,0.92,"none","plain","base",{"res":25,"iceRes":-15,"thunderRes":5},"burn"],
-  "volcano:71": ["M","L","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0},""],
+  "volcano:44": ["M","L","",1,0.92,"none","plain","base",{"res":25,"iceRes":-15,"thunderRes":5},"burn",[1.01,1.02,1.02,1.04]],
+  "volcano:71": ["M","L","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0},"",[1.01,1.02,1.02,1.01]],
   "volcano:11:boss": ["","","L",1,1,"none","plain","base",{"res":45,"iceRes":-25,"thunderRes":0},"burn"],
   "desert:45": ["L","L","",1,0.9,"none","crit","base",{"res":-15,"iceRes":0,"thunderRes":20},""],
   "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":10,"thunderRes":30},""],
   "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":5,"thunderRes":40},""],
-  "grove:22": ["L","L","",0.94,0.88,"drain","plain","base",{"res":-30,"iceRes":35,"thunderRes":5},"poison"],
-  "grove:51": ["M","L","",0.85,0.9,"heal","plain","base",{"healCut":20,"res":-25,"iceRes":30,"thunderRes":20},""],
+  "grove:22": ["L","L","",0.94,0.88,"drain","plain","base",{"res":-30,"iceRes":35,"thunderRes":5},"poison",[1.01,1.02,1.04,1.03]],
+  "grove:51": ["M","L","",0.85,0.9,"heal","plain","base",{"healCut":20,"res":-25,"iceRes":30,"thunderRes":20},"",[1.01,1.02,1.04,1.03]],
   "grove:23:boss": ["","","L",0.85,0.96,"heal","plain","base",{"res":-35,"iceRes":45,"thunderRes":20},"poison"],
-  "rift:24": ["L","L","",0.63,1.5,"none","pierce","base",{"drainRes":10,"res":15,"iceRes":-30,"thunderRes":45},""],
+  "rift:24": ["L","L","",0.63,1.5,"none","pierce","base",{"drainRes":10,"res":15,"iceRes":-30,"thunderRes":45},"",[1.02,1.08,1.06,1.03]],
   "rift:52": ["M","L","",0.94,1,"drain","thunderCrit","base",{"healCut":15,"res":25,"iceRes":-35,"thunderRes":55},""],
   "rift:25:boss": ["","","L",0.86,0.95,"none","stormReflect","base",{"drainRes":15,"res":40,"iceRes":-35,"thunderRes":60,"tenacity":45},""],
-  "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":40,"thunderRes":10},""],
-  "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":-20,"iceRes":35,"thunderRes":10},""],
-  "snow:72": ["L","L","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30},""],
+  "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":40,"thunderRes":10},"",[1.06,1.02,1.03,1.04]],
+  "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":-20,"iceRes":35,"thunderRes":10},"",[1.01,1.02,1.04,1.03]],
+  "snow:72": ["L","L","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30},"",[1.02,1.04,1.08,1.05]],
   "snow:69:boss": ["","","L",0.9,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":15},""],
-  "swamp:4": ["L","L","",0.91,0.91,"none","plain","base",{"healCut":15,"res":-35,"iceRes":45,"thunderRes":20,"tenacity":45},"poison"],
-  "swamp:46": ["M","L","",0.65,1.54,"none","plain","base",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},"poison"],
-  "swamp:74": ["M","L","",0.87,0.96,"none","thunderCrit","base",{"healCut":15,"res":-30,"iceRes":25,"thunderRes":35},""],
-  "swamp:10:boss": ["","","L",0.8,1,"none","thunder","base",{"drainRes":12,"healCut":15,"res":-20,"iceRes":50,"thunderRes":30},"poison"],
+  "swamp:4": ["L","L","",0.91,0.91,"none","plain","base",{"healCut":15,"res":-35,"iceRes":45,"thunderRes":20,"tenacity":45},"poison",[1.07,1.11,1.11,1.2]],
+  "swamp:46": ["M","L","",0.65,1.54,"none","plain","base",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},"poison",[1.04,1.12,1.1,1.04]],
+  "swamp:74": ["M","L","",0.87,0.96,"none","thunderCrit","base",{"healCut":15,"res":-30,"iceRes":25,"thunderRes":35},"",[1.06,1.1,1.1,1.18]],
+  "swamp:10:boss": ["","","L",0.88,1.1,"none","thunder","base",{"drainRes":12,"healCut":15,"res":-20,"iceRes":50,"thunderRes":30},"poison"],
   "sea:47": ["L","M","",0.73,1.38,"none","iceReflect","base",{"drainRes":12,"res":25,"iceRes":65,"thunderRes":-45},""],
   "sea:48": ["M","M","",0.91,0.84,"drain","thunder","base",{"healCut":20,"res":25,"iceRes":60,"thunderRes":-25},""],
   "sea:8:boss": ["","","M",0.56,1.35,"shield","ice","base",{"drainRes":15,"healCut":25,"res":50,"iceRes":65,"thunderRes":-25},"poison"],
-  "plain:12": ["M","M","",0.9,1,"heal","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:12": ["M","M","",0.9,1,"heal","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.01,1.02,1.04,1.03]],
   "plain:13": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
   "volcano:14": ["M","M","",0.8,1.25,"none","reflect","hunt",{"res":25,"iceRes":-20,"thunderRes":-5},""],
   "volcano:15": ["M","M","",1,1,"none","plain","hunt",{"res":15,"iceRes":-15,"thunderRes":15},"burn"],
@@ -15105,47 +15176,47 @@ const foeModifiers = {
   "desert:26": ["M","M","",0.8,1.25,"none","plain","hunt",{"res":-20,"iceRes":0,"thunderRes":30},"poison"],
   "desert:27": ["M","M","",0.85,1,"shield","crit","hunt",{"res":-20,"iceRes":20,"thunderRes":15},""],
   "swamp:28": ["M","M","",0.89,0.88,"none","fire","hunt",{"drainRes":10,"res":50,"iceRes":-30,"thunderRes":25},"burn"],
-  "swamp:29": ["M","L","",0.67,1.33,"heal","ice","hunt",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},""],
+  "swamp:29": ["M","L","",0.67,1.33,"heal","ice","hunt",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},"",[1.01,1.02,1.02,1.01]],
   "sea:30": ["M","M","",0.55,1.45,"shield","ice","hunt",{"drainRes":12,"res":30,"iceRes":70,"thunderRes":-35},""],
-  "sea:31": ["M","M","",0.87,0.9,"none","thunderCrit","hunt",{"drainRes":15,"res":-40,"iceRes":30,"thunderRes":75},""],
-  "plain:32": ["M","M","",0.85,1,"shield","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "sea:31": ["M","M","",0.87,0.9,"none","thunderCrit","hunt",{"drainRes":15,"res":-40,"iceRes":30,"thunderRes":75},"",[1.01,1.01,1.01,1.02]],
+  "plain:32": ["M","M","",0.85,1,"shield","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.01,1.01,1.02,1.01]],
   "plain:33": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
   "volcano:34": ["M","M","",1,1,"none","fireReflect","hunt",{"res":-15,"iceRes":25,"thunderRes":5},""],
   "volcano:35": ["M","M","",0.85,1,"shield","fire","hunt",{"res":30,"iceRes":-25,"thunderRes":10},""],
   "desert:36": ["M","M","",0.9,1,"heal","reflect","hunt",{"res":-25,"iceRes":5,"thunderRes":35},""],
   "desert:37": ["M","M","",0.8,1.25,"none","crit","hunt",{"res":-15,"iceRes":0,"thunderRes":30},""],
   "snow:38": ["M","M","",0.9,1,"heal","ice","hunt",{"res":-35,"iceRes":35,"thunderRes":20},""],
-  "snow:39": ["M","L","",0.66,1.36,"chill","plain","hunt",{"res":-35,"iceRes":45,"thunderRes":15},""],
+  "snow:39": ["M","L","",0.66,1.36,"chill","plain","hunt",{"res":-35,"iceRes":45,"thunderRes":15},"",[1.04,1.12,1.1,1.04]],
   "swamp:40": ["M","M","",1,1,"none","crit","hunt",{"healCut":15,"res":-25,"iceRes":25,"thunderRes":45},"poison"],
   "swamp:41": ["M","M","",0.77,0.94,"shield","ice","hunt",{"healCut":25,"res":-30,"iceRes":50,"thunderRes":25},""],
-  "sea:42": ["M","M","",0.97,0.86,"none","thunderReflect","hunt",{"healCut":20,"res":30,"iceRes":-35,"thunderRes":75,"tenacity":35},""],
-  "sea:43": ["M","L","",0.66,0.91,"shieldHeal","ice","hunt",{"healCut":25,"res":30,"iceRes":70,"thunderRes":-30},""],
+  "sea:42": ["M","M","",0.97,0.86,"none","thunderReflect","hunt",{"healCut":20,"res":30,"iceRes":-35,"thunderRes":75,"tenacity":35},"",[1.01,1.02,1.02,1.01]],
+  "sea:43": ["M","M","",0.66,0.91,"shieldHeal","ice","hunt",{"healCut":25,"res":30,"iceRes":70,"thunderRes":-30},""],
   "plain:0:form": ["H","","",0.9,1,"evenShield","plain","evolved",{"res":0,"iceRes":0,"thunderRes":0},""],
   "plain:1:form": ["H","","",1,1,"none","pounce","evolved",{"res":0,"iceRes":0,"thunderRes":0},""],
   "volcano:54": ["M","M","",1,1,"none","fireCrit","reserve",{"res":25,"iceRes":-20,"thunderRes":0},""],
   "snow:53": ["M","M","",1,1,"none","plain","reserve",{"res":10,"iceRes":40,"thunderRes":-25,"tenacity":30},""],
   "swamp:56": ["M","M","",1,1,"none","fire","reserve",{"healCut":20,"res":10,"iceRes":50,"thunderRes":-35,"tenacity":35},""],
   "sea:55": ["M","M","",0.92,1,"iceGuard","ice","reserve",{"drainRes":10,"res":30,"iceRes":70,"thunderRes":-30},""],
-  "glass:57": ["L","L","",0.78,1.28,"none","crit","base",{"res":40,"iceRes":5,"thunderRes":-25},""],
-  "glass:58": ["M","L","",0.93,0.82,"none","fire","base",{"drainRes":10,"res":35,"iceRes":5,"thunderRes":-25},""],
+  "glass:57": ["L","L","",0.78,1.28,"none","crit","base",{"res":40,"iceRes":5,"thunderRes":-25},"",[1.02,1.06,1.05,1.02]],
+  "glass:58": ["M","L","",0.93,0.82,"none","fire","base",{"drainRes":10,"res":35,"iceRes":5,"thunderRes":-25},"",[1.02,1.03,1.03,1.06]],
   "glass:59:boss": ["","","L",0.97,0.85,"none","fireReflect","base",{"drainRes":10,"res":50,"iceRes":15,"thunderRes":-35},""],
-  "garden:60": ["L","L","",0.65,1.53,"none","ice","base",{"drainRes":10,"res":20,"iceRes":50,"thunderRes":-25},""],
-  "garden:61": ["M","L","",0.89,0.88,"none","pierce","base",{"res":15,"iceRes":45,"thunderRes":-30},"poison"],
+  "garden:60": ["L","L","",0.65,1.53,"none","ice","base",{"drainRes":10,"res":20,"iceRes":50,"thunderRes":-25},"",[1.04,1.12,1.1,1.04]],
+  "garden:61": ["M","L","",0.89,0.88,"none","pierce","base",{"res":15,"iceRes":45,"thunderRes":-30},"poison",[1.07,1.11,1.11,1.2]],
   "garden:62:boss": ["","","L",0.76,1,"heal","ice","base",{"healCut":20,"res":30,"iceRes":65,"thunderRes":-35},""],
-  "port:63": ["L","M","",0.97,0.86,"none","thunderCrit","base",{"healCut":20,"res":30,"iceRes":-35,"thunderRes":70,"tenacity":45},""],
-  "port:64": ["M","M","",0.48,1.5,"shield","pierce","base",{"drainRes":15,"res":15,"iceRes":-40,"thunderRes":65},""],
+  "port:63": ["L","M","",0.97,0.86,"none","thunderCrit","base",{"healCut":20,"res":30,"iceRes":-35,"thunderRes":70,"tenacity":45},"",[1.04,1.07,1.07,1.12]],
+  "port:64": ["M","M","",0.48,1.5,"shield","pierce","base",{"drainRes":15,"res":15,"iceRes":-40,"thunderRes":65},"",[1.04,1.12,1.1,1.04]],
   "port:65:boss": ["","","M",0.78,0.9,"none","stormReflect","base",{"healCut":25,"res":40,"iceRes":-30,"thunderRes":70,"tenacity":40},"burn"],
-  "loom:66": ["L","M","",0.47,1.42,"none","plain","base",{"drainRes":15,"res":-40,"iceRes":45,"thunderRes":75},"poison"],
-  "loom:67": ["M","M","",0.52,0.62,"regen","thunder","base",{"healCut":25,"res":-25,"iceRes":-10,"thunderRes":75,"tenacity":40},""],
+  "loom:66": ["L","M","",0.47,1.42,"none","plain","base",{"drainRes":15,"res":-40,"iceRes":45,"thunderRes":75},"poison",[1.03,1.1,1.08,1.03]],
+  "loom:67": ["M","M","",0.52,0.62,"regen","thunder","base",{"healCut":25,"res":-25,"iceRes":-10,"thunderRes":75,"tenacity":40},"",[1.04,1.08,1.14,1.09]],
   "loom:68:boss": ["","","M",0.46,0.78,"shield","thunderCrit","base",{"drainRes":18,"healCut":30,"res":20,"iceRes":70,"thunderRes":55},"poison"],
   "rift:75": ["M","M","",0.73,1.5,"none","reflect","hunt",{"drainRes":12,"res":25,"iceRes":-40,"thunderRes":60},""],
   "garden:76": ["M","M","",0.96,1,"heal","ice","hunt",{"healCut":20,"res":20,"iceRes":60,"thunderRes":-35},""],
-  "port:77": ["M","M","",0.92,0.98,"none","thunderCrit","hunt",{"drainRes":15,"res":35,"iceRes":-40,"thunderRes":70},""],
-  "loom:78": ["M","M","",0.7,1.12,"none","crit","hunt",{"drainRes":15,"res":-45,"iceRes":50,"thunderRes":75},"poison"],
-  "plain:79": ["M","M","",0.85,1.15,"none","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:80": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "port:77": ["M","M","",0.92,0.98,"none","thunderCrit","hunt",{"drainRes":15,"res":35,"iceRes":-40,"thunderRes":70},"",[1.02,1.03,1.03,1.06]],
+  "loom:78": ["M","M","",0.7,1.12,"none","crit","hunt",{"drainRes":15,"res":-45,"iceRes":50,"thunderRes":75},"poison",[1.01,1.01,1.01,1.02]],
+  "plain:79": ["M","M","",0.85,1.15,"none","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.01,1.04,1.03,1.01]],
+  "plain:80": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.02,1.01,1.01,1.01]],
   "plain:81": ["M","M","",0.82,1.2,"none","reflect","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:82": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:82": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.02,1.01,1.01,1.01]],
   "volcano:83": ["M","M","",0.78,1.25,"none","fire","hunt",{"res":25,"iceRes":-15,"thunderRes":0},""],
   "volcano:84": ["M","M","",0.73,1.36,"none","reflect","hunt",{"res":35,"iceRes":-25,"thunderRes":0},""],
   "volcano:85": ["M","M","",1.02,1,"none","plain","hunt",{"res":30,"iceRes":-20,"thunderRes":0},"burn"],
@@ -15166,26 +15237,26 @@ const foeModifiers = {
   "snow:100": ["M","M","",0.96,0.94,"none","ice","hunt",{"res":-25,"iceRes":35,"thunderRes":10},""],
   "snow:101": ["M","M","",0.96,0.94,"none","iceCrit","hunt",{"res":-20,"iceRes":30,"thunderRes":10},""],
   "snow:102": ["M","M","",0.73,1.36,"none","reflect","hunt",{"res":-30,"iceRes":40,"thunderRes":10},""],
-  "works:103": ["L","L","",0.96,0.94,"none","thunder","hunt",{"res":35,"iceRes":10,"thunderRes":-25},""],
-  "works:104": ["L","L","",0.96,0.94,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
-  "works:105": ["M","L","",0.73,1.36,"none","reflect","hunt",{"res":40,"iceRes":10,"thunderRes":-30},""],
-  "works:106": ["M","L","",0.96,0.94,"none","crit","hunt",{"res":35,"iceRes":10,"thunderRes":-25},""],
+  "works:103": ["L","L","",0.96,0.94,"none","thunder","hunt",{"res":35,"iceRes":10,"thunderRes":-25},"",[1.02,1.03,1.03,1.06]],
+  "works:104": ["L","L","",0.96,0.94,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},"",[1.02,1.03,1.03,1.06]],
+  "works:105": ["M","L","",0.73,1.36,"none","reflect","hunt",{"res":40,"iceRes":10,"thunderRes":-30},"",[1.01,1.04,1.03,1.01]],
+  "works:106": ["M","L","",0.96,0.94,"none","crit","hunt",{"res":35,"iceRes":10,"thunderRes":-25},"",[1.02,1.01,1.01,1.01]],
   "works:107": ["M","M","",0.85,0.95,"regen","thunder","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
   "works:108": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":40,"iceRes":10,"thunderRes":-30},""],
   "works:109": ["M","M","",0.73,1.36,"none","rage","hunt",{"res":35,"iceRes":10,"thunderRes":-25},""],
   "works:110": ["M","M","",0.83,0.96,"shield","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
   "grove:111": ["L","L","",0.9,0.95,"heal","plain","hunt",{"res":-30,"iceRes":40,"thunderRes":10},""],
-  "grove:112": ["L","L","",0.96,0.94,"none","plain","hunt",{"res":-25,"iceRes":35,"thunderRes":10},"poison"],
-  "grove:113": ["M","L","",0.96,0.94,"none","fire","hunt",{"res":-20,"iceRes":30,"thunderRes":10},""],
-  "grove:114": ["M","L","",0.78,1.25,"none","plain","hunt",{"res":-30,"iceRes":40,"thunderRes":10},""],
+  "grove:112": ["L","L","",0.96,0.94,"none","plain","hunt",{"res":-25,"iceRes":35,"thunderRes":10},"poison",[1.04,1.07,1.07,1.12]],
+  "grove:113": ["M","L","",0.96,0.94,"none","fire","hunt",{"res":-20,"iceRes":30,"thunderRes":10},"",[1.02,1.03,1.03,1.06]],
+  "grove:114": ["M","L","",0.78,1.25,"none","plain","hunt",{"res":-30,"iceRes":40,"thunderRes":10},"",[1.02,1.06,1.05,1.02]],
   "grove:115": ["M","M","",0.96,0.94,"none","plain","hunt",{"healCut":20,"res":-25,"iceRes":35,"thunderRes":10},""],
   "grove:116": ["M","M","",0.96,0.94,"none","crit","hunt",{"res":-20,"iceRes":30,"thunderRes":10},"poison"],
   "grove:117": ["M","M","",0.73,1.36,"none","reflect","hunt",{"res":-30,"iceRes":40,"thunderRes":10},""],
   "grove:118": ["M","M","",0.9,0.95,"heal","ice","hunt",{"res":-25,"iceRes":35,"thunderRes":10},""],
-  "glass:119": ["L","L","",0.78,1.25,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
-  "glass:120": ["L","L","",0.96,0.94,"none","crit","hunt",{"res":40,"iceRes":10,"thunderRes":-30},""],
-  "glass:121": ["M","L","",0.73,1.36,"none","reflect","hunt",{"res":35,"iceRes":10,"thunderRes":-25},""],
-  "glass:122": ["M","L","",0.96,0.94,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
+  "glass:119": ["L","L","",0.78,1.25,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},"",[1.01,1.04,1.03,1.01]],
+  "glass:120": ["L","L","",0.96,0.94,"none","crit","hunt",{"res":40,"iceRes":10,"thunderRes":-30},"",[1.02,1.01,1.01,1.01]],
+  "glass:121": ["M","L","",0.73,1.36,"none","reflect","hunt",{"res":35,"iceRes":10,"thunderRes":-25},"",[1.02,1.06,1.05,1.02]],
+  "glass:122": ["M","L","",0.96,0.94,"none","fire","hunt",{"res":30,"iceRes":10,"thunderRes":-20},"",[1.02,1.03,1.03,1.06]],
   "glass:123": ["M","M","",0.96,0.94,"none","fireCrit","hunt",{"res":40,"iceRes":10,"thunderRes":-30},""],
   "glass:124": ["M","M","",0.83,0.96,"shield","plain","hunt",{"res":35,"iceRes":10,"thunderRes":-25},""],
   "glass:125": ["M","M","",0.96,0.94,"none","fireReflect","hunt",{"res":30,"iceRes":10,"thunderRes":-20},""],
@@ -15194,38 +15265,38 @@ const foeModifiers = {
   "swamp:128": ["M","M","",0.93,1,"none","thunder","hunt",{"res":-25,"iceRes":45,"thunderRes":20},"poison"],
   "swamp:129": ["M","M","",0.93,1,"none","iceCrit","hunt",{"healCut":15,"res":-35,"iceRes":55,"thunderRes":20},""],
   "swamp:130": ["M","M","",0.7,1.44,"none","plain","hunt",{"drainRes":12,"res":-30,"iceRes":50,"thunderRes":20},"poison"],
-  "rift:131": ["L","L","",0.93,1,"none","fire","hunt",{"res":20,"iceRes":-25,"thunderRes":45},"burn"],
-  "rift:132": ["M","L","",0.93,1,"none","thunderCrit","hunt",{"healCut":15,"res":20,"iceRes":-35,"thunderRes":55},""],
-  "rift:133": ["M","L","",0.7,1.44,"none","reflect","hunt",{"drainRes":10,"res":20,"iceRes":-30,"thunderRes":50},""],
+  "rift:131": ["L","L","",0.93,1,"none","fire","hunt",{"res":20,"iceRes":-25,"thunderRes":45},"burn",[1.01,1.02,1.02,1.04]],
+  "rift:132": ["M","L","",0.93,1,"none","thunderCrit","hunt",{"healCut":15,"res":20,"iceRes":-35,"thunderRes":55},"",[1.01,1.02,1.02,1.04]],
+  "rift:133": ["M","L","",0.7,1.44,"none","reflect","hunt",{"drainRes":10,"res":20,"iceRes":-30,"thunderRes":50},"",[1.01,1.02,1.02,1.01]],
   "rift:134": ["M","M","",0.75,1.33,"none","thunder","hunt",{"drainRes":12,"res":20,"iceRes":-25,"thunderRes":45},""],
   "rift:135": ["M","M","",0.93,1,"none","pierce","hunt",{"healCut":20,"res":20,"iceRes":-35,"thunderRes":55},""],
   "rift:136": ["M","M","",0.93,1,"none","thunderCrit","hunt",{"res":20,"iceRes":-30,"thunderRes":50},""],
   "rift:137": ["M","M","",0.7,1.44,"none","fireReflect","hunt",{"res":20,"iceRes":-25,"thunderRes":45},"burn"],
-  "garden:138": ["L","L","",0.93,1,"none","plain","hunt",{"res":20,"iceRes":55,"thunderRes":-35},"poison"],
-  "garden:139": ["M","L","",0.93,1,"none","ice","hunt",{"healCut":15,"res":20,"iceRes":50,"thunderRes":-30},""],
-  "garden:140": ["M","L","",0.93,1,"none","crit","hunt",{"drainRes":10,"res":20,"iceRes":45,"thunderRes":-25},""],
+  "garden:138": ["L","L","",0.93,1,"none","plain","hunt",{"res":20,"iceRes":55,"thunderRes":-35},"poison",[1.04,1.07,1.07,1.12]],
+  "garden:139": ["M","L","",0.93,1,"none","ice","hunt",{"healCut":15,"res":20,"iceRes":50,"thunderRes":-30},"",[1.05,1.08,1.08,1.14]],
+  "garden:140": ["M","L","",0.93,1,"none","crit","hunt",{"drainRes":10,"res":20,"iceRes":45,"thunderRes":-25},"",[1.08,1.03,1.04,1.05]],
   "garden:141": ["M","M","",0.87,1.01,"heal","ice","hunt",{"drainRes":10,"res":20,"iceRes":55,"thunderRes":-35},""],
-  "garden:142": ["M","M","",0.93,1,"none","crit","hunt",{"res":20,"iceRes":50,"thunderRes":-30},"poison"],
+  "garden:142": ["M","M","",0.93,1,"none","crit","hunt",{"res":20,"iceRes":50,"thunderRes":-30},"poison",[1.01,1.01,1.01,1.02]],
   "garden:143": ["M","M","",0.87,1.01,"heal","ice","hunt",{"healCut":20,"res":20,"iceRes":45,"thunderRes":-25},""],
   "garden:144": ["M","M","",1.02,1,"none","rage","hunt",{"drainRes":12,"res":20,"iceRes":55,"thunderRes":-35},""],
   "sea:145": ["M","M","",0.7,1.33,"none","ice","hunt",{"drainRes":15,"res":25,"iceRes":65,"thunderRes":-35},""],
-  "sea:146": ["M","M","",0.87,1,"none","crit","hunt",{"res":25,"iceRes":60,"thunderRes":-30},"poison"],
+  "sea:146": ["M","M","",0.87,1,"none","crit","hunt",{"res":25,"iceRes":60,"thunderRes":-30},"poison",[1.01,1.01,1.01,1.02]],
   "sea:147": ["M","M","",0.66,1.44,"none","iceReflect","hunt",{"drainRes":12,"res":25,"iceRes":70,"thunderRes":-40},""],
-  "sea:148": ["M","M","",0.87,1,"none","thunderCrit","hunt",{"healCut":25,"res":25,"iceRes":65,"thunderRes":-35},""],
-  "port:149": ["L","L","",0.75,1.02,"shield","ice","hunt",{"healCut":20,"res":25,"iceRes":-30,"thunderRes":60},""],
-  "port:150": ["M","L","",0.87,1,"none","crit","hunt",{"res":25,"iceRes":-40,"thunderRes":70},"burn"],
-  "port:151": ["M","L","",0.66,1.44,"none","thunderReflect","hunt",{"drainRes":15,"res":25,"iceRes":-35,"thunderRes":65},""],
-  "port:152": ["M","M","",0.87,1,"none","iceCrit","hunt",{"drainRes":10,"res":25,"iceRes":-30,"thunderRes":60},""],
+  "sea:148": ["M","M","",0.87,1,"none","thunderCrit","hunt",{"healCut":25,"res":25,"iceRes":65,"thunderRes":-35},"",[1.01,1.01,1.01,1.02]],
+  "port:149": ["L","L","",0.75,1.02,"shield","ice","hunt",{"healCut":20,"res":25,"iceRes":-30,"thunderRes":60},"",[1.09,1.17,1.3,1.2]],
+  "port:150": ["M","M","",0.87,1,"none","crit","hunt",{"res":25,"iceRes":-40,"thunderRes":70},"burn",[1.03,1.06,1.06,1.1]],
+  "port:151": ["M","M","",0.66,1.44,"none","thunderReflect","hunt",{"drainRes":15,"res":25,"iceRes":-35,"thunderRes":65},"",[1.04,1.12,1.1,1.04]],
+  "port:152": ["M","M","",0.87,1,"none","iceCrit","hunt",{"drainRes":10,"res":25,"iceRes":-30,"thunderRes":60},"",[1.03,1.06,1.06,1.1]],
   "port:153": ["M","M","",0.82,1.01,"heal","ice","hunt",{"healCut":25,"res":25,"iceRes":-40,"thunderRes":70},""],
-  "port:154": ["M","M","",0.87,1,"none","thunder","hunt",{"res":25,"iceRes":-35,"thunderRes":65},"burn"],
-  "port:155": ["M","M","",0.87,1,"none","thunderCrit","hunt",{"healCut":20,"res":25,"iceRes":-30,"thunderRes":60},""],
-  "loom:156": ["L","L","",0.67,0.96,"none","thunder","hunt",{"healCut":30,"res":-45,"iceRes":35,"thunderRes":80},""],
-  "loom:157": ["M","L","",0.5,1.32,"none","plain","hunt",{"drainRes":15,"res":-40,"iceRes":35,"thunderRes":75},"poison"],
-  "loom:158": ["M","L","",0.67,0.96,"none","crit","hunt",{"healCut":20,"res":-35,"iceRes":35,"thunderRes":70},"poison"],
-  "loom:159": ["M","M","",0.67,0.96,"none","thunderCrit","hunt",{"drainRes":15,"res":-45,"iceRes":35,"thunderRes":80},""],
+  "port:154": ["M","M","",0.87,1,"none","thunder","hunt",{"res":25,"iceRes":-35,"thunderRes":65},"burn",[1.03,1.06,1.06,1.1]],
+  "port:155": ["M","M","",0.87,1,"none","thunderCrit","hunt",{"healCut":20,"res":25,"iceRes":-30,"thunderRes":60},"",[1.04,1.07,1.07,1.12]],
+  "loom:156": ["L","L","",0.67,0.96,"none","thunder","hunt",{"healCut":30,"res":-45,"iceRes":35,"thunderRes":80},"",[1.11,1.17,1.17,1.3]],
+  "loom:157": ["M","M","",0.5,1.32,"none","plain","hunt",{"drainRes":15,"res":-40,"iceRes":35,"thunderRes":75},"poison",[1.04,1.12,1.1,1.04]],
+  "loom:158": ["M","M","",0.67,0.96,"none","crit","hunt",{"healCut":20,"res":-35,"iceRes":35,"thunderRes":70},"poison",[1.04,1.07,1.07,1.12]],
+  "loom:159": ["M","M","",0.67,0.96,"none","thunderCrit","hunt",{"drainRes":15,"res":-45,"iceRes":35,"thunderRes":80},"",[1.02,1.03,1.03,1.06]],
   "loom:160": ["M","M","",0.59,0.96,"regen","thunder","hunt",{"res":-40,"iceRes":35,"thunderRes":75},"burn"],
-  "loom:161": ["M","M","",0.58,0.97,"shield","ice","hunt",{"healCut":25,"res":-35,"iceRes":35,"thunderRes":70},""],
-  "loom:162": ["M","M","",0.67,0.96,"none","pierce","hunt",{"drainRes":18,"res":-45,"iceRes":35,"thunderRes":80},""],
+  "loom:161": ["M","M","",0.58,0.97,"shield","ice","hunt",{"healCut":25,"res":-35,"iceRes":35,"thunderRes":70},"",[1.03,1.06,1.1,1.07]],
+  "loom:162": ["M","M","",0.67,0.96,"none","pierce","hunt",{"drainRes":18,"res":-45,"iceRes":35,"thunderRes":80},"",[1.02,1.03,1.03,1.06]],
 };
 const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp","rift","garden","port","loom","plain","plain","plain","plain","volcano","volcano","volcano","volcano","desert","desert","desert","desert","well","well","well","well","well","well","well","well","snow","snow","snow","snow","works","works","works","works","works","works","works","works","grove","grove","grove","grove","grove","grove","grove","grove","glass","glass","glass","glass","glass","glass","glass","glass","swamp","swamp","swamp","swamp","rift","rift","rift","rift","rift","rift","rift","garden","garden","garden","garden","garden","garden","garden","sea","sea","sea","sea","port","port","port","port","port","port","port","loom","loom","loom","loom","loom","loom","loom"];
 
@@ -15378,7 +15449,6 @@ function completeRescue() {
     rescueTarget(biomes[t.area].id) === person.id;
   if (join) state.done = true;
   t.visited.push(coord);
-  g.lv++;
   // Persist the encounter before presenting its acknowledgement.
   delete g.checkpoint;
   resumeMap(true);
@@ -16469,20 +16539,19 @@ function stageText() {
   );
 }
 const baseCritPower = 50;
-function roleBase(level = 0, bodyId = g.bodyId) {
+function roleBase(bodyId = g.bodyId) {
   const snapshot = bodyId === "snapshot";
   const id = snapshot ? snapshotCompanion(g.shape).id : bodyId;
   const isolated = snapshot || (typeof duel !== "undefined" && duel);
   const body = isolated ? null : g.meta.bodies[id];
-  const steps = isolated ? 0 : level;
   return {
     atk: id === "heart" ? 130 : id === "triangle" ? 170 : 150,
     def: 100,
     hp: id === "heart" ? 760 : id === "triangle" ? 650 : 700,
     physical: 30, crit: 10, critPower: baseCritPower,
-    atkPct: steps + growthBudget.trainingPct * (body?.power ?? 0),
-    defPct: steps,
-    hpPct: steps + growthBudget.trainingPct * (body?.vital ?? 0),
+    atkPct: growthBudget.trainingPct * (body?.power ?? 0),
+    defPct: 0,
+    hpPct: growthBudget.trainingPct * (body?.vital ?? 0),
   };
 }
 
@@ -16529,7 +16598,9 @@ function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   const row = foeModifiers[key];
   const rank = boss ? 2 : elite || !row[0] ? 1 : 0;
   const grade = options.low ? "L" : row[rank];
-  const [atk, def, H, P] = encounterBudget(region, grade, rank, step, options.tutorial);
+  const budget = encounterBudget(region, grade, rank, step, options.tutorial);
+  const [atk, def, H, P] = rank === 1 && !options.tutorial && row[10]
+    ? budget.map((value, i) => value * row[10][i]) : budget;
   const [, , , hpRatio, defRatio, protection, attack, , profile, status] = row;
   const B = H * foeRegions[region][3];
   const turns = [20, 27, 35][rank];
@@ -16918,7 +16989,6 @@ function moveTo(p) {
     const found = completeWorkshopSearch();
     // Keep the reservation so discovery never rerolls adjacent sites.
     t.visited.push(id);
-    g.lv++;
     delete g.checkpoint;
     resumeMap(true);
     if (found) showWorkshopDiscovery();
@@ -16975,7 +17045,6 @@ function settleSite() {
   $("changes").replaceChildren();
   g.trip.eventId = null;
   g.trip.visited.push(g.trip.pos.join(","));
-  g.lv++;
   g.shop = [];
   g.offers = [];
 }
@@ -17031,7 +17100,6 @@ function expeditionWin(report, grown = [], triggers = {}, bars) {
   if (firstClear) m.firstClears[areaId] = m.runs + 1;
   if (introTrail(t) && t.boss) delete t.intro;
   t.visited.push(t.pos.join(","));
-  if (!t.boss) g.lv++;
   t.wins++;
   const gained = victorySeeds(t) + (firstClear ? seedShare(biomes[t.area].firstClearShare) : 0);
   earnSeeds(gained);
@@ -17211,16 +17279,16 @@ function formTell(form) {
     <script>
 // Descriptions use ordinary text. Match longer names before their short forms.
 const glossary = {
-  重铸: "普攻和反击分别蓄力，初始盾不计。核心停用时保留蓄力，战后清空。",
+  重铸: "战中获得护盾时，普攻和反击分别蓄力。初始护盾不计。核心失效时保留蓄力，战后清空。",
   共生: "植物与真菌相邻即激活，多对不叠加。",
-  嫁接: "嫁接芽与原生真菌相邻时，其他相邻植物在联动时也算真菌。",
+  嫁接: "让植物保留原有标签，并在联动时兼作真菌。",
   属性增幅: "只提高基础属性，不影响其他效果。",
-  动能: "每卖出 1 件有回收价的器官，动能 +1。发条心共享 3 点上限。装备获胜或卖完发条心时清空。",
-  魔力核心: "泉星心、月泉鹿心积攒魔力，释放星落。",
-  蒸压核心: "汽缸心、熔炉熊心积攒蒸压，触发铸盾。",
+  动能: "发条心储存的能量。每点提高攻击力，蓄满时额外增加初始护盾。",
+  魔力核心: "每回合开始积攒魔力，蓄满后释放星落。",
+  蒸压核心: "发起或受到普攻时积攒蒸压，护盾全挡也算。蓄满后铸盾。",
   魔力: "每战从 0 起，核心共享。每满 " + chargeCap + " 点释放一次星落，保留余量。",
   星落: "造成 " + pointText(circuits.mana.blast) + " 点雷伤，先扣护盾。不触发反击或受击效果。",
-  蒸压: "普攻出手和受击都积攒蒸压，护盾全挡也算。核心共享，每满 " + chargeCap + " 点铸盾一次，保留余量。",
+  蒸压: "每战从 0 起，核心共享。每满 " + chargeCap + " 点铸盾一次，保留余量。",
   铸盾: "立即增加 " + pointText(circuits.steam.guard) + " 点护盾，可叠加。",
   着火: "火焰器官效果 ×2，其他器官失效。",
   寒冷: "冰霜器官效果 ×2，其他器官减半。",
@@ -17229,25 +17297,25 @@ const glossary = {
   泉眼: "格内器官效果 ×2。",
   水压: "每行两端都有生效器官或任一端有生效鱼类即平衡，否则两端效果减半。鱼类对面的生效非鱼类器官 ×1.5。第 3、6、9…回合开始，每个平衡行获得最大生命 2% 的护盾，合计最多 6%。",
   毒雾: `每次胜利后向相邻格扩散。格内器官效果 ×0.75，植物和真菌保持原效，每 ${skillRules.毒素.mistEvery} 回合各使敌人中毒 1 层。`,
-  沙暴: "扫过的列停用 1 回合。",
-  折射: "光自上而下遇首件火焰器官后右转，下一件效果 ×2。列内无火焰器官时，最下方一件效果 ×2。",
+  沙暴: "被扫过的列中，器官失效 1 回合。",
+  折射: "光从上往下遇到首件火焰器官后右转，下一件效果 ×2。首领战偶数回合改为左转。列内没有火焰器官时，最下方一件效果 ×2。",
   花苞: "周围一格每个空位使盛开提前 1 回合。有菌生腺再提前 1 回合，最短等 1 回合。",
   盛开: "本回合周围一格的器官效果 ×1.5，催花的菌生腺失效。",
-  迎风: "每行沿风向数，首件正常，第二件借风。首件是飞禽或浮萍翼时，额外计 1 个空格。",
-  借风: "迎风的前两件之间每空一格，第二件效果 +25%，最高 ×1.75。",
+  迎风: "每行沿风向数，首件生效器官迎风，第二件借风。首件是飞禽时，多算 1 个空格。",
+  借风: "每行沿风向数，前两件生效器官之间每空一格，第二件效果 +25%，最高 ×1.75。",
   避风: "本回合免受沙暴影响。",
-  星丝: "先标行，再标列，第三回合收线。交点留空，物伤 +15%。横竖同源，最终伤害 +25%。",
+  星丝: "每 3 回合依次标行、标列、收线。收线当回合，交点留空则基础物伤 +15%，横竖同源则最终伤害 +25%。",
   同源: "交点、同行另一格、同列另一格的三件生效器官拥有相同的来源标签。",
   抽丝: "亮线上的器官本回合失效，已被丝线固定的除外。",
   稳相: "抵消异变格下一次减半，翻倍时不消耗。",
-  琥珀封存: "锁定器官至远征结束。未冻结时地格倍率再乘 3，失效时仍为 0。",
+  琥珀封存: "锁定器官至远征结束，格内效果 ×3。",
   异变: "翻倍 2 回合、低谷减半 2 回合，循环交替。低谷每回合开始时，若蒸压核心生效，异变格上每件生效机械提供 1 点蒸压，合计最多 3 点。",
   寒气: "格子积满 3 层后，下回合冻结。换下器官不清除寒气。",
-  冻结: "冰霜器官效果减半，其他器官失效。换区仍冻结。",
+  冻结: "可取出器官，不能放入。冰霜器官效果减半，其他器官失效，格内增益暂停。换区后仍冻结。",
   解冻: "清除格内寒气和冻结。每场战前首次免费，之后每格 1 金。",
   失效: "器官不提供属性，也不参与联动。",
   斜邻: "该器官四个斜角的格子。",
-  可摆空格: "未冻结且生效的空格。",
+  可摆空格: "可以摆放器官的空格。",
   相邻: "该器官上下左右的四格。",
   周围一格: "该器官周围的八格，含斜角。",
   外圈: "上下左右至少一侧没有格子，含缺口边缘。",
@@ -17268,12 +17336,13 @@ const glossary = {
   开场护盾: "战斗开始时获得一次护盾。",
   回合叠盾: "每回合结束时增加护盾。",
   回合恢复: "每回合开始时恢复生命。",
-  穿盾点燃: "普攻扣除生命时，施加燃烧。",
-  穿盾施毒: "普攻造成生命损失时，使敌人中毒。",
+  穿盾: "普攻扣除目标生命，真伤不计。目标没有护盾时也能触发。",
+  穿盾点燃: "普攻穿盾时，施加燃烧。",
+  穿盾施毒: "普攻穿盾时，使敌人中毒。",
   燃烧: "下回合开始前受到一次火伤，受火抗和护盾影响。",
   中毒: `每回合开始时，每层默认造成 ${pointText(skillRules.毒素.base)} 点基础真伤，随后减少 1 层。毒伤不暴击。叠满 ${skillRules.毒素.max} 层立即毒发。`,
   毒发: `立即结算全部毒伤并清空层数，额外造成目标生命上限 ${skillRules.毒素.burstPct}% 的真伤。`,
-  吸血: "按普攻实际扣除的生命回复。真伤不计，不受治疗抑制影响。",
+  吸血: "按普攻实际扣除的生命回复。真伤不计。受疗加成和治疗抑制不影响吸血。",
   吸血抵抗: "等量降低对方吸血率，最低为 0%。",
   受疗加成: "提高生命回复和元素吸收治疗。",
   治疗抑制: "降低对手的生命回复和元素吸收治疗，最低为 0。",
@@ -18525,7 +18594,7 @@ function craftView(e) {
     </section>
     <section class="craftAction">
       <div class="spliceBar"><h3>${smith ? "铁匠的叮嘱" : "或取走补给"}</h3></div>
-      <div>${smith ? siteIcon(e.id) + "<strong>星印随器官移动</strong><p>额外获得两级强化效果<br>每件器官只能锻造一次</p>"
+      <div>${smith ? siteIcon(e.id) + "<strong>每件器官只能锻造一次</strong><p>换位置也保留星印</p>"
         : alt.art + "<strong>" + alt.title + "</strong><p>" + alt.detail + "</p>"}</div>
       <button class="siteButton" id="craftOther">${smith ? "离开铁匠铺" : "收下补给"}</button>
     </section>
@@ -19136,7 +19205,7 @@ const places = {
   shop: { name: "旅行商店", notes: ["旅行商人摆出了三件器官。", "可以购买器官，也可以出售随身的器官。"] },
   smith: {
     name: "铁匠铺",
-    notes: ["炉火正旺，铁匠腾出了砧台。", "任选一件器官锻造★，额外获得两级强化效果。"],
+    notes: ["炉火正旺，铁匠腾出了砧台。", "任选一件器官，锻造星印提升属性。"],
   },
   forge: {
     name: "炼金工坊",
@@ -19155,7 +19224,7 @@ const specialPlaces = {
     name: "琥珀封存",
     notes: [
       "蜜色的树脂里，藏着一整片森林。",
-      `本轮锁定一件器官，未冻结时格内效果 ×${amberFactor}，也可离开。`,
+      `本轮锁定一件器官，格内效果 ×${amberFactor}，也可离开。`,
     ],
   },
   blessing: {
@@ -19448,7 +19517,7 @@ function giftOptions() {
 }
 // The highlighted cell belongs to the current screen only. No reward before confirmation.
 function eventCells() {
-  return calc(g.board, g.n, zone()[2], 1, g.lv).cells;
+  return calc(g.board, g.n, zone()[2], 1).cells;
 }
 function blessingCells(cells = eventCells()) {
   return bodyOf().live.map((live, i) =>
@@ -19484,7 +19553,7 @@ function blessingChoices(e) {
     <div class="springBody"><div class="springGrid" style="--cols:${width};--rows:${rows.length}">${slots}</div></div>
     <div class="paper springOffer">
       <p>${siteIcon(e.id)}${e.notes[0]}</p>
-      <strong>${amber ? "本轮锁定原位 · 未冻结时 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
+      <strong>${amber ? "本轮锁定原位 · 效果 ×" + amberFactor : "本轮格内器官效果 ×1.5"}</strong>
       ${amber ? "<small>回家前不能移动或卖出，失效时仍为零。</small>" : ""}
       <span id="springHint" data-hint="${hint}" aria-live="polite">${hint}</span>
       <div><button class="siteButton" id="springConfirm" disabled onclick="takeGift(0)">确认${amber ? "封存" : "强化"}</button>
@@ -19901,7 +19970,7 @@ function tradeQuote(from, to) {
       return null;
     if (cash < purchasePrice) return { error: "金币不足" };
     if (to.pos != null) {
-      if (!Number.isInteger(to.pos) || !manualSlot(to.pos)) return null;
+      if (!Number.isInteger(to.pos) || !acceptsOrgan(to.pos)) return null;
       if (board[to.pos] != null) {
         const pocket = freePocket(bag);
         bag[pocket] = board[to.pos];
@@ -21539,7 +21608,7 @@ function openMap(preview = false, justCleared = false, rose = false) {
     <div class="hexView"><div class="hexes${end ? " trailMap" : ""}${t.rift ? " riftMap" : ""}">${t.rift ? "" : chartOrnaments(z.id)}${tiles}</div></div>
     <aside class="mapSidebar">
       <header class="worldTop" aria-label="玩家信息">
-        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b><i class="statusRow">${travelStatuses()}</i>${g.lv ? "历练 +" + g.lv + "%" : ""}</span>
+        <span class="mapPlayer">${creature(player().sprite)}<b>${player().name}</b><i class="statusRow">${travelStatuses()}</i></span>
         <span class="mapCash" aria-label="金币 ${g.cash}">${icon("coin")}${g.cash}</span>
       </header>
       <section class="worldPanel paper" aria-label="地点介绍">
@@ -21603,7 +21672,7 @@ function selectTile(p) {
         art: symbol === "start" ? sketch("start") : creature(player().sprite),
         notes: [
           "这里留下了" + player().name + "的足迹。",
-          "折返时星潮少涨，不再获得历练和奖励。",
+          "折返时星潮少涨，不重复领奖。",
         ],
       }
     : symbol === "rift"
@@ -21883,7 +21952,7 @@ function showTraining(id) {
   };
   const size = tier => formShape(selected.id,tier).count + " 格";
   const nextSize = upgradeCost("sizeTier") == null ? "" : size(body.sizeTier + 1);
-  const base = roleBase(0, selected.id);
+  const base = roleBase(selected.id);
   if ($("staging")) prepareTrip();
   else {
     const resident = world.querySelector(".resident");
@@ -21927,7 +21996,7 @@ function openHerbs() {
 }
 function prepareTrip() {
   if (g.phase !== "home") return;
-  const selected = companionById(g.meta.selected), stats = roleBase(0,selected.id);
+  const selected = companionById(g.meta.selected), stats = roleBase(selected.id);
   displayWorld(`<section id="staging">
     <header><button class="villageBack" data-tool="back" aria-label="返回家园" onclick="home()"></button><h2>出发整备</h2><div class="villageTools">${worldTool("book")}</div></header>
     <div class="prepSpread">
@@ -22659,7 +22728,7 @@ function beginTurn(a, d, env, preparedTurn = false, feedback = null) {
     growBattleGland(tmp, env, round);
     const sources = feedback?.sources;
     if (sources) sources.length = 0;
-    const s = calc(tmp, g.n, env, round, g.lv, sources);
+    const s = calc(tmp, g.n, env, round, sources);
     if (sources) delete s.additive;
     restoreEnvironmentPanel(a, s, env);
     Object.assign(a, s);
@@ -22837,7 +22906,6 @@ function captureTrial() {
     region: biomes[g.trip.area].id,
     challenge: !!g.trip.challenge,
     bodyId: g.bodyId,
-    lv: g.lv,
     shape: bodyOf().rows.slice(),
     board: g.board.slice(),
     boardRanks: g.boardRanks?.slice() ?? g.board.map(() => 0),
@@ -22938,7 +23006,7 @@ function startTrial() {
     },
   };
   withTrialBattle(t, () => {
-    const a = calc(tmp, g.n, "", 1, g.lv);
+    const a = calc(tmp, g.n, "", 1);
     t.hero = Object.assign(a, {
       name: companionById(entry.bodyId).name,
       life: a.hp,
@@ -23984,7 +24052,7 @@ function echoStats(entry) {
     // ranks, with no account bonuses or effects from the last expedition.
     duel = { companion: snapshotCompanion(entry.rows) };
     const shape = geometry(entry.rows);
-    return calc(entry.board, shape.width, "", 1, 0, null, shape, 0, entry.ranks);
+    return calc(entry.board, shape.width, "", 1, null, shape, 0, entry.ranks);
   } finally {
     duel = prior;
   }
@@ -25319,7 +25387,7 @@ async function runBattle() {
   // Calculate the committed layout while the preview still has the original
   // hero, terrain and next-turn threat. Neither actor is recreated on resume.
   const sources = battleFeedback.sources;
-  const a = rest ? stagePreview(g.board, g.boardRanks, sources) : calc(g.board, g.n, env, 1, g.lv, sources);
+  const a = rest ? stagePreview(g.board, g.boardRanks, sources) : calc(g.board, g.n, env, 1, sources);
   delete a.additive;
   const d = rest ? rest.foe : enemy();
   tmp = rest ? stageBoard() : g.board.slice();
