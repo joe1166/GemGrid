@@ -9062,7 +9062,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="7bdc65bd5f801cf3f541.js"></script><script>
+    <script src="3af97799661f7eead971.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9741,7 +9741,13 @@ const meterPoints = n => Math.ceil(toPoints(n));
 const fmt = (value, k) => pointStats.has(k)
   ? pointText(value)
   : Number(value.toFixed(2)) + (organRateStats.has(k) ? "%" : "");
-const linkLabels = { regenShield: "回合叠盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
+const linkLabels = {
+  regenShield: "回合叠盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害",
+  heal: "回合恢复", shield: "初始护盾", def: "防御", ice: "冰霜伤害", healCut: "治疗抑制",
+  drainRes: "吸血抵抗", res: "火抗", iceRes: "冰抗", thunderRes: "雷抗",
+  firePen: "火减抗", icePen: "冰减抗", thunderPen: "雷减抗",
+  iceCrit: "冰伤暴击继承",
+};
 // Price is the intrinsic value even for items excluded from the shop.
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
@@ -10491,25 +10497,26 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       else { mark([up, down]); add("trueDamage"); }
       break;
     }
-    case "mycoRing": {
-      tags.push("植物");
+    case "mycoRing":
+    case "flowerRing": {
+      const tag = o.layout === "flowerRing" ? "真菌" : "植物";
+      tags.push(tag);
       for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
         const j = at(i, dx, dy);
-        if (tagged(j, "植物")) hits.add(j);
+        if (tagged(j, tag)) hits.add(j);
       }
       if (hits.size || /[变稳]/.test(cells[i][0])) add("healPct");
-      missing = "斜邻缺植物，自身不在异变格";
+      missing = "斜邻缺" + tag + "，自身不在异变格";
       break;
     }
-    case "prism": {
+    case "prism":
+    case "spectrum": {
       tags.push(...tagGroups.元素);
-      for (const dx of [-1, 1])
-        for (const dy of [-1, 1]) {
-          const j = at(i, dx, dy);
-          if (groupTag(j, "元素")) hits.add(j);
-        }
+      const neighbors = o.layout === "spectrum" ? around(i) :
+        [-1, 1].flatMap(dx => [-1, 1].map(dy => at(i, dx, dy)));
+      mark(neighbors.filter(j => groupTag(j, "元素")));
       add("crit", kinds([...hits], "元素"));
-      missing = "斜邻缺元素器官";
+      missing = (o.layout === "spectrum" ? "相邻" : "斜邻") + "缺元素器官";
       break;
     }
     case "wick": {
@@ -10559,7 +10566,9 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       break;
     }
     case "splitRay":
-    case "sight": {
+    case "sight":
+    case "skySight": {
+      const vertical = o.layout === "skySight";
       const ray = o.layout === "splitRay";
       const tag = ray ? "火焰" : "飞禽";
       tags.push(tag);
@@ -10567,7 +10576,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       for (const dir of [-1, 1]) {
         const gaps = [];
         for (let d = dir; ; d += dir) {
-          const j = at(i, d, 0, placeable);
+          const j = vertical ? at(i, 0, d, placeable) : at(i, d, 0, placeable);
           if (j < 0) break;
           if (empty(j)) gaps.push(j);
           if (!active(j)) continue;
@@ -10594,13 +10603,15 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       }
       break;
     }
-    case "windward": {
-      const row = line().filter(j => j !== i && active(j));
-      if (!row.length) missing = "同行缺其他生效器官";
-      else if (row[0] < i && row.at(-1) > i) missing = "需留出一侧";
+    case "windward":
+    case "updraft": {
+      const vertical = o.layout === "updraft";
+      const others = line(vertical).filter(j => j !== i && active(j));
+      if (!others.length) missing = (vertical ? "同列" : "同行") + "缺其他生效器官";
+      else if (others[0] < i && others.at(-1) > i) missing = "需留出一侧";
       else {
-        mark(row);
-        if (row[0] > i)
+        mark(others);
+        if (others[0] > i)
           return { ...result("雷转冰 " + o.tideShift + "% · 唯一生效"), tideShift: o.tideShift };
         add("atk");
       }
@@ -10656,10 +10667,11 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       break;
     }
     case "crown":
-    case "sail": {
+    case "sail":
+    case "glide": {
       tags.push(...tagGroups.来源);
-      const sail = o.layout === "sail",
-        list = sail ? line() : around(i);
+      const sail = o.layout !== "crown",
+        list = sail ? line(o.layout === "glide") : around(i);
       const count = kinds(list, "来源");
       if (count < 3) missing = "还缺 " + (3 - count) + " 种来源";
       else {
@@ -10789,7 +10801,7 @@ function engineStats(b, cells, shape) {
     for (const stat of ["turn", "strike", "react", "blast", "guard", "mend"]) {
       if (!o[stat]) continue;
       const amount = (part[stat] = o[stat] * factor);
-      if (o.core && ["turn", "strike", "react"].includes(stat)) {
+      if (o.core) {
         const best = (cores[o.engine] ??= {});
         best[stat] = Math.max(best[stat] ?? 0, amount);
       } else e[stat] += amount;
@@ -10809,6 +10821,8 @@ function engineNote(o, i, s) {
       (o.engine === "mana"
         ? "星落 · " + pointText(rule.blast) + " 点雷电伤害"
         : "铸盾 · 护盾 +" + pointText(rule.guard)) +
+      (part?.guard ? " · 护盾 +" + pointText(part.guard) : "") +
+      (part?.blast ? " · 雷伤 +" + pointText(part.blast) : "") +
       (run || g.intermission ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
     );
   if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
