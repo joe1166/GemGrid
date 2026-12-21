@@ -9006,7 +9006,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="c470783da86c3a5d3493.js"></script><script>
+    <script src="c2f4dcdb31352d999aac.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9689,7 +9689,7 @@ const fmt = (value, k) => pointStats.has(k)
 const linkLabels = { regenShield: "回合结束护盾", atk: "攻击", fire: "火焰伤害", thunder: "雷电伤害", heal: "回合恢复", shield: "初始护盾" };
 // Price is the intrinsic value even for items excluded from the shop.
 // Elite eligibility belongs to the enemy, independently of its rewards.
-const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66]);
+const eliteMobs = new Set([3,5,6,7,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,46,48,49,50,51,52,53,55,57,60,63,66,75,76,77,78]);
 const challengeDrops = new Map();
 for (const [id, o] of organs.entries()) {
   if (!o.name?.trim() || !Array.isArray(o.tags) || !o.tags.length)
@@ -15108,8 +15108,12 @@ const foeModifiers = {
   "loom:66": ["L","M","",0.5,1.34,"none","poison","base",{"res":-50,"iceRes":20,"thunderRes":55}],
   "loom:67": ["M","","",0.55,0.52,"regen","thunder","base",{"res":-25,"iceRes":-15,"thunderRes":65,"tenacity":40}],
   "loom:68:boss": ["","","M",0.42,0.5,"shield","poisonCrit","base",{"res":20,"iceRes":65,"thunderRes":45}],
+  "rift:75": ["M","M","",0.76,1.42,"none","reflect","hunt",{"res":-10,"iceRes":-40,"thunderRes":50}],
+  "garden:76": ["M","M","",0.96,1,"heal","plain","hunt",{"res":-15,"iceRes":45,"thunderRes":-40}],
+  "port:77": ["M","M","",0.95,0.92,"none","thunderCrit","hunt",{"res":10,"iceRes":-45,"thunderRes":60}],
+  "loom:78": ["M","M","",0.7,1.12,"none","poison","hunt",{"res":-50,"iceRes":15,"thunderRes":55}],
 };
-const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp"];
+const foeHabitats = ["plain","plain","volcano","snow","swamp","plain","snow","desert","sea","plain","swamp","volcano","plain","plain","volcano","volcano","snow","snow","well","well","works","works","grove","grove","rift","rift","desert","desert","swamp","swamp","sea","sea","plain","plain","volcano","volcano","desert","desert","snow","snow","swamp","swamp","sea","sea","volcano","desert","swamp","sea","sea","well","works","grove","rift","snow","volcano","sea","swamp","glass","glass","glass","garden","garden","garden","port","port","port","loom","loom","loom","snow","desert","volcano","snow","works","swamp","rift","garden","port","loom"];
 
 </script>
     <script>
@@ -15683,7 +15687,7 @@ const newcomers = {
   46: {
     name: "泥灯蟹",
     sprite: 54,
-    drop: 38,
+    drop: 172,
     traits: { venom: 4, armor: 23 },
     notes: [
       "螯尖的灯火指向沼泽深处的灯塔。",
@@ -15693,7 +15697,7 @@ const newcomers = {
   47: {
     name: "星泡豚",
     sprite: 55,
-    drop: 121,
+    drop: 180,
     traits: { reflect: 5, ice: 7 },
     notes: [
       "受惊时，它会把自己鼓成一颗星星。",
@@ -15703,7 +15707,7 @@ const newcomers = {
   48: {
     name: "珊瑚虾",
     sprite: 56,
-    drop: 51,
+    drop: 183,
     traits: { thunder: 9, drain: 6 },
     notes: ["一对细须在珊瑚间收集电光。", "附带雷电伤害，吸血 6%。"],
   },
@@ -15756,21 +15760,29 @@ const newcomers = {
   57: { name: "砂镜蝎", sprite: 66, drop: 111, notes: ["砂镜上映出数十根蝎尾。"] },
   58: { name: "璃翼蛾", sprite: 67, drop: 112, notes: ["薄翼在日光里燃起一线火光。"] },
   59: { name: "棱镜蜥王", sprite: 68, drop: 113, notes: ["棱镜折回炽热的火光。"] },
-  60: { name: "花苞蜗", sprite: 69, drop: 117, notes: ["它把整朵花当作盔甲。"] },
-  61: { name: "垂铃蜂", sprite: 70, drop: 116, notes: ["尾针上沾着苦涩的花蜜。"] },
-  62: { name: "垂冠鹿", sprite: 71, drop: 117, notes: ["枝杈间垂下盛满露水的花冠。"] },
-  63: { name: "风帆鸥", sprite: 72, drop: 121, notes: ["它展开双翼贴着甲板掠过。"] },
-  64: { name: "云螺", sprite: 73, drop: 51, notes: ["螺壳里卷着冰冷的云雾。"] },
-  65: { name: "帆翼巨鳐", sprite: 74, drop: 121, notes: ["雷电在帆翼之间跳动。"] },
-  66: { name: "丝线蛛", sprite: 75, drop: 123, notes: ["紫线末端挂着一滴毒露。"] },
-  67: { name: "缝星偶", sprite: 76, drop: 124, notes: ["针脚间闪烁着细小的电弧。"] },
-  68: { name: "织巢之主", sprite: 77, drop: 125, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
+  60: { name: "花苞蜗", sprite: 69, drop: 178, notes: ["它把整朵花当作盔甲。"] },
+  61: { name: "垂铃蜂", sprite: 70, drop: 179, notes: ["尾针上沾着苦涩的花蜜。"] },
+  62: { name: "垂冠鹿", sprite: 71, drop: 177, notes: ["枝杈间垂下盛满露水的花冠。"] },
+  63: { name: "风帆鸥", sprite: 72, drop: 188, notes: ["它展开双翼贴着甲板掠过。"] },
+  64: { name: "云螺", sprite: 73, drop: 187, notes: ["螺壳里卷着冰冷的云雾。"] },
+  65: { name: "帆翼巨鳐", sprite: 74, drop: 190, notes: ["雷电在帆翼之间跳动。"] },
+  66: { name: "丝线蛛", sprite: 75, drop: 195, notes: ["紫线末端挂着一滴毒露。"] },
+  67: { name: "缝星偶", sprite: 76, drop: 194, notes: ["针脚间闪烁着细小的电弧。"] },
+  68: { name: "织巢之主", sprite: 77, drop: 196, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
   69: { name: "霜甲王", sprite: 78, drop: 48, notes: ["冰甲下的长牙卷起寒气。"] },
   70: { name: "沙丘王", sprite: 8, drop: 119, notes: ["它贴着沙脊疾行，披风掀起两道旋风。"] },
   71: { name: "炉芯蟹", sprite: 80, drop: 155, notes: ["每次挥钳，炉膛里就溅出几粒火星。"] },
   72: { name: "雪伞貂", sprite: 81, drop: 157, notes: ["背上的雪菇一抖，藏身的雪堆就露了馅。"] },
   73: { name: "磁鼓雀", sprite: 82, drop: 159, notes: ["它敲着胸前的铜鼓，给工坊的齿轮打拍子。"] },
-  74: { name: "伞灯鳗", sprite: 83, drop: 161, notes: ["水面亮起一圈菌伞。伞下的长尾游向了你。"] },
+  74: { name: "伞灯鳗", sprite: 83, drop: 173, notes: ["水面亮起一圈菌伞。伞下的长尾游向了你。"] },
+  75: { name: "轨道穿山甲", sprite: 84, drop: 34, afterBoss: "rift",
+    notes: ["它蜷成一轮，背甲正好咬住矿车的轨道。"] },
+  76: { name: "垂露鹿蛾", sprite: 85, drop: 116, afterBoss: "garden",
+    notes: ["它的角上垂着两滴花蜜，落下之前又被翅膀接住。"] },
+  77: { name: "雷帆隼", sprite: 86, drop: 121, afterBoss: "port",
+    notes: ["只要帆尾一抖，甲板上的罗盘就会乱转。"] },
+  78: { name: "织夜螳", sprite: 87, drop: 123, afterBoss: "loom",
+    notes: ["金梭从双镰之间穿过，身后多了一道看不清的细线。"] },
 };
 function monsterSprite(id, area, boss = false) {
   const form = area == null || boss || !g ? null : evolvedForm(id, area);
@@ -15791,7 +15803,7 @@ const monsters = [
   "熔岩王",
 ];
 const extraDiscoveries = {};
-const loot = [1, 0, 3, 4, 11, 6, 7, 10, 9, 5, 8, 12];
+const loot = [1, 0, 3, 4, 11, 6, 7, 10, 182, 5, 8, 12];
 for (const [id, foe] of Object.entries(newcomers)) {
   monsters[id] = foe.name;
   loot[id] = foe.drop;
@@ -23446,8 +23458,7 @@ function prizeNotes(t, p, added, gift) {
   for (const k of added.filter(k => ![p.drop, p.bonus, gift, p.chimeDrop].includes(k)))
     notes.push(prizeNotice(villageArt(5), "图鉴新增 · " + organs[k].name, "found"));
   if (p.arrivals.length) notes.push(prizeNotice(villageArt(4),
-    "新足迹 · " + biomes[t.area].name + "<small>下次远征可遇到" +
-    p.arrivals.map(id => monsters[id]).join("、") + "</small>"));
+    "新足迹 · " + biomes[t.area].name + "<small>下次远征将有新怪物出没</small>"));
   for (const text of [p.daily, p.hunt, p.errand])
     if (text) notes.push(prizeNotice(villageArt(4), text));
   if (p.advanced) notes.unshift(prizeNotice(icon("board"), "主线 · " + questSummary(), "mainGoal"));
