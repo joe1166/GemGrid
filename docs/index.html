@@ -9062,7 +9062,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="47818cc5662ab217ee7d.js"></script><script>
+    <script src="444193407f399211d54d.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9617,7 +9617,7 @@ const gates = (() => {
   return {
     spliceVisit: ["collection", 40],
     splice: ["alchemist"],
-    sides: ["errand", "mana"],
+    sides: ["errand", "steam"],
     rescues: snow,
     daily: snow,
     challenge: snow,
@@ -10811,8 +10811,6 @@ function engineStats(b, cells, shape) {
     for (const [stat, value] of Object.entries(best)) totals[type][stat] += value;
   return totals;
 }
-const circuitElement = { mana: "ice", steam: "thunder" };
-const circuitDamage = { mana: "冰伤", steam: "雷伤" };
 function engineNote(o, i, s) {
   const e = s.engines[o.engine],
     part = e.parts[i],
@@ -10821,17 +10819,17 @@ function engineNote(o, i, s) {
   if (o.core)
     return (
       (o.engine === "mana"
-        ? "星落 · " + pointText(rule.blast) + " 点冰霜伤害"
+        ? "星落 · " + pointText(rule.blast) + " 点雷电伤害"
         : "铸盾 · 护盾 +" + pointText(rule.guard)) +
       (part?.guard ? " · 护盾 +" + pointText(part.guard) : "") +
-      (part?.blast ? " · " + circuitDamage[o.engine] + " +" + pointText(part.blast) : "") +
+      (part?.blast ? " · 雷伤 +" + pointText(part.blast) : "") +
       (run || g.intermission ? " · 已触发 " + (s.triggers?.[o.engine] || 0) + " 次" : "")
     );
   if (o.needsCore && !part.hits) return "未连接" + rule.name + "核心";
   if (o.tag)
     return o.tag + " × " + part.hits + (o.guard
       ? " · 护盾 +" + pointText(part.guard)
-      : " · " + circuitDamage[o.engine] + " +" + pointText(part.blast));
+      : " · 雷电伤害 +" + pointText(part.blast));
   return part.mend
     ? "恢复生命 +" + pointText(part.mend)
     : part.guard
@@ -10846,7 +10844,7 @@ function circuitText(type, e, separator) {
       : "出手 +" + fmt(e.strike) + " · 受击 +" + fmt(e.react);
   const effects = [
     e.guard && "护盾 +" + pointText(e.guard),
-    e.blast && circuitDamage[type] + " " + pointText(e.blast),
+    e.blast && "雷伤 " + pointText(e.blast),
     e.mend && "回复 " + pointText(e.mend),
   ].filter(Boolean);
   return (
@@ -10895,12 +10893,12 @@ function charge(s, target, type, phase, amount) {
     parts.push("护盾 +" + combatNumber(e.guard * count));
   }
   if (e.blast && target.life) {
-    const bolt = elementHit(s, target, circuitElement[type], e.blast);
+    const bolt = elementHit(s, target, "thunder", e.blast);
     const final = statRate(s.finalPct);
     // Several full charges can fire on one turn. Resolve each star independently.
     for (let i = 0; i < count && target.life; i++) {
       const loss = applyLoss(target, bolt.damage * final);
-      parts.push(circuitDamage[type] + " " + damageText(loss));
+      parts.push("雷伤 " + damageText(loss));
     }
     if (bolt.absorb) restoreLife(target, bolt.absorb * final * count, moment, s);
   }
@@ -15181,7 +15179,7 @@ const foeModifiers = {
   "swamp:74": ["M","L","",0.87,0.96,"none","thunderCrit","hunt",{"healCut":15,"res":-30,"iceRes":25,"thunderRes":35},"",[1.06,1.1,1.1,1.18]],
   "swamp:10:boss": ["","","L",0.88,1.1,"none","thunder","base",{"drainRes":12,"healCut":15,"res":-20,"iceRes":50,"thunderRes":30},"poison"],
   "sea:47": ["L","M","",0.73,1.38,"none","iceReflect","base",{"drainRes":12,"res":25,"iceRes":65,"thunderRes":-45},""],
-  "sea:48": ["M","M","",0.91,0.84,"drain","thunder","hunt",{"healCut":20,"res":25,"iceRes":60,"thunderRes":-25},""],
+  "sea:48": ["M","M","",0.91,0.84,"drain","thunder","base",{"healCut":20,"res":25,"iceRes":60,"thunderRes":-25},""],
   "sea:8:boss": ["","","M",0.56,1.35,"shield","ice","base",{"drainRes":15,"healCut":25,"res":50,"iceRes":65,"thunderRes":-25},"poison"],
   "plain:12": ["M","M","",0.9,1,"heal","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},"",[1.01,1.02,1.04,1.03]],
   "plain:13": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
@@ -15296,7 +15294,7 @@ const foeModifiers = {
   "garden:143": ["M","M","",0.87,1.01,"heal","ice","hunt",{"healCut":20,"res":20,"iceRes":45,"thunderRes":-25},""],
   "garden:144": ["M","M","",1.02,1,"none","rage","hunt",{"drainRes":12,"res":20,"iceRes":55,"thunderRes":-35},""],
   "sea:145": ["M","M","",0.7,1.33,"none","ice","hunt",{"drainRes":15,"res":25,"iceRes":65,"thunderRes":-35},""],
-  "sea:146": ["M","M","",0.87,1,"none","crit","base",{"res":25,"iceRes":60,"thunderRes":-30},"poison",[1.01,1.01,1.01,1.02]],
+  "sea:146": ["M","M","",0.87,1,"none","crit","hunt",{"res":25,"iceRes":60,"thunderRes":-30},"poison",[1.01,1.01,1.01,1.02]],
   "sea:147": ["M","M","",0.66,1.44,"none","iceReflect","hunt",{"drainRes":12,"res":25,"iceRes":70,"thunderRes":-40},""],
   "sea:148": ["M","M","",0.87,1,"none","thunderCrit","hunt",{"healCut":25,"res":25,"iceRes":65,"thunderRes":-35},"",[1.01,1.01,1.01,1.02]],
   "port:149": ["L","L","",0.75,1.02,"shield","ice","hunt",{"healCut":20,"res":25,"iceRes":-30,"thunderRes":60},"",[1.09,1.17,1.3,1.2]],
@@ -15521,8 +15519,8 @@ const biomes = [
     name: "星落深海",
     zone: 8,
     boss: 8,
-    foes: [47, 146, 47, 146, 47, 146],
-    rare: 146,
+    foes: [47, 48, 47, 48, 47, 48],
+    rare: 48,
     description: ["两端都放器官，或单端放鱼类，可平衡水压并定期获盾。", "鱼类对面的非鱼类器官效果 ×1.5。"],
   },
   {
@@ -15952,7 +15950,7 @@ const newcomers = {
   62: { name: "垂冠鹿", sprite: 71, drop: 177, notes: ["枝杈间垂下盛满露水的花冠。"] },
   63: { name: "风帆鸥", sprite: 72, drop: 188, notes: ["它展开双翼贴着甲板掠过。"] },
   64: { name: "云螺", sprite: 73, drop: 187, notes: ["螺壳里卷着冰冷的云雾。"] },
-  65: { name: "帆翼巨鳐", sprite: 74, drop: 191, notes: ["雷电在帆翼之间跳动。"] },
+  65: { name: "帆翼巨鳐", sprite: 74, drop: 190, notes: ["雷电在帆翼之间跳动。"] },
   66: { name: "丝线蛛", sprite: 75, drop: 195, notes: ["紫线末端挂着一滴毒露。"] },
   67: { name: "缝星偶", sprite: 76, drop: 194, notes: ["针脚间闪烁着细小的电弧。"] },
   68: { name: "织巢之主", sprite: 77, drop: 196, notes: ["它轻轻抬手，所有紫线一同绷紧。"] },
@@ -16049,7 +16047,7 @@ const newcomers = {
   155: { name: "雷角隼", sprite: 164, drop: 106 },
   156: { name: "绒线蛾", sprite: 165, drop: 193 },
   157: { name: "针足蛛", sprite: 166, drop: 192 },
-  158: { name: "丝带蛇", sprite: 167, drop: 125 },
+  158: { name: "丝带蛇", sprite: 167, drop: 40 },
   159: { name: "梭羽鸦", sprite: 168, drop: 191 },
   160: { name: "绷簧偶", sprite: 169, drop: 197 },
   161: { name: "星茧蝶", sprite: 170, drop: 125 },
@@ -16238,18 +16236,19 @@ for (const [id, foe] of Object.entries(newcomers)) {
 // Each pair joins the regional roster on the next expedition. Keep quest
 // encounters separate so they cannot open a region's drop pool early.
 const arrivalMilestones = [1, 3, 5, 10];
-// Key by habitat. A wave opens next journey once its listed victories are complete.
+// Key by habitat. A wave opens next journey after any one of its listed milestones.
 function localWaves(region, ids) {
   return arrivalMilestones.map((wins, i) => ({
     clears: { [region]: wins }, mobs: ids.slice(i * 2, i * 2 + 2),
   }));
 }
+const thunderMilestones = { works: 1, swamp: 1 };
 const arrivalWaves = {
   plain: [
     { clears: { plain: 1 }, mobs: [32, 33] },
     { clears: { volcano: 1 }, mobs: [12, 13] },
     { clears: { snow: 1 }, mobs: [79, 82] },
-    { clears: { works: 1 }, mobs: [80, 5] },
+    { clears: thunderMilestones, mobs: [80, 5] },
   ],
   volcano: localWaves("volcano", [34, 35, 14, 15, 83, 84, 85, 86]),
   desert: localWaves("desert", [36, 37, 26, 27, 87, 88, 89, 90]),
@@ -16260,30 +16259,15 @@ const arrivalWaves = {
   glass: localWaves("glass", [119, 120, 121, 122, 123, 124, 125, 126]),
   swamp: [
     { clears: { swamp: 1 }, mobs: [40, 41] },
+    { clears: thunderMilestones, mobs: [74, 128] },
     { clears: { swamp: 3 }, mobs: [28, 29] },
-    { clears: { works: 1 }, mobs: [74, 128] },
     { clears: { swamp: 10 }, mobs: [129, 130] },
   ],
   rift: localWaves("rift", [75, 131, 132, 133, 134, 135, 136, 137]),
   garden: localWaves("garden", [76, 138, 139, 140, 141, 142, 143, 144]),
-  sea: [
-    { clears: { sea: 1 }, mobs: [30, 145] },
-    { clears: { sea: 1, works: 1 }, mobs: [42, 43] },
-    { clears: { sea: 3, works: 1 }, mobs: [31, 48] },
-    { clears: { sea: 10, works: 1 }, mobs: [147, 148] },
-  ],
-  port: [
-    { clears: { port: 1 }, mobs: [152, 153] },
-    { clears: { port: 3, works: 1 }, mobs: [150, 151] },
-    { clears: { port: 5, works: 1 }, mobs: [77, 149] },
-    { clears: { port: 10, works: 1 }, mobs: [154, 155] },
-  ],
-  loom: [
-    { clears: { loom: 1 }, mobs: [157, 158] },
-    { clears: { loom: 3, works: 1 }, mobs: [78, 156] },
-    { clears: { loom: 5, works: 1 }, mobs: [159, 160] },
-    { clears: { loom: 10, works: 1 }, mobs: [161, 162] },
-  ],
+  sea: localWaves("sea", [42, 43, 30, 31, 145, 146, 147, 148]),
+  port: localWaves("port", [77, 149, 150, 151, 152, 153, 154, 155]),
+  loom: localWaves("loom", [78, 156, 157, 158, 159, 160, 161, 162]),
 };
 const arrivalsByBoss = Object.fromEntries(Object.entries(arrivalWaves)
   .map(([region, waves]) => [region, waves.flatMap(w => w.mobs)]));
@@ -16298,7 +16282,7 @@ function activeClears(region, meta = g.meta) {
   return clearCount(region, meta) - Number(!!meta.pendingArrivals?.[region]);
 }
 function waveReady(clears, meta, count = activeClears) {
-  return Object.entries(clears).every(([source, wins]) => count(source, meta) >= wins);
+  return Object.entries(clears).some(([source, wins]) => count(source, meta) >= wins);
 }
 function regionalFoes(region, meta = g.meta) {
   return arrivalWaves[region].flatMap(({ clears, mobs }) =>
@@ -16308,9 +16292,10 @@ function recordRegionClear(area, meta, priorKills) {
   const { id } = biomes[area];
   const count = (meta.regionClears?.[id] ?? priorKills) + 1;
   (meta.regionClears ??= {})[id] = count;
+  const previous = source => source === id ? count - 1 : clearCount(source, meta);
   const added = Object.values(arrivalWaves).flatMap(waves =>
     waves.flatMap(({ clears, mobs }) => clears[id] === count &&
-      waveReady(clears, meta, clearCount) ? mobs : []));
+      !waveReady(clears, meta, previous) ? mobs : []));
   // A victory may also unlock a local evolution without adding a new species.
   if (added.length || arrivalMilestones.includes(count))
     (meta.pendingArrivals ??= {})[id] = added;
@@ -17341,7 +17326,7 @@ const glossary = {
   魔力核心: "每回合开始积攒魔力，蓄满后释放星落。",
   蒸压核心: "发起或受到普攻时积攒蒸压，护盾全挡也算。蓄满后铸盾。",
   魔力: "每战从 0 起，核心共享。每满 " + chargeCap + " 点释放一次星落，保留余量。",
-  星落: "造成 " + pointText(circuits.mana.blast) + " 点冰伤，先扣护盾。不触发反击或受击效果。",
+  星落: "造成 " + pointText(circuits.mana.blast) + " 点雷伤，先扣护盾。不触发反击或受击效果。",
   蒸压: "每战从 0 起，核心共享。每满 " + chargeCap + " 点铸盾一次，保留余量。",
   铸盾: "立即增加 " + pointText(circuits.steam.guard) + " 点护盾，可叠加。",
   着火: "火焰器官效果 ×2，其他器官失效。",
@@ -20347,7 +20332,7 @@ const mainQuests = [
     boss: true,
     targets: [69],
     seeds: seedShare(40),
-    unlockText: "开放琥珀沙丘、挑战、委托所、日常、伙伴解救与魔法支线",
+    unlockText: "开放琥珀沙丘、挑战、委托所、日常、伙伴解救与工业支线",
     story: "冰门背后刻着一幅画。有人用紫线缝好了小鸟的翅膀，线头一直垂进沼泽。",
   },
   {
@@ -20356,7 +20341,7 @@ const mainQuests = [
     boss: true,
     targets: [10],
     seeds: seedShare(55),
-    unlockText: "工业支线",
+    unlockText: "魔法支线",
     opens: ["琉璃峡谷", "倒悬花园"],
     story: "异变王身上的结松开了，鸟儿们各自飞散。黑影攥着星芽，潜进了深海。",
   },
@@ -20535,26 +20520,9 @@ function claimQuest(index) {
     <script>
 // Stage 0 includes an optional search. Stages 1 and 2 track victories, 3 is complete.
 const errandLines = {
-  mana: {
-    label: "魔法",
-    unlock: 3,
-    speaker: "桃桃",
-    paths: ["平原 → 泉谷", "平原 → 泉谷 → 菌林"],
-    regions: ["well", "grove"],
-    targets: [18, 23],
-    rewards: [27, 30],
-    titles: ["泉底的小星星", "鲸背上的灯"],
-    effect: "星落",
-    charge: "每回合积攒魔力",
-    lines: [
-      "有只小青蛙把星星吞下去啦！借颗泉星心，照照它的小肚皮吧。",
-      "原来是蛙肚上映着菌灯！一串小灯游进了林子，快追！",
-      "鲸王抖落了满天孢子。看，咱家窗台也长出小夜灯啦！",
-    ],
-  },
   steam: {
     label: "工业",
-    unlock: 4,
+    unlock: 3,
     speaker: "咕噜",
     entry: {
       title: "风沙里的汽笛", region: "desert", marker: "埋沙铁门", seeds: seedShare(10),
@@ -20572,6 +20540,23 @@ const errandLines = {
       "原来是只小老鼠！它叼着汽笛的螺帽跑远了。装上汽缸心，跟着蒸汽追！",
       "汽笛响了三声，是矿车在求救！一条大尾巴压住了轨道。",
       "呜——矿车到站！车上还有一双小手套，谁把它忘在这里啦？",
+    ],
+  },
+  mana: {
+    label: "魔法",
+    unlock: 4,
+    speaker: "桃桃",
+    paths: ["平原 → 泉谷", "平原 → 泉谷 → 菌林"],
+    regions: ["well", "grove"],
+    targets: [18, 23],
+    rewards: [27, 30],
+    titles: ["泉底的小星星", "鲸背上的灯"],
+    effect: "星落",
+    charge: "每回合积攒魔力",
+    lines: [
+      "有只小青蛙把星星吞下去啦！借颗泉星心，照照它的小肚皮吧。",
+      "原来是蛙肚上映着菌灯！一串小灯游进了林子，快追！",
+      "鲸王抖落了满天孢子。看，咱家窗台也长出小夜灯啦！",
     ],
   },
   // Uses existing mainland encounters, never an island or a loaned core.
@@ -21195,7 +21180,7 @@ function openHunts(id, receipt = "") {
  <div>${receipt || (done ? "已领取" : ready ? companionById(state.body).name + " · 可交付" : state.accepted ? "分别击败 · " + state.defeated.length + "/2" : "接取后分别击败，可分轮")}</div>
  <div class="questPay">星芽 +${h.seeds}　${icon(reward)}${organs[reward].name}</div>
  <div class="line"><button onclick="closeBox()">返回</button>
- ${meetsGate(gates.sides) ? "<button onclick=\"openErrands('mana')\">伙伴支线</button>" : ""}
+ ${meetsGate(gates.sides) ? "<button onclick=\"openErrands(availableLines()[0])\">伙伴支线</button>" : ""}
  ${action ? `<button class="go" onclick="advanceHunt('${id}',${!!ready})">${action}</button>` : ""}</div></section>`,
     true,
   );
@@ -25060,7 +25045,7 @@ const battleCasts = (() => {
         const p=clamp((v-j*.12)*1.75);
         draw("star",95+16*j+25*(1-p),33+42*p,27,p*3,arc(p));
       }
-      draw(tile("shatter",v),111,72,44,0,arc(clamp((v-.39)*1.7)));
+      draw(tile("flash",v),111,72,44,0,arc(clamp((v-.39)*1.7)));
     } else if (kind==="symbiosis") flow(v,sprites.reactions[15]);
     else if (kind==="poison" || kind==="burn") {
       draw(tile(kind==="poison"?"splash":"flare",v),108,83-17*v,36,0,a);
@@ -25205,7 +25190,7 @@ const battleFeedback = (() => {
     if (!run || fast===99 || (s!==current && s!==foe)) return;
     if (pending) {pending.push([s,kind,amount]);return;}
     const start=landed ?? battleTime(), target=Number(s===foe);
-    if (kind==="mana" || kind==="steam") soundscape.play(kind==="mana" ? "ice" : "shield");
+    if (kind==="mana" || kind==="steam") soundscape.play(kind==="mana" ? "thunder" : "shield");
     if (videoPrefs.effects!=="full") return;
     const i=kind==="mana" || kind==="symbiosis" ? 1-target : target;
     if(!target) {
