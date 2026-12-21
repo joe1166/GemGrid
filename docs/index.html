@@ -9035,7 +9035,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="2e9f870a270559b766ce.js"></script><script>
+    <script src="08aa9c33cd38dd7dcd64.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -14856,8 +14856,8 @@ const rarityNames = ["普通", "罕见", "稀有", "史诗", "传说"];
 const rarityConfig = (typeof organConfig !== "undefined" && organConfig.rarity) ||
   (typeof require === "function" && require("../data/rarity.json"));
 
-function organRarity(k) {
-  return rarityConfig.organs[k];
+function organRarity(k, meta) {
+  return typeof masteryGrade === "function" ? masteryGrade(k, meta) : rarityConfig.organs[k];
 }
 
 function enemyRarity(id) {
@@ -14942,8 +14942,8 @@ const shelfShares = {
 function initialDropCap(stage) {
   return stage <= 2 ? 2 : 3;
 }
-function availableInLayer(k, stage) {
-  return shelfShares[stage][organRarity(k)] > 0;
+function availableInLayer(k, stage, meta) {
+  return shelfShares[stage][organRarity(k, meta)] > 0;
 }
 function pickStock(ids, stage, roll) {
   const shares = shelfShares[stage];
@@ -15061,47 +15061,47 @@ const foeBudgets = {
   "loomEndH": [10200,10200,68880,625,83450,661,121800,855],
 };
 const foeModifiers = {
-  "plain:0": ["L","","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:1": ["L","","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:5": ["","L","",1,1,"none","thunder","base",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:0": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:1": ["L","L","",1,1,"none","plain","base",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:5": ["L","L","",1,1,"none","thunder","base",{"res":0,"iceRes":0,"thunderRes":0},""],
   "plain:9:boss": ["","","L",0.85,1,"shield","rage","base",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "well:18": ["L","","",0.9,1,"heal","ice","base",{"res":0,"iceRes":25,"thunderRes":-20},""],
+  "well:18": ["L","L","",0.9,1,"heal","ice","base",{"res":0,"iceRes":25,"thunderRes":-20},""],
   "well:49": ["M","L","",0.78,1.3,"none","plain","base",{"res":10,"iceRes":30,"thunderRes":-25},""],
   "well:19:boss": ["","","L",0.9,1,"heal","ice","base",{"res":10,"iceRes":40,"thunderRes":-30},""],
-  "works:20": ["L","","",0.74,1.35,"none","plain","base",{"res":30,"iceRes":15,"thunderRes":-30},""],
+  "works:20": ["L","L","",0.74,1.35,"none","plain","base",{"res":30,"iceRes":15,"thunderRes":-30},""],
   "works:50": ["M","L","",0.85,0.82,"regen","thunder","base",{"res":35,"iceRes":10,"thunderRes":-20,"tenacity":35},""],
-  "works:73": ["L","","",1,1,"none","thunder","base",{"res":35,"iceRes":5,"thunderRes":-25},""],
+  "works:73": ["L","L","",1,1,"none","thunder","base",{"res":35,"iceRes":5,"thunderRes":-25},""],
   "works:21:boss": ["","","L",0.84,0.85,"regen","plain","base",{"res":45,"iceRes":20,"thunderRes":-35,"tenacity":40},"burn"],
-  "volcano:2": ["L","","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0},""],
+  "volcano:2": ["L","L","",1,1,"none","fire","base",{"res":35,"iceRes":-20,"thunderRes":0},""],
   "volcano:44": ["M","L","",1,0.92,"none","plain","base",{"res":25,"iceRes":-15,"thunderRes":5},"burn"],
-  "volcano:71": ["M","","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0},""],
+  "volcano:71": ["M","L","",0.8,1.25,"none","fire","base",{"res":30,"iceRes":-25,"thunderRes":0},""],
   "volcano:11:boss": ["","","L",1,1,"none","plain","base",{"res":45,"iceRes":-25,"thunderRes":0},"burn"],
-  "desert:45": ["L","","",1,0.9,"none","crit","base",{"res":-15,"iceRes":0,"thunderRes":20},""],
+  "desert:45": ["L","L","",1,0.9,"none","crit","base",{"res":-15,"iceRes":0,"thunderRes":20},""],
   "desert:7": ["M","L","",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":10,"thunderRes":30},""],
   "desert:70:boss": ["","","L",0.8,1.25,"none","reflect","base",{"res":-25,"iceRes":5,"thunderRes":40},""],
-  "grove:22": ["L","","",0.94,0.88,"drain","plain","base",{"res":-30,"iceRes":35,"thunderRes":5},"poison"],
+  "grove:22": ["L","L","",0.94,0.88,"drain","plain","base",{"res":-30,"iceRes":35,"thunderRes":5},"poison"],
   "grove:51": ["M","L","",0.85,0.9,"heal","plain","base",{"healCut":20,"res":-25,"iceRes":30,"thunderRes":20},""],
   "grove:23:boss": ["","","L",0.85,0.96,"heal","plain","base",{"res":-35,"iceRes":45,"thunderRes":20},"poison"],
-  "rift:24": ["L","","",0.63,1.5,"none","pierce","base",{"drainRes":10,"res":15,"iceRes":-30,"thunderRes":45},""],
+  "rift:24": ["L","L","",0.63,1.5,"none","pierce","base",{"drainRes":10,"res":15,"iceRes":-30,"thunderRes":45},""],
   "rift:52": ["M","L","",0.94,1,"drain","thunderCrit","base",{"healCut":15,"res":25,"iceRes":-35,"thunderRes":55},""],
   "rift:25:boss": ["","","L",0.86,0.95,"none","stormReflect","base",{"drainRes":15,"res":40,"iceRes":-35,"thunderRes":60,"tenacity":45},""],
   "snow:3": ["L","L","",0.9,1,"chill","plain","base",{"res":-25,"iceRes":40,"thunderRes":10},""],
   "snow:6": ["M","L","",0.9,0.9,"heal","plain","base",{"res":-20,"iceRes":35,"thunderRes":10},""],
   "snow:72": ["L","L","",0.84,0.84,"heal","ice","base",{"res":-30,"iceRes":25,"thunderRes":15,"tenacity":30},""],
   "snow:69:boss": ["","","L",0.9,1.25,"chill","reflect","base",{"res":-35,"iceRes":50,"thunderRes":15},""],
-  "swamp:4": ["L","","",0.91,0.91,"none","plain","base",{"healCut":15,"res":-35,"iceRes":45,"thunderRes":20,"tenacity":45},"poison"],
+  "swamp:4": ["L","L","",0.91,0.91,"none","plain","base",{"healCut":15,"res":-35,"iceRes":45,"thunderRes":20,"tenacity":45},"poison"],
   "swamp:46": ["M","L","",0.65,1.54,"none","plain","base",{"drainRes":10,"res":-25,"iceRes":40,"thunderRes":30},"poison"],
-  "swamp:74": ["M","","",0.87,0.96,"none","thunderCrit","base",{"healCut":15,"res":-30,"iceRes":25,"thunderRes":35},""],
+  "swamp:74": ["M","L","",0.87,0.96,"none","thunderCrit","base",{"healCut":15,"res":-30,"iceRes":25,"thunderRes":35},""],
   "swamp:10:boss": ["","","L",0.8,1,"none","thunder","base",{"drainRes":12,"healCut":15,"res":-20,"iceRes":50,"thunderRes":30},"poison"],
-  "sea:47": ["L","","",0.73,1.38,"none","iceReflect","base",{"drainRes":12,"res":25,"iceRes":65,"thunderRes":-45},""],
+  "sea:47": ["L","M","",0.73,1.38,"none","iceReflect","base",{"drainRes":12,"res":25,"iceRes":65,"thunderRes":-45},""],
   "sea:48": ["M","M","",0.91,0.84,"drain","thunder","base",{"healCut":20,"res":25,"iceRes":60,"thunderRes":-25},""],
   "sea:8:boss": ["","","M",0.56,1.35,"shield","ice","base",{"drainRes":15,"healCut":25,"res":50,"iceRes":65,"thunderRes":-25},"poison"],
-  "plain:12": ["M","","",0.9,1,"heal","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "plain:13": ["M","","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "volcano:14": ["M","","",0.8,1.25,"none","reflect","hunt",{"res":25,"iceRes":-20,"thunderRes":-5},""],
-  "volcano:15": ["M","","",1,1,"none","plain","hunt",{"res":15,"iceRes":-15,"thunderRes":15},"burn"],
-  "snow:16": ["M","","",0.85,1,"shield","ice","hunt",{"res":-30,"iceRes":40,"thunderRes":5},""],
-  "snow:17": ["M","","",0.9,1,"chill","iceCrit","hunt",{"res":-25,"iceRes":35,"thunderRes":0},""],
+  "plain:12": ["M","M","",0.9,1,"heal","plain","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "plain:13": ["M","M","",1,1,"none","crit","hunt",{"res":0,"iceRes":0,"thunderRes":0},""],
+  "volcano:14": ["M","M","",0.8,1.25,"none","reflect","hunt",{"res":25,"iceRes":-20,"thunderRes":-5},""],
+  "volcano:15": ["M","M","",1,1,"none","plain","hunt",{"res":15,"iceRes":-15,"thunderRes":15},"burn"],
+  "snow:16": ["M","M","",0.85,1,"shield","ice","hunt",{"res":-30,"iceRes":40,"thunderRes":5},""],
+  "snow:17": ["M","M","",0.9,1,"chill","iceCrit","hunt",{"res":-25,"iceRes":35,"thunderRes":0},""],
   "desert:26": ["M","M","",0.8,1.25,"none","plain","hunt",{"res":-20,"iceRes":0,"thunderRes":30},"poison"],
   "desert:27": ["M","M","",0.85,1,"shield","crit","hunt",{"res":-20,"iceRes":20,"thunderRes":15},""],
   "swamp:28": ["M","M","",0.89,0.88,"none","fire","hunt",{"drainRes":10,"res":50,"iceRes":-30,"thunderRes":25},"burn"],
@@ -15122,21 +15122,21 @@ const foeModifiers = {
   "sea:43": ["M","L","",0.66,0.91,"shieldHeal","ice","hunt",{"healCut":25,"res":30,"iceRes":70,"thunderRes":-30},""],
   "plain:0:form": ["H","","",0.9,1,"evenShield","plain","evolved",{"res":0,"iceRes":0,"thunderRes":0},""],
   "plain:1:form": ["H","","",1,1,"none","pounce","evolved",{"res":0,"iceRes":0,"thunderRes":0},""],
-  "volcano:54": ["M","","",1,1,"none","fireCrit","reserve",{"res":25,"iceRes":-20,"thunderRes":0},""],
-  "snow:53": ["","M","",1,1,"none","plain","reserve",{"res":10,"iceRes":40,"thunderRes":-25,"tenacity":30},""],
-  "swamp:56": ["M","","",1,1,"none","fire","reserve",{"healCut":20,"res":10,"iceRes":50,"thunderRes":-35,"tenacity":35},""],
-  "sea:55": ["","M","",0.92,1,"iceGuard","ice","reserve",{"drainRes":10,"res":30,"iceRes":70,"thunderRes":-30},""],
+  "volcano:54": ["M","M","",1,1,"none","fireCrit","reserve",{"res":25,"iceRes":-20,"thunderRes":0},""],
+  "snow:53": ["M","M","",1,1,"none","plain","reserve",{"res":10,"iceRes":40,"thunderRes":-25,"tenacity":30},""],
+  "swamp:56": ["M","M","",1,1,"none","fire","reserve",{"healCut":20,"res":10,"iceRes":50,"thunderRes":-35,"tenacity":35},""],
+  "sea:55": ["M","M","",0.92,1,"iceGuard","ice","reserve",{"drainRes":10,"res":30,"iceRes":70,"thunderRes":-30},""],
   "glass:57": ["L","L","",0.78,1.28,"none","crit","base",{"res":40,"iceRes":5,"thunderRes":-25},""],
-  "glass:58": ["M","","",0.93,0.82,"none","fire","base",{"drainRes":10,"res":35,"iceRes":5,"thunderRes":-25},""],
+  "glass:58": ["M","L","",0.93,0.82,"none","fire","base",{"drainRes":10,"res":35,"iceRes":5,"thunderRes":-25},""],
   "glass:59:boss": ["","","L",0.97,0.85,"none","fireReflect","base",{"drainRes":10,"res":50,"iceRes":15,"thunderRes":-35},""],
   "garden:60": ["L","L","",0.65,1.53,"none","ice","base",{"drainRes":10,"res":20,"iceRes":50,"thunderRes":-25},""],
-  "garden:61": ["M","","",0.89,0.88,"none","pierce","base",{"res":15,"iceRes":45,"thunderRes":-30},"poison"],
+  "garden:61": ["M","L","",0.89,0.88,"none","pierce","base",{"res":15,"iceRes":45,"thunderRes":-30},"poison"],
   "garden:62:boss": ["","","L",0.76,1,"heal","ice","base",{"healCut":20,"res":30,"iceRes":65,"thunderRes":-35},""],
   "port:63": ["L","M","",0.97,0.86,"none","thunderCrit","base",{"healCut":20,"res":30,"iceRes":-35,"thunderRes":70,"tenacity":45},""],
-  "port:64": ["M","","",0.48,1.5,"shield","pierce","base",{"drainRes":15,"res":15,"iceRes":-40,"thunderRes":65},""],
+  "port:64": ["M","M","",0.48,1.5,"shield","pierce","base",{"drainRes":15,"res":15,"iceRes":-40,"thunderRes":65},""],
   "port:65:boss": ["","","M",0.78,0.9,"none","stormReflect","base",{"healCut":25,"res":40,"iceRes":-30,"thunderRes":70,"tenacity":40},"burn"],
   "loom:66": ["L","M","",0.47,1.42,"none","plain","base",{"drainRes":15,"res":-40,"iceRes":45,"thunderRes":75},"poison"],
-  "loom:67": ["M","","",0.52,0.62,"regen","thunder","base",{"healCut":25,"res":-25,"iceRes":-10,"thunderRes":75,"tenacity":40},""],
+  "loom:67": ["M","M","",0.52,0.62,"regen","thunder","base",{"healCut":25,"res":-25,"iceRes":-10,"thunderRes":75,"tenacity":40},""],
   "loom:68:boss": ["","","M",0.46,0.78,"shield","thunderCrit","base",{"drainRes":18,"healCut":30,"res":20,"iceRes":70,"thunderRes":55},"poison"],
   "rift:75": ["M","M","",0.73,1.5,"none","reflect","hunt",{"drainRes":12,"res":25,"iceRes":-40,"thunderRes":60},""],
   "garden:76": ["M","M","",0.96,1,"heal","ice","hunt",{"healCut":20,"res":20,"iceRes":60,"thunderRes":-35},""],
@@ -15399,7 +15399,7 @@ const biomes = [
     name: "风铃平原",
     zone: 0,
     boss: 9,
-    foes: [0, 1, 0, 1, 0, 1],
+    foes: [0, 1, 5, 0, 1, 5],
     rare: 5,
     description: ["风铃草在脚边沙沙作响。", "草丛里不时探出几顶小小的菌盖。"],
   },
@@ -15843,7 +15843,7 @@ const newcomers = {
     notes: ["它用水晶的回声辨认矿道。", "暴击率 16%，吸血 8%。"],
   },
   53: {
-    name: "雾绒龟", sprite: 61, drop: 103, lantern: "snow", eliteOnly: true,
+    name: "雾绒龟", sprite: 61, drop: 103, lantern: "snow", questElite: true,
     notes: ["白绒里裹着一盏小灯。", "韧性削减暴击额外伤害，普通伤害不受影响。"],
   },
   54: {
@@ -15851,7 +15851,7 @@ const newcomers = {
     notes: ["尾巴上的火星一跳，分成了两瓣。", "火焰伤害也能暴击。"],
   },
   55: {
-    name: "镜湖鳐", sprite: 63, drop: 107, lantern: "sea", eliteOnly: true,
+    name: "镜湖鳐", sprite: 63, drop: 107, lantern: "sea", questElite: true,
     notes: ["镜鳍把星光送上水面。", "每回合首次受到有效冰伤后，若存活则获得护盾。"],
   },
   56: {
@@ -16095,12 +16095,34 @@ const eliteForms = {
   160: { name: "重簧战偶", sprite: 293 },
   161: { name: "繁星茧蝶", sprite: 294 },
   162: { name: "双剪刃螳", sprite: 295 },
+  0: { name: "棘帽战菇", sprite: 296 },
+  1: { name: "绯尾灵狐", sprite: 297 },
+  2: { name: "熔冠火菇", sprite: 298 },
+  4: { name: "瘴牙雾团", sprite: 299 },
+  12: { name: "荆芽角鹿", sprite: 300 },
+  13: { name: "鸣金翎雀", sprite: 301 },
+  14: { name: "炭甲棘蜥", sprite: 302 },
+  15: { name: "烈焰翎隼", sprite: 303 },
+  16: { name: "锋晶鳍鱼", sprite: 304 },
+  17: { name: "凛霜牙狼", sprite: 305 },
+  18: { name: "月华战蛙", sprite: 306 },
+  20: { name: "重轮铁鼠", sprite: 307 },
+  22: { name: "灯孢翼蝠", sprite: 308 },
+  24: { name: "震磁牙鼹", sprite: 309 },
+  45: { name: "卷沙爪鼠", sprite: 310 },
+  47: { name: "星芒刺豚", sprite: 311 },
+  54: { name: "烛焰猞猁", sprite: 312 },
+  56: { name: "残露夜蛾", sprite: 313 },
+  58: { name: "流璃翼蛾", sprite: 314 },
+  61: { name: "金针铃蜂", sprite: 315 },
+  64: { name: "旋云角螺", sprite: 316 },
+  67: { name: "缝星战偶", sprite: 317 },
+  71: { name: "炉心钳蟹", sprite: 318 },
+  73: { name: "雷鼓翎雀", sprite: 319 },
+  74: { name: "暗伞灯鳗", sprite: 320 },
 };
 const eliteMobs = new Set(Object.keys(eliteForms).map(Number));
 const eliteSprites = new Set(Object.values(eliteForms).map(f => f.sprite));
-function onlyElite(id) {
-  return !!newcomers[id]?.eliteOnly || biomes.some(b => b.rare === id && !b.foes.includes(id));
-}
 function monsterSprite(id, area, boss = false, elite = false) {
   if (elite && !boss && eliteForms[id]) return eliteForms[id].sprite;
   const form = area == null || boss || !g ? null : evolvedForm(id, area);
@@ -16388,7 +16410,7 @@ function elitePlot(p) {
 function isElite(p) {
   if (g.trip.rift) return g.trip.rift.path[p[0] - 1] === "elite";
   if (introTrail()) return false;
-  if (isLanternTile(p)) return !!newcomers[g.trip.lantern.mob].eliteOnly;
+  if (isLanternTile(p)) return !!newcomers[g.trip.lantern.mob].questElite;
   return elitePlot(p) && tileKind(p) === "battle" && !isGate(p);
 }
 function currentElite() {
@@ -16408,10 +16430,7 @@ function mapCandidates(p) {
   }
 
   const elite = isElite(p), local = b.foes.concat(unlockedFoes(b.id));
-  let pool = elite
-    ? [...new Set([b.rare, ...local.filter(id => eliteMobs.has(id) &&
-        (!newcomers[id]?.lantern || newcomers[id].eliteOnly))])]
-    : local.filter(id => !newcomers[id]?.eliteOnly);
+  let pool = elite ? [...new Set([b.rare, ...local])] : local;
   // Draw without replacement using only map streams. Repeated local entries
   // weight inclusion, never create duplicate slots in a single preview.
   const pick = elite ? weightedElite : weightedMob, candidates = [];
@@ -16596,18 +16615,18 @@ function tripEnemy(s) {
 }
 // Local stock and travelling goods use the same tier limits.
 function shopRegions(k, meta = g.meta) {
-  return biomes.filter((b, area) => availableInLayer(k, regionRoutes[b.id].stage) &&
+  return biomes.filter((b, area) => availableInLayer(k, regionRoutes[b.id].stage, meta) &&
     regionSpoils(area, meta).includes(k));
 }
 function shopPool(area = g.trip.area, meta = g.meta) {
   const stage = regionRoutes[biomes[area].id].stage;
   const items = new Set(regionSpoils(area, meta));
-  const cap = Math.max(initialDropCap(stage), ...Array.from(items, k => organRarity(k)));
+  const cap = Math.max(initialDropCap(stage), ...Array.from(items, k => organRarity(k, meta)));
   for (const [other, b] of biomes.entries()) {
     if (area !== other && meta.visitedRegions?.[b.id])
-      for (const k of regionSpoils(other, meta)) if (organRarity(k) <= cap) items.add(k);
+      for (const k of regionSpoils(other, meta)) if (organRarity(k, meta) <= cap) items.add(k);
   }
-  return [...items].filter(k => availableInLayer(k, stage));
+  return [...items].filter(k => availableInLayer(k, stage, meta));
 }
 function shopAvailable(k, area = g.trip.area) {
   return shopPool(area).includes(k);
@@ -17497,7 +17516,7 @@ $("modal").addEventListener("close", hideTerm);
 const masterySteps = masteryConfig.steps;
 const masteryReward = (id) => masteryConfig.rewards[id];
 const masterySources = organs.map((_, k) =>
-  masteryConfig.rewards.filter(({ id }) => loot[id] === k),
+  masteryConfig.rewards.filter(({ growth }) => growth === k),
 );
 function killCount(id, meta = g.meta) {
   return meta.kills[id] ?? 0;
@@ -17512,11 +17531,10 @@ function recordEncounter(id, elite, meta = g.meta) {
 }
 function metVariant(id, elite, meta = g.meta) {
   if (!metEnemy(id, meta)) return false;
-  if (onlyElite(id)) return elite;
   return !!((meta.encounters?.[id] || 1) & (elite ? 2 : 1));
 }
 function knownElite(id, meta = g.meta) {
-  return onlyElite(id) || (metVariant(id, true, meta) && !metVariant(id, false, meta));
+  return metVariant(id, true, meta) && !metVariant(id, false, meta);
 }
 function knownEnemyName(id) {
   if (!metEnemy(id)) return "？";
@@ -17529,12 +17547,22 @@ function masteryTier(count, id = 0) {
 }
 // Price influences stock separately. The four signature first kills still
 // receive their missing main item after the normal roll in expeditionWin.
+// Upgrades can move a drop into a grade already offered by the other form.
+// Compare only open slots, so promotions never unlock a future kill milestone.
+function formExclusions(id, elite, count, meta) {
+  const reward = masteryReward(id);
+  const exclusive = elite ? reward.normalOnly : reward.eliteOnly;
+  if (!exclusive?.length || !meta) return exclusive;
+  const open = dropChoices(id, count, meta);
+  const present = new Set(open.filter(d => !exclusive.includes(d.k)).map(d => organRarity(d.k, meta)));
+  return exclusive.filter(k => !present.has(organRarity(k, meta)));
+}
 // No form means the union for the region, catalogue and design tables.
 // Form assignments belong to individual organs in the species table.
 function dropChoices(id, count, meta = null, elite = null) {
   const main = loot[id], reward = masteryReward(id);
   const { drops, auraDrop, coreDrop, extras = [] } = reward;
-  const excluded = elite == null ? null : elite ? reward.normalOnly : reward.eliteOnly;
+  const excluded = elite == null ? null : formExclusions(id, elite, count, meta);
   const allowed = k => k != null && !excluded?.includes(k);
   const tier = masteryTier(count, id);
   const weights = tier < 1 ? masteryConfig.initialWeights
@@ -17549,12 +17577,25 @@ function dropChoices(id, count, meta = null, elite = null) {
   const corePercent = meta && allowed(coreDrop) && meetsGate(buildGate(coreDrop), meta)
     ? masteryConfig.corePercent : 0;
   const slots = [allowed(main) ? [main] : [], side];
+  // Regular fights favour the growth organ. Keep the order used by seeded rolls,
+  // and keep regional signatures, dedicated aura slots and boss offers intact.
+  const lead = elite === false && eliteMobs.has(id) && !biomes.some(b => b.signature === id)
+    ? side.indexOf(reward.growth) : -1;
+  const oldSide = lead >= 0 ? side.slice() : null;
+  if (lead >= 0) {
+    side.splice(lead, 1, ...slots[0]);
+    slots[0] = [reward.growth];
+  }
   for (let i = 2; i < weights.length; i++)
     slots.push(allowed(drops[i - 1]) ? [drops[i - 1]] : []);
   const sum = slots.reduce((n, items, i) => items.length ? n + weights[i] : n, 0);
   const share = (100 - auraPercent - corePercent) / (sum * 100);
   const choices = slots.flatMap((items, i) =>
     items.map(k => ({ k, chance: weights[i] * share / items.length })));
+  if (oldSide) {
+    const order = [main, ...oldSide, ...drops.slice(1)];
+    choices.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
+  }
   if (auraPercent) choices.push({ k: auraDrop, chance: auraPercent / 100 });
   if (corePercent) choices.push({ k: coreDrop, chance: corePercent / 100 });
   return choices;
@@ -17569,7 +17610,7 @@ function encounterDrops(t) {
   const tile = introBattleDrop(t);
   if (tile?.drop != null) return [{ k: tile.drop, chance: 1 }];
   const choices = dropChoices(t.mob, undefined, g.meta, !!t.elite && !t.boss);
-  if (choices.length >= 2 && !t.boss && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
+  if (choices.length >= 2 && !t.boss && !t.elite && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
     // The first fang came from the starter bag. Later, compare only the
     // last settlement so moving or selling organs cannot reroll this fight.
     const previous = g.prize?.drop ?? starterOrgans[0];
@@ -17599,8 +17640,8 @@ function seenEnemyDrop(mob, k) {
   return k != null && killCount(mob) > 0 && knowsDrop(mob, k);
 }
 function dropFormLabel(mob, k) {
-  const r = masteryReward(mob);
-  return r.eliteOnly?.includes(k) ? "精英" : r.normalOnly?.includes(k) ? "普通" : "";
+  return formExclusions(mob, false, undefined, g.meta)?.includes(k) ? "精英" :
+    formExclusions(mob, true, undefined, g.meta)?.includes(k) ? "普通" : "";
 }
 function dropLabel(mob, k) {
   return seenEnemyDrop(mob, k) ? organs[k].name : "？";
@@ -17611,8 +17652,17 @@ function dropSummary(t) {
 function hasMastery(k) {
   return masterySources[k].some(({ id }) => meetsGate(["kills", id, masterySteps[1]]));
 }
-// Two prototypes can share a main drop. Different stats coexist, but the
-// same stat receives only its best unlocked cumulative tier, including previews.
+// One species trains each growth organ. Other drop sources share its stats and grade.
+function masteryGrade(k, meta = g?.meta, count) {
+  const r = masterySources[k]?.[0];
+  if (!r?.grades || !meta || duel) return rarityConfig.organs[k];
+  const n = count ?? meta.kills?.[r.id] ?? 0;
+  return r.grades[n >= masterySteps[2] ? 2 : n >= masterySteps[1] ? 1 : 0];
+}
+function promotionText(k, step) {
+  const before = masteryGrade(k, g.meta, step - 1), after = masteryGrade(k, g.meta, step);
+  return after > before ? " · " + rarityNames[before] + " → " + rarityNames[after] : "";
+}
 function masteryBonus(k, stat, overrideId, overrideCount) {
   let bonus = 0;
   for (const r of masterySources[k]) {
@@ -17636,7 +17686,7 @@ function organBase(k) {
   return result;
 }
 function masteryProgress(t) {
-  const id = t.mob, count = killCount(id), k = loot[id];
+  const id = t.mob, count = killCount(id), k = masteryReward(id).growth;
   if (!count) return "";
   const { stat, drops } = masteryReward(id);
   const name = encounterName(id, t.boss, t.area, t.elite);
@@ -17658,7 +17708,7 @@ function masteryProgress(t) {
     if (now > before && !seenEnemyDrop(id, k))
       rewards.push('<div class="masteryPrize"><strong>永久强化 · ？</strong></div>');
     else if (now > before)
-      rewards.push(`<div class="masteryPrize">${icon(k, true)}<strong>${organs[k].name}永久强化</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
+      rewards.push(`<div class="masteryPrize">${icon(k, true)}<strong>${organs[k].name}永久强化${promotionText(k, count)}</strong><span>${itemStats[stat]} <b>${fmt(before, stat)} → ${fmt(now, stat)}</b></span></div>`);
   }
   if (step === 0 || step === 2) {
     const extra = drops[step === 0 ? 1 : 2];
@@ -17720,7 +17770,7 @@ function regionSpoils(area, meta = g.meta) {
   return [...items];
 }
 function chimePool(area, meta = g.meta) {
-  return regionSpoils(area, meta).filter(k => organRarity(k) >= 2);
+  return regionSpoils(area, meta).filter(k => organRarity(k, meta) >= 2);
 }
 function firstGift(t, meta) {
   return extraDiscoveries[t.mob]?.find(k => !meetsGate(["known", k], meta)) ?? null;
@@ -20722,7 +20772,7 @@ function lanternEncounter(region) {
     (p) => norm(p) === 2 && !(p[0] === 2 && p[1] === 0),
   );
   const matched = ring.filter(
-    (p) => rollPercent(p, 6) < eliteChance === !!newcomers[mob].eliteOnly,
+    (p) => rollPercent(p, 6) < eliteChance === !!newcomers[mob].questElite,
   );
   const candidates = matched.length ? matched : ring;
   const pos = candidates[siteRoll([0, 0], 13) % candidates.length];
@@ -20740,7 +20790,7 @@ function recordLanternVictory(t) {
   if (
     i < 0 ||
     newcomers[t.mob].lantern !== biomes[t.area].id ||
-    !!t.elite !== !!newcomers[t.mob].eliteOnly
+    !!t.elite !== !!newcomers[t.mob].questElite
   )
     return "";
   s.defeated.push(t.mob);
@@ -20789,7 +20839,7 @@ function openLantern(
         region = biomes.find((b) => b.id === foe.lantern);
       const checked = done || s.defeated.includes(id);
       return `<div class="questTarget${checked ? " done" : ""}">${questFace(id)}
-      <b>${checked ? "✓ " : ""}${knownEnemyName(id)}</b><small>${region.name} · ${foe.eliteOnly ? "精英" : "普通"}</small></div>`;
+      <b>${checked ? "✓ " : ""}${knownEnemyName(id)}</b><small>${region.name} · ${foe.questElite ? "精英" : "普通"}</small></div>`;
     })
     .join("");
   const next = done && part === 0;
@@ -22041,7 +22091,7 @@ function bookRows() {
 }
 
 function enemyShadow(id) {
-  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id, undefined, false, onlyElite(id)))}${enemyMark()}</span>`;
+  return `<span class="enemyShadow" aria-hidden="true">${creature(monsterSprite(id))}${enemyMark()}</span>`;
 }
 function organShadow(id) {
   return `<span class="enemyShadow" aria-hidden="true">${icon(id)}${enemyMark()}</span>`;
@@ -22385,7 +22435,7 @@ function bookLoot(id, k, showForm = false) {
     : `<span class="unknownLoot" aria-label="尚未见过此掉落">${enemyMark()}</span>`;
 }
 function enemyProgress(id, count) {
-  const k = loot[id], { stat, drops } = masteryReward(id);
+  const { growth: k, stat, drops } = masteryReward(id);
   const next = masterySteps.find(step => count < step);
   const goal = next ?? masterySteps.at(-1);
   const tiers = masterySteps.map(step => {
@@ -22394,10 +22444,10 @@ function enemyProgress(id, count) {
     if (step >= 20 && !seenEnemyDrop(id, k)) {
       upgrade = `<span>器官强化 ${bookLoot(id, k)}</span>`;
     } else if (step >= 20) {
-      // Compare adjacent tiers with every other source held at its current level.
+      // The two milestones display incremental gains.
       const gain = masteryBonus(k, stat, id, step) - masteryBonus(k, stat, id, step - 1);
       const attr = itemStats[stat] ?? attributes[stat];
-      const effect = gain > 0 ? attr + " +" + fmt(gain, stat) : attr + "已由其他图鉴强化";
+      const effect = attr + " +" + fmt(gain, stat) + promotionText(k, step);
       upgrade = `<span>${bookLoot(id, k)}<b>强化：${effect}</b></span>`;
     }
     const added = step === 5 ? drops[1] : step === 50 ? drops[2] : null;
@@ -22407,12 +22457,10 @@ function enemyProgress(id, count) {
       <small>${earned ? "已达成" : step === next ? "下一档" : ""}</small>
     </div>`;
   }).join("");
-  const shared = seenEnemyDrop(id, k) && masterySources[k].some(r => r.id !== id && r.stat === stat && seenEnemyDrop(r.id, k));
   return `<section class="bookRewards">
     <div class="bookGoal"><b>击败进度奖励</b><small>累计 ${count} 次 · ${next ? "下一档 " + next + " 次" : "全部达成"}</small></div>
     <div class="bookTrack" aria-hidden="true"><i style="width:${100 * Math.min(1, count / goal)}%"></i></div>
     <div class="bookTiers">${tiers}</div>
-    ${shared ? "<small>多个敌人强化同一器官的同一属性时，取最高值。</small>" : ""}
   </section>`;
 }
 function enemyDrops(id, count, challenge, elite) {
@@ -22426,7 +22474,7 @@ function enemyDrops(id, count, challenge, elite) {
     ${gifts ? `<div class="bookDrop"><b>额外获得</b>${gifts}</div>` : ""}`;
 }
 function variantTabs(id, area, elite) {
-  if (!eliteMobs.has(id) || onlyElite(id)) return "";
+  if (!eliteMobs.has(id)) return "";
   const tab = isElite => {
     const known = metVariant(id, isElite);
     const art = known ? creature(monsterSprite(id, area, false, isElite))
