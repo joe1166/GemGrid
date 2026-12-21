@@ -4655,6 +4655,15 @@ button:disabled {
   display:block; width:5.2em; height:5.2em; margin:0 0 .7em; object-fit:contain;
 }
 .craftAction .siteButton { align-self:center; min-width:12em; padding:.75em 1.4em; }
+#craftPreview p:has(.smithValues) { margin:.4em 0; }
+.smithValues {
+  display:grid; grid-template-columns:auto auto; gap:.16em 1em;
+  text-align:left; font-variant-numeric:tabular-nums; line-height:1.3;
+}
+.smithValues b { text-align:right; color:var(--gold); }
+#craftPreview:has(.smithValues b:nth-of-type(4)) > canvas {
+  width:3.4em; height:3.4em; margin-bottom:.25em;
+}
 #craftOther { background:var(--green); color:var(--cream); }
 #craftConfirm { background:var(--goldbtn); color:#452817; text-shadow:none; }
 #craftConfirm:disabled { filter:saturate(.5); opacity:.66; }
@@ -11177,6 +11186,7 @@ function onSupplyRead(id) {
 // tag, placement and drop rules. Empty slots and new awards always start at 0.
 // Only the smith adds a star. Low bits may exist in earlier expedition snapshots.
 const smithStar = 4;
+const smithBonus = 0.5;
 function validRank(r) {
   return [0, 1, 2, smithStar, smithStar + 1, smithStar + 2].includes(r);
 }
@@ -11223,12 +11233,12 @@ function fusionRank(source) {
   return 0;
 }
 
-// Poison layers and conversion rates are never upgraded. These fixed rewards
-// only apply once when the corresponding mechanism is active.
+// These two organs have no base stats. Strengthen their active mechanism instead.
 const fusionConditions = {
   5: ["atk", 18, "同行有其他生效器官"],
   8: ["atk", 18, "生命转攻生效"],
 };
+// Only legacy +1/+2 grades use a single base term.
 function fusionTerm(k) {
   if (fusionConditions[k]) return fusionConditions[k];
   const base = organs[k].base;
@@ -11238,8 +11248,16 @@ function fusionTerm(k) {
 }
 function fusionBase(k, rank = 0, base = organBase(k)) {
   if (!rank || fusionConditions[k]) return base;
-  const [stat, step] = fusionTerm(k);
-  return { ...base, [stat]: base[stat] + rankSteps(rank) * step };
+  const result = { ...base };
+  if (rank & smithStar) {
+    for (const [stat, value] of Object.entries(organs[k].base))
+      result[stat] += value * smithBonus;
+  }
+  if (rankLevel(rank)) {
+    const [stat, step] = fusionTerm(k);
+    result[stat] += rankLevel(rank) * step;
+  }
+  return result;
 }
 function applyFusionEffect(s, k, rank, linked) {
   if (!fusionConditions[k]) return;
@@ -13249,10 +13267,9 @@ function itemDescription(k, pos = null, stats = prepared, rank = 0) {
       "</span>"
     );
   });
-  if (rank && typeof fusionTerm === "function") {
-    const [key, step, condition] = fusionTerm(k);
-    if (condition)
-      effects.push(`<span class="effectText">强化 · ${condition}时，${attributes[key]} +${fmt(step * rankSteps(rank), key)}。</span>`);
+  if (rank && typeof fusionConditions !== "undefined" && fusionConditions[k]) {
+    const [key, step, condition] = fusionConditions[k];
+    effects.push(`<span class="effectText">强化 · ${condition}时，${attributes[key]} +${fmt(step * rankSteps(rank), key)}。</span>`);
   }
   return section("基础属性", primary) + section("特殊效果", effects);
 }
@@ -18633,7 +18650,7 @@ function craftView(e) {
     </section>
     <section class="craftAction">
       <div class="spliceBar"><h3>${smith ? "铁匠的叮嘱" : "或取走补给"}</h3></div>
-      <div>${smith ? siteIcon(e.id) + "<strong>每件器官只能锻造一次</strong><p>换位置也保留星印</p>"
+      <div>${smith ? siteIcon(e.id) + "<strong>每件器官只能锻造一次</strong><p>所有基础属性 ×" + (1 + smithBonus) + "</p>"
         : alt.art + "<strong>" + alt.title + "</strong><p>" + alt.detail + "</p>"}</div>
       <button class="siteButton" id="craftOther">${smith ? "离开铁匠铺" : "收下补给"}</button>
     </section>
@@ -18659,10 +18676,19 @@ function bindCraftView(e) {
       const {k} = selected, rank = fusionRank(selected);
       let detail = "保留原件，复制品不带星印";
       if (smith) {
-        const [stat, step, condition] = fusionTerm(k);
-        const before = condition ? rankSteps(rank) * step : fusionBase(k, rank)[stat];
-        detail = (condition ? condition + "时，额外" : "") + attributes[stat] +
-          " " + fmt(before, stat) + " → " + fmt(before + 2 * step, stat);
+        const upgraded = rank | smithStar;
+        if (fusionConditions[k]) {
+          const [stat, step, condition] = fusionConditions[k];
+          detail = condition + "时，额外" + attributes[stat] + " " +
+            fmt(rankSteps(rank) * step, stat) + " → " + fmt(rankSteps(upgraded) * step, stat);
+        } else {
+          const before = fusionBase(k, rank), after = fusionBase(k, upgraded);
+          detail = Object.keys(organs[k].base).map(stat =>
+            "<span>" + (itemStats[stat] ?? attributes[stat]) + "</span><b>" +
+            fmt(before[stat], stat) + " → " + fmt(after[stat], stat) + "</b>"
+          ).join("");
+          detail = '<span class="smithValues">' + detail + '</span>';
+        }
       }
       preview.innerHTML = icon(k) + "<strong>" + organs[k].name +
         (smith ? rankSuffix(rank | smithStar) : "") + "</strong><p>" + detail + "</p>";
