@@ -1901,7 +1901,7 @@ dialog b.loss {
   animation: none;
 }
 
-/* The same pitch is used with or without the optional one-cell border. */
+
 #bodyPanel .boardArea {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: visible;
@@ -1920,35 +1920,49 @@ dialog b.loss {
 #game #desk #bodyPanel #grid .cell { pointer-events: auto; }
 #bodyStatuses { font-size: 1.9rem; }
 #bodyStatuses:empty { display: none; }
-/* An occupied top socket can take the title's place, never the controls. */
-#bodyPanel .heading > .underSocket { translate: 0 -7.6dvh; }
-#bodyPanel .heading > :is(h2,#size).underSocket { visibility:hidden; translate:none; }
 @media (orientation:landscape) {
   #game[data-site="shop"] #desk :is(#bodyPanel,#bag) {
     padding-top: 2.5dvh;
     padding-bottom: 5.6dvh;
   }
 }
-#grid .overloadSlot { scale: .78; }
-#grid .outerTop { transform-origin: bottom; }
-#grid .outerBottom { transform-origin: top; }
-#grid .outerLeft { transform-origin: right; }
-#grid .outerRight { transform-origin: left; }
-#grid .overloadSlot:not([data-k]) { visibility:hidden; }
-#grid.placing .overloadSlot:not([data-k]) {
-  visibility:visible;
-  opacity:0;
+/* Both buttons share the same grid track. Only the lower-right half of
+   the upper button intercepts a pointer. The drag preview is inert. */
+.stackTop {
+  z-index: 2;
+  clip-path: polygon(100% 0,100% 100%,0 100%);
 }
-#grid.placing .overloadSlot.target:not([data-k]) { opacity:1; }
-.outerCrack {
-  position: fixed;
-  z-index: 10000;
-  pointer-events: none;
+:is(.stackBase,.stackTop,.stackReady) > canvas, .stackGhost {
+  scale: .65;
+  translate: -22% -22%;
 }
-.outerCrack :is(svg,canvas) { position:absolute; inset:0; width:100%; height:100%; }
-.outerCrack svg {
-  overflow:visible;
-  filter:drop-shadow(0 0 2px #d073ff) drop-shadow(0 0 5px #8228ed);
+.stackTop > canvas, .stackGhost { translate: 22% 22%; }
+#grid .cell.stackTop { z-index:3; }
+.stackTop .rankBadge { inset:auto 0 0 auto; }
+.stackBase .rankBadge { inset:0 auto auto 0; }
+.cell.stackBase i { inset:0 auto auto 33%; }
+.cell.stackTop em { inset:auto 32% 0 auto; }
+.cell.stackBase em { inset:43% auto auto 0; }
+.stackBase .lockMark { inset:23% auto auto 0 !important; }
+.stackTop .lockMark { inset:auto 0 23% auto !important; }
+.dragging #grid .cell.target:is(.charging,.stackReady) canvas { opacity:1; }
+.stackGhost { display:grid; place-items:center; }
+body.dragging:has(#grid .charging) #ghost { opacity:.32; }
+.stackCrack, .stackGhost {
+  position:absolute; inset:0; pointer-events:none; z-index:4;
+}
+.stackCrack { opacity:.25; transition:opacity 1s; animation: crackRise 1s linear forwards; }
+.stackCrack .tileArt { z-index:0; }
+@keyframes crackRise { to {opacity:.78} }
+.stackReady .stackCrack { animation:none; opacity:1; filter:brightness(1.45); z-index:-1; }
+.stackGhost canvas { width:100%; height:100%; }
+#grid[data-stack-hint]::after {
+  content:attr(data-stack-hint); position:absolute; bottom:100%; left:50%; translate:-50% 0;
+  z-index:10; white-space:nowrap; background:#391955; color:#fff1ff; font-size:.9rem;
+  padding:.2rem .6rem; border-radius:.4rem; pointer-events:none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .charging .stackCrack { animation:none; transition:none; opacity:.65; }
 }
 #game #desk #grid .overloadSlot.target:not(.bad) {
   outline:none;
@@ -8868,6 +8882,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
     color-mix(in srgb, var(--env) 86%, #11202a));
 }
 .tileArt.curse { --motif: var(--tile-curse); --period: 1.95s; --env: #58209c; }
+.overloadSlot > .tileArt + .tileArt.curse { opacity: .65; }
 #modal :is(.echoCell,.trialSlot).overloadSlot { isolation:isolate; background:none; }
 [data-rarity] > .tileArt::after {
   content: "";
@@ -8900,7 +8915,6 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .tileArt.star { --motif: var(--tile-star); --period: 3s; }
 @keyframes terrainStrip { to { transform: translateX(-100%); } }
 .stillTiles .tileArt::before { animation-play-state: paused; }
-.cell.overloadSlot:not([data-k],.target) .tileArt::before,
 .stillEnvironment .tileArt::before,
 :is(.echoCell,.trialSlot) .tileArt::before,
 .miniTile .tileArt::before { animation: none; }
@@ -9170,7 +9184,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="fad05b017c6320ba3f8f.js"></script><script>
+    <script src="5d10143e4100411b20f6.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -10005,7 +10019,7 @@ function availableForms(meta) {
 }
 // A formation stores the full mask. Each tier currently has a unique silhouette.
 function snapshotCompanion(rows) {
-  const key = originalRows(rows).join("/").replaceAll("x", "#");
+  const key = rows.join("/").replaceAll("x", "#");
   return (
     companions.find((person) =>
       bodyPlans[person.id].some((plan) => plan.join("/") === key),
@@ -10018,28 +10032,40 @@ function player() {
     : companionById(g.bodyId);
 }
 
-// A "+" is a socket, never a new edge from which to extend again.
-function originalRows(rows) {
-  return rows.some(row => row.includes("+"))
-    ? rows.slice(1, -1).map(row => row.slice(1, -1).replaceAll("+", "."))
-    : rows;
-}
-function expandedRows(rows) {
-  const w = rows[0].length + 2;
-  const mask = [".".repeat(w), ...rows.map(row => "." + row + "."), ".".repeat(w)];
-  return mask.map((row, y) => [...row].map((cell, x) =>
-    cell === "#" || cell === "x" ? cell :
-    [row[x-1], row[x+1], mask[y-1]?.[x], mask[y+1]?.[x]].some(c => c === "#" || c === "x") ? "+" : "."
-  ).join(""));
-}
 function overloadPenalty(count) {
   return 5 * count * (count + 3);
 }
-// Terrain streams use original row-major coordinates even when the border is visible.
+// The optional second plane holds items, never extra coordinates.
 function terrainIndex(shape, i) {
-  if (!shape.outer) return i;
-  const n = shape.width;
-  return (Math.floor(i / n) - 1) * (n - 2) + i % n - 1;
+  return i % (shape.size ?? shape.live.length);
+}
+function bodyIndex(i) {
+  return i % (g.n * g.shape.length);
+}
+function stackedAt(board, shape, i) {
+  const p = terrainIndex(shape, i);
+  return board[p] != null && board[p + shape.size] != null;
+}
+// Promote a lone survivor together with all item-bound state.
+function normalizeStacks(board, ranks, trip, shape = geometry(g.shape)) {
+  const n = shape.size;
+  if (board.length <= n) return;
+  let stacked = false;
+  for (let p = 0; p < n; p++) {
+    const j = p + n;
+    if (board[j] == null) continue;
+    if (board[p] != null) { stacked = true; continue; }
+    board[p] = board[j];
+    ranks[p] = ranks[j] ?? 0;
+    board[j] = null;
+    ranks[j] = 0;
+    for (const slot of trip?.borrowed ?? []) if (slot.pos === j) slot.pos = p;
+    if (trip?.locks?.[j]) {
+      trip.locks[p] = trip.locks[j];
+      delete trip.locks[j];
+    }
+  }
+  if (!stacked) board.length = ranks.length = n;
 }
 const shapeCache = new WeakMap();
 function geometry(rows) {
@@ -10050,23 +10076,18 @@ function geometry(rows) {
     !width ||
     !rows.every(
       (row) =>
-        typeof row === "string" && row.length === width && /^[.#+x]+$/.test(row),
+        typeof row === "string" && row.length === width && /^[.#x]+$/.test(row),
     )
   )
-    throw Error("体内布局每行须等宽，只能使用 #、+、x 和 .");
+    throw Error("体内布局每行须等宽，只能使用 #、x 和 .");
   const flat = rows.join("");
-  const outer = flat.includes("+") ? Array.from(flat, c => c === "+") : null;
-  if (outer || flat.includes("x")) {
-    const core = originalRows(rows);
-    if (!snapshotCompanion(core).id || (outer && expandedRows(core).join("/") !== rows.join("/")))
-      throw Error("伙伴轮廓错误");
-  }
-  const shape = makeGeometry(rows, Array.from(flat, c => c === "#"), outer);
+  if (flat.includes("x") && !snapshotCompanion(rows).id) throw Error("伙伴轮廓错误");
+  const shape = makeGeometry(rows, Array.from(flat, c => c === "#"));
   Object.freeze(rows);
   shapeCache.set(rows, shape);
   return shape;
 }
-function makeGeometry(rows, live, outer) {
+function makeGeometry(rows, live) {
   const width = rows[0].length;
   const count = live.filter(Boolean).length;
   if (!count) throw Error("体内布局至少需要一个格子");
@@ -10092,7 +10113,7 @@ function makeGeometry(rows, live, outer) {
       !live[i + 1];
   });
   return {
-    rows, outer,
+    rows, size: live.length,
     width,
     live,
     count,
@@ -10103,52 +10124,20 @@ function makeGeometry(rows, live, outer) {
     right,
   };
 }
-// Cache just the current occupancy per mask. A drag preview must use its own board.
-const occupiedCache = new WeakMap();
 function occupiedShape(shape, board) {
-  if (!shape.outer) return shape;
   const base = geometry(shape.rows);
-  const last = occupiedCache.get(base);
-  if (last && base.outer.every((on,i) => !on || last.live[i] === (board[i] != null))) return last;
-  const live = base.live.map((on,i) => on || (base.outer[i] && board[i] != null));
-  const next = makeGeometry(base.rows, live, base.outer);
-  occupiedCache.set(base, next);
-  return next;
+  if (board.length <= base.size) return base;
+  return { ...base, live: base.live.concat(base.live.map((on,i) => on && board[i + base.size] != null)) };
 }
 function bodyOf(state = g) {
-  return occupiedShape(geometry(state.shape), state.board);
+  return geometry(state.shape);
 }
 function manualSlot(i) {
-  const shape = geometry(g.shape);
-  return shape.live[i] || shape.outer?.[i];
+  return bodyOf().live[i];
 }
-// A slot can accept an organ even when the terrain suppresses its effect.
-// Item locks prevent moves separately, without removing the slot from the board.
-function acceptsOrgan(i, shape = geometry(g.shape)) {
-  return !!(shape.live[i] || shape.outer?.[i]) && frostAt(i) < 3;
-}
-// Resize the live snapshot only. Checkpoints own separate masks and index spaces.
-function resizeBody(state) {
-  const old = geometry(state.shape), t = state.trip;
-  const rows = old.outer ? originalRows(old.rows) : expandedRows(old.rows);
-  const next = geometry(rows), n = next.width;
-  const index = old.outer ? i => terrainIndex(old, i)
-    : i => (Math.floor(i / old.width) + 1) * n + (i % old.width) + 1;
-  const remap = (list, empty) => {
-    const copy = Array(next.live.length).fill(empty);
-    old.live.forEach((on, i) => { if (on) copy[index(i)] = list?.[i] ?? empty; });
-    return copy;
-  };
-  state.board = remap(state.board, null);
-  state.boardRanks = remap(state.boardRanks, 0);
-  state.frost = remap(state.frost, 0);
-  state.shape = rows;
-  state.n = n;
-  t.blessed = t.blessed.map(index);
-  if (t.mist) t.mist = t.mist.filter(i => old.live[i]).map(index);
-  if (t.locks) t.locks = Object.fromEntries(Object.entries(t.locks)
-    .map(([i, lock]) => [index(+i), lock]));
-  for (const slot of t.borrowed ?? []) if (slot.pos != null) slot.pos = index(slot.pos);
+function acceptsOrgan(i, shape = bodyOf()) {
+  return Number.isInteger(i) && i >= 0 && i < 2 * (shape.size ?? shape.live.length) &&
+    !!shape.live[terrainIndex(shape, i)] && frostAt(i) < 3;
 }
 function formShape(bodyId, sizeTier) {
   const rows = bodyPlans[bodyId]?.[sizeTier];
@@ -10182,7 +10171,8 @@ function decodeFormation(code) {
   if (!Array.isArray(board) || board.length > 1024) throw Error("分身尺寸错误");
   const shape = occupiedShape(geometry(rows), board);
   if (
-    board.length !== shape.live.length ||
+    ![shape.size, shape.size * 2].includes(board.length) ||
+    board.some((k,i) => i >= shape.size && k != null && board[i-shape.size] == null) ||
     !board.some((k) => k !== null) ||
     !board.every(
       (k, i) =>
@@ -10238,6 +10228,8 @@ function boardTag(board, cells, j, tag, shape) {
     graftTargets(board, cells, i, shape).seeds.length > 0);
 }
 function covers(k, from, to, shape = bodyOf()) {
+  from = terrainIndex(shape, from);
+  to = terrainIndex(shape, to);
   if (!shape.live[from] || !shape.live[to]) return false;
   if (from === to && (organs[k]?.link || organs[k]?.aura)) return false;
   const n = shape.width;
@@ -10285,7 +10277,7 @@ function auraTargets(board, cells, shape) {
   return targets;
 }
 function sporeTarget(board, from, shape = bodyOf()) {
-  return board.findIndex((v, j) => v === null && !shape.outer?.[j] && acceptsOrgan(j, shape) && covers(11, from, j, shape));
+  return board.findIndex((v, j) => v === null && j < shape.size && acceptsOrgan(j, shape) && covers(11, from, j, shape));
 }
 function elementAt(t) {
   return elementTags[t[0]];
@@ -10345,7 +10337,7 @@ function lightLayouts(source, pos, board, cells, shape, area, previewing) {
     // A move may open a required gap or bridge a chain far from its provider.
     // Compare actual benefits to avoid lighting redundant or capped contributions.
     if (previewing && original[i] === k) {
-      const before = layoutBonus(original, prepared.cells, i, shape);
+      const before = layoutBonus(original, prepared.cells, i, occupiedShape(shape, original));
       // Both neighbours are required, even when replacing one fire organ with another.
       if (organs[k].layout === "wick") {
         if (layout.hits.includes(pos)) light(grid[i], "linkGlow");
@@ -10402,7 +10394,7 @@ function showLinks(source, to = null, result = null, stats = prepared) {
   const targetOfWeather = (from, to) => {
     if (board[to] == null) return false;
     const o = organs[board[from]];
-    if (o?.windGuide) return zone()[2] === "sand" && to === from + n;
+    if (o?.windGuide) return zone()[2] === "sand" && terrainIndex(shape,to) === terrainIndex(shape,from) + n;
     if (o?.stabilizer && zone()[2] === "mutant")
       return board.findIndex((v, j) => v != null && terrainIndex(shape, j) % 3 === 0 &&
         frostAt(j) < 3 && covers(board[from], from, j, shape)) === to;
@@ -10474,13 +10466,15 @@ function showLinks(source, to = null, result = null, stats = prepared) {
     }
   }
   if (pos != null && patterns[k] && covers(k, pos, pos, shape)) area.add(pos);
-  for (const i of area) {
-    const el = grid[i];
+  const coords = new Set([...area].map(i => terrainIndex(shape, i)));
+  for (const slot of area) {
+    const i = terrainIndex(shape, slot);
+    const el = grid[slot];
     light(el, "rangeGlow");
-    if (!area.has(i - n)) light(el, "north");
-    if (!area.has(i + n)) light(el, "south");
-    if (i % n === 0 || !area.has(i - 1)) light(el, "west");
-    if (i % n === n - 1 || !area.has(i + 1)) light(el, "east");
+    if (!coords.has(i - n)) light(el, "north");
+    if (!coords.has(i + n)) light(el, "south");
+    if (i % n === 0 || !coords.has(i - 1)) light(el, "west");
+    if (i % n === n - 1 || !coords.has(i + 1)) light(el, "east");
   }
 }
 
@@ -10497,9 +10491,12 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     tags = [];
   const m = cells[i][1],
     n = shape.width,
+    size = shape.size ?? shape.live.length,
+    pos = j => j % size,
     x = i % n;
-  const placeable = (j) => shape.live[j] && acceptsOrgan(j, shape);
-  const open = (j) => shape.live[j] && (placeable(j) || cells[j][1] > 0);
+  const entries = j => j < 0 ? [] : board[j + size] != null ? [j, j + size] : [j];
+  const placeable = (j) => shape.live[pos(j)] && acceptsOrgan(j, shape);
+  const open = (j) => j >= 0 && j < board.length && shape.live[pos(j)] && (placeable(j) || cells[j][1] > 0);
   const active = (j) => open(j) && cells[j][1] > 0 && board[j] != null;
   const empty = (j) => placeable(j) && board[j] == null;
   const result = (note) => ({
@@ -10513,13 +10510,14 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
 
   function at(j, dx, dy, allowed = open) {
     const col = (j % n) + dx,
-      k = j + dx + dy * n;
-    if (col < 0 || col >= n || !allowed(k)) return -1;
-    if (k !== i) area.add(k);
+      k = pos(j) + dx + dy * n;
+    if (col < 0 || col >= n || k < 0 || k >= size || !allowed(k)) return -1;
+    for (const slot of entries(k)) if (slot !== i) area.add(slot);
     return k;
   }
-  const around = (j) => [at(j, 0, -1), at(j, 0, 1), at(j, -1, 0), at(j, 1, 0)];
+  const around = (j) => [at(j, 0, -1), at(j, 0, 1), at(j, -1, 0), at(j, 1, 0)].flatMap(entries);
   const tagged = (j, tag) => active(j) && boardTag(board, cells, j, tag, shape);
+  const match = (j,tag) => entries(j).find(slot => tagged(slot,tag)) ?? -1;
   const groupTag = (j, group) =>
     active(j) &&
     organs[board[j]].tags.find((t) => tagGroups[group].includes(t));
@@ -10528,12 +10526,14 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
   function line(column = false) {
     const step = column ? n : 1;
     const list = [];
-    const start = column ? x : i - x,
-      end = column ? board.length : start + n;
+    const start = column ? x : pos(i) - x,
+      end = column ? size : start + n;
     for (let j = start; j < end; j += step)
       if (open(j)) {
-        list.push(j);
-        if (j !== i) area.add(j);
+        for (const slot of entries(j)) {
+          list.push(slot);
+          if (slot !== i) area.add(slot);
+        }
       }
     return list;
   }
@@ -10554,7 +10554,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
         iceWall: ["冰霜", "defPct"],
       }[o.layout];
       tags.push(tag);
-      mark([at(i, 0, -1), at(i, 0, 1)].filter(j => tagged(j, tag)));
+      mark([at(i, 0, -1), at(i, 0, 1)].flatMap(entries).filter(j => tagged(j, tag)));
       const frozen = o.layout === "iceWall" && cells[i][0].includes("冰");
       add(stat, o.layout === "impact" ? hits.size : Number(frozen || hits.size > 0));
       missing = "上下缺" + tag + (o.layout === "iceWall" ? "，自身不在冰格" : "");
@@ -10562,12 +10562,12 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "ratchet": {
       const sides = [at(i, -1, 0), at(i, 1, 0)];
-      if (!sides.every(active)) missing = "左右都需生效器官";
-      else if (!sides.some(j => {
+      if (!sides.every(j => entries(j).some(active))) missing = "左右都需生效器官";
+      else if (!sides.flatMap(entries).filter(active).some(j => {
         const base = organs[board[j]].base;
         return base.shield || base.regenShield;
       })) missing = "两侧缺带护盾基础属性的器官";
-      else { mark(sides); add("reflect"); }
+      else { mark(sides.flatMap(entries).filter(active)); add("reflect"); }
       break;
     }
     case "graft": {
@@ -10599,7 +10599,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "rotDew": {
       tags.push("植物", "真菌");
-      const up = at(i, 0, -1), down = at(i, 0, 1);
+      const up = match(at(i, 0, -1), "植物"), down = match(at(i, 0, 1), "真菌");
       if (!tagged(up, "植物")) missing = "正上方缺植物";
       else if (!tagged(down, "真菌")) missing = "正下方缺真菌";
       else { mark([up, down]); add("trueDamage"); }
@@ -10610,7 +10610,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       const tag = o.layout === "flowerRing" ? "真菌" : "植物";
       tags.push(tag);
       for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
-        const j = at(i, dx, dy);
+        const j = match(at(i, dx, dy), tag);
         if (tagged(j, tag)) hits.add(j);
       }
       if (hits.size || /[变稳]/.test(cells[i][0])) add("healPct");
@@ -10621,7 +10621,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     case "spectrum": {
       tags.push(...tagGroups.元素);
       const neighbors = o.layout === "spectrum" ? around(i) :
-        [-1, 1].flatMap(dx => [-1, 1].map(dy => at(i, dx, dy)));
+        [-1, 1].flatMap(dx => [-1, 1].flatMap(dy => entries(at(i, dx, dy))));
       mark(neighbors.filter(j => groupTag(j, "元素")));
       add("crit", kinds([...hits], "元素"));
       missing = (o.layout === "spectrum" ? "相邻" : "斜邻") + "缺元素器官";
@@ -10629,8 +10629,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "wick": {
       tags.push("火焰");
-      const l = at(i, -1, 0),
-        r = at(i, 1, 0);
+      const l = match(at(i, -1, 0), "火焰"),
+        r = match(at(i, 1, 0), "火焰");
       const left = tagged(l, "火焰"), right = tagged(r, "火焰");
       if (!left || !right)
         return result((left ? "右侧" : right ? "左侧" : "两侧") + "缺火焰器官");
@@ -10641,9 +10641,9 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     case "crescent": {
       tags.push("鱼类");
       const row = line(),
-        l = row[0],
-        r = row[row.length - 1];
-      if (l === i || r === i) missing = "自身需放在两端之间";
+        l = match(pos(row[0]), "鱼类"),
+        r = match(pos(row.at(-1)), "鱼类");
+      if (pos(row[0]) === pos(i) || pos(row.at(-1)) === pos(i)) missing = "自身需放在两端之间";
       else if (!tagged(l, "鱼类") || !tagged(r, "鱼类"))
         missing = "本行两端需鱼类";
       else {
@@ -10687,10 +10687,11 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
           const j = vertical ? at(i, 0, d, placeable) : at(i, d, 0, placeable);
           if (j < 0) break;
           if (empty(j)) gaps.push(j);
-          if (!active(j)) continue;
-          if (tagged(j, tag) && (ray || gaps.length)) {
+          if (!entries(j).some(active)) continue;
+          const hit = match(j, tag);
+          if (hit >= 0 && (ray || gaps.length)) {
             if (!ray) mark(gaps);
-            hits.add(j);
+            hits.add(hit);
             count += ray ? 1 : gaps.length;
           }
           break;
@@ -10702,7 +10703,7 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "hanging": {
       const above = at(i, 0, -1);
-      const below = [-1, 0, 1].map(dx => at(i, dx, 1)).filter(active);
+      const below = [-1, 0, 1].flatMap(dx => entries(at(i, dx, 1))).filter(active);
       if (!empty(above)) missing = "正上方需要可摆空格";
       else if (!below.length) missing = "下方三格缺生效器官";
       else {
@@ -10714,12 +10715,12 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     case "windward":
     case "updraft": {
       const vertical = o.layout === "updraft";
-      const others = line(vertical).filter(j => j !== i && active(j));
+      const others = line(vertical).filter(j => pos(j) !== pos(i) && active(j));
       if (!others.length) missing = (vertical ? "同列" : "同行") + "缺其他生效器官";
-      else if (others[0] < i && others.at(-1) > i) missing = "需留出一侧";
+      else if (pos(others[0]) < pos(i) && pos(others.at(-1)) > pos(i)) missing = "需留出一侧";
       else {
         mark(others);
-        if (others[0] > i)
+        if (pos(others[0]) > pos(i))
           return { ...result("雷转冰 " + o.tideShift + "% · 唯一生效"), tideShift: o.tideShift };
         add("atk");
       }
@@ -10764,11 +10765,10 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
       let count = 0;
       for (const dx of [-1, 1])
         for (const dy of [-1, 1]) {
-          const block = [i, at(i, dx, 0), at(i, 0, dy), at(i, dx, dy)];
-          if (kinds(block, "类型") === 4) {
-            mark(block);
-            count++;
-          }
+          const blocks = [at(i, dx, 0), at(i, 0, dy), at(i, dx, dy)].reduce(
+            (sets, cell) => sets.flatMap(set => entries(cell).map(slot => [...set, slot])), [[i]]);
+          const block = blocks.find(set => kinds(set, "类型") === 4);
+          if (block) { mark(block); count++; }
         }
       add("regenShield", count);
       missing = "需凑齐四种类型的 2×2 方块";
@@ -10795,8 +10795,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
     }
     case "molt": {
       tags.push("表皮", "肾脏");
-      const up = at(i, 0, -1),
-        down = at(i, 0, 1);
+      const up = match(at(i, 0, -1), "表皮"),
+        down = match(at(i, 0, 1), "肾脏");
       if (tagged(up, "表皮")) {
         hits.add(up);
         add("def");
@@ -10820,7 +10820,8 @@ function layoutBonus(board, cells, i, shape = bodyOf()) {
         const left = at(i, -d, 0, placeable),
           right = at(i, d, 0, placeable);
         if (left < 0 || right < 0) break;
-        if (tagged(left, "雷电") && tagged(right, "雷电")) mark([left, right]);
+        const a = match(left, "雷电"), b = match(right, "雷电");
+        if (a >= 0 && b >= 0) mark([a, b]);
       }
       add("thunder", Math.min(2, hits.size / 2));
       missing = "左右缺等距雷电对";
@@ -11224,7 +11225,6 @@ function useSupply(id) {
     // which may have arrived only after this step was taken.
     const meta = g.meta;
     meta.supplies = { ...held, rewind: meta.supplies.rewind };
-    if (g.trip.overloadReady) state.trip.overloadReady = true;
     g = { ...state, meta };
     page = 0;
     clearPreview();
@@ -11294,6 +11294,8 @@ function ranksFor(items, ranks) {
   return items.map((k, i) => k != null && validRank(ranks?.[i]) ? ranks[i] : 0);
 }
 function syncFusionSlots() {
+  if (g.shape?.length && g.board.length > g.n * g.shape.length)
+    normalizeStacks(g.board, g.boardRanks, g.trip);
   g.boardRanks = ranksFor(g.board, g.boardRanks);
   g.bagRanks = ranksFor(g.bag, g.bagRanks);
   const t = g.trip;
@@ -11369,18 +11371,22 @@ function cellLock(i) {
   if (!Number.isInteger(i) || duel || !g?.trip || g.phase === "home") return null;
   return g.trip.locks?.[i] ?? null;
 }
+function lockedCoordinate(i) {
+  const p = bodyIndex(i);
+  return cellLock(p) || cellLock(p + bodyOf().size);
+}
 function sealMultiplier(i, multiplier = cellLock(i)?.multiplier ?? 1) {
   return multiplier > 1 && frostAt(i) >= 3 ? 1 : multiplier;
 }
 function canSeal(i) {
   return !duel && !!g?.trip && g.phase !== "home" &&
-    Number.isInteger(i) && !!bodyOf().live[i] && g.board[i] != null &&
-    !cellLock(i) && !g.trip.blessed.includes(i) &&
+    Number.isInteger(i) && !!bodyOf().live[bodyIndex(i)] && g.board[i] != null &&
+    !cellLock(i) && !g.trip.blessed.includes(bodyIndex(i)) &&
     !g.trip.borrowed?.some(slot => slot.pos === i);
 }
 function lockCell(i, scope, source, multiplier = 1) {
   if (duel || !g?.trip || g.phase === "home" || !Number.isInteger(i) ||
-      !bodyOf().live[i] || g.board[i] == null || cellLock(i) ||
+      !bodyOf().live[bodyIndex(i)] || g.board[i] == null || cellLock(i) ||
       !Object.hasOwn(lockDurations, scope) || !Number.isFinite(multiplier) ||
       multiplier < 1 || (multiplier !== 1 && !canSeal(i))) return false;
   (g.trip.locks ??= {})[i] = { scope, source, multiplier };
@@ -11405,11 +11411,11 @@ function terrainActors() {
   if (g.intermission) return [g.intermission.hero, g.intermission.foe];
   return run ? [current, foe] : [];
 }
-function glassRay(b, live, filled, n, r, boss) {
+function glassRay(b, live, filled, n, r, boss, fire = i => hasTag(b[i], elementTags.火)) {
   const columns = [...new Set(live.map(i => i % n))].sort((a, b) => a - b);
   const x = columns[(r - 1) % columns.length];
   const beam = filled.filter(i => i % n === x);
-  const mirror = beam.find(i => hasTag(b[i], elementTags.火));
+  const mirror = beam.find(fire);
   const left = boss && r % 2 === 0;
   const sameRow = i => Math.floor(i / n) === Math.floor(mirror / n);
   const target = mirror == null ? beam.at(-1) : left
@@ -11425,8 +11431,8 @@ function initialMist(shape) {
     const i = right ? cells.lastIndexOf(true) : cells.indexOf(true);
     return i < 0 ? null : start + i;
   };
-  const offset = shape.outer ? 1 : 0;
-  return [edge(1+offset,false), edge(shape.rows.length-2-offset,true)].filter(i => i != null);
+
+  return [edge(1,false), edge(shape.rows.length-2,true)].filter(i => i != null);
 }
 function spreadMist(fog, shape, blocked) {
   const next = new Set(fog);
@@ -11443,28 +11449,39 @@ const mistHost = k => hasTag(k, "真菌") || hasTag(k, "植物");
 
 function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
   const n = shape.width, trip = g.trip;
-  const live = b.flatMap((_, i) => shape.live[i] ? [i] : []);
+  // Choose paths and targets once per coordinate. Resolve tag-sensitive
+  // multipliers per item after the positions are known.
+  shape = geometry(shape.rows);
+  const live = shape.live.flatMap((on,i) => on ? [i] : []);
+  const at = i => b[i + shape.size] == null ? [i] : [i, i + shape.size];
+  const any = (i, predicate) => at(i).some(j => predicate(b[j]));
+  const has = (i, id) => any(i, k => k === id);
+  const tagged = (i, tag) => any(i, k => hasTag(k, tag));
   const frozen = i => frostAt(i) >= 3;
   const bound = i => typeof stageSuppressed === "function" && stageSuppressed(i, r);
   const marks = {}, targets = [];
   const mark = (i, tag, factor = 1) => {
     // Garden centres and loom lines can cross a frozen slot even when it still works.
     if (i == null || !shape.live[i] || marks[i]?.[1] === 0 || marks[i]?.[0] === "冻") return;
-    marks[i] = [tag, factor];
+    for (const j of at(i)) marks[j] = [tag, typeof factor === "function" ? factor(j) : factor];
     if (!targets.includes(i)) targets.push(i);
   };
   for (const i of live) {
     if (bound(i)) mark(i, "缚", 0);
-    else if (frozen(i)) mark(i, "冻", hasTag(b[i], elementTags.冰) ? 0.5 : 0);
+    else if (frozen(i)) mark(i, "冻", j => hasTag(b[j], elementTags.冰) ? 0.5 : 0);
   }
   targets.length = 0;
   const open = live.filter(i => !marks[i]);
   // Terrain bonuses need working organs. Player-created fire can still
   // disable a neighbour even on a map which has no natural lava.
   const placed = open.filter(i => b[i] != null);
-  const near = (k, i) => placed.some(j => b[j] === k && covers(k, j, i, shape));
-  const filled = !b.includes(12) ? placed : placed.filter(i =>
-    hasTag(b[i], elementTags.火) || !near(12, i) || near(4, i) || near(10, i));
+  const near = (k, i) => placed.some(j => has(j,k) && covers(k, j, i, shape));
+  const working = i => {
+    const p = terrainIndex(shape,i);
+    return hasTag(b[i], elementTags.火) || !near(12,p) || near(4,p) || near(10,p);
+  };
+  const filled = !b.includes(12) ? placed : placed.filter(i => at(i).some(working));
+  const activeAt = i => at(i).filter(working);
   const payoff = {};
   const row = i => Math.floor(i / n);
   const col = i => i % n;
@@ -11485,7 +11502,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     const index = twin ? phase - pairs - 2 : (r - 2) % (width + 2);
     const swept = double ? [cols[phase], cols[width - 1 - phase]] : [cols[index]];
     for (const i of open) if (swept.includes(col(i))) {
-      const guide = open.includes(i - n) && organs[b[i - n]]?.windGuide;
+      const guide = open.includes(i - n) && any(i-n, k => organs[k]?.windGuide);
       mark(i, guide ? "翼" : "沙", guide ? 1 : 0);
     }
     hint = double ? "双风向中间合拢，中央风眼安全" :
@@ -11494,26 +11511,28 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
         (targets.length ? " · 扫过列停用一回合" : " · 本回合无风");
   } else if (env === "toxic") {
     const field = new Set(mist ?? initialMist(shape));
-    const kidneys = filled.filter(i => b[i] === 7);
+    const kidneys = filled.filter(i => activeAt(i).some(j => b[j] === 7));
     const blocked = new Set(live.filter(i => kidneys.some(j => covers(7, j, i, shape))));
     const flames = new Set();
     for (const i of open) {
       if (!field.has(i) || blocked.has(i) || near(4,i) || near(10,i)) continue;
-      if (b[i] === 73 || near(73,i)) {
+      if (has(i,73) || near(73,i)) {
         flames.add(i);
         blocked.add(i);
-        mark(i, "火", hasTag(b[i], elementTags.火) ? 2 : 0);
+        mark(i, "火", j => hasTag(b[j], elementTags.火) ? 2 : 0);
       }
     }
     const fog = live.filter(i => field.has(i) && !blocked.has(i));
     nextMist = spreadMist(fog, shape, blocked);
-    const coats = filled.filter(i => b[i] === 103 && !flames.has(i));
+    const coats = filled.filter(i => activeAt(i).some(j => b[j] === 103) && !flames.has(i));
     let hosts = 0;
     for (const i of fog) {
       if (!open.includes(i)) continue;
-      const host = filled.includes(i) && mistHost(b[i]);
-      if (host) hosts++;
-      mark(i, "毒", host || coats.some(j => row(i) === row(j)) ? 1 : .75);
+      mark(i, "毒", j => {
+        const host = filled.includes(i) && working(j) && mistHost(b[j]);
+        if (host) hosts++;
+        return host || coats.some(k => row(i) === row(k)) ? 1 : .75;
+      });
     }
     const every = skillRules.毒素.mistEvery;
     if (r % every === 0) payoff.mist = hosts;
@@ -11525,7 +11544,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
       const ends = [...new Set([shape.left[y], shape.right[y]])]
         .map(x => y * n + x).filter(i => open.includes(i) && row(i) === y);
       const active = ends.filter(i => filled.includes(i));
-      const fish = active.filter(i => hasTag(b[i], "鱼类"));
+      const fish = active.filter(i => activeAt(i).some(j => hasTag(b[j], "鱼类")));
       const safe = active.length === 2 || fish.length > 0;
       if (safe) balanced++;
       const rider = fish.length === 1 ? active.find(i => i !== fish[0]) : null;
@@ -11538,21 +11557,21 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
       : "两端配对或放鱼类，涨潮时获得护盾";
     if (carried) hint += " · 借潮 " + carried + " 格 ×1.5";
   } else if (env === "glass") {
-    const { x, mirror, left, target } = glassRay(b, live, filled, n, r, boss);
+    const { x, mirror, left, target } = glassRay(b, live, filled, n, r, boss, i => tagged(i, elementTags.火));
     mark(mirror, "折");
     mark(target, "折", 2);
     hint = "第 " + (x + 1) + " 列 · " + (mirror == null ? "直射" : left ? "向左折射" : "向右折射") +
       (target == null ? " · 未照到器官" : " · " + organs[b[target]].name + " ×2");
   } else if (env === "garden") {
     const centers = [0.25, 0.75].map(part => {
-      const x = shape.outer ? 1 + Math.floor((n-2) * part) : Math.floor(n * part), y = Math.floor(shape.rows.length / 2);
+      const x = Math.floor(n * part), y = Math.floor(shape.rows.length / 2);
       const distance = i => Math.abs(col(i) - x) + Math.abs(row(i) - y);
       return live.reduce((a, i) => distance(i) < distance(a) ? i : a);
     });
     const buds = centers.map((center, j) => {
       const ring = open.filter(i => inRing(center, i));
       const gaps = ring.filter(i => b[i] == null).length;
-      const gland = ring.find(i => b[i] === 13);
+      const gland = ring.flatMap(at).find(i => b[i] === 13);
       const wait = Math.max(1, 10 - gaps - (gland != null ? 1 : 0) - (boss && j === 0 ? 1 : 0));
       return { center, ring, gland, wait };
     });
@@ -11561,7 +11580,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     const bud = buds[Number(second)];
     const until = bud.wait - 1 - (second ? elapsed - buds[0].wait : elapsed);
     mark(bud.center, "苞");
-    if (!until) for (const i of bud.ring) mark(i, "花", i === bud.gland ? 0 : 1.5);
+    if (!until) for (const i of bud.ring) mark(i, "花", j => j === bud.gland ? 0 : 1.5);
     hint = until ? "花苞还有 " + until + " 回合盛开，周围一格留空可催花" :
       "盛开 · 周围一格 ×1.5，借用的菌生腺本回合休息";
   } else if (env === "port") {
@@ -11573,7 +11592,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
       if (!left) line.reverse();
       const [sail, rider] = line;
       const gaps = open.filter(i => i > Math.min(sail, rider) && i < Math.max(sail, rider) && b[i] == null).length;
-      const wing = hasTag(b[sail], "飞禽") || organs[b[sail]].windSail;
+      const wing = activeAt(sail).some(j => hasTag(b[j], "飞禽") || organs[b[j]]?.windSail);
       const rate = 1 + .25 * Math.min(3, gaps + Number(!!wing));
       mark(sail, "风");
       mark(rider, "翼", rate);
@@ -11590,10 +11609,10 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     }
     mark(point, "丝");
     const empty = open.includes(point) && b[point] == null;
-    const cells = b.map((_, i) => ["", Number(filled.includes(i))]);
+    const cells = b.map((_, i) => ["", Number(filled.includes(terrainIndex(shape,i)))]);
     const linked = filled.includes(point) && tagGroups.来源.some(tag => {
-      if (!boardTag(b, cells, point, tag, shape)) return false;
-      const same = filled.filter(i => i !== point && boardTag(b, cells, i, tag, shape));
+      if (!activeAt(point).some(j => boardTag(b, cells, j, tag, shape))) return false;
+      const same = filled.filter(i => i !== point && activeAt(i).some(j => boardTag(b, cells, j, tag, shape)));
       return same.some(i => row(i) === row(point)) && same.some(i => col(i) === col(point));
     });
     if (phase === 2 && empty) payoff.physicalPct = 15;
@@ -11607,7 +11626,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     hint = "每两回合在首个空格长出临时菌生腺";
   }
   const sails = [];
-  for (const i of targets) {
+  for (const i of targets.flatMap(at)) {
     if (marks[i]?.[0] !== "沙" || !organs[b[i]]?.windSail) continue;
     // Future previews before combat must not reuse the first wind immunity.
     const first = 2 + [...new Set(open.map(col))].sort((a,b) => trip.elite && !boss ? b-a : a-b).indexOf(col(i));
@@ -11622,7 +11641,7 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
     if ((hero?.triggers?.steam ?? 0) > (state.steam ?? 0)) {
       for (const coil of state.coils ?? []) {
         const target = filled.find(i => terrainIndex(shape, i) % 3 === 0 &&
-          Math.abs(row(i) - row(coil)) + Math.abs(col(i) - col(coil)) === 1 && !pending.has(i));
+          Math.abs(row(i) - row(terrainIndex(shape,coil))) + Math.abs(col(i) - col(coil)) === 1 && !pending.has(i));
         if (target != null) pending.add(target);
       }
     }
@@ -11633,8 +11652,8 @@ function terrainFrame(b, env, r, shape, hero, enemy, mist = g.trip?.mist) {
       else mark(i, "变", .5);
     }
     if (!mutationActive(r)) {
-      const machine = filled.filter(i => terrainIndex(shape, i) % 3 === 0 && hasTag(b[i], "机械"));
-      const active = filled.some(i => isEngineCore(b[i], "steam"));
+      const machine = filled.flatMap(activeAt).filter(i => terrainIndex(shape, i) % 3 === 0 && hasTag(b[i], "机械"));
+      const active = filled.some(i => activeAt(i).some(j => isEngineCore(b[j], "steam")));
       if (active) payoff.steam = Math.min(3, machine.length);
     }
     hint = mutationActive(r) ? "异变格翻倍 · 低谷时机械可补充蒸压"
@@ -11726,7 +11745,7 @@ function readSpeed() {
 }
 // Keep the storage key stable. Bump the schema on incompatible gameplay changes.
 // The former combined kill counter cannot identify which of the three foes was beaten.
-const SAVE_VERSION = 20;
+const SAVE_VERSION = 21;
 // Slot one keeps the existing browser keys. Opening the title never selects a slot.
 const saveSlotCount = 3;
 let activeSlot = null;
@@ -11846,7 +11865,7 @@ function scaledBase(value, printed, m, key, aura, base = printed) {
 }
 const scaledAttributes = ['hp', 'atk', 'def', 'physical', 'fire', 'ice', 'thunder'];
 function overloadCount(b, shape) {
-  return shape.outer ? b.reduce((sum,k,i) => sum + Number(k != null && shape.outer[i]), 0) : 0;
+  return b.slice(shape.size).filter(k => k != null).length;
 }
 function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding = windLevel(), ranks = g.boardRanks) {
   if (duel) {
@@ -11864,8 +11883,8 @@ function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding =
     const effect = terrain?.marks[i];
     if (effect?.[1] === 0 || effect?.[0] === "冻") return effect;
     let x = i % n,
-      y = Math.floor(i / n),
-      edge = shape.edge[i],
+      y = Math.floor(terrainIndex(shape, i) / n),
+      edge = shape.edge[terrainIndex(shape, i)],
       t = "",
       m = 1;
     let near = (v) => base.some((a, j) => a === v && covers(v, j, i, shape));
@@ -11896,11 +11915,11 @@ function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding =
       t += effect[0];
       m *= effect[1];
     }
-    if ((env === "bolt" && x === (shape.outer ? 2 : 1)) || near(9)) {
+    if ((env === "bolt" && x === 1) || near(9)) {
       t += "电";
       m *= 1.5;
     }
-    if (!duel && g.trip.blessed.includes(i)) {
+    if (!duel && g.trip.blessed.includes(terrainIndex(shape, i))) {
       t += "★";
       m *= 1.5;
     } else if (!duel && typeof sealMultiplier === "function") m *= sealMultiplier(i);
@@ -11909,7 +11928,7 @@ function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding =
   cells.forEach(([t, m], i) => {
     if (
       t.includes("电") &&
-      !(env === "bolt" && i % n === (shape.outer ? 2 : 1)) &&
+      !(env === "bolt" && i % n === 1) &&
       !base.some((k, j) => k === 9 && covers(9, j, i, shape) && cells[j][1])
     )
       cells[i] = [t.replace("电", ""), m / 1.5];
@@ -12026,7 +12045,7 @@ function calc(b, n, env = "", r = 1, sources = null, shape = bodyOf(), winding =
   if (env === "snow") s.coldGuard = coldGuard;
   if (terrain) s.terrain = {
     env, payoff: terrain.payoff, sails: terrain.sails, saved: terrain.saved,
-    rates: Object.fromEntries(terrain.targets.map(i => [i, terrain.marks[i]?.[1] ?? 1])),
+    rates: Object.fromEntries(Object.entries(terrain.marks).map(([i, mark]) => [i, mark[1]])),
     coils: b.flatMap((k, i) => organs[k]?.stabilizer && cells[i][1] ? [i] : []),
   };
   s.engines = engineStats(b, cells, shape);
@@ -12198,7 +12217,7 @@ function stagePlan() {
 }
 function stageTargets(event) {
   const live = bodyOf().live.flatMap((ok, i) => ok ? [i] : []);
-  const unlocked = live.filter(i => !cellLock(i));
+  const unlocked = live.filter(i => !lockedCoordinate(i));
   const room = Math.max(0, (event.maxLocks ?? 3) - (live.length - unlocked.length));
   const previous = event.cross && run ? foe?.weave?.targets : null;
   const free = previous ? unlocked.filter(i => !previous.includes(i)) : unlocked;
@@ -12258,6 +12277,7 @@ let stagePlacement = null;
 // with the same duration, cannot be used to evade the rotating drain.
 function stageSuppressed(i, turn) {
   if (duel || !g || g.phase !== "prep") return false;
+  i = bodyIndex(i);
   const rest = g.intermission;
   const weave = rest?.forecast ?? (run ? foe?.weave : null);
   if (!drainLine(weave, turn).includes(i) || weave.fixed.includes(i)) return false;
@@ -12279,6 +12299,7 @@ function resolveStage(d, event, targets) {
       continue;
     }
     if (!lockCell(i, event.scope ?? "battle", source)) continue;
+    lockCell(i + bodyOf().size, event.scope ?? "battle", source);
     if (weave) weave.fixed.push(i);
     eventLog("end", source + "锁定第" + (Math.floor(i / g.n) + 1) +
       "行第" + (i % g.n + 1) + "列");
@@ -12302,7 +12323,7 @@ function stageBoard(board = g.board) {
 function growBattleGland(board, env, turn) {
   if (env !== "fungus" || turn % 2 !== 0) return;
   const shape = bodyOf();
-  const i = board.findIndex((k, j) => k == null && !shape.outer?.[j] && shape.live[j]);
+  const i = board.findIndex((k, j) => k == null && shape.live[j]);
   if (i >= 0) board[i] = 13;
 }
 function stagePreview(board = g.board, ranks = g.boardRanks, sources = null) {
@@ -12456,8 +12477,8 @@ function syncTileClock(grid, stopped) {
   grid.style.setProperty("--tileTime", (tilePauseTime - (tilePauseAt ?? now)) + "ms");
   grid.classList.toggle("stillTiles", stopped);
 }
-function terrainArt(tags, i, outer = false) {
-  const motif = outer ? "curse" : terrainMotifs[tags[0]];
+function terrainArt(tags, i, stacked = false) {
+  const motif = stacked ? "curse" : terrainMotifs[tags[0]];
   if (!motif) return "";
   return '<span class="tileArt ' + motif + '" aria-hidden="true" style="--offset:-' +
     (i * 379 % 1871) + 'ms"></span>';
@@ -12485,7 +12506,7 @@ function riftBadge(count = g.trip.riftCount) {
 }
 function overloadBadge(count) {
   return count ? statusIcon("overload", sprites.statusIcons[4], "超载",
-    "受到的所有伤害 +" + overloadPenalty(count) + "%。移出紫格可降低层数。", count) : "";
+    "受到的所有伤害 +" + overloadPenalty(count) + "%。拆开叠放可降低层数。", count) : "";
 }
 function travelStatuses() {
   const t = g.trip;
@@ -12594,16 +12615,10 @@ function heads(a, d) {
     "</small>" +
     zone()[0];
 }
-function slot(k, i, body, cell = ["", 1], outer = false) {
+function slot(k, i, body, cell = ["", 1], stacked = false) {
   const [t, m] = cell, full = k != null;
   let cls = (body ? "cell" : "pocket") + (!m ? " off" : "");
-  if (outer) {
-    cls += " overloadSlot";
-    if (i % g.n === 0) cls += " outerLeft";
-    if (i % g.n === g.n - 1) cls += " outerRight";
-    if (i < g.n) cls += " outerTop";
-    if (i >= g.board.length - g.n) cls += " outerBottom";
-  }
+  if (stacked) cls += " overloadSlot " + (i < bodyOf().size ? "stackBase" : "stackTop");
   const frost = body && frostAt(i);
   const lock = body && cellLock(i);
   const sprout = body && !full && g.intermission && previewBoard[i] === 13;
@@ -12613,11 +12628,11 @@ function slot(k, i, body, cell = ["", 1], outer = false) {
   const item = sprout ? 13 : k;
   const grade = item == null ? null : organRarity(item);
   const label = item == null ? "空格" : (sprout ? "临时" : "") + organs[item].name + rankSuffix(rank) + "，" + rarityNames[grade];
-  return `<button class="${cls}" aria-label="${outer ? "超载" : body ? "体内" : "背包"}第${i + 1}格 ${label} ${t}"
+  return `<button class="${cls}" aria-label="${stacked ? "超载" : body ? "体内" : "背包"}第${(body ? bodyIndex(i) : i) + 1}格 ${label} ${t}"
     data-area="${body ? "pos" : "bag"}" data-index="${i}"
     ${full ? 'data-k="' + k + '"' : ""} ${grade == null ? "" : 'data-rarity="' + grade + '"'}
-    ${t ? 'style="--env:' + envColors[t[0]] + '"' : ""} ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
-    ${body && (t || outer) ? terrainArt(t, i, outer) : ""}${item == null ? "" : icon(item)}
+    style="${t ? '--env:' + envColors[t[0]] + ';' : ''}${stacked ? stackPlace(i, bodyOf()) : ''}" ${run && !(body && (full || t || frost)) ? "disabled" : ""}>
+    ${body && t ? terrainArt(t, bodyIndex(i)) : ""}${stacked ? terrainArt("", bodyIndex(i), true) : ""}${item == null ? "" : icon(item)}
     ${lock ? `<img class="lockMark" src="${sprites.regions[6].src}" alt="${lockReason(i)}">` : ""}
     ${rank ? `<span class="rankBadge">${rankSuffix(rank).trim()}</span>` : ""}
     ${frost ? '<span class="frost">' + "◆".repeat(frost) + "</span>" : ""}
@@ -12689,9 +12704,6 @@ function bagTiles(index, slots) {
     return slots[i - start] ? supplySlot(slots[i - start]) : slot(g.bag[i], i, false);
   }).join("");
 }
-function canResizeBody() {
-  return !run && !g.intermission && (g.phase === "prep" || g.phase === "shop" || echoEditing());
-}
 function overloadReadout(stats) {
   const count = stats?.overload ?? 0;
   const badge = $("bodyStatuses");
@@ -12705,10 +12717,17 @@ function overloadReadout(stats) {
     delete badge.dataset.layers;
   }
 }
-function bodyTiles(board, cells, shape, sockets = false) {
-  return board.map((k, i) => shape.live[i] || (sockets && shape.outer?.[i])
-    ? slot(k, i, true, shape.live[i] ? cells[i] : ["", 1], shape.outer?.[i])
-    : '<span class="void" aria-hidden="true"></span>').join("");
+function stackPlace(i, shape) {
+  const p = terrainIndex(shape, i);
+  return "grid-area:" + (1 + Math.floor(p / shape.width)) + "/" + (1 + p % shape.width);
+}
+function bodyTiles(board, cells, shape) {
+  return board.map((k,i) => {
+    if (i >= shape.size && k == null) return '<span hidden style="display:none"></span>';
+    return shape.live[terrainIndex(shape,i)]
+      ? slot(k, i, true, cells[i], stackedAt(board, shape, i))
+      : '<span class="void" aria-hidden="true"></span>';
+  }).join("");
 }
 function statsFor(a) {
   return {
@@ -12723,7 +12742,12 @@ function statsFor(a) {
   };
 }
 function info(source = sel, preview = null) {
-  overloadReadout(prepared);
+  overloadReadout(preview?.stats ?? prepared);
+  const grid = $("grid");
+  const count = preview?.stats?.overload;
+  if (count != null && count !== prepared.overload)
+    grid.dataset.stackHint = "超载 " + count + " · 承伤 +" + overloadPenalty(count) + "%";
+  else delete grid.dataset.stackHint;
   summaryStats(preview?.stats || prepared, prepared);
   showBubble(preview ? sel : source);
   if (g.phase === "shop") tradeHint(source, preview);
@@ -12757,39 +12781,19 @@ function paintForecast() {
     label.hidden = false;
   }
 }
-// Measure each control in its normal, vertically centered position. Translating
-// one control must not move its siblings or change the next overlap check.
-function fitBodyHeading() {
-  const heading = $("bodyPanel").querySelector(".heading");
-  const slots = Array.from($("grid").querySelectorAll(".outerTop[data-k]"),
-    el => el.getBoundingClientRect());
-  const row = slots.length && heading.getBoundingClientRect();
-  for (const el of heading.children) {
-    let covered = false;
-    if (row && row.width) {
-      const { left, right, height } = el.getBoundingClientRect();
-      const top = row.top + (row.height - height) / 2;
-      covered = height > 0 && slots.some(s => s.left < right && s.right > left &&
-        s.top < top + height && s.bottom > top);
-    }
-    el.classList.toggle("underSocket", covered);
-  }
-}
-document.addEventListener("layoutchange", fitBodyHeading);
-window.addEventListener("resize", fitBodyHeading);
 function renderBody(b) {
-  const shape = bodyOf(), grid = $("grid"), border = shape.outer ? 2 : 0;
-  const cols = g.n - border, rows = b.length / g.n - border;
+  const shape = bodyOf(), grid = $("grid");
+  const cols = g.n, rows = shape.rows.length;
   const slots = geometry(g.shape).count;
   $("size").textContent = slots === rows * cols ? rows + " × " + cols : slots + " 格";
-  grid.classList.toggle("irregular", shape.count !== b.length);
+  grid.classList.toggle("irregular", shape.count !== shape.size);
   grid.style.setProperty("--n", g.n);
-  grid.style.setProperty("--rows", b.length / g.n);
+  grid.style.setProperty("--rows", rows);
   grid.style.setProperty("--core-cols", cols);
   grid.style.setProperty("--core-rows", rows);
   syncTileClock(grid, run && paused);
-  grid.innerHTML = bodyTiles(b, prepared.cells, shape, canResizeBody());
-  if (shape.count !== b.length) drawRim(shape);
+  grid.innerHTML = bodyTiles(b, prepared.cells, shape);
+  if (shape.count !== shape.size) drawRim(shape);
   paintForecast();
 }
 function render() {
@@ -13189,7 +13193,7 @@ function cellPanels(pos, stats = prepared) {
   const blocks = Array.from(tags, (tag) =>
     panel(tag, tag === "翼" && stats.terrain?.env === "sand" ? "避风" : terrainTerms[tag], values[tag]),
   );
-  if (k != null && geometry(g.shape).outer?.[pos])
+  if (k != null && pos != null && stackedAt(g.board, bodyOf(), pos))
     blocks.unshift(panel("超", "超载", "受到的所有伤害 +" + stats.overloadPct + "%"));
   if (frost > 0 && !tags.includes("冻"))
     blocks.push(
@@ -13406,6 +13410,8 @@ function placementBlocked(from, to) {
 }
 function exchange(from, to) {
   if (cellLock(from.pos) || cellLock(to.pos) || placementBlocked(from, to)) return null;
+  if (to.stack && (to.pos < bodyOf().size || g.board[to.pos] != null ||
+      cellLock(bodyIndex(to.pos)) || g.board[bodyIndex(to.pos)] == null)) return null;
   if (from.sell != null || to.stock != null) return null;
   if (from.stock != null || to.sell != null) return tradeQuote(from, to);
   let board = g.board.slice(),
@@ -13419,12 +13425,16 @@ function exchange(from, to) {
     !Number.isInteger(j) ||
     i < 0 ||
     j < 0 ||
-    (src === board && !bodyOf().live[i]) ||
+    (src === board && !bodyOf().live[bodyIndex(i)]) ||
     src[i] !== from.k ||
     from.k == null
   )
     return null;
   if (src === dst && i === j) return null;
+  if (dst === board && j >= bodyOf().size && dst[j] == null) {
+    if (!to.stack || dst[bodyIndex(j)] == null || (src === board && bodyIndex(i) === bodyIndex(j))) return null;
+    extendPlane(board);
+  }
   let back = dst[j] ?? null;
   src[i] = back;
   while (dst.length < j) dst.push(null);
@@ -13435,7 +13445,7 @@ function exchange(from, to) {
   const origin = src === board ? boardRanks : bagRanks,
     target = dst === board ? boardRanks : bagRanks;
   [origin[i], target[j]] = [target[j] ?? 0, origin[i]];
-  return { board, bag, back, boardRanks, bagRanks: ranksFor(bag, bagRanks) };
+  return { board, bag, back, boardRanks: ranksFor(board, boardRanks), bagRanks: ranksFor(bag, bagRanks) };
 }
 function applyPlacement(from, to, next) {
   moveBorrowed(from, to);
@@ -13443,14 +13453,12 @@ function applyPlacement(from, to, next) {
   g.bagRanks = next.bagRanks;
   g.board = next.board;
   g.bag = next.bag;
-  if (canResizeBody()) compactOverload();
   save();
 }
 function commit(from, to) {
   const reason = lockReason(from.pos) || lockReason(to.pos) ||
     (placementBlocked(from, to) && "这里不能放入器官");
   if (reason) {
-    if (canResizeBody()) compactOverload();
     sel = null;
     render();
     flashNotice(reason, "drop");
@@ -13458,7 +13466,6 @@ function commit(from, to) {
   }
   let next = exchange(from, to);
   if (next?.error) {
-    if (canResizeBody()) compactOverload();
     sel = null;
     render();
     $("siteNotice").textContent = next.error;
@@ -13513,7 +13520,7 @@ function equip(from) {
   const board = g.board.slice(),
     shape = bodyOf();
   for (let pos = 0; pos < board.length; pos++) {
-    if (!shape.live[pos] || shape.outer?.[pos] || board[pos] != null || !acceptsOrgan(pos, shape)) continue;
+    if (!shape.live[pos] || board[pos] != null || !acceptsOrgan(pos, shape)) continue;
     // A burning cell may be inactive until a fire organ is placed in it.
     board[pos] = from.k;
     const active = stagePreview(board).cells[pos][1] > 0;
@@ -13565,12 +13572,50 @@ function address(el) {
 function targetAt(node) {
   return node?.closest("[data-area]");
 }
-function outerReady() {
-  return g.trip.overloadReady || overloadCount(g.board, geometry(g.shape)) > 0;
+function extendPlane(board) {
+  if (board.length === bodyOf().size) board.push(...Array(board.length).fill(null));
+}
+function stopHold() {
+  const hold = drag?.hold;
+  if (!hold) return;
+  clearTimeout(hold.warn);
+  clearTimeout(hold.ready);
+  hold.el.classList.remove("charging", "stackReady");
+  hold.el.querySelector(".stackCrack")?.remove();
+  hold.el.querySelector(".stackGhost")?.remove();
+  $("ghost").style.visibility = "";
+  drag.hold = null;
+}
+function startHold(from, el, to) {
+  if (!drag?.moving || run || g.intermission || $("modal").open ||
+      !(g.phase === "prep" || g.phase === "shop" || echoEditing()) ||
+      to.pos == null || to.k == null || to.pos >= bodyOf().size ||
+      g.board[to.pos + bodyOf().size] != null || from.pos === to.pos) return;
+  const hold = drag.hold = {
+    el, start: performance.now(), to: { pos: to.pos + bodyOf().size, stack: true },
+  };
+  const valid = () => drag?.hold === hold && el.isConnected && hovered === el && !run &&
+    !$("modal").open && g.board[to.pos] === to.k && acceptsOrgan(to.pos) && !cellLock(to.pos);
+  hold.warn = setTimeout(() => {
+    if (!valid()) return;
+    el.classList.add("charging");
+    el.insertAdjacentHTML("beforeend", '<span class="stackCrack">' + terrainArt("",to.pos,true) + '</span>');
+  }, 1000);
+  hold.activate = () => {
+    if (!valid()) return;
+    const result = exchange(from, hold.to);
+    if (!result || result.error) return;
+    el.classList.add("stackReady");
+    el.insertAdjacentHTML("beforeend", '<span class="stackGhost">' + icon(from.k) + '</span>');
+    drawIcons(el.querySelector(".stackGhost"));
+    $("ghost").style.visibility = "hidden";
+    previewResult(from, el, hold.to, result);
+  };
+  hold.ready = setTimeout(hold.activate, 2000);
 }
 function preview(from, el) {
-  if (el?.classList.contains("overloadSlot") && !outerReady()) el = null;
   if (hovered === el) return;
+  stopHold();
   hovered?.classList.remove("target", "bad");
   hovered = el;
   if (!el) {
@@ -13598,15 +13643,31 @@ function preview(from, el) {
     showLinks(from);
     return;
   }
-  const stats = g.intermission ? stagePreview(result.board, result.boardRanks)
-    : calc(result.board, g.n, zone()[2], 1, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
+  startHold(from, el, to);
+  previewResult(from, el, to, result);
+}
+function previewResult(from, el, to, result) {
+  const locks = g.trip.locks;
+  const previewTrip = { locks: { ...locks } };
+  normalizeStacks(result.board, result.boardRanks, previewTrip);
+  g.trip.locks = previewTrip.locks;
+  let stats;
+  try {
+    stats = g.intermission
+      ? stagePreview(result.board, result.boardRanks)
+      : calc(result.board, g.n, zone()[2], 1, null, bodyOf(), windLevel(result.boosts), result.boardRanks);
+  } finally {
+    if (locks) g.trip.locks = locks;
+    else delete g.trip.locks;
+  }
   let blocked = to.pos != null && !stats.cells[to.pos][1];
   el.classList.add("target");
-  if (blocked) el.classList.add("bad");
+  el.classList.toggle("bad", blocked);
   info(from, { stats, trade: result });
   showLinks(from, to, result, stats);
 }
 function clearPreview() {
+  stopHold();
   clearTimeout(inspectTimer);
   clearLights();
   hovered?.classList.remove("target", "bad");
@@ -13646,52 +13707,13 @@ function needsBagPage(from) {
     (g.bag.length + bagSupplies().length) % perPage === 0
   );
 }
-// Expand only for a deliberate drag. Ordinary drops and cancellation restore
-// the original coordinates before any save, including frost and borrowed slots.
-function compactOverload() {
-  const shape = geometry(g.shape);
-  if (!shape.outer || shape.outer.some((on,i) => on &&
-    (g.board[i] != null || g.frost[i] || g.trip.blessed.includes(i) || cellLock(i)))) return false;
-  resizeBody(g);
-  return true;
-}
-function redrawPlacement() {
-  previewBoard = battleBoard();
-  prepared = stagePreview();
-  renderBody(g.board);
-  drawIcons($("grid"));
-}
-function startOuterDrag() {
-  if (!canResizeBody() || drag.from.k == null || $("modal").open) return;
-  const from = drag.from;
-  if (!geometry(g.shape).outer) {
-    const n = g.n;
-    sel = null;
-    drag.opened = g;
-    resizeBody(g);
-    if (from.pos != null) from.pos = (Math.floor(from.pos / n) + 1) * g.n + from.pos % n + 1;
-    redrawPlacement();
-    if (from.pos != null) drag.el = $("grid").children[from.pos];
-  }
-  $("grid").classList.add("placing");
-}
-function cancelDrag(destination = null) {
+function cancelDrag() {
   clearPreview();
   if (!drag) return;
   clearTimeout(drag.timer);
   drag.arrow?.classList.remove("tabHover");
   let { el, id, from, moving } = drag;
-  const opened = drag.opened === g;
   drag = null;
-  $("grid").classList.remove("placing");
-  if (opened) {
-    const shape = geometry(g.shape);
-    if (!shape.outer?.[destination?.pos] && compactOverload()) {
-      if (from.pos != null) from.pos = terrainIndex(shape, from.pos);
-      if (destination?.pos != null) destination.pos = terrainIndex(shape, destination.pos);
-      redrawPlacement();
-    }
-  }
   if (moving && !el.matches(".springCell") && needsBagPage(from)) {
     renderBag();
     drawIcons($("list"));
@@ -13770,7 +13792,6 @@ desk.addEventListener("pointerdown", (e) => {
   drag = {
     el,
     previous,
-    origin: el.getBoundingClientRect(),
     spring,
     from: spring ? springAddress(spring) : address(el),
     id: e.pointerId,
@@ -13803,7 +13824,6 @@ desk.addEventListener("pointermove", (e) => {
     drag.moving = true;
     document.body.classList.add("dragging");
     if (drag.spring) desk.setPointerCapture(e.pointerId);
-    else startOuterDrag();
     el = drag.el;
     el.classList.add("origin");
     let ghost = $("ghost");
@@ -13857,36 +13877,6 @@ desk.addEventListener("pointermove", (e) => {
     node?.closest("[data-supply]") ? null : tradeTarget(node, from),
   );
 });
-function reboundOrgan(k, hit, origin) {
-  const flash = document.createElement("div");
-  flash.className = "outerCrack";
-  flash.setAttribute("aria-hidden", "true");
-  Object.assign(flash.style, {
-    left: hit.left + "px", top: hit.top + "px",
-    width: hit.width + "px", height: hit.height + "px",
-  });
-  flash.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="#f2dbff" stroke-linejoin="round">
-    <path stroke-width="1.9" d="M5 11L22 20L20 24L32 32L29 38L40 44L38 49L48 62M32 32L44 25L42 21L60 9M29 38L18 41L19 46L5 53"/>
-    <path d="M22 20L24 11L20 3M44 25L54 29L62 25M40 44L53 43L58 48M18 41L9 36"/>
-  </svg>`;
-  document.body.append(flash);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!still) {
-    flash.insertAdjacentHTML("beforeend", icon(k));
-    drawIcons(flash);
-    const dx = origin.left + origin.width / 2 - hit.left - hit.width / 2;
-    const dy = origin.top + origin.height / 2 - hit.top - hit.height / 2;
-    flash.lastElementChild.animate([
-      { transform: "scale(.84)" },
-      { transform: `translate(${dx * .38}px, ${dy * .38 - 32}px) rotate(-14deg) scale(1.1)`, offset: .35 },
-      { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 },
-    ], { duration: 290, easing: "ease-out", fill: "forwards" });
-  }
-  flash.firstElementChild.animate(still ? [{opacity:1},{opacity:0}] : [
-    { transform:"scale(.45)" }, { transform:"scale(1.12)", offset:.22 },
-    { transform:"scale(1)", opacity:1, offset:.5 }, { opacity:0 },
-  ], {duration: 490}).onfinish = () => flash.remove();
-}
 desk.addEventListener("pointerup", (e) => {
   if (e.pointerId !== drag?.id) return;
   const { el, from, moving, previous } = drag;
@@ -13907,19 +13897,12 @@ desk.addEventListener("pointerup", (e) => {
   if (node?.closest("[data-supply]")) return cancelDrag();
   const to = tradeTarget(node, moving ? from : null);
   const onBag = node?.closest("#list");
-  const destination = to && moving ? address(to) : null;
-  if (!run && destination && to.classList.contains("overloadSlot") && !outerReady()) {
-    const attempt = exchange(from, destination);
-    const hit = to.getBoundingClientRect(), origin = drag.origin;
-    cancelDrag();
-    if (attempt && !attempt.error) {
-      g.trip.overloadReady = true;
-      save();
-      reboundOrgan(from.k, hit, origin);
-    }
-    return;
-  }
-  cancelDrag(destination);
+  const hold = drag.hold;
+  const elapsed = hold && hold.el === to && performance.now() - hold.start >= 2000;
+  if (elapsed && !to.classList.contains("stackReady")) hold.activate();
+  const ready = elapsed && to.classList.contains("stackReady");
+  const destination = to && moving ? (ready ? hold.to : address(to)) : null;
+  cancelDrag();
   if (run) return;
   if (moving) {
     if (destination) commit(from, destination);
@@ -14276,7 +14259,7 @@ function showStats(openKey = "") {
             if (bonus) note = " · 含" + source + (bonus > 0 ? " +" : " ") + fmt(bonus, stat);
           }
           rows.push("<div>" + icon(k) + organs[k].name + " <small>" +
-            (1 + Math.floor(i / g.n)) + " 行 " + (1 + i % g.n) + " 列" + note +
+            (1 + Math.floor(bodyIndex(i) / g.n)) + " 行 " + (1 + i % g.n) + " 列" + note +
             "</small>" + diff(row[stat], converted ? "atk" : stat) + "</div>");
         }
         if (totals.terrain?.payoff?.[stat])
@@ -14718,10 +14701,12 @@ function chartTurn(delta = 0) {
     : frame;
   const grid = chart.querySelector(".miniLayout");
   grid.innerHTML = g.board.map((k, i) => {
-    if (!shape.live[i]) return "<span></span>";
+    if (!shape.live[terrainIndex(shape,i)]) return "<span></span>";
+    if (i >= shape.size && k == null) return "";
+    const stack = stackedAt(g.board, shape, i);
     const [tag, rate] = marks[i] ?? ["", 1];
     const note = rate === 0 ? "停" : rate !== 1 ? "×" + rate : tag;
-    return `<span class="miniTile${rate === 0 ? " blockedTile" : rate > 1 ? " boostedTile" : ""}" style="--env:${envColors[tag[0]] ?? "transparent"}">
+    return `<span class="miniTile${stack ? i < shape.size ? " stackBase" : " stackTop" : ""}${rate === 0 ? " blockedTile" : rate > 1 ? " boostedTile" : ""}" style="${stack ? stackPlace(i,shape) : ""};--env:${envColors[tag[0]] ?? "transparent"}">
       ${terrainArt(tag, i)}${k == null ? "" : icon(k)}${note ? "<b>" + note + "</b>" : ""}
     </span>`;
   }).join("");
@@ -16546,12 +16531,11 @@ function newJourney(meta, bodyId) {
     found: [],
     wins: 0,
     riftCount: 0,
-    overloadReady: false,
     restShield: 0,
     boosts: [],
     blessed: [],
   };
-  g.frost = Array(g.board.length).fill(0);
+  g.frost = Array(bodyOf().size).fill(0);
 }
 function startFirstJourney() {
   const meta = profile();
@@ -18119,7 +18103,7 @@ function carriedOrgans() {
     ...g.bag.map((k, bag) => ({ k, bag })),
     ...g.board.map((k, pos) => ({ k, pos })),
   ].filter(s => organs[s.k] &&
-    (s.pos == null || shape.live[s.pos]) &&
+    (s.pos == null || shape.live[bodyIndex(s.pos)]) &&
     !g.trip.borrowed?.some(loan => sameOrgan(s, loan)));
 }
 function spliceSources() {
@@ -18205,7 +18189,7 @@ function commitSplice(pair, locks) {
     boardRanks: ranksFor(before.board, before.boardRanks),
     bagRanks: ranksFor(before.bag, before.bagRanks),
     meta: structuredClone(before.meta),
-    trip: { ...before.trip, found: before.trip.found.slice() },
+    trip: structuredClone(before.trip),
   };
   for (const { pos, bag } of pair) {
     if (pos != null) {
@@ -18706,7 +18690,7 @@ function materialPicker(available) {
       `<button data-shift="-1" aria-label="上一页" ${inventoryPage ? "" : "disabled"}>◀</button>
         ${inventoryPage + 1} / ${pages}
        <button data-shift="1" aria-label="下一页" ${inventoryPage + 1 < pages ? "" : "disabled"}>▶</button>`;
-    const cols = body ? g.n : 5, rows = body ? g.board.length / g.n : 4;
+    const cols = body ? g.n : 5, rows = body ? g.shape.length : 4;
     panel.innerHTML = `<div class="matrix" style="--n:${cols};--rows:${rows}">${body
       ? bodyTiles(g.board, prepared.cells, shape) : bagTiles(inventoryPage, slots)}</div>`;
     // Same slots as the battlefield, but only the workshop owns these inputs.
@@ -18856,7 +18840,7 @@ function reaperPrice(k) {
 function reaperOffers() {
   const shape = geometry(g.shape);
   const available = new Set(shape.live.flatMap((live, i) =>
-    live && !cellLock(i) && !g.trip.borrowed?.some(s => s.pos === i) ? [i] : []));
+    live && !lockedCoordinate(i) && !g.trip.borrowed?.some(s => s.pos != null && bodyIndex(s.pos) === i) ? [i] : []));
   const offers = [];
   let stream = 211, remaining = shape.count - 1;
   const pick = list => list[siteRoll(g.trip.pos, stream++) % list.length];
@@ -18888,7 +18872,7 @@ function tradeReaper(index) {
   const { k, cells } = offer, shape = geometry(g.shape);
   if (reaperPrice(k) !== cells.length || organRarity(k) !== 4 ||
       cells.length >= shape.count || new Set(cells).size !== cells.length ||
-      cells.some(i => !shape.live[i] || cellLock(i) || g.trip.borrowed?.some(s => s.pos === i))) return;
+      cells.some(i => !shape.live[i] || lockedCoordinate(i) || g.trip.borrowed?.some(s => s.pos != null && bodyIndex(s.pos) === i))) return;
 
   // A reload mid-animation resumes AFTER both the payment and reward.
   const before = g, oldPage = page;
@@ -18897,7 +18881,7 @@ function tradeReaper(index) {
     g = structuredClone(before);
     syncFusionSlots();
     const mask = g.shape.map(row => [...row]);
-    for (const pos of cells) {
+    for (const pos of cells.flatMap(i => stackedAt(g.board, shape, i) ? [i, i + shape.size] : [i])) {
       const item = g.board[pos];
       if (item != null) {
         const bag = freePocket(g.bag);
@@ -18906,7 +18890,9 @@ function tradeReaper(index) {
         returned.push({ pos, bag, k: item });
       }
       g.board[pos] = null;
-      g.boardRanks[pos] = g.frost[pos] = 0;
+      g.boardRanks[pos] = 0;
+      if (pos >= shape.size) continue;
+      g.frost[pos] = 0;
       mask[Math.floor(pos/g.n)][pos%g.n] = "x";
     }
     g.shape = mask.map(row => row.join(""));
@@ -19716,11 +19702,11 @@ function eventCells() {
   return calc(g.board, g.n, zone()[2], 1).cells;
 }
 function blessingCells(cells = eventCells()) {
-  return bodyOf().live.map((live, i) =>
-    live && !cellLock(i) && !g.trip.blessed.includes(i) && frostAt(i) < 3 && cells[i][1] > 0);
+  return occupiedShape(bodyOf(), g.board).live.map((live, i) =>
+    live && !lockedCoordinate(i) && !g.trip.blessed.includes(bodyIndex(i)) && frostAt(i) < 3 && cells[i][1] > 0);
 }
 function blessingChoices(e) {
-  const { width, rows, live } = bodyOf();
+  const { width, rows, live, size } = occupiedShape(bodyOf(), g.board);
   const amber = e.id === "amber";
   const cells = eventCells();
   const allowed = amber ? live.map((on, i) => on && canSeal(i)) : blessingCells(cells);
@@ -19729,20 +19715,21 @@ function blessingChoices(e) {
     : (allowed.some(Boolean) ? "拖动调整位置，点选一格" : "没有可强化的格子");
   const slots = live
     .map((on, i) => {
-      if (!on) return "<span></span>";
+      if (!on) return i < size ? "<span></span>" : "";
+      const stack = stackedAt(g.board, bodyOf(), i);
       const k = g.board[i],
-        star = g.trip.blessed.includes(i);
+        star = g.trip.blessed.includes(bodyIndex(i));
       const name = k == null ? "空格" : organs[k].name + rankSuffix(g.boardRanks?.[i]);
       const status = star ? "已强化" : cellLock(i) ? "已锁定" :
         allowed[i] ? "" : amber ? "不可封存" : frostAt(i) >= 3 ? "冻结" : "失效";
       const mark = star ? "★" : status === "已锁定" ? "锁" :
         status === "冻结" ? "冰" : status && (!amber || k != null) ? "×" : "";
-      const label = `${Math.floor(i / width) + 1}行${(i % width) + 1}列 · ${name}`;
+      const label = `${Math.floor(bodyIndex(i) / width) + 1}行${(i % width) + 1}列 · ${name}`;
       const [tag, m] = cells[i];
       const note = tag === "冻" ? "（解冻后生效）" : m ? "" : "（暂时失效）";
       const preview = amber && allowed[i]
         ? ` · 首回合 ×${fmt(m)} → ×${fmt(m * sealMultiplier(i, amberFactor))}${note}` : "";
-      return `<button class="springCell" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "data-unavailable"} ${cellLock(i) ? "disabled" : ""} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
+      return `<button class="springCell${stack ? i < size ? " stackBase" : " stackTop" : ""}" style="${stack ? stackPlace(i,bodyOf()) : ""}" data-cell="${i}" aria-label="${label}${preview}${status}" aria-pressed="false" ${allowed[i] ? "" : "data-unavailable"} ${cellLock(i) ? "disabled" : ""} onclick="selectBlessing(this)">${k == null ? "" : icon(k)}${mark ? `<b>${mark}</b>` : ""}</button>`;
     })
     .join("");
   return `<section class="springVisit${amber ? " amberVisit" : ""}">
@@ -19779,6 +19766,7 @@ function moveSpringOrgan(from, target) {
   choices.innerHTML = blessingChoices(e);
   linkTerms(choices);
   render();
+  if (selected >= bodyOf().size && g.board[selected] == null) selected = bodyIndex(selected);
   const cell = choices.querySelector('.springCell[data-cell="' + selected + '"]');
   if (cell) selectBlessing(cell, false);
 }
@@ -19878,7 +19866,7 @@ function takeGift(choice, source) {
   if (item.blessing) {
     const index = Number(selectedBlessing()?.dataset.cell);
     if (!Number.isInteger(index) || !blessingCells()[index]) return;
-    g.trip.blessed.push(index);
+    g.trip.blessed.push(bodyIndex(index));
   }
   soundscape.play("reward");
   g.cash -= cost;
@@ -20032,7 +20020,6 @@ function selectShopTab(tab) {
   // Keep the captured drag source and both panels mounted while crossing tabs.
   if (drag) {
     syncShopTabs();
-    if (fitting) fitBodyHeading();
     info(drag.from);
     showLinks(drag.from);
   } else {
@@ -20195,6 +20182,11 @@ function tradeQuote(from, to) {
     if (cash < purchasePrice) return { error: "金币不足" };
     if (to.pos != null) {
       if (!Number.isInteger(to.pos) || !acceptsOrgan(to.pos)) return null;
+      if (to.pos >= bodyOf().size && board[to.pos] == null) {
+        if (!to.stack || board[bodyIndex(to.pos)] == null) return null;
+        extendPlane(board);
+        while (boardRanks.length < board.length) boardRanks.push(0);
+      }
       if (board[to.pos] != null) {
         const pocket = freePocket(bag);
         bag[pocket] = board[to.pos];
@@ -21933,7 +21925,7 @@ function selectTile(p) {
           art: siteIcon(symbol),
           notes: mapSites[symbol].notes,
         };
-  if (symbol === "reaper") info.notes = [...info.notes, "空洞持续至本次冒险结束，超载也不能补回。"];
+  if (symbol === "reaper") info.notes = [...info.notes, "空洞持续至本次冒险结束，格内器官退回背包。"];
   if (chief && g.trip.challenge) {
     const region = biomes[g.trip.area];
     info.mob = region.boss;
@@ -23003,7 +22995,7 @@ function chill(rand = Math.random, cells = []) {
     shape.live[i] && k != null && g.frost[i] < 3 ? [i] : [],
   );
   if (!ids.length) return;
-  const active = ids.filter((i) => cells[i]?.[1] > 0);
+  const active = ids.filter((i) => cells[i]?.[1] > 0 || cells[i + shape.size]?.[1] > 0);
   if (active.length) ids = active;
   const partial = ids.filter((i) => g.frost[i]);
   if (partial.length && rand() < 0.6) ids = partial;
@@ -23094,7 +23086,7 @@ function endTurn(a, d) {
   }
 }
 function frostAt(i) {
-  return !duel && g.frost && manualSlot(i) ? g.frost[i] || 0 : 0;
+  return !duel && g.frost && manualSlot(bodyIndex(i)) ? g.frost[bodyIndex(i)] || 0 : 0;
 }
 function thawPanel() {
   if (run || duel || g.phase !== "prep" || !g.frost) return;
@@ -23427,9 +23419,10 @@ function trialFormation(record) {
   const shape = occupiedShape(geometry(record.shape), record.board);
   return `<div class="trialFormation" style="--cols:${shape.width}">${record.board
     .map((k, i) => {
-      if (!shape.live[i]) return "<span></span>";
+      const stack = stackedAt(record.board, shape, i);
+      if (!shape.live[i]) return i >= shape.size ? "" : "<span></span>";
       const rank = record.boardRanks[i] || 0;
-      return `<span class="trialSlot${shape.outer?.[i] ? " overloadSlot" : ""}"${shape.outer?.[i] ? ` data-rarity="${organRarity(k)}"` : ""} title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${shape.outer?.[i] ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+      return `<span class="trialSlot${stack ? " overloadSlot " + (i < shape.size ? "stackBase" : "stackTop") : ""}"${stack ? ` style="${stackPlace(i,shape)}" data-rarity="${organRarity(k)}"` : ""} title="${k == null ? "空格" : organs[k].name + rankSuffix(rank)}">${stack ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
     })
     .join("")}</div>`;
 }
@@ -24655,10 +24648,11 @@ function echoFormation(entry) {
   const { board, rows, ranks } = entry;
   const shape = occupiedShape(geometry(rows), board);
   const cells = board.map((k, i) => {
-    if (!shape.live[i]) return "<span></span>";
+    const stack = stackedAt(board, shape, i);
+    if (!shape.live[i]) return i >= shape.size ? "" : "<span></span>";
     const rank = ranks[i];
     const name = k == null ? "" : organs[k].name + (rank ? rankSuffix(rank) : "");
-    return `<span class="echoCell${shape.outer?.[i] ? " overloadSlot" : ""}"${shape.outer?.[i] ? ` data-rarity="${organRarity(k)}"` : ""}${name ? ` data-tip="${name}"` : ""}>${shape.outer?.[i] ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+    return `<span class="echoCell${stack ? " overloadSlot " + (i < shape.size ? "stackBase" : "stackTop") : ""}"${stack ? ` style="${stackPlace(i,shape)}" data-rarity="${organRarity(k)}"` : ""}${name ? ` data-tip="${name}"` : ""}>${stack ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
   });
   return `<div class="echoMap">
     <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
