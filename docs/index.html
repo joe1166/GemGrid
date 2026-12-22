@@ -11783,6 +11783,7 @@ function decodeSave(raw) {
     !Array.isArray(state.meta?.mainQuest?.defeated) ||
     !Number.isInteger(state.meta.mainQuest.index) ||
     !Array.isArray(state.meta.pool) ||
+    (state.meta.materials !== undefined && !validMaterialAmounts(state.meta.materials)) ||
     !companionById(state.bodyId) ||
     !companionById(state.meta.selected) ||
     !state.meta.bodies?.[state.bodyId] ||
@@ -15083,6 +15084,49 @@ function rareDropChance() {
   return 0.55;
 }
 
+// Shared across companions, scoped to one save. Keep item IDs independent of their use.
+const materialNames = {};
+const errandMaterials = {}; // quest key -> delivery stage -> { itemId: count }
+const trainingMaterials = {}; // stat -> target level -> { itemId: count }
+
+function validMaterialAmounts(amounts) {
+  return !!amounts && typeof amounts === "object" && !Array.isArray(amounts) &&
+    Object.entries(amounts).every(([id, n]) =>
+      /^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id) && Number.isSafeInteger(n) && n > 0);
+}
+function materialCount(id, meta = g.meta) {
+  return Object.hasOwn(meta.materials ?? {}, id) ? meta.materials[id] : 0;
+}
+function hasMaterials(cost, meta = g.meta) {
+  return validMaterialAmounts(cost) &&
+    Object.entries(cost).every(([id, n]) => materialCount(id, meta) >= n);
+}
+// Apply the whole bundle or nothing. The caller saves it together with the quest or purchase.
+function changeMaterials(amounts, sign, meta) {
+  if (!validMaterialAmounts(amounts) || (sign !== 1 && sign !== -1)) return false;
+  const stock = { ...meta.materials };
+  for (const [id, n] of Object.entries(amounts)) {
+    const count = materialCount(id, meta) + sign * n;
+    if (!Number.isSafeInteger(count) || count < 0) return false;
+    if (count) stock[id] = count;
+    else delete stock[id];
+  }
+  meta.materials = stock;
+  return true;
+}
+function grantMaterials(rewards, meta = g.meta) {
+  return changeMaterials(rewards, 1, meta);
+}
+function spendMaterials(cost, meta = g.meta) {
+  return changeMaterials(cost, -1, meta);
+}
+function materialText(amounts, showStock = false) {
+  return Object.entries(amounts ?? {}).map(([id, n]) => {
+    const name = Object.hasOwn(materialNames, id) ? materialNames[id] : id;
+    return "　" + name + (showStock ? " " + materialCount(id) + "/" : " ×") + n;
+  }).join("");
+}
+
 // 15 percentage points = 100 organ points. A permanent 2% step costs 20 seeds.
 // Budget income as shares of one training step so changing the currency scales both sides.
 const growthBudget = {
@@ -16489,6 +16533,7 @@ const starterOrgans = [0, 1, 2];
 function profile() {
   return {
     pool: starterOrgans.slice(),
+    materials: {},
     selected: "sprout",
     bodies: Object.fromEntries(
       companions.map(({ id }) => [
@@ -17382,6 +17427,8 @@ function upgrade(stat) {
   const body = g.meta.bodies[g.meta.selected],
     cost = upgradeCost(stat);
   if (cost == null || body.seeds < cost) return;
+  const required = trainingMaterials[stat]?.[body[stat] + 1];
+  if (required && !spendMaterials(required)) return;
   body.seeds -= cost;
   body[stat]++;
   save();
@@ -20899,6 +20946,7 @@ function openErrands(key, receipt = "") {
   const tabs = errandTabs(key);
   const action = !stage && !state.searching ? "接取委托" : state.body ? "交付委托" : "";
   const speaker = state.body ? companionById(state.body).name + " · " : "";
+  const materials = materialText(errandMaterials[key]?.[stage]);
   const speech = entry ? (state.body ? entry.found : entry.start) : line.lines[done ? 2 : i];
   show(
     `<section class="questReward errandPanel ${key}">
@@ -20910,7 +20958,7 @@ function openErrands(key, receipt = "") {
     ${
       entry ? `<h3>琥珀沙丘</h3>
         <div>${state.body ? "✓ 已找到" : "寻找"}${entry.marker}</div>
-        <div class="questPay">${speaker}星芽 +${entry.seeds}　开放雷鸣工坊</div>`
+        <div class="questPay">${speaker}星芽 +${entry.seeds}　开放雷鸣工坊${materials}</div>`
       : done
         ? `<h3>✓ ${line.label}委托完结</h3>
       <div class="questPay">${line.rewards.map((k) => icon(k) + organs[k].name).join("　")}</div>`
@@ -20919,7 +20967,7 @@ function openErrands(key, receipt = "") {
       ${key === "mana" && !i ? `<small>${state.whaleBody ? "菌伞鲸王已击败 · 可依次交付两篇" : state.body ? "交付后可继续菌林委托" : "接取即开放泉谷和菌林 · 同一局内先完成泉谷目标，再击败菌林首领，可连交两篇"}</small>` : ""}
       ${i && !state.body ? "<small>进区赠送" + organs[line.rewards[0]].name + "，已携带则不重复赠送。</small>" : ""}
       ${!i && !state.body ? `<small>入区试用${organs[reward].name}，装上后${line.charge}<br>首步向东找${metEnemy(line.targets[0]) ? monsters[line.targets[0]] : "目标"} · 两项目标可分多次冒险完成</small>` : ""}
-      <div class="questPay">${speaker}星芽 +${errandSeeds[i]}　解锁 ${icon(reward)}${organs[reward].name}</div>`
+      <div class="questPay">${speaker}星芽 +${errandSeeds[i]}　解锁 ${icon(reward)}${organs[reward].name}${materials}</div>`
     }
     <div class="line"><button onclick="closeBox()">返回</button>
       ${huntAvailable().length ? `<button class="huntLink" onclick="openHunts()">地区委托${huntAvailable().some(huntReady) ? " ✓" : ""}</button>` : ""}
@@ -20942,6 +20990,7 @@ function advanceErrand(key, stage) {
   )
     return;
   let receipt = "";
+  const materials = errandMaterials[key]?.[stage];
   if (!stage && line.entry) {
     if (!state.searching) {
       state.searching = true;
@@ -20949,12 +20998,13 @@ function advanceErrand(key, stage) {
       home();
       return openErrands(key, "已接取 · 前往琥珀沙丘");
     }
-    if (!state.body) return;
+    if (!state.body || (materials && !grantMaterials(materials))) return;
     meta.bodies[state.body].seeds += line.entry.seeds;
     receipt = companionById(state.body).name + " · 星芽 +" + line.entry.seeds;
     delete state.searching;
   } else if (stage) {
     if (!state.body || (stage === 1 && !(state.hunted && state.fired))) return;
+    if (materials && !grantMaterials(materials)) return;
     const k = line.rewards[stage - 1],
       count = errandSeeds[stage - 1];
     meta.bodies[state.body].seeds += count;
@@ -20962,6 +21012,7 @@ function advanceErrand(key, stage) {
     recordOrigin(k, "quest", meta);
     receipt = `${companionById(state.body).name} · 星芽 +${count} · 已解锁${organs[k].name}`;
   }
+  if (stage || line.entry) receipt += materialText(materials);
   const whale = key === "mana" && stage === 1 ? state.whaleBody : null;
   Object.assign(state, {
     stage: stage + 1,
@@ -21152,7 +21203,7 @@ function openLantern(
     ${receipt ? `<div class="errandNotice">${receipt}</div>` : ""}
     ${lock ? "" : `<div class="questFaces">${goals}</div>`}
     <div>${hint}</div>
-    ${done || lock ? "" : `<div class="questPay">交付补齐图鉴　${ch.targets.map((id) => icon(loot[id]) + organs[loot[id]].name).join("　")}</div>`}
+    ${done || lock ? "" : `<div class="questPay">交付补齐图鉴　${ch.targets.map((id) => icon(loot[id]) + organs[loot[id]].name).join("　")}${materialText(errandMaterials.lantern?.[part + 1])}</div>`}
     <div class="line"><button onclick="closeBox()">返回</button>
       ${part ? `<button onclick="openLantern('',0)">回看上篇</button>` : ""}
       ${next ? `<button class="go" onclick="openLantern()">查看下篇</button>` : ""}
@@ -21180,6 +21231,8 @@ function advanceLantern(part, claim) {
     s.stage = part + 1;
   } else {
     if (!s.body || !ch.targets.every((id) => s.defeated.includes(id))) return;
+    const materials = errandMaterials.lantern?.[part + 1];
+    if (materials && !grantMaterials(materials)) return;
     const added = ch.targets
       .map((id) => loot[id])
       .filter((k) => !meetsGate(["known", k], meta));
@@ -21189,6 +21242,7 @@ function advanceLantern(part, claim) {
       ? "新收录 · " +
         added.map((k) => organs[k].name).join("、")
       : "两件都已收录，委托完成！";
+    receipt += materialText(materials);
     Object.assign(s, {
       stage: part + 2,
       accepted: false,
@@ -22169,9 +22223,11 @@ function showTraining(id) {
   const selected = companionById(g.meta.selected), body = g.meta.bodies[selected.id];
   const train = (id, label, value, next) => {
     const cost = upgradeCost(id);
-    return `<button class="card" data-upgrade="${id}" ${cost == null || body.seeds < cost ? "disabled" : ""} onclick="upgrade('${id}')">
+    const required = trainingMaterials[id]?.[body[id] + 1];
+    const disabled = cost == null || body.seeds < cost || (required && !hasMaterials(required));
+    return `<button class="card" data-upgrade="${id}" ${disabled ? "disabled" : ""} onclick="upgrade('${id}')">
       <span>${label}　Lv.${body[id]}</span><strong>${value}${cost == null ? "" : " → " + next}</strong>
-      <b class="push">${cost == null ? "已满" : cost + " 星芽"}</b></button>`;
+      <b class="push">${cost == null ? "已满" : cost + " 星芽" + materialText(required, true)}</b></button>`;
   };
   const size = tier => formShape(selected.id,tier).count + " 格";
   const nextSize = upgradeCost("sizeTier") == null ? "" : size(body.sizeTier + 1);
