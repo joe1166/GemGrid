@@ -6453,6 +6453,20 @@ button:disabled {
   #bookDetail { padding-inline: .42em; }
 }
 
+#modal .fieldBook .bookTabs button { position:relative; }
+.bookFresh {
+  position:absolute; top:-.14em; right:-.1em; z-index:4;
+  display:grid; place-items:center; pointer-events:none;
+  width:1.72em; height:1.63em; color:#fff7cc;
+  font:900 .86rem/1 var(--script); letter-spacing:0;
+  background:linear-gradient(160deg,#fa7546,#c12c1f 78%);
+  border:.11em solid #ffde89; border-radius:45% 52% 46% 17%;
+  text-shadow:0 .08em .08em #8d1e13; box-shadow:0 .12em .15em #401a1885;
+  transform:rotate(5deg);
+}
+#villageBook .bookFresh { font-size:1rem; right:-.15em; }
+.bookTabs .bookFresh { font-size:.75rem; top:-.23em; }
+#modal .bookGrid .bookTile.bookPreview { background-image:var(--paint-empty); }
 /* Unknown entries share a neutral socket. */
 #modal .bookGrid .bookTile.fogged { background-image:var(--paint-empty); }
 .enemyShadow {
@@ -7254,7 +7268,9 @@ button:disabled {
 .partyLead button { color: #422c15; text-shadow: none; }
 .villageHouse:focus-visible, .packItem:focus-visible { outline: .14rem solid #ffe09a; outline-offset: .12rem; }
 </style>
-    <style>/* The five houses keep the quest board's left margin clear. */
+    <style>.starbuds { display:inline-flex; vertical-align:middle; align-items:center; gap:.23em; font-style:normal; white-space:nowrap; line-height:1.25; font-variant-numeric:tabular-nums; }
+:is(#world,#modal) .starbuds > img { display:block; height:1.38em; width:1.38em; flex:none; object-fit:contain; filter:drop-shadow(0 .06em .07em #34201773); }
+/* The five houses keep the quest board's left margin clear. */
 #modal .growthHead { display:flex; align-items:center; justify-content:center; gap:.9em; }
 #modal .growthHead button, #modal .packItem button {
   font-size:.93rem; padding:.52em .95em; color:#442715;
@@ -7282,7 +7298,7 @@ button:disabled {
 .growthSpark { position:absolute; pointer-events:none; z-index:30; width:.74rem; aspect-ratio:1; background:#ffec96; clip-path:polygon(50% 0,61% 36%,100% 50%,62% 63%,50% 100%,40% 64%,0 50%,38% 38%); }
 #journeyWallet { display:inline-block; min-width:2ch; text-align:left; font-variant-numeric:tabular-nums; }
 .tallyNote.dropReveal canvas { width:2.65em; }
-.tallyNote.dropReveal span, .tallyNote.harvest b { margin-left:auto; color:var(--mint); }
+.tallyNote.dropReveal span { margin-left:auto; color:var(--mint); }
 .unlockShow:not([hidden]) {
   position:absolute; inset:0; z-index:10; display:flex; flex-direction:column;
   align-items:center; justify-content:center; gap:.95rem; pointer-events:none;
@@ -7636,9 +7652,23 @@ button:disabled {
 .tallyItems > div { display:flex; align-items:center; gap:.32em; font-size:.88em; }
 #modal .tallyItems .pocket { flex:none; width:2.78rem; height:2.78rem; }
 #modal .tallyItems canvas { width:85%; height:85%; }
-.tallyPlace,.tallyNote { display:flex; align-items:center; gap:.62em; padding:.16em .25em; flex-wrap:wrap; }
-.tallyPlace strong { min-width:6em; }
-.tallyPlace > span:nth-child(2) { color:var(--mint); font-size:.9em; }
+.tallyNote { display:flex; align-items:center; gap:.62em; padding:.16em .25em; flex-wrap:wrap; }
+.tallyPlace,.harvest {
+  display:flex; align-items:center; gap:1.3em; padding:.12em .42em;
+  background:linear-gradient(90deg,transparent,#286e6c3b 18%,transparent);
+}
+.tallyEmblem { width:3.6rem; height:3rem; object-fit:contain; flex:none; }
+.tallyPlace > div { flex:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.28em; }
+.arrivalFace { display:flex; align-items:center; gap:.38rem; font-size:.95em; }
+.arrivalFace .beast { width:3.3rem; flex:none; }
+.harvest .starbuds { color:var(--mint); font-weight:bold; font-variant-numeric:tabular-nums; }
+.journeySummary:not(.quiet) .shown .arrivalFace { animation:arrivalJump .47s .07s both; }
+.journeySummary:not(.quiet) .shown .arrivalFace:nth-child(even) { animation-delay:.19s; }
+@keyframes arrivalJump {
+  from {opacity:0; transform:translateY(.4em) scale(.82)}
+  55% {opacity:1; transform:translateY(-.2em) scale(1.06)}
+  to {opacity:1; transform:none}
+}
 .tallyNote img { width:1.9em; height:1.9em; object-fit:contain; }
 .journeyFoot { display:grid; place-items:center; height:2.7rem; flex:none; }
 #modal #journeyDone {
@@ -9232,7 +9262,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
         <small id="returnNote" role="status"></small>
       </div>
     </dialog>
-    <script src="1f12e2fd018272b2dd8a.js"></script><script>
+    <script src="2df55cb534e6a27e7081.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent="加载失败，轻触重试";
@@ -9301,6 +9331,9 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
   if (hurt) ctx.filter = "brightness(1.6)";
   ctx.drawImage(im, left, top, w, h);
   ctx.restore();
+}
+function starbuds(value, gain = false) {
+  return `<i class="starbuds"><img src="${sprites.icons[3].src}" alt="星芽" draggable="false">${gain ? "+" : ""}${value}</i>`;
 }
 function icon(k, reward = false) {
   const target = reward === true ? ` data-reward="${k}"` : "";
@@ -11200,6 +11233,17 @@ Object.assign(supplies.volt, { grade: 0, price: 4 });
 Object.assign(supplies.feather, { grade: 3, price: 12 });
 // End supply prices
 
+function noteSupply(id,meta = g.meta) {
+  const seen = meta.seenSupplies ??= {};
+  if (!seen[id]) {
+    seen[id] = true;
+    flagBook("supplies",id,meta);
+  }
+}
+function grantSupply(id,meta = g.meta) {
+  noteSupply(id,meta);
+  return ++meta.supplies[id];
+}
 function supplyLoadout() {
   return Object.fromEntries(Object.keys(supplies).map(id=>[id,0]));
 }
@@ -11296,7 +11340,7 @@ function useSupply(id) {
 function offerMiruGift() {
   if (g.phase !== "prep" || meetsGate(["gift"])) return false;
   g.meta.miruGift = true;
-  g.meta.supplies.rewind++;
+  grantSupply("rewind");
   save();
   renderBag();
   showMiruGift();
@@ -15627,7 +15671,7 @@ function advanceDaily(id, deliver) {
   if (deliver) {
     if (!state.body || !targets.every(k => state.defeated.includes(k))) return;
     m.seeds += order.seeds;
-    receipt = "星芽 +" + order.seeds;
+    receipt = starbuds(order.seeds,true);
     if (!state.paid && order.organ != null) {
       const known = meetsGate(["known", order.organ]);
       if (!known) m.pool.push(order.organ);
@@ -15656,7 +15700,7 @@ function dailyCards() {
       const action = state?.paid >= today ? "✓ 今日已交付" :
         state?.accepted && !state.body ? "进行中 · " + state.defeated.length + "/2" :
         `<button data-daily="${id}" onclick="advanceDaily('${id}',${!!state?.body})">${state?.body ? "交付" : "接取"}</button>`;
-      return `<article><strong>${label}</strong><small>${goals} · 星芽 +${order.seeds}${first}</small><b>${action}</b></article>`;
+      return `<article><strong>${label}</strong><small>${goals} · ${starbuds(order.seeds,true)}${first}</small><b>${action}</b></article>`;
     }).join("");
 }
 
@@ -16494,6 +16538,9 @@ const arrivalWaves = {
   port: localWaves("port", [77, 149, 150, 151, 152, 153, 154, 155]),
   loom: localWaves("loom", [78, 156, 157, 158, 159, 160, 161, 162]),
 };
+// Only the portrait and habitat become public when the wave opens.
+const arrivalRules = new Map(Object.values(arrivalWaves).flatMap(waves =>
+  waves.flatMap(({clears,mobs}) => mobs.map(id=>[id,clears]))));
 const arrivalsByBoss = Object.fromEntries(Object.entries(arrivalWaves)
   .map(([region, waves]) => [region, waves.flatMap(w => w.mobs)]));
 function bossCleared(id, meta = g.meta) {
@@ -16663,7 +16710,7 @@ function prepareDeparture(meta, bodyId, challenge = false, heirloom = null) {
   newJourney(meta, bodyId);
   g.trip.debrief = { foes: [], before: journeyMilestones() };
   meta.supplies = supplyLoadout();
-  for (const id of meta.packed) meta.supplies[id]++;
+  for (const id of meta.packed) grantSupply(id,meta);
   meta.packed = [];
   g.bag = departureOrgans(bodyId, meta);
   g.trip.freeRefresh = refreshAllowance(meta);
@@ -17328,6 +17375,7 @@ function discoverOrgans(ids, origin) {
     if (origin) recordOrigin(id, origin);
     if (meetsGate(["known", id])) continue;
     g.meta.pool.push(id);
+    flagBook("organs",id);
     g.trip.found.push(id);
     added.push(id);
   }
@@ -17441,6 +17489,7 @@ function finishTrip(clear = false) {
   g.trip.debrief.arrivals = Object.values(g.meta.pendingArrivals ?? {}).flat();
   settleDropUnlocks(g.trip);
   g.meta.pendingArrivals = {};
+  for (const id of g.trip.debrief.arrivals) if (!metEnemy(id)) flagBook("enemies",id);
   g.trip.complete = clear;
   if (clear) {
     g.phase = "echo";
@@ -17871,6 +17920,10 @@ const masteryReward = (id) => masteryConfig.rewards[id];
 const masterySources = organs.map((_, k) =>
   masteryConfig.rewards.filter(({ growth }) => growth === k),
 );
+// Sparse per-slot notifications. Ordinary kills and repeat purchases don't flag entries.
+function flagBook(tab, id, meta = g.meta) {
+  (meta.bookNews ??= {})[tab + ":" + id] = true;
+}
 function killCount(id, meta = g.meta) {
   return meta.kills[id] ?? 0;
 }
@@ -17880,7 +17933,9 @@ function metEnemy(id, meta = g.meta) {
 // The family index still counts once. Bits 1 and 2 reveal each portrait independently.
 function recordEncounter(id, elite, meta = g.meta) {
   const log = (meta.encounters ??= {});
-  log[id] = (log[id] || 0) | (elite ? 2 : 1);
+  const bit = elite ? 2 : 1;
+  if (!(log[id] & bit)) flagBook("enemies",id,meta);
+  log[id] = (log[id] || 0) | bit;
 }
 function metVariant(id, elite, meta = g.meta) {
   if (!metEnemy(id, meta)) return false;
@@ -17890,7 +17945,7 @@ function knownElite(id, meta = g.meta) {
   return metVariant(id, true, meta) && !metVariant(id, false, meta);
 }
 function knownEnemyName(id) {
-  if (!metEnemy(id)) return "？";
+  if (!enemyRevealed(id)) return "？";
   return knownElite(id) ? eliteForms[id].name : monsters[id];
 }
 function masteryTier(count, id = 0) {
@@ -18027,6 +18082,8 @@ function settleDropUnlocks(t) {
       if (sources.includes(mob)) return;
       const first = !sources.length && !meetsGate(["known", k]);
       sources.push(mob);
+      flagBook("enemies",mob);
+      flagBook("organs",k);
       fresh.push({k, mob, name, first});
     });
   }
@@ -18078,7 +18135,9 @@ function knowsDrop(mob, k, meta = g.meta) {
 // Record the actual route separately from collection and from merely seeing a reward.
 function recordOrigin(k, key, meta = g.meta) {
   const old = meta.origins?.[k] ?? [];
-  if (!old.includes(key)) meta.origins = { ...meta.origins, [k]: [...old, key] };
+  if (old.includes(key)) return;
+  meta.origins = { ...meta.origins, [k]: [...old, key] };
+  flagBook("organs",k,meta);
 }
 function hasOrigin(k, kind, id, meta = g.meta) {
   const keys = meta.origins?.[k] ?? [];
@@ -18090,7 +18149,9 @@ function tookDrop(mob, k, meta = g.meta) {
 }
 function revealDrops(mob, ids, meta) {
   const seen = (meta.seenDrops ??= {});
-  seen[mob] = [...new Set([...(seen[mob] ?? []), ...ids])];
+  const before = seen[mob] ?? [];
+  seen[mob] = [...new Set([...before, ...ids])];
+  if (seen[mob].length > before.length) flagBook("enemies",mob,meta);
 }
 const spliceExclusives = new Set([75, 76, 86, 87]);
 function spliceOnly(k) {
@@ -19977,7 +20038,7 @@ function takeGift(choice, source) {
     storeOrgan(item.id);
     discoverOrgans([item.id], "event");
   }
-  if (item.supply) g.meta.supplies[item.supply]++;
+  if (item.supply) grantSupply(item.supply);
   if (item.cash) g.cash += item.cash;
   if (e.id === "blessing" || e.id === "amber") return leaveSite();
   // Save the outcome with its payment. Only Continue marks the tile visited.
@@ -20242,7 +20303,7 @@ function buyOffer(id) {
   }
   g.cash -= price;
   g.offers[index] = null;
-  const quantity = ++g.meta.supplies[id];
+  const quantity = grantSupply(id);
   page = supplyPage(id, unstackable ? quantity - 1 : 0);
   sel = lastTap = null;
   save();
@@ -20654,7 +20715,8 @@ function questRewardText(q) {
 // Chapter one starts with the save. Delivery accepts the next chapter.
 // Knowing the target never writes an encounter, a victory or a drop.
 function enemyRevealed(id, meta = g.meta) {
-  return metEnemy(id, meta) || mainQuests.some((q, index) =>
+  const wave = arrivalRules.get(id);
+  return metEnemy(id, meta) || (!!wave && waveReady(wave,meta)) || mainQuests.some((q, index) =>
     index <= meta.mainQuest.index && q.boss && q.targets.includes(id));
 }
 function questFace(id, area, boss = false) {
@@ -20774,6 +20836,8 @@ function claimQuest(index) {
   )
     return;
   meta.mainQuest = mainProgress(index + 1, meta);
+  for (const id of currentQuest()?.targets ?? [])
+    if (!metEnemy(id,meta)) flagBook("enemies",id,meta);
   save();
   home();
   soundscape.play("reward");
@@ -21846,7 +21910,8 @@ function monsterInfo(id, chief) {
   };
 }
 function candidateName(id, elite = false) {
-  return metVariant(id, elite) ? encounterName(id, false, g.trip.area, elite) : null;
+  return metVariant(id, elite) || (!elite && enemyRevealed(id))
+    ? encounterName(id, false, g.trip.area, elite) : null;
 }
 function battlePreview(p, rank) {
   if (rank === "chief") return { ...battleRanks.chief, art: sketch(rank) };
@@ -22170,7 +22235,7 @@ function openJournal() {
   const t = g.trip;
   show(`<section class="villageNotice">${creature(companionById(t.bodyId).sprite)}
     <h2>${t.complete ? "远征归来" : "旅团手记"}</h2>
-    ${g.meta.runs ? `<p>${companionById(t.bodyId).name} · 通过 ${t.cleared} 区 · 星芽 +${t.earned}</p>
+    ${g.meta.runs ? `<p>${companionById(t.bodyId).name} · 通过 ${t.cleared} 区 · ${starbuds(t.earned,true)}</p>
     <div class="questFaces">${t.found.map(k => icon(k)).join("")}</div>` : ""}
     <b>${t.complete ? "远征归来 · " + questSummary() : storyGoal()}</b>
     <p>远征 ${g.meta.runs} 次　通关 ${g.meta.clears} 次</p></section>`, false, "journalClose");
@@ -22180,7 +22245,7 @@ function home() {
   const person = companionById(m.selected);
   displayWorld(`<div class="village">
     <header class="villageHead">
-      <button class="resident" onclick="showTraining()">${creature(person.sprite)}<strong>${person.name}</strong><span>星芽 ${m.seeds}</span></button>
+      <button class="resident" onclick="showTraining()">${creature(person.sprite)}<strong>${person.name}</strong><span>${starbuds(m.seeds)}</span></button>
       <div class="villageTools"></div>
     </header>
     <div class="villageLane">${villageBuildings.map(villageBuilding).join("")}</div>
@@ -22188,7 +22253,7 @@ function home() {
     <div class="playground">${forms.map(({id,name,sprite},i)=>`<button class="wanderer" aria-label="${name}" style="left:${[49,24,75][i]}%;bottom:${[21,24,19][i]}%" onclick="showTraining('${id}')">${creature(sprite)}<span>${name}</span></button>`).join("")}</div>
     <div class="villageBar">
       <button id="villageMissions" onclick="openMissions()">${villageArt(4)}任务${badge(readyMissions())}</button>
-      <button id="villageBook" onclick="catalogue()">${villageArt(5)}图鉴</button>
+      <button id="villageBook" onclick="catalogue()">${villageArt(5)}图鉴${bookMark(hasBookUpdates())}</button>
       <button onclick="showTraining()">${villageArt(7)}伙伴</button>
       <button onclick="openJournal()">${villageArt(8)}手记</button>
       ${m.trialRecords ? '<button id="trialRecords" onclick="showTrialRecords()">' + villageArt(9) + '试炼纪录</button>' : ""}
@@ -22272,11 +22337,11 @@ function showTraining(id) {
       : combatNumber((base[stat]+increment*next) * statRate(base[stat+"Pct"] + next*growthBudget.trainingPct));
     return `<button class="card" data-upgrade="${id}" ${cost == null || g.meta.seeds < cost ? "disabled" : ""} onclick="upgrade('${id}')">
       <span>${label}　Lv.${level}</span><strong>${total(0)}${cost == null ? "" : " → " + total(1)}</strong>
-      <b class="push">${cost == null ? "已满" : cost + " 星芽"}</b></button>`;
+      <b class="push">${cost == null ? "已满" : starbuds(cost)}</b></button>`;
   };
   refreshResident();
   show(`<section class="training camp">${growthHead("hut")}${formChoices()}
-    <h3>${selected.name}<b>星芽 ${g.meta.seeds}</b></h3>
+    <h3>${selected.name}<b>${starbuds(g.meta.seeds)}</b></h3>
     ${companionTraitLine(selected.id)}
     ${train("power","攻击","atk",30)}
     ${train("guard","防御","def",20)}
@@ -22322,6 +22387,7 @@ function departHome() {
     <script>
 // Home upgrades share the wallet. Individual body training stays on the chosen companion.
 function refreshResident() {
+  syncBookMarks();
   if ($("staging")) {
     const challenge = $("challengeSwitch")?.checked;
     prepareTrip();
@@ -22329,7 +22395,7 @@ function refreshResident() {
     return;
   }
   const el = world.querySelector(".resident"), p = companionById(g.meta.selected);
-  if (el) el.innerHTML = `${creature(p.sprite)}<strong>${p.name}</strong><span>星芽 ${g.meta.seeds}</span>`;
+  if (el) el.innerHTML = `${creature(p.sprite)}<strong>${p.name}</strong><span>${starbuds(g.meta.seeds)}</span>`;
 }
 function growthPulse(node, strike = false) {
   if (!node || videoPrefs.effects === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -22379,9 +22445,9 @@ function showHousePlan(key, raised = false) {
     <h2>${b.name} · Lv.${n}</h2>${villageArt(b.sprite)}
     ${rows}
     ${item ? `<p>${materialNames[item]}　${missing ? "完成「"+errandLines[source].label+"」支线获得" : "已持有"}</p>` : ""}
-    <p>星芽　<b>${g.meta.seeds}</b></p>
+    <p><b>${starbuds(g.meta.seeds)}</b></p>
     <div class="line">${key!=="alchemy" ? `<button onclick="enterBuilding(${villageBuildings.indexOf(b)})">返回</button>` : ""}
-    ${next ? `<button class="go" ${missing || g.meta.seeds<fee ? "disabled":""} onclick="raiseHouse('${key}',${n})">升级 · ${fee} 星芽</button>` : "已满级"}</div>
+    ${next ? `<button class="go" ${missing || g.meta.seeds<fee ? "disabled":""} onclick="raiseHouse('${key}',${n})">升级　${starbuds(fee)}</button>` : "已满级"}</div>
   </section>`,false,"houseClose");
   if (raised) {
     growthPulse($("modal").querySelector(".housePlan img"));
@@ -22415,13 +22481,13 @@ function kitSupply(id, shop=false) {
       ${locked ? '<img class="packLock" src="'+regionArt.lock+'" alt="未解锁">' : ""}</i>
     <span>${s.name}</span>
     ${!shop ? "" : locked ? `<small>主线 ${s.packAt} 解锁</small>` :
-      `<button ${unavailable ? "disabled" : ""} onclick="orderKit('${id}',${held})">${held ? "退回" : kitPrices[id]+" 星芽"}</button>`}
+      `<button ${unavailable ? "disabled" : ""} onclick="orderKit('${id}',${held})">${held ? "退回" : starbuds(kitPrices[id])}</button>`}
   </div>`;
 }
 function openHerbs(pulse="") {
   if (g.phase!=="home" || !meetsGate(["main",2])) return;
   show(`<section class="herbs">${growthHead("shop")}
-    <div class="packSummary">下次冒险 · ${g.meta.packed.length} / ${packCapacity()}<b>星芽 ${g.meta.seeds}</b></div>
+    <div class="packSummary">下次冒险 · ${g.meta.packed.length} / ${packCapacity()}<b>${starbuds(g.meta.seeds)}</b></div>
     <div class="provisions">${Object.keys(kitPrices).map(id=>kitSupply(id,true)).join("")}</div>
     <aside id="prizeBubble" hidden></aside></section>`,false,"herbClose");
   const pane=$("modal").querySelector(".provisions");
@@ -22435,6 +22501,7 @@ function orderKit(id, refund) {
   if (!refund && (m.seeds<kitPrices[id] || m.packed.length>=packCapacity())) return;
   m.packed=refund ? m.packed.filter(x=>x!==id) : m.packed.concat(id);
   m.seeds+=refund ? kitPrices[id] : -kitPrices[id];
+  if (!refund) noteSupply(id,m);
   save();
   refreshResident();
   soundscape.play("buy");
@@ -22465,12 +22532,12 @@ function openSmith(selected, scroll=0, result="") {
       <div>${gradeBadge(r.grades[rank])} · ${["未强化","一阶","二阶"][rank]}</div>
       <strong>${itemStats[r.stat]}　${fmt(value,r.stat)}${rank<2 ? " → "+fmt(after,r.stat) : ""}</strong>
       ${rank<2 && r.grades[rank+1]>r.grades[rank] ? "<span>升至 "+gradeBadge(r.grades[rank+1])+"</span>" : ""}
-      <button class="go" ${block || g.meta.seeds<fee ? "disabled":""} onclick="smithBuy(${k},${rank})">${block || "强化 · "+fee+" 星芽"}</button>
+      <button class="go" ${block || g.meta.seeds<fee ? "disabled":""} onclick="smithBuy(${k},${rank})">${block || "强化　"+starbuds(fee)}</button>
       <small aria-live="polite">${result || "永久生效"}</small>`;
   }
   show(`<section class="smithHome herbs">${growthHead("smith")}<div class="smithBench">
     ${scrollPane('<div class="smithList">'+tiles+'</div>')}
-    <div class="smithDetail"><b>星芽 ${g.meta.seeds}</b>${detail}</div>
+    <div class="smithDetail"><b>${starbuds(g.meta.seeds)}</b>${detail}</div>
     </div><aside id="prizeBubble" hidden></aside></section>`,false,"smithClose");
   const root=$("modal").querySelector(".smithHome");
   root.querySelector(".smithList").scrollTop=scroll;
@@ -22485,6 +22552,7 @@ function smithBuy(k, expected) {
   const {rank,fee,r}=offer;
   g.meta.seeds-=fee;
   g.meta.smithRanks[k]=rank+1;
+  flagBook("organs",k);
   save();
   refreshResident();
   soundscape.furnaceSound("clink");
@@ -22609,6 +22677,44 @@ function bindBookFilters(book) {
 }
 
 const bookPages = { organs: "organ", enemies: "enemy", supplies: "supply" };
+function hasBookUpdates(tab = "") {
+  return Object.keys(g.meta.bookNews ?? {}).some(k => !tab || k.startsWith(tab + ":"));
+}
+function bookMark(isNew) {
+  return isNew ? '<i class="bookFresh" aria-label="新内容">新</i>' : "";
+}
+function syncBookMarks() {
+  const entry = $("villageBook");
+  if (entry) {
+    const mark=entry.querySelector(".bookFresh");
+    if (!hasBookUpdates()) mark?.remove();
+    else if (!mark) entry.insertAdjacentHTML("beforeend",bookMark(true));
+  }
+  for (const [tab,prefix] of Object.entries(bookPages)) {
+    const button = $(prefix+"Tab");
+    if (!button) continue;
+    const mark = button.querySelector(".bookFresh");
+    if (!hasBookUpdates(tab)) mark?.remove();
+    else if (!mark) button.insertAdjacentHTML("beforeend",bookMark(true));
+  }
+}
+function acknowledgeEntry(tile, id) {
+  const tab = tile.dataset.bookSupply != null ? "supplies" : tile.dataset.mob != null ? "enemies" : "organs";
+  const tag = tab + ":" + id;
+  if (!g.meta.bookNews?.[tag]) return;
+  delete g.meta.bookNews[tag];
+  tile.querySelector(".bookFresh")?.remove();
+  syncBookMarks();
+  // Reading the book during a fight must not save a transient combat state.
+  if (Number.isInteger(activeSlot)) {
+    const storageKey = slotKey(key);
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (stored?.meta?.bookNews?.[tag]) {
+      delete stored.meta.bookNews[tag];
+      localStorage.setItem(storageKey, JSON.stringify(stored));
+    }
+  }
+}
 function bookRows() {
   const profiles = monsters.map((_, id) => enemyRevealed(id) ? enemyProfile(id) : null);
   // Build local shelves once per catalogue refresh, not once per known organ.
@@ -22619,9 +22725,9 @@ function bookRows() {
   });
   const items = organs.map((o, id) => meetsGate(["known",id])
     ? { id, known:true, name:o.name, grade:organRarity(id), regions:bookOrigins(id, shelves).regions }
-    : { id, known:false });
+    : { id, known:false, revealed:!!g.meta.revealedDrops[id]?.length });
   const foes = profiles.map((profile, id) => profile ? {
-    id, known: true, ...profile, grade: enemyRarity(id), regions: new Set([biomes[profile.area].id]),
+    id, known: true, ...profile, grade: metEnemy(id) ? enemyRarity(id) : undefined, regions: new Set([biomes[profile.area].id]),
   } : { id, known: false, hiddenEnemy: true, regions: new Set() });
   const goods = Object.entries(supplies).map(([id, { name, grade }]) =>
     ({ id, name, grade, known: true, supply: true }));
@@ -22638,7 +22744,7 @@ function bookTile({ id, name, known, grade, area, boss, elite, hiddenEnemy, supp
   if (hiddenEnemy) return `<button class="bookTile fogged" data-mob="${id}" aria-label="未知敌人，尚未遭遇"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${enemyShadow(id)}</button>`;
   if (!known && g.meta.revealedDrops[id]?.length)
-    return `<button class="bookTile" data-organ="${id}" aria-label="${organs[id].name}，尚未获得"
+    return `<button class="bookTile bookPreview" data-organ="${id}" aria-label="${organs[id].name}，尚未获得"
       tabindex="${active ? 0 : -1}" aria-pressed="${active}">${icon(id)}</button>`;
   if (!known) return `<button class="bookTile fogged" data-organ="${id}" aria-label="未知器官，尚未发现"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">${organShadow(id)}</button>`;
@@ -22646,9 +22752,9 @@ function bookTile({ id, name, known, grade, area, boss, elite, hiddenEnemy, supp
   const mark = !enemy && !supply && hasMastery(id);
   const art = supply ? bookSupplyArt(id) + `<span>${name}</span>`
     : enemy ? creature(monsterSprite(id, area, boss, elite)) : icon(id);
-  return `<button class="bookTile" data-rarity="${grade}"
+  return `<button class="bookTile${grade == null ? " bookPreview" : ""}" ${grade == null ? "" : `data-rarity="${grade}"`}
     data-${supply ? "book-supply" : enemy ? "mob" : "organ"}="${id}"
-    aria-label="${name}，${rarityNames[grade]}"
+    aria-label="${name}${grade == null ? "" : "，"+rarityNames[grade]}"
     tabindex="${active ? 0 : -1}" aria-pressed="${active}">
     ${art}
     ${mark ? '<span class="bookStar">✦</span>' : ""}
@@ -22685,6 +22791,7 @@ function catalogue(tab = "organs", entry = null, elite = null) {
     grid.bookState = { rows: rows[key], grade: "", region: "", sort: "known" };
   }
   $("enemyBook").bookState.variants = new Map();
+  syncBookMarks();
   bindBookHints(book);
   bindBookFilters(book);
   bindPaintScroll(book);
@@ -22830,11 +22937,11 @@ function selectBook(tab, entryId = null, elite = null) {
   $("bookRegion").value = state.region;
   $("bookRarity").value = state.grade;
   $("bookOptions").parentElement.sync();
-  if (target || !grid.childElementCount) refreshBook(grid);
-  else readEntry(grid.querySelector('[aria-pressed="true"]'));
+  if (target || !grid.childElementCount) refreshBook(grid, !!target);
+  else readEntry(grid.querySelector('[aria-pressed="true"]'),false,false);
   if (target) grid.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
-function refreshBook(grid) {
+function refreshBook(grid, direct = false) {
   const state = grid.bookState;
   const rows = state.rows.filter(row =>
     (!state.region || row.regions?.has(state.region)) &&
@@ -22842,17 +22949,22 @@ function refreshBook(grid) {
   const direction = { high: -1, low: 1, known: 0 }[state.sort];
   // Stable ties keep the source order, including named supply IDs.
   rows.sort((a, b) => {
-    if (!a.known || !b.known) return b.known - a.known;
+    if (!a.known || !b.known) return b.known - a.known || Number(!!b.revealed) - Number(!!a.revealed);
+    if (a.grade == null || b.grade == null) return Number(a.grade == null)-Number(b.grade == null);
     return direction * (a.grade - b.grade) || b.known - a.known;
   });
   const active = rows.find(r => r.id === state.id) ?? rows[0];
   grid.innerHTML = rows.length
     ? rows.map(r => bookTile(r, r === active)).join("")
     : '<p class="bookEmpty">没有符合条件的条目</p>';
+  const tab = grid === $("organBook") ? "organs" : grid === $("enemyBook") ? "enemies" : "supplies";
+  rows.forEach((row,i) => {
+    if (g.meta.bookNews?.[tab+":"+row.id]) grid.children[i].insertAdjacentHTML("beforeend",bookMark(true));
+  });
   drawIcons(grid);
-  readEntry(grid.querySelector('[aria-pressed="true"]'), true);
+  readEntry(grid.querySelector('[aria-pressed="true"]'), true, direct);
 }
-function readEntry(tile, reveal = false) {
+function readEntry(tile, reveal = false, direct = true) {
   const detail = $("bookDetail");
   requestAnimationFrame(refreshPaintScroll);
   $("prizeBubble")?.dismiss?.();
@@ -22870,6 +22982,7 @@ function readEntry(tile, reveal = false) {
   if (reveal) tile.scrollIntoView({ block: "nearest" });
   const id = tile.dataset.bookSupply ?? Number(tile.dataset.mob ?? tile.dataset.organ);
   grid.bookState.id = id;
+  if (direct) acknowledgeEntry(tile,id);
   const variant = grid.bookState.variants?.get(id);
   const elite = tile.dataset.mob != null && (variant != null && metVariant(id, variant) ? variant : knownElite(id));
   detail.innerHTML = tile.dataset.bookSupply ? bookSupplyEntry(id)
@@ -23027,6 +23140,8 @@ function enemyEntry(id, elite = knownElite(id)) {
   if (!enemyRevealed(id)) return portrait(enemyShadow(id), "<strong>未知敌人</strong>");
   const profile = enemyProfile(id, elite);
   const { area, boss, name } = profile;
+  if (!metEnemy(id)) return portrait(creature(monsterSprite(id,area,boss)),
+    `<strong>${name}</strong>${habitatBadge(profile)}<small>首次遭遇后揭晓详情</small>`);
   const base = monsterStats(id, area, boss, 1, elite);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title) =>
@@ -24503,7 +24618,7 @@ function prizeScreen(added = []) {
     `<div class="prizeLoot">
       <div class="prizeRewards"><strong>掉落物</strong>
         <span>${icon("coin")}金币 +${p.gold}</span>
-        ${p.gained ? `<span>星芽 +${p.gained}</span>` : ""}
+        ${p.gained ? `<span>${starbuds(p.gained,true)}</span>` : ""}
       </div>
       ${prizeLoot(p.drop, p.bonus, gift, added, p.chimeDrop)}
     </div>
@@ -24579,16 +24694,18 @@ function journeySections(t) {
   }
   const gifts = (t.debrief.newDrops ?? []).map(({k,name,first}) =>
     `<div class="tallyNote dropReveal" ${first ? 'data-unlock="'+k+'"' : ''}>${icon(k)}<strong>${organs[k].name}</strong><span>${name}</span></div>`);
+  const emblem = b => `<img class="tallyEmblem" src="${regionArt[b.id]}" alt="${b.name}" draggable="false">`;
   const harvest = (t.harvest ?? []).map(({area,gained}) =>
-    `<div class="tallyNote harvest" data-gained="${gained}"><img src="${regionArt[biomes[area].id]}" alt="">${biomes[area].name}<b>+${gained}</b></div>`);
+    `<div class="harvest" data-gained="${gained}">${emblem(biomes[area])}${starbuds(gained,true)}</div>`);
   const places = [];
   for (const region of biomes) {
     const ids = arrivals.filter(id => foeHabitats[id] === region.id);
     if (!ids.length) continue;
-    const faces = ids.map(id => metEnemy(id)
-      ? `<span class="bookTile" data-rarity="${enemyRarity(id)}">${creature(monsterSprite(id, null, false, knownElite(id)))}</span>${knownEnemyName(id)}`
-      : `<span class="bookTile fogged" aria-label="未遇见的怪物">${enemyShadow(id)}</span>`);
-    places.push(`<div class="tallyPlace"><strong>${region.name}</strong><span>新增 ${ids.length} 种</span>${faces.join("")}</div>`);
+    const faces = ids.map(id => {
+      const {area,name,elite} = enemyProfile(id);
+      return `<div class="arrivalFace">${creature(monsterSprite(id,area,false,elite))}<strong>${name}</strong></div>`;
+    });
+    places.push(`<div class="tallyPlace">${emblem(region)}<div>${faces.join("")}</div></div>`);
   }
   function changes(key, art) {
     return now[key].filter(name => !before[key].includes(name)).map(name =>
@@ -24597,7 +24714,7 @@ function journeySections(t) {
   return section("击杀进度", rows) +
     section("新收录器官 · " + t.found.length, items) +
     section("新增掉落", gifts) + section("地区新怪物", places) +
-    section("任务达成", changes("ready", 4)) + section("新解锁", changes("opened", 5)) + section("星芽收获",harvest);
+    section("任务达成", changes("ready", 4)) + section("新解锁", changes("opened", 5)) + section("地区收获",harvest);
 }
 
 function showJourneySummary(t, trialEntry) {
@@ -24612,7 +24729,7 @@ function showJourneySummary(t, trialEntry) {
   show(`<section class="prizePage journeySummary" tabindex="-1">
     <h2>冒险总结</h2>
     <div class="journeyBest">${header}<div><small>最远进度</small><strong>${progress}</strong></div>
-      <div><b>${status}</b><span>击败 ${t.wins} 只　星芽 <b id="journeyWallet">${g.meta.seeds - t.earned}</b></span></div>
+      <div><b>${status}</b><span>击败 ${t.wins} 只　${starbuds(`<b id="journeyWallet">${g.meta.seeds - t.earned}</b>`)}</span></div>
     </div>
     ${scrollPane('<div class="journeyList" inert>' + content + '</div>')}
     <div class="unlockShow" hidden></div>
