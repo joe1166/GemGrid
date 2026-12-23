@@ -85,7 +85,7 @@ svg {
   display: block;
   pointer-events: none;
 }
-:is(canvas,img)[data-reward], [data-loot] > canvas,
+[data-loot] canvas,
 :is(.ware,.supplyWare,.spliceResult,[data-remove]) > i, #spliceYield [data-product] > canvas {
   pointer-events: auto;
 }
@@ -807,6 +807,16 @@ dialog .go {
   width: 100%;
   margin: 0.65rem 0;
 }
+.packSocket {
+  position:relative; flex:none; display:inline-grid; place-items:center;
+  pointer-events:auto; vertical-align:middle; font-style:normal;
+  width:2.65em; aspect-ratio:1;
+  background:var(--slot) center/contain no-repeat;
+}
+.packSocket[data-rarity] > :is(canvas,img:first-child) {
+  width:80%; height:auto; aspect-ratio:1; object-fit:contain;
+}
+.card .packSocket { width:3em; }
 .card canvas {
   width: 3em;
 }
@@ -2707,8 +2717,32 @@ button:disabled {
 .regionNode.locked strong {
   filter: saturate(0.42);
 }
+.regionNode.later .island {
+  filter: saturate(.65) brightness(.77) blur(.045em);
+  opacity: .8;
+}
+.regionNode.later strong { filter: saturate(.65) brightness(.86); }
+.regionNode.later:is(:hover, :focus-visible) .island {
+  filter: saturate(.8) brightness(.93);
+  opacity: 1;
+}
+.regionNode.ready::before {
+  content: "";
+  position: absolute;
+  inset: -19%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #fff9bf 24%, #ffe379b8 45%, #ffc34c00 70%);
+}
 .regionNode.ready .island {
-  filter: drop-shadow(0 0 0.12em #fff) drop-shadow(0 0 0.48em #ffd02e);
+  filter: brightness(1.1) drop-shadow(0 0 .13em #fffdeb) drop-shadow(0 0 .54em #ffc13e);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .regionNode.ready::before { animation: routeGlow 2s ease-in-out infinite; }
+  .stillEnvironment .regionNode.ready::before { animation: none; }
+}
+@keyframes routeGlow {
+  0%, 100% { opacity: .55; transform: scale(.88); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 .routeBadge,
 .regionNode .beast {
@@ -2875,7 +2909,7 @@ button:disabled {
   display:inline-flex; flex-wrap:nowrap; gap:.38em; white-space:nowrap;
   vertical-align:middle; line-height:1.28;
 }
-#modal .prizeChip > .bookTile { width:2.2em; }
+#modal .prizeChip > .packSocket { width:2.2em; }
 .prizeChip > img {
   display:block; width:2.15em; height:2.15em; object-fit:contain;
   filter:drop-shadow(0 .12em .08em #071a1c66); image-rendering:auto;
@@ -4153,6 +4187,7 @@ html:lang(en) .riftMap .riftCaption {
   container-type: size;
   max-height: 4rem;
 }
+.giftArt .packSocket,
 .giftArt img,
 .giftArt canvas,
 .giftArt .siteIcon {
@@ -4190,7 +4225,7 @@ html:lang(en) .riftMap .riftCaption {
   border-radius: .65rem;
   padding: .3rem 1.2rem;
 }
-.giftReceipt :is(.siteIcon, canvas, img) {
+.giftReceipt :is(.siteIcon, .packSocket, canvas, img) {
   width: 3rem;
 }
 .giftReceipt small {
@@ -4543,6 +4578,9 @@ html:lang(en) .riftMap .riftCaption {
   background:radial-gradient(#28605ed9,#0e3035eb);
   box-shadow:inset 0 0 0 .2em #102f35, inset 0 0 0 .26em #ecdb9a80, 0 .28em .9em #13281f77;
 }
+#splicePair button i {
+  background:var(--slot) center/contain no-repeat; border:0; border-radius:0; box-shadow:none;
+}
 #splicePair div i b { font-size:1.7em; }
 #splicePair > div { pointer-events:auto; }
 #splicePair div i { opacity:.85; }
@@ -4554,7 +4592,7 @@ html:lang(en) .riftMap .riftCaption {
 }
 #splicePair canvas { width:82%; height:auto; filter:drop-shadow(0 .15em .17em #081923aa); }
 #spliceStage.receiving i, #splicePair button:hover i {
-  box-shadow:0 0 1.35em #97ffdb, inset 0 0 1em #66cfb6;
+  filter:drop-shadow(0 0 .65em #97ffdb);
 }
 #spliceStage[inert] #splicePair { visibility:hidden; }
 .spliceFlight { position:fixed; z-index:150; pointer-events:none; width:4rem; height:auto; filter:drop-shadow(0 .15rem .33rem #05292799); }
@@ -4624,7 +4662,7 @@ html:lang(en) .riftMap .riftCaption {
 }
 #spliceYield { left:50%; top:25%; }
 #spliceYield > div { position:relative; }
-#spliceYield canvas { display:block; width:4.9em; height:auto; filter:drop-shadow(0 0 .45em #102e36) drop-shadow(0 0 .62em var(--metal)); }
+#spliceYield canvas { display:block; box-sizing:border-box; width:5.6em; height:auto; padding:.54em; background:var(--slot) center/contain no-repeat; filter:drop-shadow(0 0 .45em #102e36) drop-shadow(0 0 .62em var(--metal)); }
 #spliceYield span { top:99%; }
 #spliceDesk {
   display:grid; grid-template-columns:1.38fr .92fr 1.18fr; grid-template-rows:minmax(0,1fr);
@@ -4762,7 +4800,7 @@ html:lang(en) .riftMap .riftCaption {
   display:flex; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center;
 }
 .craftAction strong { font-size:1.25em; color:var(--cream); }
-.craftAction > div > :is(.siteIcon,canvas,img) {
+.craftAction > div > :is(.siteIcon,.packSocket) {
   display:block; width:5.2em; height:5.2em; margin:0 0 .7em; object-fit:contain;
 }
 .craftAction .siteButton { align-self:center; min-width:12em; padding:.75em 1.4em; }
@@ -4772,7 +4810,7 @@ html:lang(en) .riftMap .riftCaption {
   text-align:left; font-variant-numeric:tabular-nums; line-height:1.3;
 }
 .smithValues b { text-align:right; color:var(--gold); }
-#craftPreview:has(.smithValues b:nth-of-type(4)) > canvas {
+#craftPreview:has(.smithValues b:nth-of-type(4)) > .packSocket {
   width:3.4em; height:3.4em; margin-bottom:.25em;
 }
 .smithActions { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
@@ -6349,6 +6387,8 @@ html:lang(en) .errandPanel .errandSpeech { max-width: 30em; line-height: 1.35; }
   align-self: stretch;
   overflow-wrap: anywhere;
 }
+#bookDetail:has(> .bookReveal) { display:grid; grid-template-rows:auto 1fr; }
+.bookReveal { place-self:center; text-align:center; color:var(--subtle); }
 .bookHero {
   display: grid;
   grid-template-columns: minmax(0, .78fr) minmax(0, 1.38fr);
@@ -6565,7 +6605,7 @@ html:lang(en) .errandPanel .errandSpeech { max-width: 30em; line-height: 1.35; }
 .bookTier > strong { min-width: 5.2em; white-space: nowrap; }
 .bookTier > small { white-space: nowrap; }
 #bookDetail > .foeStats { margin-top: .55em; }
-#bookDetail button canvas { width: 1.8em; flex: none; }
+#bookDetail button .packSocket { width: 1.95em; }
 .bookTiers { display: grid; gap: .26em; margin: .35em 0; }
 .bookTier {
   display: grid;
@@ -7142,7 +7182,7 @@ html:lang(en) #modal .miruActions button { padding-inline:.6em; }
   color: #422a12;
   font-size: 0.95em;
 }
-#challengeCarry canvas {
+#challengeCarry .packSocket {
   width: 1.7em;
   height: 1.7em;
 }
@@ -7415,13 +7455,7 @@ html:lang(en) .companionName { font-size:.9em; }
   box-shadow:none;
 }
 .provisions .packItem::before { content:none; }
-.provisions .packSocket {
-  pointer-events:auto;
-  display:grid; place-items:center; position:relative; font-style:normal;
-  width:min(3.9rem,100%); aspect-ratio:1;
-  background:var(--slot) center/contain no-repeat;
-}
-.packItem img { width:79%; aspect-ratio:1; object-fit:contain; }
+.provisions .packSocket { width:min(3.9rem,100%); }
 .packLocked .packSocket > img:first-child { opacity:.14; }
 .packLocked .packSocket .packLock {
   position:absolute;
@@ -7565,10 +7599,10 @@ dialog.houseUpgrade { position:fixed; inset:0; margin:auto; }
 html:lang(en) #modal .packItem small { white-space:normal; text-wrap:balance; }
 html:lang(en) #modal .smithDetail .go { white-space:normal; line-height:1.15; padding-inline:1em; }
 html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
-.provisions .packSocket canvas { width:80%; }
 #modal .housePlan { text-align:center; }
 #modal .housePlan > img { width:10rem; height:8.6rem; object-fit:contain; }
 #modal .housePlan .go { height:3.15rem; width:12rem; font-size:1rem; margin:0; }
+.housePlan .go::before, .smithDetail .go::before { content:none; }
 .housePlan .benefit { display:flex; justify-content:space-between; gap:.8em; padding:.45rem .6rem; }
 .housePlan .benefit strong,.smithDetail strong { color:var(--mint); }
 .housePlan .line { justify-content:center; }
@@ -7583,7 +7617,6 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
 #modal .smithDetail .go { margin:0; }
 .growthSpark { position:absolute; pointer-events:none; z-index:30; width:.74rem; aspect-ratio:1; background:#ffec96; clip-path:polygon(50% 0,61% 36%,100% 50%,62% 63%,50% 100%,40% 64%,0 50%,38% 38%); }
 #journeyWallet { display:inline-block; min-width:2ch; text-align:left; font-variant-numeric:tabular-nums; }
-.tallyNote.dropReveal canvas { width:2.65em; }
 .tallyNote.dropReveal span { margin-left:auto; color:var(--mint); }
 .unlockShow:not([hidden]) {
   position:absolute; inset:0; z-index:10; display:grid; place-items:center;
@@ -7597,9 +7630,9 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
 .unlockShow small { color:var(--mint); }
 .unlockShow span { display:grid; justify-items:center; gap:.6rem; position:relative; isolation:isolate; }
 .unlockShow span::before { content:""; position:absolute; width:10rem; aspect-ratio:1; top:-1.7rem; z-index:-1; background:repeating-conic-gradient(#ffda7847 0deg 8deg,transparent 10deg 25deg); mask-image:radial-gradient(#000,transparent 68%); animation:unveilLight 1.55s ease-out both; }
-#modal .unlockShow canvas { width:6.5rem; filter:drop-shadow(0 .23rem .1rem #09142675); animation:unveilItem .58s both; }
+#modal .unlockShow .packSocket { width:6.5rem; filter:drop-shadow(0 .23rem .1rem #09142675); animation:unveilItem .58s both; }
 .unlockShow b { font-size:1.12em; }
-#modal .quiet .unlockShow, #modal .quiet .unlockShow :is(div, canvas), #modal .quiet .unlockShow span::before { animation:none; }
+#modal .quiet .unlockShow, #modal .quiet .unlockShow :is(div, .packSocket), #modal .quiet .unlockShow span::before { animation:none; }
 @keyframes unveilLight { from {transform:rotate(-30deg) scale(.4)} to {transform:rotate(14deg) scale(1.5)} }
 @keyframes unveilVeil { from { opacity:0 } to { opacity:1 } }
 @keyframes unveilItem { 0% {transform:translateY(1rem) scale(.3) rotate(-15deg);opacity:0} 54% {transform:translateY(-.45rem) scale(1.16) rotate(4deg);opacity:1} 100% {transform:none} }
@@ -7964,7 +7997,7 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
   background:none; border-image:var(--paint-confirm) 0 108 fill / 0 1.3em stretch;
   text-shadow:none; color:#432a19; padding:.52em 2.45em; font-weight:bold;
 }
-#modal #journeyDone[hidden] { display:none; }
+#modal #journeyClose[hidden], #modal #journeyDone[hidden] { display:none; }
 .journeySummary:not(.quiet) #journeyDone { animation:journeyRise .24s both; }
 @keyframes journeyRise {
   from { opacity:0; transform:translateY(.52em) scale(.975); }
@@ -8140,7 +8173,7 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
 }
 .trialBook details[open] summary { border-color: var(--gold); }
 .trialBook summary:focus-visible { outline: 2px solid var(--mint); }
-.trialSlot:has(canvas) { background-image: var(--paint-filled); }
+.trialSlot[data-rarity]:not(.overloadSlot) { background-image: var(--slot); }
 #modal .trialSlot canvas { image-rendering: auto; }
 #modal .starTrial button { text-shadow: none; }
 </style>
@@ -8289,8 +8322,8 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
   margin: 1px;
   background: var(--paint-empty) center/100% 100% no-repeat;
 }
-#modal .echoCell:has(canvas) { background-image: var(--paint-filled); }
-#modal .echoCell canvas { position: absolute; width: 91%; height: 91%; }
+#modal .echoCell[data-rarity]:not(.overloadSlot) { background-image: var(--slot); }
+#modal .echoCell canvas { position: absolute; width: 80%; height: 80%; }
 #modal .echoCell b {
   position: absolute;
   bottom: 0;
@@ -9381,7 +9414,8 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   background:radial-gradient(ellipse,#ffd595cc,#daa1ff61 34%,transparent 70%);
 }
 #reaperGifts canvas {
-  width:67%; height:auto; filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
+  width:75%; height:auto; box-sizing:border-box; padding:6%; background:var(--slot) center/contain no-repeat;
+  filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
   transition:translate .22s ease;
   animation:reaperFloat 3s ease-in-out infinite;
 }
@@ -9777,9 +9811,28 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null) {
 function starbuds(value, gain = false) {
   return `<i class="starbuds"><img src="${sprites.icons[3].src}" alt="${tr("core.starbud")}" draggable="false">${gain ? "+" : ""}${value}</i>`;
 }
-function icon(k, reward = false) {
-  const target = reward === true ? ` data-reward="${k}"` : "";
-  return `<canvas width="128" height="128" data-i="${k}"${target}></canvas>`;
+function icon(k) {
+  return `<canvas width="128" height="128" data-i="${k}"></canvas>`;
+}
+// Only revealed rewards share inventory frames and hint targets. Symbols such
+// as coins and mystery illustrations remain plain artwork.
+function rewardSocket(id, { hint = true, rank = 0, overlay = "" } = {}) {
+  const item = Object.hasOwn(supplies, id) ? supplies[id] : null;
+  const grade = item ? item.grade : organRarity(id);
+  const art = item ? `<img draggable="false" alt="" src="${sprites.supplies[item.sprite].src}">` : icon(id);
+  const target = hint ? rewardTarget(id, rank) : "";
+  return `<i class="packSocket" data-rarity="${grade}"${target}>${art}${overlay}</i>`;
+}
+function rewardTarget(id, rank) {
+  return ` data-reward="${id}"` + (rank ? ` data-reward-rank="${rank}"` : "");
+}
+function formationSlot(kind, shape, i, stack, k, rank) {
+  const layer = stack ? " overloadSlot " + (i < shape.size ? "stackBase" : "stackTop") : "";
+  const position = stack ? ` style="${stackPlace(i, shape)}"` : "";
+  const item = k == null ? "" :
+    ` data-rarity="${organRarity(k)}"${rewardTarget(k, rank)} aria-label="${tx(organs[k].name) + rankSuffix(rank)}"`;
+  const badge = rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : "";
+  return `<span class="${kind}${layer}"${position}${item}>${stack ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${badge}</span>`;
 }
 function drawIcons(root) {
   root.querySelectorAll("[data-i]:not([data-ready])").forEach((el) => {
@@ -12732,6 +12785,12 @@ function show(html, lock = false, corner = null) {
     ? `<button id="${corner}" class="cornerClose" aria-label="${corner === "bookClose" ? tr("zones.closeBook") : corner === "infoClose" ? tr("zones.closeInfo") : tr("zones.close")}" onclick="closeBox()">×</button>`
     : "";
   d.innerHTML = close + '<div class="scroll">' + html + back + "</div>";
+  // Simple reward dialogs have no dedicated tooltip layer of their own.
+  const scroll = d.querySelector(".scroll");
+  if (!d.querySelector("#prizeBubble") && scroll.querySelector("[data-reward]")) {
+    d.insertAdjacentHTML("beforeend", '<aside id="prizeBubble" class="rewardHints" hidden></aside>');
+    bindRewardHints(scroll, $("prizeBubble"));
+  }
   d.oncancel = (e) => {
     if (lock) e.preventDefault();
   };
@@ -14067,7 +14126,7 @@ function itemHeading(id, rank = 0, action = "") {
 }
 function inspect(k, pos, a = prepared, source = null) {
   const owned = source?.bag != null || source?.pos != null;
-  const rank = owned && typeof fusionRank === "function" ? fusionRank(source) : 0;
+  const rank = owned && typeof fusionRank === "function" ? fusionRank(source) : source?.rewardRank ?? 0;
   return itemHeading(k, rank) + itemDescription(k, pos, a, rank, source);
 }
 function card(k, action = "", text = "") {
@@ -14075,7 +14134,7 @@ function card(k, action = "", text = "") {
     '<button class="card itemCard" onclick="' +
     action +
     '">' +
-    icon(k) +
+    rewardSocket(k) +
     '<span class="itemBody">' +
     itemTitle(organs[k]) +
     itemDescription(k) +
@@ -14834,7 +14893,7 @@ function showStack(el, panels, bubble = $("bubble")) {
 }
 // In a mixed row the label can be clicked, but only its picture opens a hover card.
 function itemHintTarget(el) {
-  if (!el?.matches("[data-loot], .ware, .supplyWare, [data-remove], [data-product]")) return el;
+  if (!el?.matches(".ware, .supplyWare, [data-remove], [data-product]")) return el;
   return el.querySelector(":scope > :is(i,canvas):hover") ? el : null;
 }
 function showItemHint(el, source, bubble = $("bubble"), pinned = false) {
@@ -14847,7 +14906,7 @@ function showItemHint(el, source, bubble = $("bubble"), pinned = false) {
 // Reward views never expose bag actions. Organ IDs are numeric, supply IDs are named.
 function showRewardHint(el, bubble, pinned = false) {
   const id = el.dataset.reward;
-  showItemHint(el, Object.hasOwn(supplies, id) ? { supply: id } : { k: Number(id) }, bubble, pinned);
+  showItemHint(el, Object.hasOwn(supplies, id) ? { supply: id } : { k: Number(id), rewardRank: Number(el.dataset.rewardRank) || 0 }, bubble, pinned);
 }
 function dismissModalHint() {
   $("prizeBubble")?.dismiss?.();
@@ -14862,7 +14921,7 @@ function openItemBook(button) {
   const tab = supply ? "supplies" : "organs";
   const entry = supply ? id : Number(id);
   if (button.closest(".fieldBook")) return selectBook(tab, entry);
-  if (button.closest(".prizePage, .herbs")) return prizeChild(() => catalogue(tab, entry));
+  if (button.closest(".prizePage, .herbs, .rewardHints")) return prizeChild(() => catalogue(tab, entry));
   openBattleBook(tab, entry);
 }
 function openBattleBook(tab = "organs", entry = null) {
@@ -15958,7 +16017,6 @@ const foeRegions = {
   "loom": ["seaEnd","loomMid","loomEnd",0.95,"火","雷"],
 };
 const foeBudgets = {
-  "tutorialL": [160,160,420,29],
   "plainInL": [160,160,468,31,582,36],
   "plainInM": [160,160,489,32,614,37],
   "plainInH": [160,160,510,33,655,39],
@@ -17184,9 +17242,9 @@ function regionAtlas(t = g.trip) {
 // movement, opponents and rewards, even when reloading or rewinding a step.
 const introPath = [
   { pos: [0, 0], id: "start" },
-  { pos: [1, 0], id: "battle", mob: 0, drop: 2, bonus: 129 },
+  { pos: [1, 0], id: "battle", mob: 0, drop: 129 },
   { pos: [2, -1], id: "blessing" },
-  { pos: [3, -1], id: "battle", mob: 1, drop: 1 },
+  { pos: [3, -1], id: "battle", mob: 1, drop: 130 },
   { pos: [3, 0], id: "shop" },
   { pos: [4, 0], id: "unknown", eventId: "wolf" },
   { pos: [5, -1], id: "battle", mob: 0 },
@@ -17470,13 +17528,7 @@ function rageBonus(s) {
 }
 
 // Only local map progress moves the anchors. Rank selects an H/P pair.
-function encounterBudget(region, grade, rank, step, tutorial) {
-  if (tutorial) {
-    const [atk, def, hp, pressure] = foeBudgets.tutorialL;
-    if (tutorial === "opening") return [atk, def, hp, pressure];
-    // The opening drops a shell. Later lessons should still get through its shield.
-    return [atk, def, hp * [115, 130, 175][rank] / 100, pressure + [7, 9, 13][rank]];
-  }
+function encounterBudget(region, grade, rank, step) {
   const [start, mid, end] = foeRegions[region];
   // Map previews may be requested before the first move.
   step = Math.max(1, Math.min(6, step));
@@ -17492,13 +17544,13 @@ function encounterBudget(region, grade, rank, step, tutorial) {
 
 function monsterStats(mob, area, boss, step = 1, elite = false, options = {}) {
   const region = biomes[area].id;
-  const form = !boss && !elite && !options.tutorial && evolvedForm(mob, area);
+  const form = !boss && !elite && evolvedForm(mob, area);
   const key = region + ":" + mob + (boss ? ":boss" : form ? ":form" : "");
   const row = foeModifiers[key];
   const rank = boss ? 2 : elite || !row[0] ? 1 : 0;
   const grade = options.low ? "L" : row[rank];
-  const budget = encounterBudget(region, grade, rank, step, options.tutorial);
-  let [atk, def, H, P] = rank === 1 && !options.tutorial && row[10]
+  const budget = encounterBudget(region, grade, rank, step);
+  let [atk, def, H, P] = rank === 1 && row[10]
     ? budget.map((value, i) => value * row[10][i]) : budget;
   if (options.guardian) {
     // Halfway between the local elite and boss budgets, keeping the guard’s skills.
@@ -17575,13 +17627,11 @@ function tripEnemy(s) {
   const { area, boss, mob, pos, challenge } = g.trip;
   const step = encounterStep(g.trip);
   const elite = currentElite();
-  const teaching = biomes[area].id === "plain" && !meetsGate(["boss", "plain"]);
-  const tutorial = teaching && (!boss && !elite && !g.trip.wins ? "opening" : "plain");
   const low = !boss && (step === 1 || (!g.trip.rift && pos && (isLanternTile(pos) ||
     (norm(pos) === 1 && reservedTile(pos)))));
   const enemy = {
     ...s,
-    ...monsterStats(mob, area, boss, step, elite, { tutorial, low, guardian: g.trip.rescue && rescueBattle(g.trip) }),
+    ...monsterStats(mob, area, boss, step, elite, { low, guardian: g.trip.rescue && rescueBattle(g.trip) }),
   };
   if (challenge) {
     enemy.hp *= 2;
@@ -18631,27 +18681,13 @@ function dropChoices(id, count, meta = null, elite = null) {
   if (corePercent) choices.push({ k: coreDrop, chance: corePercent / 100 });
   return choices;
 }
-function introBattleDrop(t) {
-  if (!introTrail(t) || t.boss) return null;
-  const tile = introPath[t.step];
-  return tile?.mob === t.mob ? tile : null;
-}
-// The encounter preview and the settlement must see the same pre-win pool.
+// The preview and settlement pin only outcomes available in the live pre-win pool.
 function encounterDrops(t) {
-  const tile = introBattleDrop(t);
-  if (tile?.drop != null) return [{ k: tile.drop, chance: 1 }];
   const choices = dropChoices(t.mob, undefined, g.meta, !!t.elite && !t.boss);
-  if (choices.length >= 2 && !t.boss && !t.elite && biomes[t.area].id === "plain" && !meetsGate(["boss", "plain"])) {
-    // The first fang came from the starter bag. Later, compare only the
-    // last settlement so moving or selling organs cannot reroll this fight.
-    const previous = g.prize?.drop ?? starterOrgans[0];
-    const [a, b] = choices;
-    const base = a.chance + b.chance;
-    if (a.k === previous || b.k === previous) {
-      a.chance = base * (a.k === previous ? 0.1 : 0.9);
-      b.chance = base * (b.k === previous ? 0.1 : 0.9);
-    }
-  }
+  const tile = introTrail(t) && !t.boss && !t.elite ? introPath[t.step] : null;
+  if (tile?.mob === t.mob && tile?.drop != null &&
+      choices.some(({ k, chance }) => k === tile.drop && chance > 0))
+    return [{ k: tile.drop, chance: 1 }];
   return choices;
 }
 function firstSignature(t) {
@@ -18807,12 +18843,11 @@ function firstGift(t, meta) {
 }
 function spoilCandidates(t, meta) {
   const first = rollDrop(t, rollPercent(t.pos, 7) / 100);
-  const intro = introBattleDrop(t);
   const guarantee = firstSignature(t) ? loot[t.mob] : null;
-  const bonus = intro?.bonus ?? challengeReward(t) ?? guarantee;
+  const bonus = challengeReward(t) ?? guarantee;
   const options = [{ k: first, source: "monster" }];
   const count = t.boss ? 3 : t.elite ? 2 : 1;
-  if (count === 1 || intro?.drop != null) return { options, bonus };
+  if (count === 1) return { options, bonus };
 
   const stage = regionRoutes[biomes[t.area].id].stage;
   const gift = firstGift(t, meta);
@@ -19609,7 +19644,7 @@ function bindCraftView(e, craftPage) {
           detail = '<span class="smithValues">' + detail + '</span>';
         }
       }
-      preview.innerHTML = icon(k) + "<strong>" + tx(organs[k].name) +
+      preview.innerHTML = rewardSocket(k, {rank: smith ? rank | smithStar : rank}) + "<strong>" + tx(organs[k].name) +
         (smith ? rankSuffix(rank | smithStar) : "") + "</strong><p>" + detail + "</p>";
     }
     drawIcons(desk);
@@ -19724,8 +19759,8 @@ function reaperView() {
     <div class="harvester"><img alt="${tr("places.reaper")}" src="${sprites.reaper[0].src}">
       <i class="eclipse"></i></div>
     <div id="reaperGifts">${offers.map(({ k, cells, sold }, i) =>
-      `<button type="button" data-deal="${i}" aria-pressed="false" ${sold ? "disabled" : ""}>
-        <i>${icon(k)}</i>
+      `<button type="button" data-deal="${i}" data-product="${k}" aria-pressed="false" ${sold ? "disabled" : ""}>
+        <i data-rarity="${organRarity(k)}">${icon(k)}</i>
         <span class="plinth"><img alt="" draggable="false" src="${sprites.reaper[i + 1].src}">
           <strong>${tx(organs[k].name)}</strong><small>${sold ? tr("places.taken") : tr("places.devour", {n: cells.length})}</small>
         </span>
@@ -19858,7 +19893,7 @@ function bindReaper() {
   confirm.onclick = accept;
   paintBody();
   paintBag();
-  bindMaterialHints([desk], i => sources[i], () => desk.inert);
+  bindMaterialHints([desk, stage], i => sources[i], () => desk.inert);
   bindPaintScroll(desk);
   highlight(-1);
 }
@@ -20131,7 +20166,7 @@ function pactReceipt(result) {
   const reward = choice === 1
       ? pactPurse() + `<strong>${tr("places.later", {n: amount * 2})}</strong>`
       : icon("coin") + "<strong>" + tr("places.gain", {n: cash}) + "</strong>" +
-        (id == null ? "" : icon(id, true) + "<strong>" + tr("places.epic") + " · " + tx(organs[id].name) + " × 1</strong>");
+        (id == null ? "" : rewardSocket(id) + "<strong>" + tr("places.epic") + " · " + tx(organs[id].name) + " × 1</strong>");
   return `<section class="paper giftReceipt" role="status">
     <p>${story}</p>
     <div>${reward}</div>
@@ -20384,7 +20419,7 @@ function eventChoices(e) {
       const action = locked ? tr("places.poor") : face.action;
       const cost = o.cost ? " · " + tr("places.gold", {n: o.cost}) : "";
       return `<button class="paper gift" onclick="takeGift(${i})" ${locked ? "disabled" : ""}>
-   <span class="giftArt">${item ? icon(face.id) : face.art}</span>
+   <span class="giftArt">${item ? rewardSocket(face.id) : face.art}</span>
    ${item ? itemTitle(organs[face.id]) : "<strong>" + face.title + "</strong>"}
    <span class="giftDetails">${item ? itemDescription(face.id) : face.detail}</span>
    <span class="siteButton">${action}${cost}</span>
@@ -20439,8 +20474,8 @@ function giftOptions() {
   });
   const provision = (pool = supplyPool()) => {
     const supply = drawSupply(pool, siteRoll(p, 9) / 2 ** 32);
-    const { sprite, name, description } = supplies[supply];
-    return { supply, art: '<img src="' + sprites.supplies[sprite].src + '" alt="">',
+    const { name, description } = supplies[supply];
+    return { supply, art: rewardSocket(supply),
       title: name + " × 1", detail: description, action: tr("places.pack") };
   };
   switch (e.id) {
@@ -20606,11 +20641,11 @@ function giftReceipt(e, result) {
   const { choice, id, supply, cash, cost } = result;
   let art, reward;
   if (id != null) {
-    art = icon(id, true);
+    art = rewardSocket(id, {rank: result.rank});
     reward = tx(organs[id].name) + (result.smith ? rankSuffix(result.rank) : " × 1");
   } else if (supply) {
     const item = supplies[supply];
-    art = `<img data-reward="${supply}" src="${sprites.supplies[item.sprite].src}" alt="">`;
+    art = rewardSocket(supply);
     reward = item.name + " × 1";
   } else {
     art = icon("coin");
@@ -21420,7 +21455,7 @@ function prizeChip(art, name) {
   return `<span class="prizeChip">${art}<span>${tx(name)}</span></span>`;
 }
 function organPrize(k) {
-  return prizeChip(`<i class="bookTile" data-rarity="${organRarity(k)}">${icon(k)}</i>`,organs[k].name);
+  return prizeChip(rewardSocket(k),organs[k].name);
 }
 function regionPrize(id) {
   return prizeChip(prizeImage(regionArt[id]),biomes.find(b=>b.id===id).name);
@@ -22464,7 +22499,7 @@ function challengeItems(mob) {
     .map((b) => challengeDrops.get(b.id));
 }
 function carriedLabel(k) {
-  return k == null ? tr("foes.challenge.choose") : icon(k) + tx(organs[k].name) + " ›";
+  return k == null ? tr("foes.challenge.choose") : rewardSocket(k) + tx(organs[k].name) + " ›";
 }
 // Home redraws for upgrades and party changes. Keep the pending choice only
 // while this camp is open. An expedition takes its own copy at departure.
@@ -22514,6 +22549,7 @@ function setChallengeItem(k) {
   const button = $("challengeCarry");
   button.dataset.item = k ?? "";
   button.innerHTML = carriedLabel(k);
+  if (k != null) $("spliceBubble").bindReward(button.querySelector("[data-reward]"));
   drawIcons(button);
   closeBox();
 }
@@ -22983,7 +23019,7 @@ function openJournal() {
   show(`<section class="villageNotice">${creature(companionById(t.bodyId).sprite)}
     <h2>${t.complete ? tr("story.journal.return") : tr("story.journal.title")}</h2>
     ${g.meta.runs ? `<p>${tx(companionById(t.bodyId).name)} · ${tr("story.journal.regions",{n:t.cleared})} · ${starbuds(t.earned,true)}</p>
-    <div class="questFaces">${t.found.map(k => icon(k)).join("")}</div>` : ""}
+    <div class="questFaces">${t.found.map(k => rewardSocket(k)).join("")}</div>` : ""}
     <b>${t.complete ? tr("story.journal.return")+" · " + questSummary() : storyGoal()}</b>
     <p>${tr("story.journal.stats",{runs:g.meta.runs,clears:demoEdition ? (g.meta.demoClears ?? 0) : g.meta.clears})}</p></section>`, false, "journalClose");
 }
@@ -23183,7 +23219,7 @@ function prepareTrip() {
     <aside id="spliceBubble" hidden></aside>
   </section>`, 0);
   world.style.backgroundImage = 'url("' + sprites.village[0].src + '")';
-  bindRewardHints($("staging").querySelector(".kitPane"), $("staging").querySelector("#spliceBubble"));
+  bindRewardHints($("staging"), $("staging").querySelector("#spliceBubble"));
 }
 function departHome() {
   if (g.phase !== "home") return;
@@ -23292,7 +23328,7 @@ function showHousePlan(key, raised = false) {
     ${item ? `<p>${materialPrizes({[item]:1})}　${missing ? tr("story.house.quest",{name:tx(errandLines[source].label)}) : tr("story.owned")}</p>` : ""}
     <p><b>${starbuds(g.meta.seeds)}</b></p>
     <div class="line"><button onclick="this.closest('dialog').close()">${tr("story.back")}</button>
-    ${next ? `<button class="go" ${missing || g.meta.seeds<fee ? "disabled":""} onclick="raiseHouse('${key}',${n})">${tr("story.upgrade")}　${starbuds(fee)}</button>` : tr("story.max")}</div>
+    ${next ? `<button class="go" ${missing || g.meta.seeds<fee ? "disabled":""} onclick="raiseHouse('${key}',${n})">${tr("story.upgrade")}${starbuds(fee)}</button>` : tr("story.max")}</div>
   </section>`;
   if (!plan.open) plan.showModal();
   if (raised) {
@@ -23317,14 +23353,13 @@ function raiseHouse(key, n) {
 }
 const kitPrices={ward:1,ember:1,honey:2,mint:1,volt:1};
 function kitOrgan(k) {
-  return `<span class="packItem"><i class="packSocket" data-rarity="${organRarity(k)}" data-reward="${k}">${icon(k)}</i>${tx(organs[k].name)}</span>`;
+  return `<span class="packItem">${rewardSocket(k)}${tx(organs[k].name)}</span>`;
 }
 function kitSupply(id, shop=false) {
   const s=supplies[id], locked=!meetsGate(["main",s.packAt]), held=g.meta.packed.includes(id);
   const unavailable=!held && (g.meta.packed.length>=packCapacity() || g.meta.seeds<kitPrices[id]);
   return `<div class="packItem${locked ? " packLocked":""}" aria-pressed="${held}">
-    <i class="packSocket" data-rarity="${s.grade}" data-reward="${id}"><img src="${sprites.supplies[s.sprite].src}" alt="">
-      ${locked ? '<img class="packLock" src="'+regionArt.lock+'" alt="' + tr("story.locked") + '">' : ""}</i>
+    ${rewardSocket(id, {overlay: locked ? '<img class="packLock" src="'+regionArt.lock+'" alt="' + tr("story.locked") + '">' : ""})}
     <span>${tx(s.name)}</span>
     ${!shop ? "" : locked ? `<small>${tr("story.kit.need",{n:s.packAt})}</small>` :
       `<button ${unavailable ? "disabled" : ""} onclick="orderKit('${id}',${held})">${held ? tr("story.refund") : starbuds(kitPrices[id])}</button>`}
@@ -23366,7 +23401,7 @@ function openSmith(selected, scroll=0, result="") {
   if (g.phase!=="home" || !meetsGate(["main",1])) return;
   const ids=g.meta.pool.filter(k=>masterySources[k]?.length).sort((a,b)=>rarityConfig.organs[a]-rarityConfig.organs[b] || a-b);
   const k=ids.includes(selected) ? selected : ids.find(id=>!smithOffer(id).block) ?? ids[0];
-  const tiles=ids.map(id=>`<button class="bookTile" data-rarity="${organRarity(id)}" data-smith="${id}"
+  const tiles=ids.map(id=>`<button class="bookTile" data-rarity="${organRarity(id)}" data-smith="${id}" data-reward="${id}"
     aria-pressed="${id===k}" onclick="openSmith(${id},this.parentNode.scrollTop)">${icon(id)}
     ${hasMastery(id)?'<span class="bookStar">✦</span>':""}</button>`).join("");
   const offer=smithOffer(k);
@@ -23697,7 +23732,7 @@ function bindBookHints(book) {
   let active, timer, point, frame;
   function itemAt(node) {
     if (!node || !book.contains(node)) return null;
-    return itemHintTarget(node.closest(selector));
+    return node.closest(selector);
   }
   function dismiss() {
     clearTimeout(timer);
@@ -23936,7 +23971,7 @@ function habitatBadge({ area, requirement }) {
 function bookLoot(id, k, showForm = false) {
   const form = showForm && dropFormLabel(id, k);
   return (seenEnemyDrop(id, k) || g.meta.revealedDrops[k]?.includes(id))
-    ? `<button data-loot="${k}" ${meetsGate(["known",k]) ? "" : "data-preview"}>${icon(k)}${organs[k].name}${form ? `<small>${tr("book.only",{form})}</small>` : ""}</button>`
+    ? `<button data-loot="${k}" ${meetsGate(["known",k]) ? "" : "data-preview"}>${rewardSocket(k, { hint:false })}${organs[k].name}${form ? `<small>${tr("book.only",{form})}</small>` : ""}</button>`
     : `<span class="unknownLoot" aria-label="${tr("book.unknownLoot")}">${enemyMark()}</span>`;
 }
 function enemyProgress(id, count) {
@@ -23986,7 +24021,8 @@ function enemyEntry(id, elite = knownElite(id)) {
   const profile = enemyProfile(id, elite);
   const { area, boss, name } = profile;
   if (!metEnemy(id)) return portrait(creature(monsterSprite(id,area,boss)),
-    `<strong>${name}</strong>${habitatBadge(profile)}<small>${tr("book.reveal")}</small>`);
+    `<strong>${name}</strong>${habitatBadge(profile)}`) +
+    `<p class="bookReveal">${tr("book.reveal")}</p>`;
   const base = monsterStats(id, area, boss, 1, elite);
   const challenge = boss ? challengeDrops.get(biomes[area].id) : null;
   const special = (k, title) =>
@@ -24640,7 +24676,7 @@ function trialFormation(record) {
       const stack = stackedAt(record.board, shape, i);
       if (!shape.live[i]) return i >= shape.size ? "" : "<span></span>";
       const rank = record.boardRanks[i] || 0;
-      return `<span class="trialSlot${stack ? " overloadSlot " + (i < shape.size ? "stackBase" : "stackTop") : ""}"${stack ? ` style="${stackPlace(i,shape)}" data-rarity="${organRarity(k)}"` : ""} title="${k == null ? tr("combat.trial.empty") : tx(organs[k].name) + rankSuffix(rank)}">${stack ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+      return formationSlot("trialSlot", shape, i, stack, k, rank);
     })
     .join("")}</div>`;
 }
@@ -25263,6 +25299,7 @@ function prizePresentation() {
 // the original nodes so returning never settles a fight or replays notices.
 function prizeChild(open) {
   const dialog = $("modal"), parent = dialog.querySelector(".scroll");
+  const contents = [...dialog.childNodes];
   const scroll = parent.querySelector(".prizeBody, .journeyList") || parent;
   const top = scroll.scrollTop, focus = document.activeElement;
   const cancel = dialog.oncancel;
@@ -25270,7 +25307,7 @@ function prizeChild(open) {
   open();
   const back = () => {
     hideTerm();
-    dialog.replaceChildren(parent);
+    dialog.replaceChildren(...contents);
     dialog.oncancel = cancel;
     scroll.scrollTop = top;
     document.dispatchEvent(new Event("layoutchange"));
@@ -25372,7 +25409,7 @@ function bindRewardHints(row, bubble, canPin = false) {
     clearTimeout(leaveTimer);
     leaveTimer = setTimeout(dismiss, 180);
   }
-  for (const button of row.querySelectorAll("[data-reward]")) {
+  bubble.bindReward = button => {
     button.onpointerenter = button.onpointermove = e => {
       if (e.pointerType !== "touch" && !pinned && !readingTerms(bubble)) preview(button, false);
     };
@@ -25381,12 +25418,14 @@ function bindRewardHints(row, bubble, canPin = false) {
       if (button.matches(":focus-visible") && !pinned) preview(button, false);
     };
     button.onblur = leave;
+    if (button.onclick) return;
     button.onclick = () => {
       if (!canPin && !hints.temporary) return;
       if (pinned && button === active) dismiss();
       else preview(button, true);
     };
-  }
+  };
+  row.querySelectorAll("[data-reward]").forEach(bubble.bindReward);
   bubble.refreshHint = () => {
     const button = row.querySelector("[data-reward]:hover, [data-reward]:focus-visible");
     if (pinned) return;
@@ -25560,7 +25599,7 @@ function journeySections(t) {
     items.push('<div class="tallyItems prizeSlots">' + group.join("") + '</div>');
   }
   const gifts = (t.debrief.newDrops ?? []).map(({k,name}) =>
-    `<div class="tallyNote dropReveal" data-unlock="${k}">${icon(k)}<strong>${organs[k].name}</strong><span>${displayLabel(name)}</span></div>`);
+    `<div class="tallyNote dropReveal" data-unlock="${k}">${rewardSocket(k, {hint: meetsGate(["known", k])})}<strong>${organs[k].name}</strong><span>${displayLabel(name)}</span></div>`);
   const emblem = b => `<img class="tallyEmblem" src="${regionArt[b.id]}" alt="${tx(b.name)}" draggable="false">`;
   const harvest = (t.harvest ?? []).map(({area,gained}) =>
     `<div class="harvest" data-gained="${gained}">${emblem(biomes[area])}${starbuds(gained,true)}</div>`);
@@ -25602,18 +25641,20 @@ function showJourneySummary(t, trialEntry) {
     <div class="unlockShow" role="button" tabindex="0" aria-live="polite" hidden></div>
     <div class="journeyFoot"><button id="journeyDone" hidden>${tr("results.ok")}</button></div>
     <aside id="prizeBubble" hidden></aside>
-  </section>`, true);
+  </section>`, true, "journeyClose");
   const root = $("modal").querySelector(".journeySummary");
   const pane = root.querySelector(".journeyList"), button = $("journeyDone");
+  const close = $("journeyClose");
+  close.hidden = true;
   bindPaintScroll(root);
   root.focus({ preventScroll:true });
-  button.onclick = () => {
+  close.onclick = button.onclick = () => {
     $("prizeBubble").dismiss?.();
     closeBox();
     if (demoEdition && g.meta.demoEnding) showDemoEnding();
     else if (trialEntry) offerTrial(trialEntry);
   };
-  animateJourney(root, pane, button);
+  animateJourney(root, pane, button, close);
 }
 
 // Each segment ends at a real book milestone. Hold the filled bar through the
@@ -25657,7 +25698,7 @@ function journeyBar(row) {
   };
 }
 
-function animateJourney(root, pane, button) {
+function animateJourney(root, pane, button, close) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches || videoPrefs.effects === "off";
   const lines = Array.from(pane.children);
   const card = root.querySelector(".unlockShow"), wallet = root.querySelector("#journeyWallet");
@@ -25690,8 +25731,8 @@ function animateJourney(root, pane, button) {
     if (lines[i + 1]?.tagName === "H3") at = Math.max(sectionEnd, at + 120) + 60;
     return entry;
   });
-  let clock = 0, last = performance.now(), index = 0, notes = 0, target = 0;
-  let active = [], settledAt = null, lastLine;
+  let clock = 0, last = performance.now(), index = 0, notes = 0;
+  let active = [], lastLine;
   const connected = () => root.isConnected && $("modal").open;
   // Each source owns one acknowledgement. No frame runs while the card is up.
   function showDrop() {
@@ -25701,13 +25742,13 @@ function animateJourney(root, pane, button) {
     const name = lastLine.querySelector("span").textContent;
     const next = queue[index]?.unlock;
     card.innerHTML = `<div><strong>${tr("results.drops")}</strong>
-      <span>${icon(k)}<b>${organs[k].name}</b></span>
+      <span>${rewardSocket(k, {hint:false})}<b>${organs[k].name}</b></span>
       <div>${displayLabel(name)}</div><small>${next ? tr("results.next") : tr("results.continue")}</small></div>`;
     drawIcons(card);
     card.hidden = false;
     card.focus({preventScroll:true});
     soundscape.furnaceSound("milestone");
-    if (!still) growthPulse(card.querySelector("canvas"));
+    if (!still) growthPulse(card.querySelector(".packSocket"));
   }
   card.onclick = e => {
     e.stopPropagation();
@@ -25747,21 +25788,27 @@ function animateJourney(root, pane, button) {
     active = active.filter(item => item.tick ? !item.tick(clock - item.at, false)
       : clock - item.at < item.duration);
     const done = index === queue.length && !active.length;
-    if (lastLine) {
+    if (!done && lastLine) {
       const bottom = pane.scrollHeight - pane.clientHeight;
-      target = index === queue.length ? bottom : Math.min(bottom, Math.max(0,
+      const target = index === queue.length ? bottom : Math.min(bottom, Math.max(0,
         pane.scrollTop + lastLine.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 8));
       const gap = target - pane.scrollTop;
       pane.scrollTop = still || Math.abs(gap) < 5 ? target : pane.scrollTop + gap * (1 - Math.exp(-delta / 57));
     }
-    if (!done || Math.abs(pane.scrollTop - target) > 1) settledAt = null;
-    else settledAt ??= clock;
-    if (settledAt == null || clock - settledAt < 1000) return requestAnimationFrame(frame);
+    if (!done) return requestAnimationFrame(frame);
+
+    // Hand scrolling back once. Zoom rounding and reading earlier rows must
+    // never postpone the controls or start another auto-scroll frame.
     root.classList.add("finished");
     pane.inert = false;
     pane.tabIndex = 0;
-    button.hidden = false;
-    button.focus({preventScroll:true});
+    pane.scrollTop = pane.scrollHeight;
+    pane.parentElement.sync?.();
+    setTimeout(() => {
+      // The Codex may temporarily hold the summary off-screen.
+      close.hidden = button.hidden = false;
+      if (document.activeElement === root) button.focus({preventScroll:true});
+    }, 1000);
     bindRewardHints(pane, $("prizeBubble"), true);
   }
   if (still) root.classList.add("quiet");
@@ -25929,8 +25976,7 @@ function echoFormation(entry) {
     const stack = stackedAt(board, shape, i);
     if (!shape.live[i]) return i >= shape.size ? "" : "<span></span>";
     const rank = ranks[i];
-    const name = k == null ? "" : organs[k].name + (rank ? rankSuffix(rank) : "");
-    return `<span class="echoCell${stack ? " overloadSlot " + (i < shape.size ? "stackBase" : "stackTop") : ""}"${stack ? ` style="${stackPlace(i,shape)}" data-rarity="${organRarity(k)}"` : ""}${name ? ` data-tip="${name}"` : ""}>${stack ? terrainArt("", i, true) : ""}${k == null ? "" : icon(k)}${rank ? "<b>" + rankSuffix(rank).trim() + "</b>" : ""}</span>`;
+    return formationSlot("echoCell", shape, i, stack, k, rank);
   });
   return `<div class="echoMap">
     <div class="echoGrid" style="--cols:${shape.width};--rows:${rows.length}">${cells.join("")}</div>
