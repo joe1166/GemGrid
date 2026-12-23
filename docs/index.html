@@ -9475,18 +9475,6 @@ html:lang(en) body { font-family: "Trebuchet MS", Arial, sans-serif; }
 html:lang(en) #settings { width: min(39rem, 96vw); }
 html:lang(en) #settings .videoRow > span { width: 7.2em; }
 html:lang(en) #settings .videoSwitches button { font-size: .92em; }
-html:lang(en) .titleMenu h1 {
-  text-align: center;
-  font: 900 min(6.5vw, 11dvh)/.9 Georgia, serif;
-  letter-spacing: -.052em;
-  text-wrap: balance;
-  color: #fff4c7;
-  -webkit-text-stroke: .09em #613621;
-  paint-order: stroke fill;
-  text-shadow: 0 .048em #f5ad4a, 0 .092em #693b20, 0 .115em #43251c;
-  transform: rotate(-4deg);
-}
-html:lang(en) .titleMenu h1::first-line { font-size: 1.18em; color: #fff8da; }
 html:lang(en) :is(.saveTask, .saveLocation, .saveKinds) { font-size: .88rem; line-height: 1.18; }
 html:lang(en) .saveLocation { min-height: 2.36em; }
 html:lang(en) :is(.saveCall,.titleBack,#startAdventure,#startBattle,#collectSpoils) { letter-spacing: .01em; }
@@ -9711,7 +9699,7 @@ function translateShell() {
       </div>
     </dialog>
     <script>translateShell()</script>
-    <script src="4a889f99e4faef00f1ef.js"></script><script>
+    <script src="25c47f6f27b50d0b7eec.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent=tr("core.retryLoad");
@@ -26333,8 +26321,7 @@ function showTitleScreen() {
   const scene = root.querySelector(".titleLandscape");
   scene.append(picture(8, "titlePicture"));
   const menu = root.querySelector(".titleMenu");
-  if (isEnglish()) menu.querySelector("h1").textContent = tr("core.title");
-  else menu.querySelector("h1").append(picture(4, "titleMark", document.title));
+  menu.querySelector("h1").append(picture(isEnglish() ? 9 : 4, "titleMark", tr("core.title")));
   if (demoEdition) menu.querySelector("h1").insertAdjacentHTML("beforeend",
     `<small class="demoRibbon">${tr("demo.label")}</small>`);
   soundscape.mount(root.querySelector(".storyTools"));
