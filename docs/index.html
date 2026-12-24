@@ -7187,26 +7187,6 @@ html:lang(en) #modal .miruActions button { padding-inline:.6em; }
   @keyframes lessonLight { from {filter:brightness(1.65)} }
 }
 
-#heads .readouts { display: contents; }
-#game.painted #heads .attributes .elementRow {
-  display:flex;
-  align-items:baseline;
-  flex-wrap:wrap;
-  gap:.08em .75em;
-  max-width:100%;
-  font-variant-numeric:tabular-nums;
-  font-size:.91em;
-}
-#game.painted #heads .r .attributes .elementRow { justify-content:flex-end; }
-#heads .elementRow b { color:var(--hud-gold); }
-#heads .elementRow em {
-  pointer-events:auto;
-  cursor:help;
-  font-style:normal;
-  white-space:nowrap;
-}
-#heads .elementRow em.weak { color:#a6ffe0; }
-#heads .elementRow em.resistant { color:#ffcf9d; }
 .foeStats > div > span:lang(en) { overflow-wrap:anywhere; }
 #modal :is(.bookTraits, .moveText) {
   display: flex;
@@ -9310,10 +9290,6 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
   justify-content: flex-end;
 }
 #game.painted #heads .attributes span { white-space: nowrap; }
-#game.painted #heads .matchup {flex-basis:100%;text-align:right;font-size:.95em}
-#game.painted #heads .matchup em {font-style:normal}
-#game.painted #heads .matchup .weak {color:#a6ffe0}
-#game.painted #heads .matchup .resistant {color:#ffcf9d}
 #game.painted #heads .charges {
   grid-column: 1 / -1;
   justify-self: start;
@@ -15763,16 +15739,9 @@ function heads(a, d) {
     renderCharges(head, s, !!i);
     shield.hidden = bars.shield <= 0;
     if (!shield.hidden) updateMeter(shield, toPoints(bars.shield), toPoints(bars.shieldMax ?? bars.shield));
-    const attributes = head.querySelector(".attributes");
-    const readouts = attributes.querySelector(".readouts") ?? attributes.appendChild(document.createElement("div"));
-    if (!readouts.className) readouts.className = "readouts";
-    updateReadout(readouts,
-      "<span>" + tr("hud.attack") +
-      combatNumber(s.atk) +
-      "</span><span>" + tr("hud.defense") +
-      combatNumber(s.def) +
-      "</span>" +
-      (i && !duel ? "" : elementReadout(s) + foeMatchup(s, i ? a : d, !!i)));
+    updateReadout(head.querySelector(".attributes"),
+      "<span>" + tr("hud.attack") + combatNumber(s.atk) +
+      "</span><span>" + tr("hud.defense") + combatNumber(s.def) + "</span>");
   });
   updateReadout(root.querySelector(".stage"),
     "<small>" +
@@ -18035,32 +18004,6 @@ function sceneRules(z) {
   return text;
 }
 
-function elementRow(values, title) {
-  if (!values.length) return "";
-  return `<span class="elementRow"><b>${title}</b>${values.join("")}</span>`;
-}
-function elementReadout(s) {
-  return elementRow(panelElements.filter(key => s[key]).map(key =>
-    `<em data-stat="${key}" data-tip="${attributes[key]}">${tr("elements.short." + key)} ${combatNumber(s[key])}</em>`),
-    tr("elements.damage"));
-}
-function foeMatchup(s, opponent = prepared, enemySide = true) {
-  const notes = [];
-  if (enemySide && !duel) {
-    if (s.defRatio >= 1.25) notes.push(tr("combat.foe.armor"));
-    if (s.defRatio <= 0.9) notes.push(tr("combat.foe.light"));
-    if (s.tenacity >= 30) notes.push(tr("combat.foe.tough"));
-  }
-  const values = [];
-  for (const type of panelElements) {
-    const key = panelResistance(type), value = s[key] ?? 0;
-    if (!value && !(enemySide && opponent?.[type])) continue;
-    const tone = value < 0 ? "weak" : value > 0 ? "resistant" : "";
-    values.push(`<em class="${tone}" data-stat="${key}" data-tip="${attributes[key]}">${tr("elements.short." + type)} ${fmt(value, key)}</em>`);
-  }
-  return (notes.length ? '<span class="matchup">' + notes.join(" · ") + '</span>' : "") +
-    elementRow(values, tr("elements.resist"));
-}
 function foeStatGrid(s, base = null, opponent = null) {
   const labels = { ...attributes, hp: "生命上限", shield: "初始护盾" };
   const relevant = panelElements.filter(type => opponent?.[type]).map(panelResistance);
