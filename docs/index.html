@@ -1156,7 +1156,19 @@ textarea {
   opacity: var(--glow-peak);
   animation: organBreath 1.05s ease-in-out infinite alternate;
 }
-.cell.rangeGlow:is(.linkGlow,.lossGlow) .field {
+/* Terrain already sits behind the glow. Keep the bright band outside the
+   organ silhouette and fade it before the painted rarity rim. */
+#game #desk #grid .cell:is(.tagGlow,.linkGlow,.fitGlow):not(.lossGlow):has(> .tileArt)::before {
+  --glow-peak: 1;
+  --glow-floor: .66;
+  background: radial-gradient(ellipse 45% 45% at center,
+    #ffe67a77 20%, #fff8a7 59%, #ffe433 76%, #ffc62d85 88%, transparent 100%);
+}
+#game #desk #grid .cell.fitGlow:not(.tagGlow,.linkGlow,.lossGlow):has(> .tileArt)::before {
+  --glow-peak: .68;
+  --glow-floor: .44;
+}
+.cell.rangeGlow:is(.linkGlow,.lossGlow,.tagGlow) .field {
   background: none;
   box-shadow: none;
 }
@@ -1182,7 +1194,7 @@ textarea {
   opacity: 0.25;
 }
 @keyframes organBreath {
-  to { opacity: calc(var(--glow-peak) * .48); }
+  to { opacity: var(--glow-floor, calc(var(--glow-peak) * .48)); }
 }
 .stillEnvironment #game #desk :is(#grid,#list) :is(.cell,.pocket)::before {
   animation: none;
@@ -9495,6 +9507,9 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .tileArt.silk { --motif: var(--tile-silk); --period: 2.9s; }
 .tileArt.star { --motif: var(--tile-star); --period: 3s; }
 @keyframes terrainStrip { to { transform: translateX(-100%); } }
+/* Dim just the moving texture. The socket rim and the organ stay at full brightness. */
+#grid .cell:is(.tagGlow,.linkGlow):not(.lossGlow) > .tileArt::before { opacity: .48; }
+#grid .cell:is(.tagGlow,.linkGlow):not(.lossGlow) > .tileArt.fire::before { opacity: .35; }
 .stillTiles .tileArt::before { animation-play-state: paused; }
 .stillEnvironment .tileArt::before,
 :is(.echoCell,.trialSlot) .tileArt::before,
