@@ -21884,6 +21884,8 @@ function masteryBonus(k, stat) {
 }
 function settleDropUnlocks(t) {
   const fresh = t.debrief.newDrops = [];
+  // An unclaimed monster drop can already be visible in the bestiary.
+  const seen = new Set(Object.values(g.meta.seenDrops ?? {}).flat());
   for (const {mob, name, from, gain} of t.debrief.foes) {
     masterySteps.forEach((step, i) => {
       if (step <= from || step > from + gain) return;
@@ -21891,12 +21893,13 @@ function settleDropUnlocks(t) {
       if (k == null) return;
       const sources = (g.meta.revealedDrops[k] ??= []);
       if (sources.includes(mob)) return;
+      const first = !sources.length && !seen.has(k) && !meetsGate(["known", k], g.meta);
       sources.push(mob);
       flagBook("enemies",mob);
       flagBook("organs",k);
       const elite = knownDropVariant(mob, exclusiveDropForm(mob, k));
       const source = elite == null ? name : sourceLabel(elite ? eliteForms[mob].name : monsters[mob]);
-      fresh.push({k, mob, name: source});
+      fresh.push({k, mob, name: source, first});
     });
   }
 }
@@ -29062,8 +29065,11 @@ function journeySections(t) {
           aria-label="${organs[id].name}">${icon(id)}</button><span>${organs[id].name}</span></div>`);
     items.push('<div class="tallyItems prizeSlots">' + group.join("") + '</div>');
   }
-  const gifts = (t.debrief.newDrops ?? []).map(({k,name}) =>
-    `<div class="tallyNote dropReveal" data-unlock="${k}">${rewardSocket(k, {hint: meetsGate(["known", k])})}<strong>${organs[k].name}</strong><span>${displayLabel(name)}</span></div>`);
+  // Keep the first reveals together so each click advances straight to the next card.
+  const gifts = (t.debrief.newDrops ?? []).slice()
+    .sort((a,b) => Number(!!b.first) - Number(!!a.first))
+    .map(({k,name,first}) =>
+    `<div class="tallyNote dropReveal"${first ? ' data-unlock="' + k + '"' : ""}>${rewardSocket(k, {hint: meetsGate(["known", k])})}<strong>${organs[k].name}</strong><span>${displayLabel(name)}</span></div>`);
   const emblem = b => `<img class="tallyEmblem" src="${regionArt[b.id]}" alt="${tx(b.name)}" draggable="false">`;
   const harvest = (t.harvest ?? []).map(({area,gained}) =>
     `<div class="harvest" data-gained="${gained}">${emblem(biomes[area])}${starbuds(gained,true)}</div>`);
@@ -29198,7 +29204,7 @@ function animateJourney(root, pane, button, close) {
   let clock = 0, last = performance.now(), index = 0, notes = 0;
   let active = [], lastLine;
   const connected = () => root.isConnected && $("modal").open;
-  // Each source owns one acknowledgement. No frame runs while the card is up.
+  // Only first reveals pause the timeline. Other sources are normal summary rows.
   function showDrop() {
     lastLine = queue[index++].line;
     lastLine.classList.add("shown");
