@@ -9471,10 +9471,10 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   pointer-events: none;
   mask: var(--shelf-common) center / 100% 100% no-repeat;
   background: linear-gradient(165deg,
-    color-mix(in srgb, var(--env) 55%, #142634),
-    color-mix(in srgb, var(--env) 86%, #11202a));
+    color-mix(in srgb, var(--env) var(--tint-top, 55%), #142634),
+    color-mix(in srgb, var(--env) var(--tint-bottom, 86%), #11202a));
 }
-.tileArt.curse { --motif: var(--tile-curse); --period: 1.95s; --env: #58209c; }
+.tileArt.curse { --motif: var(--tile-curse); --period: 1.95s; --env: #58209c; --texture-alpha: 1; }
 .overloadSlot > .tileArt + .tileArt.curse { opacity: .65; }
 #modal :is(.echoCell,.trialSlot).overloadSlot { isolation:isolate; background:none; }
 [data-rarity] > .tileArt::after {
@@ -9489,12 +9489,12 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   position: absolute;
   inset: 0 auto 0 0;
   width: 4800%;
+  opacity: calc(var(--texture-alpha, .56) * var(--hover-dim, 1));
   background: var(--motif) left / 100% 100% no-repeat;
   animation: terrainStrip var(--period, 2s) steps(48) infinite;
   animation-delay: calc(var(--offset) + var(--tileTime, 0ms));
 }
-.tileArt.fire { --motif: var(--tile-fire); --period: 1.65s; }
-.tileArt.fire::before { opacity: .73; }
+.tileArt.fire { --motif: var(--tile-fire); --period: 1.65s; --texture-alpha: .41; }
 .tileArt.pressure { --motif: var(--tile-pressure); --period: 2.5s; }
 .tileArt.ice { --motif: var(--tile-ice); --period: 3.3s; }
 .tileArt.electric { --motif: var(--tile-electric); --period: 1.8s; }
@@ -9507,9 +9507,12 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
 .tileArt.silk { --motif: var(--tile-silk); --period: 2.9s; }
 .tileArt.star { --motif: var(--tile-star); --period: 3s; }
 @keyframes terrainStrip { to { transform: translateX(-100%); } }
-/* Dim just the moving texture. The socket rim and the organ stay at full brightness. */
-#grid .cell:is(.tagGlow,.linkGlow):not(.lossGlow) > .tileArt::before { opacity: .48; }
-#grid .cell:is(.tagGlow,.linkGlow):not(.lossGlow) > .tileArt.fire::before { opacity: .35; }
+/* Subdue the floor under a match without dimming the painted rim or the organ. */
+#grid .cell:is(.tagGlow,.linkGlow):not(.lossGlow) > .tileArt {
+  --tint-top: 25%;
+  --tint-bottom: 42%;
+  --hover-dim: .48;
+}
 .stillTiles .tileArt::before { animation-play-state: paused; }
 .stillEnvironment .tileArt::before,
 :is(.echoCell,.trialSlot) .tileArt::before,
