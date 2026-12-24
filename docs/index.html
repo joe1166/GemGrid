@@ -21336,7 +21336,8 @@ function storyGoal() {
 </script>
     <script>
 // A regional form replaces an encounter, keeping its original loot and kill counter.
-const evolutions = [
+const evolutionsEnabled = false;
+const evolutions = evolutionsEnabled ? [
   {
     region: "plain",
     wave: 0,
@@ -21361,7 +21362,7 @@ const evolutions = [
     every: skillRules.铃铠.every,
     story: tr("foes.form.capStory"),
   },
-];
+] : [];
 function evolvedForm(id, area, meta = g.meta) {
   const t = g.trip;
   if (t?.area === area && t.mob === id &&
