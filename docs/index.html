@@ -1198,6 +1198,8 @@ dialog b.loss {
   overscroll-behavior: contain;
   padding: 6px;
   color: #fff2cb;
+}
+:is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) {
   line-height: 1.5;
   font-weight: 600;
   font-size: 0.93rem;
@@ -1310,7 +1312,7 @@ dialog b.loss {
   color: #a5ebdb;
   font-size: 0.92em;
 }
-:is(#bubble, #prizeBubble, #spliceBubble) small {
+:is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) small {
   color: #ffcb78;
   font-size: 0.85em;
 }
@@ -1327,7 +1329,7 @@ dialog b.loss {
   border-radius: .35rem .35rem 0 0;
   background: linear-gradient(120deg, color-mix(in srgb, var(--metal) 20%, transparent), transparent);
 }
-.hintHeading .itemTitle {
+.itemName .itemTitle {
   flex: 1;
   min-width: 0;
   gap: .23em .32em;
@@ -1338,7 +1340,7 @@ dialog b.loss {
   flex-wrap: wrap;
   gap: .3em;
 }
-.hintHeading .bookGrade {
+.itemName .bookGrade {
   font-size: .76rem;
   line-height: 1.4;
   white-space: nowrap;
@@ -1848,7 +1850,7 @@ dialog b.loss {
   font-size: 0.76em;
 }
 @media (max-height: 520px) {
-  :is(#bubble, #prizeBubble, #spliceBubble) {
+  :is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) {
     font-size: 1rem;
     line-height: 1.28;
   }
@@ -1898,7 +1900,7 @@ dialog b.loss {
   z-index: -1;
   background: #e9a544;
 }
-:is(#bubble, #prizeBubble, #spliceBubble) .effectResult {
+:is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) .effectResult {
   display: block;
   margin-top: 0.09em;
   font-size: 0.89em;
@@ -1919,10 +1921,10 @@ dialog b.loss {
   white-space: nowrap;
   color: #ffebbe;
 }
-:is(#bubble, #prizeBubble, #spliceBubble) .better {
+:is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) .better {
   color: #b9fc83;
 }
-:is(#bubble, #prizeBubble, #spliceBubble) .worse {
+:is(#bubble, #prizeBubble, #spliceBubble, .itemTypography) .worse {
   color: #ff9d85;
 }
 .cellRule strong {
@@ -9497,7 +9499,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   background:radial-gradient(ellipse,#ffd595cc,#daa1ff61 34%,transparent 70%);
 }
 #reaperGifts canvas {
-  width:75%; height:auto; box-sizing:border-box; padding:6%; background:var(--slot) center/contain no-repeat;
+  width:68%; height:auto;
   filter:drop-shadow(0 .22em .2em #150920) drop-shadow(0 0 .38em #ffc76e9e);
   transition:translate .22s ease;
   animation:reaperFloat 3s ease-in-out infinite;
@@ -9513,7 +9515,7 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   padding:1dvh 1.25vw; gap:2.5vw;
 }
 #reaperDesk > section { min-width:0; display:flex; flex-direction:column; gap:.52em; }
-#reaperDesk h3 {
+#reaperDesk h3:not(.itemName) {
   display:flex; align-items:center; justify-content:space-between; color:#ffe1ad;
   font:bold 1.42em/1.35 var(--script); margin:0; min-height:1.5em;
 }
@@ -9535,15 +9537,15 @@ dialog h2, dialog h3 {font-family:var(--script);color:var(--gold)}
   background:#fff1fe; box-shadow:0 0 .3em #6c035e;
 }
 #reaperDesk .claimed .field::after { rotate:-45deg; }
+.reaperContract > .itemTypography {
+  display:flex; flex-direction:column; min-height:0; flex:1;
+}
+#reaperTitle.itemName { color:#ffcd83; margin-bottom:.38rem; }
 #reaperDesk .paintViewport { flex:1; padding:0; }
 #reaperInfo { height:100%; }
 #reaperInfo:has(+ .paintRail:not([hidden])) { padding-right:1.1em; }
 #reaperInfo .entryLabel { color:#dfb3ed; }
-#reaperInfo .entry { font-size:.97em; }
 #reaperInfo .entry strong { color:#ffdf99; }
-#reaperInfo .entryGroup:first-child { margin-top:0; }
-#reaperTitle .itemTitle { font-size:.73em; display:flex; align-items:center; gap:.36em; }
-#reaperTitle .itemTitle strong { font:bold 1.34em var(--script); color:#ffcd83; }
 .reaperGreeting { height:100%; display:grid; place-items:center; align-content:center; gap:.55em; font:1.28em/1.5 var(--script); text-align:center; }
 .reaperGreeting .siteIcon { height:3.7em; width:4em; background-size:contain; }
 #reaperNote { margin:0; line-height:1.35; font-size:.93em; color:#efbff9; }
@@ -22496,7 +22498,7 @@ function reaperView() {
       <i class="eclipse"></i></div>
     <div id="reaperGifts">${offers.map(({ k, cells, sold }, i) =>
       `<button type="button" data-deal="${i}" data-product="${k}" aria-pressed="false" ${sold ? "disabled" : ""}>
-        <i data-rarity="${organRarity(k)}">${icon(k)}</i>
+        <i>${icon(k)}</i>
         <span class="plinth"><img alt="" draggable="false" src="${sprites.reaper[i + 1].src}">
           <strong>${tx(organs[k].name)}</strong><small>${sold ? tr("places.taken") : tr("places.devour", {n: cells.length})}</small>
         </span>
@@ -22505,8 +22507,10 @@ function reaperView() {
   return `<div id="reaperDesk">
     <section><h3>${tr("places.layout")} <small id="reaperArea"></small></h3><div id="reaperBoard"></div></section>
     <section class="reaperContract">
-      <h3 id="reaperTitle">${tr("places.reaper")}</h3>
-      ${scrollPane('<div id="reaperInfo" class="spliceScroll"></div>')}
+      <div class="itemTypography">
+        <h3 id="reaperTitle">${tr("places.reaper")}</h3>
+        ${scrollPane('<div id="reaperInfo" class="spliceScroll"></div>')}
+      </div>
       <p id="reaperNote" role="status"></p>
       <div><button id="reaperLeave">${tr("places.leave")}</button><button id="reaperAccept" class="go" disabled>${tr("places.deal")}</button></div>
     </section>
@@ -22554,7 +22558,8 @@ function bindReaper() {
     preview = i;
     const offer = open(i) ? g.trip.reaper[i] : null;
     reaperThreads(offer && gifts[i], slots, offer?.cells);
-    const info = $("reaperInfo");
+    const info = $("reaperInfo"), title = $("reaperTitle");
+    title.classList.toggle("itemName", !!offer);
     gifts.forEach((el,j) => {
       el.classList.toggle("lit", !!offer && i === j);
       el.setAttribute("aria-pressed", String(selected === j));
@@ -22567,13 +22572,13 @@ function bindReaper() {
       const {k, cells} = offer;
       for (const pos of cells) slots.firstChild.children[pos].classList.add("claimed");
       $("reaperArea").textContent = tr("places.slots", {n: geometry(g.shape).count + " → " + (geometry(g.shape).count - cells.length)});
-      $("reaperTitle").innerHTML = itemTitle(organs[k], 0, organRarity(k));
+      title.innerHTML = itemTitle(organs[k], 0, organRarity(k));
       info.innerHTML = itemDescription(k);
       linkTerms(info);
       note.textContent = (chosen ? "" : tr("places.pick")) + tr("places.loss");
     } else {
       $("reaperArea").textContent = tr("places.slots", {n: geometry(g.shape).count});
-      $("reaperTitle").textContent = tr("places.reaper");
+      title.textContent = tr("places.reaper");
       info.innerHTML = `<div class="reaperGreeting">${siteIcon("reaper")}<span>${tr("places.greeting")}</span></div>`;
       note.textContent = gifts.some((_,j) => open(j)) ? tr("places.selectOffer") : tr("places.closed");
     }
