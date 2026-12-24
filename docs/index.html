@@ -2828,13 +2828,11 @@ button:disabled {
   filter: saturate(0.42);
 }
 .regionNode.later .island {
-  filter: saturate(.65) brightness(.77) blur(.045em);
-  opacity: .8;
+  filter: brightness(.68);
 }
-.regionNode.later strong { filter: saturate(.65) brightness(.86); }
+.regionNode.later strong { filter: brightness(.86); }
 .regionNode.later:is(:hover, :focus-visible) .island {
-  filter: saturate(.8) brightness(.93);
-  opacity: 1;
+  filter: brightness(.88);
 }
 .regionNode.ready::before {
   content: "";
@@ -5733,8 +5731,7 @@ html:lang(en) .riftMap .riftCaption {
   line-height: 1.2;
 }
 .routeCanvas .regionNode.missed {
-  opacity: .5;
-  filter: saturate(.45);
+  filter: brightness(.55) saturate(.45);
 }
 html:lang(en) .routeCanvas .regionNode strong {
   font-size: .83em;
@@ -5744,7 +5741,6 @@ html:lang(en) .routeCanvas .regionNode strong {
   text-wrap: balance;
 }
 .routeCanvas .regionNode:is(:hover, :focus-visible) {
-  opacity: 1;
   filter: brightness(1.08) drop-shadow(0 0 .32em #fff8ba);
 }
 .routeCanvas .regionNode.ready strong {
@@ -8968,7 +8964,7 @@ html:lang(en) #modal .growthHead { font-size:1.25rem; gap:.5em; }
   -webkit-text-stroke:0; background:#874331;
   clip-path:polygon(0 2%,49% 5%,100% 0,94% 48%,100% 97%,50% 100%,0 97%,6% 49%);
 }
-.routeCanvas .regionNode.fullOnly .island { filter:brightness(.26) saturate(.5); opacity:.66; }
+.routeCanvas .regionNode.fullOnly .island { filter:brightness(.26) saturate(.5); }
 #modal.paper:has(.demoEnding) {
   position:fixed; inset:0; margin:0; width:100%; height:100dvh;
   max-width:none; max-height:none; padding:0; overflow:hidden;
