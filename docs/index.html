@@ -30554,7 +30554,7 @@ const afflictions = (() => {
 const damageInk = (() => {
   const sheets = ["physical","fire","ice","thunder","earth","nature","tide","wind","shadow"];
   const kinds = {poison:"nature",detonate:"nature",burn:"fire",bleed:"true",counter:"physical"};
-  const size = 96, palettes = [];
+  const size = 96, palettes = [], lifetime = 820;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   // Colour just the face of the neutral brush lettering. Keep the dark keyline
   // and the value changes in the original strokes. Cache once per physical tier.
@@ -30606,10 +30606,17 @@ const damageInk = (() => {
       const side = sides[i];
       const tier = type==="physical" ? Math.min(3,rank || 0) : type==="true"?4:0;
       const row = Math.max(0,sheets.indexOf(kinds[type] ?? type));
-      // Coalesce only rapid repeats of a single source, never two elements.
-      let item = side.find(x=>x.type===type && x.tier===tier && Math.abs(x.start-start)<45);
+      // Fragments of one impact can share a glyph. Never merge separate hits
+      // just because the player increased combat speed.
+      let item = side.find(x=>x.type===type && x.tier===tier && x.start===start);
       if (!item) {
-        item={type,tier,row,start,amount:0};
+        // Keep each line in its original column while new impacts arrive.
+        const counts=[];
+        for(const old of side) if(start-old.start<lifetime)
+          counts[old.col]=(counts[old.col]||0)+1;
+        let col=0;
+        while(counts[col]>=4) col++;
+        item={type,tier,row,start,col,amount:0};
         side.push(item);
       }
       item.amount+=amount;
@@ -30624,22 +30631,32 @@ const damageInk = (() => {
       for (let i=0;i<2;i++) {
         const side=sides[i];
         for(let j=side.length-1;j>=0;j--)
-          if(now-side[j].start>=820) side.splice(j,1);
+          if(now-side[j].start>=lifetime) side.splice(j,1);
         if (!side.length) continue;
-        const cols = Math.ceil(side.length/4), rows = Math.ceil(side.length/cols);
-        const width = 158/cols, step = Math.min(27,65/rows);
-        const center = i ? 333 : 87;
+        // Anchor the newest hit at the foot of the stack. Expiring the oldest
+        // entry never pulls its neighbours back down. Trial hits may be scheduled.
+        const lanes=[];
+        for(const entry of side) if(entry.start<=now) (lanes[entry.col]??=[]).push(entry);
+        const cols=lanes.length, width=158/Math.max(1,cols), center=i?333:87;
         c.save();
-        for (let j=0;j<side.length;j++) {
-          const item=side[j], age=now-item.start;
-          if(age<0) continue;
-          const t=age/820;
-          const peak = still.matches ? 1 : age<60 ? .64+.56*age/60 : 1+.2*Math.max(0,1-(age-60)/91);
-          const x = center + (Math.floor(j/rows)-(cols-1)*.5)*width;
-          const y = 74 + (j%rows-(rows-1)*.5)*step - (still.matches ? 0 : 13*Math.sqrt(t));
-          const h = Math.min(item.height*peak,step-1,(width-3)/(.86*item.units));
-          c.globalAlpha = Math.min(1,(1-t)*3.6);
-          glyphs(c,item,x,y,h);
+        for(let col=0;col<cols;col++) {
+          const lane=lanes[col];
+          if(!lane) continue;
+          const rows=lane.length;
+          const step=Math.min(27,65/rows);
+          const x=center+(col-(cols-1)*.5)*width;
+          let bottom=101;
+          for(let j=0;j<rows;j++) {
+            const item=lane[rows-1-j], age=now-item.start;
+            const t=age/lifetime;
+            const peak=still.matches ? 1 : age<60 ? .64+.56*age/60 : 1+.2*Math.max(0,1-(age-60)/91);
+            const h=Math.min(item.height*peak,step-1,(width-3)/(.86*item.units));
+            const lift=still.matches ? 0 : 16*Math.sqrt(t);
+            const y=bottom-h/2-lift;
+            c.globalAlpha=Math.min(1,(1-t)*4);
+            glyphs(c,item,x,y,h);
+            bottom-=Math.min(step,Math.max(h+1,item.height+2));
+          }
         }
         c.restore();
       }
@@ -30651,7 +30668,7 @@ const damageInk = (() => {
   function begin() { queue=[]; }
   function flush(now) {
     if (queue?.length) last=now;
-    for(const entry of queue ?? []) field.add(...entry,now);
+    for(const entry of queue ?? []) field.add(...entry,inkElapsed);
     queue=null;
   }
   function clear() { queue=null; last=-Infinity; field.clear(); }
@@ -30663,7 +30680,7 @@ const damageInk = (() => {
     function emit(type,amount,rank=0) {
       if (trial) trial.ink.add(i,type,amount,rank,trial.inkAt+(videoPrefs.effects==="full"?(i?145:300):0));
       else if (queue) queue.push([i,type,amount,rank]);
-      else { last=battleTime(); field.add(i,type,amount,rank,last); }
+      else { last=battleTime(); field.add(i,type,amount,rank,inkElapsed); }
     }
     if (kind==="attack") {
       for(const shot of battleCasts.volley(loss))
@@ -30753,11 +30770,11 @@ const battleFeedback = (() => {
       canvas.style.transform = "";
     }
   });
-  function clear() {
+  function clear(keepInk=false) {
     clearVisuals();
     sources.length = 0;
     pending = null;
-    damageInk.clear();
+    if (!keepInk) damageInk.clear();
   }
   function highlight(i, start, kind, strength=0) {
     if (videoPrefs.effects !== "full" || !current.cells[i]?.[1]) return;
@@ -30885,7 +30902,7 @@ function battlePulse(s,kind,amount) { battleFeedback.pulse(s,kind,amount); }
     <script>
 let shot = null, reforming = null;
 async function reformBoss(d) {
-  clearBattleEffects();
+  clearBattleEffects(true);
   const full = fast !== 99 && videoPrefs.effects === "full";
   if (fast !== 99) {
     reforming = {start:battleTime(), rising:false, full};
@@ -30910,10 +30927,15 @@ function canPauseBattle() {
 }
 // Sample the same scaled clock before every speed change and pause. Projectiles,
 // hit flashes and the next action then agree even halfway through a flight.
-let battleElapsed = 0, clockStamp = 0;
+// Hits follow combat speed. Lettering ages in real time, stopping on pause.
+let battleElapsed = 0, inkElapsed = 0, clockStamp = 0;
 function battleTime() {
   const now = performance.now();
-  if (run && !paused && fast !== 99) battleElapsed += (now - clockStamp) * fast;
+  if (run && !paused && fast !== 99) {
+    const delta = now - clockStamp;
+    battleElapsed += delta * fast;
+    inkElapsed += delta;
+  }
   clockStamp = now;
   return battleElapsed;
 }
@@ -30972,16 +30994,16 @@ function anim(t) {
   if (meadow) breezeStage.finish();
   if (run && fast!==99) {
     battleCasts.paint(cast, battleFeedback.events, time, boss);
-    damageInk.paint(ctx,time);
+    damageInk.paint(ctx,inkElapsed);
   }
   requestAnimationFrame(anim);
 }
 let retreatRequested = false;
-function clearBattleEffects() {
+function clearBattleEffects(keepInk=false) {
   reforming = null;
   shot = null;
   hits.fill(-Infinity);
-  battleFeedback.clear();
+  battleFeedback.clear(keepInk);
 }
 function skipFight() {
   if (!run || paused) return;
