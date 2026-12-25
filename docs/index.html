@@ -28102,6 +28102,7 @@ const soundscape = (() => {
     master,
     themeName,
     music,
+    resultTrack,
     voice,
     line,
     speaking = false;
@@ -28202,6 +28203,10 @@ const soundscape = (() => {
   }
   function stop(track, duration) {
     if (!track?.src) return;
+    if (track.time > ctx.currentTime) {
+      track.src.stop();
+      return;
+    }
     fade(track.gain, 0, duration);
     track.src.stop(ctx.currentTime + duration);
   }
@@ -28219,15 +28224,44 @@ const soundscape = (() => {
     track.src.start(track.time, track.offset);
     fade(track.gain, 1, 0.55);
   }
-  function theme(name) {
+  function theme(name, fadeOut = 0.42) {
+    // Changing scenes also cancels a result cue that is still loading or queued.
+    if (resultTrack) {
+      stop(resultTrack, 0.12);
+      resultTrack = null;
+    }
     if (name === themeName) return;
     if (music?.src) {
       positions.set(music.name, music.offset + ctx.currentTime - music.time);
-      stop(music, 0.42);
+      stop(music, fadeOut);
     }
     music = null;
     themeName = name;
-    if (ctx?.state === "running") startMusic(name);
+    if (name && ctx?.state === "running") startMusic(name);
+  }
+  async function battleResult(won) {
+    const fadeOut = 0.3;
+    theme(null, fadeOut);
+    if (ctx?.state !== "running" || document.hidden || mute.checked || !$("sfxLevel").valueAsNumber)
+      return scene();
+    const track = resultTrack = { won };
+    const at = ctx.currentTime + fadeOut;
+    const buffer = await load(won ? "sfx/victory" : "sfx/defeat");
+    if (resultTrack !== track) return;
+    function resumeScene() {
+      if (resultTrack !== track) return;
+      resultTrack = null;
+      scene();
+    }
+    if (!buffer || ctx.currentTime > at + 0.3 || mute.checked || !$("sfxLevel").valueAsNumber)
+      return resumeScene();
+    track.gain = ctx.createGain();
+    track.gain.gain.value = 0.7;
+    track.gain.connect(buses.sfx);
+    track.src = source(buffer, track.gain);
+    track.src.onended = resumeScene;
+    track.time = Math.max(ctx.currentTime, at);
+    track.src.start(track.time);
   }
   async function speak(request) {
     request.started = true;
@@ -28285,6 +28319,7 @@ const soundscape = (() => {
   }
   const recent = new Map();
   function play(id) {
+    if (id === "reward" && resultTrack?.won) return;
     const now = performance.now();
     if (now - recent.get(id) < 65) return;
     recent.set(id, now);
@@ -28371,7 +28406,7 @@ const soundscape = (() => {
   // Pages serves each sample separately. Start fetching before the first windup.
   function prepareBattle() {
     if (!ctx || mute.checked || !$("sfxLevel").valueAsNumber) return;
-    for (const id of ["hit","hurt","critical","shield","true","spirit",...panelElements])
+    for (const id of ["hit","hurt","critical","shield","true","spirit","victory","defeat",...panelElements])
       if (!cache.has("sfx/" + id)) load("sfx/" + id);
   }
   function scene() {
@@ -28399,7 +28434,7 @@ const soundscape = (() => {
     if ($("settings").open) $("settings").close();
     host.append(speaker);
   }
-  return { title, story, preloadVoice, afterLine, scene, play, furnaceSound: cue, prepareBattle, launch, impact, victim, mount };
+  return { title, story, preloadVoice, afterLine, scene, play, battleResult, furnaceSound: cue, prepareBattle, launch, impact, victim, mount };
 })();
 
 </script>
@@ -30950,7 +30985,7 @@ async function runBattle() {
     g = beforeFight;
     save();
   }
-  soundscape.play(won ? "victory" : "defeat");
+  soundscape.battleResult(won);
   if (!won && !duel) return showDefeat();
   const report = { name: a.name, rounds: round, life: a.life, hp: a.hp, lines: log.slice() };
   if (duel) return echoResult(won, report);
