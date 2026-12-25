@@ -4856,6 +4856,8 @@ html:lang(en) .riftMap .riftCaption {
   display:block; width:5.2em; height:5.2em; margin:0 0 .7em; object-fit:contain;
 }
 .craftAction .siteButton { align-self:center; min-width:12em; padding:.75em 1.4em; }
+#craftPreview [data-preview-rank] { cursor:help; }
+#craftPreview [data-preview-rank]:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
 #craftPreview p:has(.smithValues) { margin:.4em 0; min-height:0; max-width:100%; overflow-y:auto; }
 .smithValues {
   display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:.16em 1em;
@@ -22250,25 +22252,32 @@ function materialPicker(available) {
 }
 function bindMaterialHints(roots, sourceAt, busy = () => false) {
   const desk = roots[0], bubble = $("spliceBubble");
-  const find = el => el?.closest?.("[data-source],[data-remove],[data-product],[data-inspect-area]");
+  const targets = ":is([data-source],[data-remove],[data-product],[data-inspect-area],[data-preview-rank])";
+  const find = el => el?.closest?.(targets);
   let active;
   bubble.dismiss = () => {
     active = null;
     showStack(null, [], bubble);
   };
-  function hint(el) {
-    if ($('modal').open || desk.inert || busy() || !el || !hints.visible) return bubble.dismiss();
+  function hint(el, manual = false) {
+    if ($('modal').open || desk.inert || busy() || !el) return bubble.dismiss();
+    if (manual && active === el) return bubble.dismiss();
     if (active === el) return;
+    if (!manual && !hints.visible) return bubble.dismiss();
     active = el;
-    const {source, remove, product, inspectArea, index, k} = el.dataset;
+    const {source, remove, product, inspectArea, index, k, previewRank} = el.dataset;
+    // A preview has no inventory address. An owned slot would read its old rank.
+    if (previewRank != null)
+      return showItemHint(el, { k:Number(k), rewardRank:Number(previewRank) }, bubble, manual);
     const item = inspectArea ? { k:Number(k), [inspectArea]:Number(index) }
       : sourceAt(source) ?? splicePair[remove] ?? {k: Number(product)};
     showStack(el, [inspect(item.k, null, prepared, item)], bubble);
   }
   bubble.refreshHint = () => {
+    if (!hints.visible) return bubble.dismiss();
     for (const root of roots) {
       const el = find(root.querySelector(":focus-visible")) ||
-        itemHintTarget(root.querySelector("[data-source]:hover,[data-remove]:hover,[data-product]:hover,[data-inspect-area]:hover"));
+        itemHintTarget(root.querySelector(targets + ":hover"));
       if (el) return hint(el);
     }
     bubble.dismiss();
@@ -22282,6 +22291,7 @@ function bindMaterialHints(roots, sourceAt, busy = () => false) {
     root.onpointerleave = root.onfocusout = bubble.dismiss;
     root.onfocusin = e => { if (e.target.matches(":focus-visible")) hint(find(e.target)); };
   }
+  return hint;
 }
 
 function craftView(e) {
@@ -22307,7 +22317,7 @@ function bindCraftView(e, craftPage) {
   const smith = e.id === "smith";
   const inventory = materialPicker(() => craftSources(e.id));
   let selected, sources = inventory(craftPage?.tab, 0, craftPage?.page);
-  bindMaterialHints([desk], i => sources[i]);
+  const hint = bindMaterialHints([desk], i => sources[i]);
   $("spliceCash").innerHTML = icon("coin") + g.cash;
   function refresh() {
     $("spliceBubble").dismiss();
@@ -22322,9 +22332,9 @@ function bindCraftView(e, craftPage) {
       preview.innerHTML = siteIcon(e.id) + "<strong>" + (sources.length ? tr("places.pickLeft") : tr("places.noSmith")) + "</strong>";
     } else {
       const {k} = selected, rank = fusionRank(selected);
+      const upgraded = smith ? rank | smithStar : rank;
       let detail = tr("places.copyInfo");
       if (smith) {
-        const upgraded = rank | smithStar;
         if (fusionConditions[k]) {
           const [stat, step, condition] = fusionConditions[k];
           detail = tr("places.bonus", {condition, stat: tx(attributes[stat])}) + " " +
@@ -22338,8 +22348,25 @@ function bindCraftView(e, craftPage) {
           detail = '<span class="smithValues">' + detail + '</span>';
         }
       }
-      preview.innerHTML = rewardSocket(k, {rank: smith ? rank | smithStar : rank}) + "<strong>" + tx(organs[k].name) +
-        (smith ? rankSuffix(rank | smithStar) : "") + "</strong><p>" + detail + "</p>";
+      const name = tx(organs[k].name) + (smith ? rankSuffix(upgraded) : "");
+      // The workshop owns the preview hint. Avoid a second hint from the outer desk.
+      preview.innerHTML = rewardSocket(k, {rank: upgraded, hint: !smith}) +
+        "<strong>" + name + "</strong><p>" + detail + "</p>";
+      if (smith) {
+        const slot = preview.firstElementChild;
+        slot.dataset.k = k;
+        slot.dataset.previewRank = upgraded;
+        slot.tabIndex = 0;
+        slot.setAttribute("aria-label", name);
+        slot.onclick = event => {
+          if (hints.temporary || event.pointerType === "touch") hint(slot, true);
+        };
+        slot.onkeydown = event => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (!event.repeat) hint(slot, true);
+        };
+      }
     }
     drawIcons(desk);
   }
