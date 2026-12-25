@@ -9450,7 +9450,7 @@ function translateShell() {
       </div>
     </dialog>
     <script>translateShell()</script>
-    <script src="dbabdbbaea142f9785e2.js"></script><script>
+    <script src="8fbb43f4c5e0d1ddb319.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent=tr("core.retryLoad");
@@ -9500,14 +9500,19 @@ const bossSizes = {
   27:89, 29:94, 31:81, 68:102, 71:94, 74:89, 77:98,
 };
 const bossLane = 280;
-function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null, status = null) {
+function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null, status = null, growth = null) {
   const painted = meadow !== null && (id === 0 || id === 1) && sprites.breezeStage?.[id + 1];
   const im = painted?.naturalWidth ? painted : sprites.actors[id];
   if (!im.naturalWidth) return;
   const study = im === painted;
-  const size = boss ? (bossSizes[id] ?? 86) : eliteSprites.has(id) ? 61 : evolutions.some(f => f.sprite === id) ? 58 :
+  const base = boss ? (bossSizes[id] ?? 86) : eliteSprites.has(id) ? 61 : evolutions.some(f => f.sprite === id) ? 58 :
     study ? (id === 0 ? 221 : 216) * 120 / 468 : 49;
-  const w = (boss ? Math.min(109,size * arenaAspect) : size * arenaAspect) * (im === painted ? im.naturalWidth / im.naturalHeight : 1);
+  // Reserve space above the head for the HUD and beside the shopkeeper for stock.
+  const bulk = growth?.size[16] ?? 0;
+  const cap = growth && (x > 0 && x < 70 ? x+6 : growth.form.cap);
+  const size = growth ? base + (cap-base)*bulk : base;
+  const w = (boss ? Math.min(109,size * arenaAspect) : size * arenaAspect) *
+    (im === painted ? im.naturalWidth / im.naturalHeight : 1) * (1+.1*bulk);
   const h = size + (videoPrefs.ambient ? Math.sin(t / 295) * 1.3 : 0);
   // Pivot through the feet rather than the centre of the swept leaves or hat.
   const anchor = bodyAnchors[id];
@@ -9522,10 +9527,22 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null, stat
     ctx.rotate(pose.tilt);
     ctx.translate(-x, -y);
   }
+  if (growth?.mirror) {
+    ctx.translate(x*2,0);
+    ctx.scale(-1,1);
+  }
+  if (growth) heroGrowth.layer(growth,left,top,w,h,false,pose?.airborne ? Infinity : left);
   if (hurt) ctx.filter = "brightness(1.6)";
   ctx.drawImage(im, left, top, w, h);
+  if (growth) {
+    if (hurt) ctx.filter = "none";
+    heroGrowth.layer(growth,left,top,w,h,true);
+  }
   if (status) afflictions.paint(im,status,t,left,top,w,h);
   ctx.restore();
+}
+function sceneHero(x,y,t,meadow=null,pose=null) {
+  actor(x,y,player().sprite,t,false,false,meadow,pose,null,heroGrowth.frame(0,t));
 }
 function starbuds(value, gain = false) {
   return `<i class="starbuds"><img src="${sprites.icons[3].src}" alt="${tr("core.starbud")}" draggable="false">${gain ? "+" : ""}${value}</i>`;
@@ -15529,6 +15546,7 @@ function updateReadout(el, html) {
 let stageOpponent = 1;
 function heads(a, d) {
   stageOpponent = duel ? duel.companion.sprite : sprites.actors[d.formSprite] ? d.formSprite : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss, g.trip.elite);
+  if (duel) heroGrowth.prepare(1, stageOpponent, d);
   // A reloaded prize uses the health totals from before drops and mastery gains.
   const savedBars = g.phase === "prize" ? g.prize?.bars : null;
   const root = $("heads");
@@ -15908,6 +15926,7 @@ function render() {
     ? hovered.dataset.index : null;
   clearPreview();
   prepared = run ? current : stagePreview();
+  heroGrowth.prepare(0, player()?.sprite, prepared);
   previewBoard = weaveDisplayBoard(b, prepared);
   if (run && sel) {
     const k = previewBoard[sel.pos];
@@ -23521,6 +23540,116 @@ function takeGift(choice, source) {
 
 </script>
     <script>
+// Art only. Read the finished panel, including temporary terrain and conversions.
+// Keep these anchors in sprite space so the feet, pose and body always move together.
+const heroGrowth = (() => {
+  const forms = {
+    0:  { hp:700, atk:150, back:.51, shoulder:.75, hand:.91, palm:.84, cap:68 },
+    22: { hp:760, atk:130, back:.27, shoulder:.63, hand:.86, palm:.76, cap:73 },
+    23: { hp:650, atk:170, back:.24, shoulder:.61, hand:.84, palm:.75, cap:77 },
+  };
+  const sides = [];
+  const strength = (x, half) => x > 0 ? x/(x+half) : 0;
+  const span = (x, min, range) => x > 0 ? min + range*strength(x, 100) : 0;
+
+  function prepare(side, id, s) {
+    const form = forms[id];
+    if (!form || !s) { sides[side] = null; return; }
+    let body = sides[side];
+    if (body?.form !== form || body.trip !== g.trip) {
+      body = sides[side] = { form, trip:g.trip, target:new Float32Array(17),
+        size:new Float32Array(17), raised:new Float32Array(10) };
+    }
+    const target = body.target;
+    target.fill(0);
+    // The first extra health bar is more visible than the twentieth.
+    target[16] = 1 - Math.pow(form.hp / Math.max(form.hp, s.hp), .52);
+    const force = Math.max(0,s.atk-form.atk) + 4*Math.max(0,s.physical-30);
+    const elements = panelElements.map(key => s[key]);
+    elements[2] += s.extra;
+    for (const engine of Object.values(s.engines ?? {}))
+      if (engine.active) elements[2] += engine.blast ?? 0;
+    elements.push(s.reflect, s.trueDamage);
+    const wings = elements.map((value,i) => ({value,i})).filter(p => p.value>0)
+      .sort((a,b) => b.value-a.value);
+    if (wings.length === 0 && force > 0) wings.push({i:8,value:force*.45});
+    body.main = wings[0]?.i;
+    if (wings[0]) target[body.main] = span(wings[0].value*2, .33, .37);
+    if (wings[1]) target[wings[1].i] = span(wings[1].value*2, .26, .26);
+    target[10] = span((s.def-100)*.55,.17,.19);
+    target[11] = span(s.shield*.38,.19,.27);
+    target[12] = span(force*.42,.17,.23);
+    target[13] = span(s.venom*50,.32,.23);
+    target[14] = span(s.heal*5,.13,.13);
+    target[15] = span(s.drain*10,.15,.16);
+  }
+
+  function frame(side, time, cast, hit) {
+    const body = sides[side];
+    if (!body) return null;
+    const full = videoPrefs.effects === "full" && (!run || fast !== 99);
+    const dt = time-body.last;
+    const blend = full && dt>=0 ? 1-Math.exp(-dt/92) : 1;
+    body.last = time;
+    for (let i=0; i<body.size.length; i++) {
+      const delta = body.target[i]-body.size[i];
+      body.size[i] += Math.abs(delta)<.001 ? delta : delta*blend;
+    }
+    for (let i=0; i<body.raised.length; i++) {
+      if (body.target[i]) body.raised[i] += (Number(i===body.main)-body.raised[i])*blend;
+    }
+    body.breath = videoPrefs.ambient ? Math.sin(time/308) : 0;
+    body.brace = full && hit ? 1 : 0;
+    body.strike = full && cast && cast.i !== side
+      ? .45*cast.wind + Math.sin(Math.PI*cast.u) : 0;
+    body.mirror = side === 1;
+    return body;
+  }
+
+  // Pivot each painted part through its root, rather than its bounding box centre.
+  function stamp(i,x,y,size,angle=0,px=.5,py=.5,alpha=1) {
+    if (size<.01) return;
+    const art = sprites.heroGrowth[0], tile = art.naturalWidth/4;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.globalAlpha *= alpha;
+    ctx.drawImage(art, (i%4)*tile, (i>>2)*tile, tile,tile, -size*px,-size*py,size,size);
+    ctx.restore();
+  }
+
+  function layer(body,left,top,w,h,front,room=Infinity) {
+    if (!sprites.heroGrowth[0].naturalWidth) return;
+    const { form, size, breath, strike, brace, raised } = body;
+    const { back, shoulder, hand, palm } = form;
+    ctx.save();
+    ctx.translate(left,top);
+    ctx.scale(w,h);
+    if (!front) {
+      // Fan the secondary wing out below the main one and leave the eyes clear.
+      const limit = Math.max(0,room/w + back - .025) / 1.22;
+      for (let i=0; i<10; i++) if (size[i]) {
+        const lift = raised[i];
+        const span = Math.min(limit,size[i]*(1+(.12+.05*lift)*strike));
+        const angle = -.83+.54*lift+.05*breath+(.33*lift-.11)*strike;
+        stamp(i,back+.03*lift,shoulder+.09*(1-lift),span,angle,.86,.86);
+      }
+      stamp(13,back-.02,.9,size[13],.06*breath+.19*strike,.75,.92);
+      stamp(11,hand+.23-.05*brace+.019*breath,palm-.13,size[11]*(1+.17*brace),
+        .14-.12*brace,.5,.5,.83+.17*brace);
+    } else {
+      stamp(10,back-.02,shoulder+.035,size[10]*(1+.08*brace),-.13+.08*brace);
+      stamp(15,back+.13,shoulder+.14,size[15],-.33+.12*strike,.86,.86);
+      stamp(14,back+.02,shoulder-.09,size[14]*(1+.05*breath),-.14);
+      stamp(12,hand+.065*strike,palm,size[12]*(1+.21*strike),-.08+.05*breath-.22*strike,.21,.53);
+    }
+    ctx.restore();
+  }
+  return { prepare, frame, layer };
+})();
+
+</script>
+    <script>
 // Keep the approach on the normal site canvas. No itinerary is resolved until entry.
 const portalVisit = (() => {
   const center = [297, 72], radius = [36, 33], tau = Math.PI * 2;
@@ -23606,7 +23735,7 @@ const portalVisit = (() => {
       }
       ctx.restore();
     }
-    if (!flight) return actor(x,y,player().sprite,t,false,false,false);
+    if (!flight) return sceneHero(x,y,t,false);
     const scale = 1 - ease(p,.39,.84), lift = ease(p,.09,.38);
     const ax = x+(cx-x)*travel, ay = y-21+(cy-y+21)*travel - 17*lift*(1-travel);
     if (scale > .001) {
@@ -23614,7 +23743,7 @@ const portalVisit = (() => {
       ctx.translate(ax,ay);
       ctx.rotate(-.16*lift+travel*1.22);
       ctx.scale(scale,scale);
-      actor(0,21,player().sprite,t,false,false,false,{airborne:true,lift:0,tilt:0});
+      sceneHero(0,21,t,false,{airborne:true,lift:0,tilt:0});
       ctx.restore();
     }
     ctx.save();
@@ -30698,14 +30827,14 @@ function anim(t) {
   if (site && bg.naturalWidth) ctx.drawImage(bg, 0, 0, 420, 120);
   else if (!site && !meadow) breezeStage.region(bg,theme);
   if (echoEditing()) {
-    actor(105, 98, player().sprite, t, false);
+    sceneHero(105,98,t);
     requestAnimationFrame(anim);
     return;
   }
   if (site) {
     const [x, y] = siteFooting.get(bg);
     if (bg === eventScenes.rift) portalVisit.paint(t, x, y);
-    else actor(x, y, player().sprite, t, false, false, bg === eventScenes.reaper ? false : null);
+    else sceneHero(x,y,t,bg === eventScenes.reaper ? false : null);
     const guest = g.phase === "event" ? storyActors[g.trip.eventId] : null;
     if (guest != null) actor(420 * .66, y, guest, t + 421, false);
     requestAnimationFrame(anim);
@@ -30736,6 +30865,7 @@ function anim(t) {
       meadow,
       pose,
       run && fast!==99 ? shot?.before?.[i] ?? (i ? foe : current) : null,
+      i === 0 || duel ? heroGrowth.frame(i,clock,cast,hit) : null,
     );
   }
   if (meadow) breezeStage.finish();
