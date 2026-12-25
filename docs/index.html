@@ -9512,7 +9512,7 @@ function translateShell() {
       </div>
     </dialog>
     <script>translateShell()</script>
-    <script src="e6c7f879b62a51209ff5.js"></script><script>
+    <script src="d1551b91ace60a6a72e8.js"></script><script>
     const mobileLoad=document.getElementById("mobileLoad");
     if(typeof assetPaths==="undefined"){
       mobileLoad.lastChild.textContent=tr("core.retryLoad");
@@ -9568,16 +9568,16 @@ function actor(x, y, id, t, hurt, boss = false, meadow = null, pose = null, stat
   if (!im.naturalWidth) return;
   const study = im === painted;
   const base = boss ? (bossSizes[id] ?? 86) : eliteSprites.has(id) ? 61 : evolutions.some(f => f.sprite === id) ? 58 :
-    study ? (id === 0 ? 221 : 216) * 120 / 468 : 49;
-  // Reserve space above the head for the HUD and beside the shopkeeper for stock.
-  const bulk = growth?.size[16] ?? 0;
-  const cap = growth && (x > 0 && x < 70 ? x+6 : growth.form.cap);
-  const size = growth ? base + (cap-base)*bulk : base;
+    growth ? 41 : study ? (id === 0 ? 221 : 216) * 120 / 468 : 49;
+  // The same growth scale applies in the meadow, other regions and shops.
+  const bulk = growth?.bulk ?? 0;
+  const size = growth ? base + (growth.form.cap-base)*bulk : base;
   const w = (boss ? Math.min(109,size * arenaAspect) : size * arenaAspect) *
     (im === painted ? im.naturalWidth / im.naturalHeight : 1) * (1+.1*bulk);
   const h = size + (videoPrefs.ambient ? Math.sin(t / 295) * 1.3 : 0);
   // Pivot through the feet rather than the centre of the swept leaves or hat.
   const anchor = bodyAnchors[id];
+  if (growth && !pose?.airborne) x = Math.max(x,w*anchor.x);
   const left = x - w * (anchor?.x ?? (study ? .458 : .5));
   const foot = study ? battleFeet[id] : actorFeet[id];
   const top = y - h * foot;
@@ -15648,7 +15648,7 @@ function combatReadout(s, enemySide) {
 let stageOpponent = 1;
 function heads(a, d) {
   stageOpponent = duel ? duel.companion.sprite : sprites.actors[d.formSprite] ? d.formSprite : monsterSprite(g.trip.mob, g.trip.area, g.trip.boss, g.trip.elite);
-  if (duel) heroGrowth.prepare(1, stageOpponent, d);
+  if (duel) heroGrowth.prepare(1, stageOpponent, d, duel.board, battleFeedback.rivalSources);
   // A reloaded prize uses the health totals from before drops and mastery gains.
   const savedBars = g.phase === "prize" ? g.prize?.bars : null;
   const root = $("heads");
@@ -16025,8 +16025,10 @@ function render() {
   const inspectedPos = run && (!sel || hints.temporary) && hovered?.dataset.area === "pos"
     ? hovered.dataset.index : null;
   clearPreview();
-  prepared = run ? current : stagePreview();
-  heroGrowth.prepare(0, player()?.sprite, prepared);
+  const equipped = run ? battleFeedback.sources : [];
+  prepared = run ? current : stagePreview(g.board, g.boardRanks, equipped);
+  if (!run) delete prepared.additive;
+  heroGrowth.prepare(0, player()?.sprite, prepared, g.board, equipped);
   previewBoard = weaveDisplayBoard(b, prepared);
   if (run && sel) {
     const k = previewBoard[sel.pos];
@@ -23651,112 +23653,162 @@ function takeGift(choice, source) {
 
 </script>
     <script>
-// Art only. Read the finished panel, including temporary terrain and conversions.
-// Keep these anchors in sprite space so the feet, pose and body always move together.
+// A growth belongs to an equipped copy, never to a damage type. All sizes
+// here are presentation state and never feed back into the combat panel.
 const heroGrowth = (() => {
   const forms = {
-    0:  { hp:700, atk:150, back:.51, shoulder:.75, hand:.91, palm:.84, cap:68 },
-    22: { hp:760, atk:130, back:.27, shoulder:.63, hand:.86, palm:.76, cap:73 },
-    23: { hp:650, atk:170, back:.24, shoulder:.61, hand:.84, palm:.75, cap:77 },
+    0:  { hp:700, cap:68, rx:.315, ry:.235, skin:"#41899e", light:"#87cfce" },
+    22: { hp:760, cap:73, rx:.405, ry:.356, skin:"#d57183", light:"#ffb4b6" },
+    23: { hp:650, cap:77, rx:.366, ry:.334, skin:"#df702d", light:"#ffc55d" },
   };
   const sides = [];
-  const strength = (x, half) => x > 0 ? x/(x+half) : 0;
-  const span = (x, min, range) => x > 0 ? min + range*strength(x, 100) : 0;
-
-  function prepare(side, id, s) {
-    const form = forms[id];
-    if (!form || !s) { sides[side] = null; return; }
-    let body = sides[side];
-    if (body?.form !== form || body.trip !== g.trip) {
-      body = sides[side] = { form, trip:g.trip, target:new Float32Array(17),
-        size:new Float32Array(17), raised:new Float32Array(10) };
-    }
-    const target = body.target;
-    target.fill(0);
-    // The first extra health bar is more visible than the twentieth.
-    target[16] = 1 - Math.pow(form.hp / Math.max(form.hp, s.hp), .52);
-    const force = Math.max(0,s.atk-form.atk) + 4*Math.max(0,s.physical-30);
-    const elements = panelElements.map(key => s[key]);
-    elements[2] += s.extra;
-    for (const engine of Object.values(s.engines ?? {}))
-      if (engine.active) elements[2] += engine.blast ?? 0;
-    elements.push(s.reflect, s.trueDamage);
-    const wings = elements.map((value,i) => ({value,i})).filter(p => p.value>0)
-      .sort((a,b) => b.value-a.value);
-    if (wings.length === 0 && force > 0) wings.push({i:8,value:force*.45});
-    body.main = wings[0]?.i;
-    if (wings[0]) target[body.main] = span(wings[0].value*2, .33, .37);
-    if (wings[1]) target[wings[1].i] = span(wings[1].value*2, .26, .26);
-    target[10] = span((s.def-100)*.55,.17,.19);
-    target[11] = span(s.shield*.38,.19,.27);
-    target[12] = span(force*.42,.17,.23);
-    target[13] = span(s.venom*50,.32,.23);
-    target[14] = span(s.heal*5,.13,.13);
-    target[15] = span(s.drain*10,.15,.16);
+  // Coordinates are relative to each companion's torso. The first buds hug
+  // the near cheek and belly. The rest fan out behind the silhouette.
+  const roots = [
+    [-.72,-.04,1], [.68,.66,1], [-.97,-.49,0], [.9,-.67,0],
+    [-.15,.53,1], [-.52,-.92,0], [-1.06,.4,0], [.99,.13,0],
+    [-.37,-.55,1], [.26,-1.05,0], [.25,.76,1], [-.8,.7,0],
+  ];
+  function anchor(slot) {
+    if (roots[slot]) return roots[slot];
+    // A full or overloaded board keeps adding branches instead of replacing
+    // earlier organs. Alternate sides and stagger successive rings.
+    let j=slot-roots.length, ring=0, count=12;
+    while (j>=count) { j-=count; ring++; count+=4; }
+    const index=j%2 ? count-1-(j>>1) : j>>1;
+    const angle=Math.PI*(.84+1.31*(index+.35+.3*(ring%2))/count);
+    return [Math.cos(angle)*(1.52+.49*ring),Math.sin(angle)*(1.57+.46*ring),0];
   }
 
-  function frame(side, time, cast, hit) {
-    const body = sides[side];
+  // Compare the positive contributions reported by the same calculation as
+  // the detail panel. Attack and physical damage can come from different slots.
+  function weight(row,s) {
+    const positive = k => Math.max(0,row[k] || 0);
+    const direct = k => positive(k)*statRate(s[k+"Pct"]) +
+      positive(k+"Pct")*Math.max(0,s[k] || 0)/100;
+    let power = direct("physical") + .22*(direct("atk")+positive("convertedAtk")) +
+      positive("trueDamage")+positive("extra")+positive("reflect");
+    for (const type of panelElements) power += direct(type);
+    power += 2*(positive("crit")+positive("critPower")+positive("finalPct"))+12*positive("venom");
+    const support = direct("hp")*.075 + direct("def")*.18 + positive("shield")*.1 +
+      2*(positive("heal")+positive("regenShield")+positive("drain"));
+    return power+support;
+  }
+  function prepare(side,id,s,board,sources) {
+    const form=forms[id];
+    if (!form || !s) { sides[side]=null; return; }
+    let body=sides[side];
+    if (body?.form!==form || body.trip!==g.trip) {
+      body=sides[side]={form,origin:bodyAnchors[id],trip:g.trip,parts:[],bulk:0,goal:0,mirror:side===1};
+    }
+    body.goal=Math.max(body.goal,1-Math.pow(form.hp/Math.max(form.hp,s.hp),.52));
+    const weights=new Map();
+    for (const row of sources) {
+      if (board[row.i]!==row.k || s.weaveTemps?.[row.i]) continue;
+      weights.set(row.i,(weights.get(row.i) || 0)+weight(row,s));
+    }
+    for (const engine of Object.values(s.engines ?? {})) if (engine.active) {
+      for (const [i,piece] of Object.entries(engine.parts)) {
+        const power=(piece.blast||0)+.25*(piece.guard||0)+8*((piece.turn||0)+(piece.strike||0)+(piece.react||0));
+        weights.set(+i,(weights.get(+i)||0)+power);
+      }
+    }
+
+    // Match unchanged copies first, then moved copies (including a swap or
+    // an overload). Only genuinely new equipment starts as a tiny bud.
+    const old=new Set(body.parts), parts=[], moved=[];
+    board.forEach((k,i)=>{
+      if (k==null || !sprites.items[k]) return;
+      const same=body.parts.find(p=>p.i===i && p.k===k);
+      if (same) { old.delete(same); parts.push(same); }
+      else moved.push({k,i});
+    });
+    const fresh=[];
+    for (const entry of moved) {
+      const part=body.parts.find(p=>old.has(p) && p.k===entry.k);
+      if (part) { old.delete(part); part.i=entry.i; parts.push(part); }
+      else fresh.push(entry);
+    }
+    const used=new Set(parts.map(p=>p.slot));
+    fresh.sort((a,b)=>(weights.get(b.i)||0)-(weights.get(a.i)||0));
+    let slot=0;
+    for (const {k,i} of fresh) {
+      while (used.has(slot)) slot++;
+      const [dx,dy,front]=anchor(slot);
+      parts.push({k,i,slot,dx,dy,front,size:.022,goal:0,emerged:0,phase:slot*2.4});
+      slot++;
+    }
+    for (const part of parts) {
+      const power=weights.get(part.i)||0;
+      part.goal=Math.max(part.goal,.106+.238*power/(power+47));
+    }
+    body.parts=parts.sort((a,b)=>b.slot-a.slot);
+  }
+
+  // Include triggered attacks with no permanent damage line on the panel.
+  function strengthen(i,dealt) {
+    const body=sides[0];
+    if (!body || body.trip!==g.trip || !(dealt>0)) return;
+    const part=body.parts.find(p=>p.i===i && p.k===g.board[i]);
+    if (part) part.goal=Math.max(part.goal,.106+.238*dealt/(dealt+105));
+  }
+
+  function frame(side,time,cast,hit) {
+    const body=sides[side];
     if (!body) return null;
-    const full = videoPrefs.effects === "full" && (!run || fast !== 99);
-    const dt = time-body.last;
-    const blend = full && dt>=0 ? 1-Math.exp(-dt/92) : 1;
-    body.last = time;
-    for (let i=0; i<body.size.length; i++) {
-      const delta = body.target[i]-body.size[i];
-      body.size[i] += Math.abs(delta)<.001 ? delta : delta*blend;
+    const full=videoPrefs.effects==="full" && (!run || fast!==99);
+    // The battle clock restarts on entry. Do not restart or reverse growth.
+    const now=performance.now();
+    const dt=body.last==null ? 0 : Math.min(55,now-body.last);
+    body.last=now;
+    const blend=full ? (run && paused ? 0 : 1-Math.exp(-dt/154)) : 1;
+    body.bulk+=(body.goal-body.bulk)*blend;
+    for (const part of body.parts) {
+      part.size+=(part.goal-part.size)*blend;
+      part.emerged+=(1-part.emerged)*blend;
     }
-    for (let i=0; i<body.raised.length; i++) {
-      if (body.target[i]) body.raised[i] += (Number(i===body.main)-body.raised[i])*blend;
-    }
-    body.breath = videoPrefs.ambient ? Math.sin(time/308) : 0;
-    body.brace = full && hit ? 1 : 0;
-    body.strike = full && cast && cast.i !== side
-      ? .45*cast.wind + Math.sin(Math.PI*cast.u) : 0;
-    body.mirror = side === 1;
+    body.time=time;
+    body.brace=full && hit ? 1 : 0;
+    body.strike=full && cast && cast.i!==side ? .45*cast.wind+Math.sin(Math.PI*cast.u) : 0;
     return body;
   }
 
-  // Pivot each painted part through its root, rather than its bounding box centre.
-  function stamp(i,x,y,size,angle=0,px=.5,py=.5,alpha=1) {
-    if (size<.01) return;
-    const art = sprites.heroGrowth[0], tile = art.naturalWidth/4;
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(angle);
-    ctx.globalAlpha *= alpha;
-    ctx.drawImage(art, (i%4)*tile, (i>>2)*tile, tile,tile, -size*px,-size*py,size,size);
-    ctx.restore();
-  }
-
   function layer(body,left,top,w,h,front,room=Infinity) {
-    if (!sprites.heroGrowth[0].naturalWidth) return;
-    const { form, size, breath, strike, brace, raised } = body;
-    const { back, shoulder, hand, palm } = form;
+    const {form,origin,brace,strike}=body;
     ctx.save();
     ctx.translate(left,top);
     ctx.scale(w,h);
-    if (!front) {
-      // Fan the secondary wing out below the main one and leave the eyes clear.
-      const limit = Math.max(0,room/w + back - .025) / 1.22;
-      for (let i=0; i<10; i++) if (size[i]) {
-        const lift = raised[i];
-        const span = Math.min(limit,size[i]*(1+(.12+.05*lift)*strike));
-        const angle = -.83+.54*lift+.05*breath+(.33*lift-.11)*strike;
-        stamp(i,back+.03*lift,shoulder+.09*(1-lift),span,angle,.86,.86);
+    for (const p of body.parts) {
+      if (!!p.front!==front) continue;
+      const art=sprites.items[p.k];
+      if (!art?.naturalWidth) continue;
+      const wave=videoPrefs.ambient ? Math.sin(body.time/317+p.phase) : 0;
+      const length=Math.hypot(p.dx,p.dy);
+      const dx=p.dx/length, dy=p.dy/length;
+      const reach=.84+(length-.84)*p.emerged;
+      const x=Math.max(-room/w+p.size*.54,origin.x+form.rx*dx*reach+.035*strike);
+      const y=origin.y+form.ry*dy*reach+.009*wave+.017*brace-.025*strike;
+      if (!front) {
+        const rootX=origin.x+form.rx*dx*.68, rootY=origin.y+form.ry*dy*.68;
+        const bend=.046*Math.sin(p.phase)+.02*wave;
+        ctx.beginPath();
+        ctx.moveTo(rootX,rootY);
+        ctx.quadraticCurveTo((x+rootX)/2+dy*bend,(y+rootY)/2-dx*bend,x,y);
+        ctx.lineCap="round";
+        const width=Math.min(.067,p.size*.32);
+        ctx.strokeStyle="#382636"; ctx.lineWidth=width+.012; ctx.stroke();
+        ctx.strokeStyle=form.skin; ctx.lineWidth=width; ctx.stroke();
+        ctx.strokeStyle=form.light; ctx.lineWidth=width*.28; ctx.stroke();
       }
-      stamp(13,back-.02,.9,size[13],.06*breath+.19*strike,.75,.92);
-      stamp(11,hand+.23-.05*brace+.019*breath,palm-.13,size[11]*(1+.17*brace),
-        .14-.12*brace,.5,.5,.83+.17*brace);
-    } else {
-      stamp(10,back-.02,shoulder+.035,size[10]*(1+.08*brace),-.13+.08*brace);
-      stamp(15,back+.13,shoulder+.14,size[15],-.33+.12*strike,.86,.86);
-      stamp(14,back+.02,shoulder-.09,size[14]*(1+.05*breath),-.14);
-      stamp(12,hand+.065*strike,palm,size[12]*(1+.21*strike),-.08+.05*breath-.22*strike,.21,.53);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(.38*dx+.07*wave+dy*(.14*strike-.09*brace));
+      ctx.drawImage(art,-p.size/2,-p.size/2,p.size,p.size);
+      ctx.restore();
     }
     ctx.restore();
   }
-  return { prepare, frame, layer };
+  return {prepare,strengthen,frame,layer};
 })();
 
 </script>
@@ -27299,7 +27351,10 @@ function beginTurn(a, d, env, preparedTurn = false, feedback = null, previous = 
   Object.assign(a, panel);
   tmp = a.weaveBoard ?? tmp;
   if (duel) {
-    const rival = calc(duel.board, duel.shape.width, "", round, null, duel.shape, 0, duel.ranks ?? [], d);
+    const rivalSources = feedback?.rivalSources;
+    if (rivalSources) rivalSources.length = 0;
+    const rival = calc(duel.board, duel.shape.width, "", round, rivalSources, duel.shape, 0, duel.ranks ?? [], d);
+    if (rivalSources) delete rival.additive;
     restoreEnvironmentPanel(d, rival, "");
     Object.assign(d, rival);
   }
@@ -30622,13 +30677,11 @@ const damageInk = (() => {
       // just because the player increased combat speed.
       let item = side.find(x=>x.type===type && x.tier===tier && x.start===start);
       if (!item) {
-        // Keep each line in its original column while new impacts arrive.
-        const counts=[];
-        for(const old of side) if(start-old.start<lifetime)
-          counts[old.col]=(counts[old.col]||0)+1;
-        let col=0;
-        while(counts[col]>=4) col++;
-        item={type,tier,row,start,col,amount:0};
+        // Give simultaneous elements a short entrance in hit order. Keep
+        // their settlement timestamp intact for the merge above.
+        const prior=side.at(-1);
+        const show=prior ? Math.min(start+170,Math.max(start,prior.show+22)) : start;
+        item={type,tier,row,start,show,amount:0};
         side.push(item);
       }
       item.amount+=amount;
@@ -30643,32 +30696,24 @@ const damageInk = (() => {
       for (let i=0;i<2;i++) {
         const side=sides[i];
         for(let j=side.length-1;j>=0;j--)
-          if(now-side[j].start>=lifetime) side.splice(j,1);
+          if(now-side[j].show>=lifetime) side.splice(j,1);
         if (!side.length) continue;
         // Anchor the newest hit at the foot of the stack. Expiring the oldest
         // entry never pulls its neighbours back down. Trial hits may be scheduled.
-        const lanes=[];
-        for(const entry of side) if(entry.start<=now) (lanes[entry.col]??=[]).push(entry);
-        const cols=lanes.length, width=158/Math.max(1,cols), center=i?333:87;
+        const x=i?333:87;
+        let bottom=101;
         c.save();
-        for(let col=0;col<cols;col++) {
-          const lane=lanes[col];
-          if(!lane) continue;
-          const rows=lane.length;
-          const step=Math.min(27,65/rows);
-          const x=center+(col-(cols-1)*.5)*width;
-          let bottom=101;
-          for(let j=0;j<rows;j++) {
-            const item=lane[rows-1-j], age=now-item.start;
-            const t=age/lifetime;
-            const peak=still.matches ? 1 : age<60 ? .64+.56*age/60 : 1+.2*Math.max(0,1-(age-60)/91);
-            const h=Math.min(item.height*peak,step-1,(width-3)/(.86*item.units));
-            const lift=still.matches ? 0 : 16*Math.sqrt(t);
-            const y=bottom-h/2-lift;
-            c.globalAlpha=Math.min(1,(1-t)*4);
-            glyphs(c,item,x,y,h);
-            bottom-=Math.min(step,Math.max(h+1,item.height+2));
-          }
+        for(let j=side.length-1;j>=0 && bottom>0;j--) {
+          const item=side[j], age=now-item.show;
+          if (age<0) continue;
+          const t=age/lifetime;
+          const enter=still.matches ? 1 : 1-Math.pow(1-Math.min(1,age/72),3);
+          const peak=still.matches ? 1 : 1+.16*Math.max(0,1-Math.abs(age-72)/72);
+          const h=Math.min(item.height,132/(.86*item.units))*enter;
+          const lift=still.matches ? 0 : 16*Math.sqrt(t);
+          c.globalAlpha=Math.min(1,(1-t)*4);
+          if (h>.1) glyphs(c,item,x,bottom-h*.58-lift,h*peak);
+          bottom-=h*1.16+enter;
         }
         c.restore();
       }
@@ -30708,7 +30753,7 @@ const damageInk = (() => {
 // Transient presentation lives outside combatants and save slots. Reactions
 // resolved by attackTurn are held until the projectile reaches the target.
 const battleFeedback = (() => {
-  const events = [], cells = new Map(), sources = [];
+  const events = [], cells = new Map(), sources = [], rivalSources = [];
   const canvas = $("land");
   let pending = null;
   let tremor = -Infinity;
@@ -30785,6 +30830,7 @@ const battleFeedback = (() => {
   function clear(keepInk=false) {
     clearVisuals();
     sources.length = 0;
+    rivalSources.length = 0;
     pending = null;
     if (!keepInk) damageInk.clear();
   }
@@ -30835,6 +30881,7 @@ const battleFeedback = (() => {
     for (const row of sources) if (row[stat]>0) highlight(row.i,start,kind);
   }
   function trigger(i,type,dealt,start=battleTime()) {
+    heroGrowth.strengthen(i,dealt);
     highlight(i,start,type,dealt>=300?3:dealt>=50?2:1);
   }
   function launch(c,h) {
@@ -30906,7 +30953,7 @@ const battleFeedback = (() => {
     }
     events.push({kind,i,start,lifetime:kind==="mana"?500:310});
   }
-  return {events,sources,clear,tick,beginStrike,cancelStrike,periodic,trigger,launch,impact,pulse};
+  return {events,sources,rivalSources,clear,tick,beginStrike,cancelStrike,periodic,trigger,launch,impact,pulse};
 })();
 function battlePulse(s,kind,amount) { battleFeedback.pulse(s,kind,amount); }
 
