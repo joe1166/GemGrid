@@ -4939,7 +4939,7 @@ dialog.dialogue .dialogueSettings { padding: 0; }
   height: 68%;
   background: var(--nav-settings) center / contain no-repeat;
 }
-#skipStory {
+#skipStory:not([hidden]) {
   display: flex;
   align-items: center;
   padding: 0 .9em;
@@ -4969,34 +4969,143 @@ dialog.dialogue {
   pointer-events: none;
   image-rendering: auto;
 }
-.dialogueShade, .storyFrames, .storySurround, .storyPicture {
+.dialogueShade, .storyFrames, .storyShot, .storyCamera, .storySurround, .storyPicture {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.storyFrames {
-  background: #102c33;
+/* Illustrated movies keep speech anchored to the 16:9 art, even on wide screens. */
+.storyFrames { background: #102c33; }
+#prologue[data-scene="pursuit"] .storyFrames { cursor: default; }
+.storyShot {
+  display: grid;
+  place-items: center;
   overflow: hidden;
+  background: #102c33;
+  isolation: isolate;
 }
 .storySurround {
   object-fit: cover;
   filter: blur(3vmin) brightness(.55);
   transform: scale(1.15);
 }
-.storyPicture {
-  margin: auto;
-  width: min(100vw, 190dvh);
-  height: min(100dvh, 60vw);
-  object-fit: cover;
+@media (aspect-ratio: 16/9) {
+  .storySurround { display: none; }
+}
+.storyPanel {
+  position: relative;
+  width: min(100vw, 177.778dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   box-shadow: 0 0 4vmin #060d22be;
+}
+.storyPicture { object-fit: cover; }
+.storyGlint {
+  position: absolute;
+  width: 2.4%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 .6vmin #ffdf57);
+}
+.storyCaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3.8em 6vw max(5.4dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #04152d55 50%, #030e21cc);
+  color: #fff9e7;
+  font-size: clamp(15px, min(2vw, 3.6dvh), 50px);
+  line-height: 1.45;
+  letter-spacing: .055em;
+  font-weight: 700;
+  text-shadow: 0 .08em .12em #090518, 0 0 .34em #0b0719;
+  text-align: center;
+  text-wrap: balance;
+}
+:lang(en) .storyCaption { letter-spacing: normal; }
+.storySpeech {
+  position: absolute;
+  top: 5%;
+  left: 32%;
+  width: 34%;
+  height: 20%;
+  display: grid;
+  place-items: center;
+  padding: 0 2% 2.5%;
+  color: #193d41;
+  font-size: min(2.5vw, 4.44dvh);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.16;
+  text-wrap: balance;
+  filter: drop-shadow(0 .36vmin #23163466);
+  transform-origin: 76% 95%;
+}
+.storySpeech img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.storySpeech span { position: relative; }
+[data-shot="threads"] .storySpeech,
+[data-shot="pursuit"] .storySpeech {
+  left: 19%;
+  width: 41%;
+  font-size: min(2.27vw, 4.04dvh);
+}
+[data-shot="pursuit"] .storySpeech { left: 27%; top: 13%; transform-origin: 24% 95%; }
+[data-shot="pursuit"] .storySpeech img { transform: scaleX(-1); }
+:lang(en) #prologue .storySpeech { font-size: min(1.96vw, 3.48dvh); padding-inline: 3%; }
+@media (orientation: portrait) {
+  #prologue .storySpeech, :lang(en) #prologue .storySpeech {
+    width: 60%;
+    height: 27%;
+    top: 2%;
+    left: 8%;
+    font-size: 3.2vw;
+    padding: 0 4% 3.5%;
+  }
+  #prologue [data-shot="pursuit"] .storySpeech { left: 29%; }
+  .storyCaption { bottom: max(0px, 50dvh - 50vw); background: none; }
+}
+#prologue #continueStory {
+  position: absolute;
+  inset: auto 0 max(4dvh, env(safe-area-inset-bottom));
+  font-size: clamp(15px, 2.8dvh, 36px);
+  width: clamp(150px, 35dvh, 360px);
+  height: clamp(48px, 10dvh, 106px);
+  filter: drop-shadow(0 .4vmin .4vmin #28130aa6);
+}
+#prologue #continueStory::before, #prologue button[hidden],
+#prologue.still .storyGlint { display: none; }
+#prologue.paused .storyFrames * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  #prologue:not(.still) .storyShot { animation: dialogueIn .52s ease-out both; }
+  #prologue:not(.still) :is([data-shot="theft"], [data-shot="seal"]) {
+    animation: storyWipe .45s ease-out both;
+  }
+  #prologue:not(.still) .storyCamera { animation: storyPan var(--duration) ease-in-out both; }
+  [data-shot="theft"] .storyCamera { transform-origin: 80% 30%; }
+  [data-shot="spark"] .storyCamera { transform-origin: 28% 65%; }
+  [data-shot="seal"] .storyCamera { transform-origin: 74% 42%; }
+  [data-shot="journey"] .storyCamera { transform-origin: 84% 42%; }
+  #prologue:not(.still) .storyGlint { animation: storyGlow 2.2s ease-in-out infinite both; }
+  #prologue:not(.still) .storyCaption { animation: dialogueRise .4s .14s both; }
+  #prologue:not(.still) .storySpeech { animation: storySpeak .32s .19s both; }
+  #prologue:not(.still) #continueStory { animation: dialogueRise .4s .64s both; }
+}
+@keyframes storyPan { from { transform: scale(1.065); } to { transform: none; } }
+@keyframes storyWipe {
+  from { clip-path: polygon(125% 0,125% 0,100% 100%,100% 100%); }
+  to { clip-path: polygon(0 0,125% 0,100% 100%,-25% 100%); }
+}
+@keyframes storyGlow {
+  0%, 85%, 100% { opacity: 0; transform: scale(.15); }
+  36% { opacity: 1; transform: scale(1); }
+}
+@keyframes storySpeak {
+  from { opacity: 0; transform: scale(.78); }
+  70% { transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
 }
 .dialogueShade {
   background: linear-gradient(#06182175, #09202a90 55%, #04151fe0),
     radial-gradient(ellipse, transparent 30%, #0315217a);
-}
-.dialogue[data-story] .dialogueShade {
-  background: linear-gradient(transparent 35%, #09152225 58%, #07121dcc);
 }
 .dialogueStage {
   position: absolute;
@@ -5031,10 +5140,6 @@ dialog.dialogue {
   transform: none;
   filter: drop-shadow(0 .18em .18em #041221b0) drop-shadow(0 0 .52em #ffda7973);
 }
-/* Leave the action in the full-page illustrations visible above the portraits. */
-.dialogue[data-story] .dialogueCast { height: min(32dvh, 22vw); }
-.dialogue[data-story] .dialogueCast img { width: 30%; }
-.dialogue[data-story][data-speaker="narrator"] .dialogueCast { display: none; }
 .dialogueBox {
   position: relative;
   display: flex;
@@ -5124,7 +5229,7 @@ dialog.dialogue {
   height: 1px;
   background: linear-gradient(to right, #f7cd7c55, #aaddb92e, #f7cd7c55);
 }
-#continueStory {
+.dialogueFoot #continueStory {
   order: 2;
   display: flex;
   align-items: center;
@@ -5162,7 +5267,7 @@ dialog.dialogue {
   .dialogueFoot { font-size: .83em; padding-top: .15em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dialogue:not(.still) :is(.dialogueShade, .storyPicture, .storyTools) {
+  .dialogue:not(.still) :is(.dialogueShade, .storyTools) {
     animation: dialogueIn .24s ease-out both;
   }
   .dialogue:not(.still) .dialogueStage { animation: dialogueRise .26s ease-out both; }
@@ -27574,25 +27679,25 @@ function sceneLines(scene) {
   });
 }
 function playOpening(finish) {
-  playDialogue(sceneLines("opening"), finish, {
+  playCutscene("opening", finish, {
     id: "opening", label: tr("story.opening.title"),
     shots: [
-      ["home", sprites.opening[0], tr("story.opening.night")],
-      ["theft", sprites.opening[1], tr("story.opening.theft")],
-      ["spark", sprites.opening[2], tr("story.opening.trail")],
-      ["journey", sprites.opening[3], tr("story.opening.dawn")],
+      ["home", sprites.opening[0], tr("story.opening.night"), 4600, [[70,37], [62,46]]],
+      ["theft", sprites.opening[1], tr("story.opening.theft"), 4100, [[42,44]]],
+      ["spark", sprites.opening[2], tr("story.opening.trail"), 4200, [[63,40], [70,44]]],
+      ["journey", sprites.opening[3], tr("story.opening.dawn"), 4600, [[63,69], [71,62], [81,49]]],
     ],
   });
 }
 
 function firstChapterEnding(goHome = false) {
-  playDialogue(sceneLines("chapter"), goHome ? () => finishTrip() : openRegions, {
+  playCutscene("chapter", goHome ? () => finishTrip() : openRegions, {
     id: "chapter-one", label: tr("story.chapter.title"),
     action: goHome ? tr("story.home") : tr("story.chapter.next"),
     shots: [
-      ["threads", sprites.chapterOne[0], tr("story.chapter.court")],
-      ["seal", sprites.chapterOne[1], tr("story.chapter.flight")],
-      ["pursuit", sprites.opening[3], tr("story.chapter.scarf")],
+      ["threads", sprites.chapterOne[0], tr("story.chapter.court"), 4800],
+      ["seal", sprites.chapterOne[1], tr("story.chapter.flight"), 4500, [[38,42], [43,46]]],
+      ["pursuit", sprites.opening[3], tr("story.chapter.scarf"), 6400],
     ],
   });
 }
@@ -27600,7 +27705,15 @@ function firstChapterEnding(goHome = false) {
 // A scene may start another conversation in its completion callback. Keep only
 // one dialogue in the top layer, leaving any underlying game dialog intact.
 const dialogueQueue = [];
-function playDialogue(lines, finish, story = null) {
+function playDialogue(lines, finish) {
+  queueScene(lines, finish, null);
+}
+
+function playCutscene(scene, finish, story) {
+  queueScene(sceneLines(scene), finish, story);
+}
+
+function queueScene(lines, finish, story) {
   dialogueQueue.push({ lines, finish, story });
   if (dialogueQueue.length === 1) openDialogue(dialogueQueue[0]);
 }
@@ -27620,7 +27733,9 @@ function openDialogue({ lines, finish, story }) {
   root.id = story ? "prologue" : "dialogue";
   root.className = "dialogue";
   root.setAttribute("aria-label", story?.label ?? tr("dialogue.title"));
-  root.innerHTML = `
+  const stage = story ? `
+    <div class="storyFrames" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" id="continueStory" class="go" hidden></button>` : `
     <div class="dialogueShade"></div>
     <div class="dialogueStage">
       <div class="dialogueCast" aria-hidden="true">
@@ -27635,7 +27750,8 @@ function openDialogue({ lines, finish, story }) {
           <button type="button" id="continueStory" autofocus><span></span><i></i></button>
         </div>
       </div>
-    </div>
+    </div>`;
+  root.innerHTML = stage + `
     <div class="storyTools">
       <button type="button" id="skipStory">${tr("story.skip")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M13 5l7 7-7 7"/></svg></button>
     </div>`;
@@ -27643,11 +27759,14 @@ function openDialogue({ lines, finish, story }) {
   const next = get("#continueStory"), skip = get("#skipStory");
   const words = get(".dialogueWords"), label = get(".dialogueName");
   const left = get(".dialogueLeft"), right = get(".dialogueRight");
-  const frames = document.createElement("div");
+  const frames = get(".storyFrames");
+  const settingsDialog = $("settings");
+  let shotTimer, started, remaining = 0, pending = false;
   if (story) {
     root.dataset.story = story.id;
-    frames.className = "storyFrames";
-    root.prepend(frames);
+    next.textContent = story.action ?? "";
+    document.addEventListener("visibilitychange", pauseMovie);
+    settingsDialog.addEventListener("close", pauseMovie);
     // Keep the shared settings button mounted on its original screen.
     if (!$("modal").open) {
       const settings = document.createElement("button");
@@ -27657,28 +27776,98 @@ function openDialogue({ lines, finish, story }) {
       settings.setAttribute("aria-haspopup", "dialog");
       settings.onclick = e => {
         e.stopPropagation();
-        if (!closing) $("sound").click();
+        if (!closing) {
+          $("sound").click();
+          pauseMovie();
+        }
       };
       get(".storyTools").append(settings);
     }
   }
-  function showShot(index) {
-    const [id, picture, alt] = story.shots[index];
+  // Movie timing is independent of CSS motion and of the dialogue typewriter.
+  function pauseMovie() {
+    if (closing) return;
+    const paused = document.hidden || settingsDialog.open;
+    root.classList.toggle("paused", paused);
+    if (paused && shotTimer != null) {
+      remaining = Math.max(0, remaining - (performance.now() - started));
+      clearTimeout(shotTimer);
+      shotTimer = null;
+    }
+    if (paused || shotTimer != null) return;
+    if (pending) return advance();
+    if (!next.hidden) return;
+    started = performance.now();
+    const frame = frames.lastElementChild;
+    shotTimer = setTimeout(() => {
+      shotTimer = null;
+      remaining = 0;
+      soundscape.afterLine(() => {
+        if (closing || frame !== frames.lastElementChild) return;
+        pending = true;
+        pauseMovie();
+      });
+    }, remaining);
+  }
+  function showShot(i) {
+    clearTimeout(shotTimer);
+    shotTimer = null;
+    pending = false;
+    const [id, picture, alt, duration, glints = []] = story.shots[i];
+    const line = lines[i];
+    const frame = document.createElement("div");
+    frame.className = "storyShot";
+    frame.dataset.shot = root.dataset.scene = id;
+    frame.style.setProperty("--duration", duration + "ms");
+    frame.innerHTML = '<div class="storyPanel"><div class="storyCamera"></div></div>';
+    const panel = frame.firstElementChild, camera = panel.firstElementChild;
     const scene = picture.cloneNode();
     scene.className = "storyPicture";
     scene.alt = alt;
     const surround = scene.cloneNode();
     surround.className = "storySurround";
     surround.alt = "";
-    frames.replaceChildren(surround, scene);
-    root.dataset.scene = id;
+    frame.prepend(surround);
+    camera.append(scene);
+    for (const [n, [x, y]] of glints.entries()) {
+      const glint = sprites.opening[6].cloneNode();
+      glint.className = "storyGlint";
+      glint.alt = "";
+      glint.style.cssText = `left:${x}%;top:${y}%;animation-delay:${n * .34}s`;
+      camera.append(glint);
+    }
+    const caption = document.createElement("div");
+    if (line.name) {
+      caption.className = "storySpeech";
+      const bubble = sprites.storyUI[0].cloneNode();
+      bubble.alt = "";
+      const text = document.createElement("span");
+      text.textContent = line.text;
+      caption.append(bubble, text);
+      panel.append(caption);
+    } else {
+      caption.className = "storyCaption";
+      caption.textContent = line.text;
+      frame.append(caption);
+    }
+    const old = frames.lastElementChild;
+    if (old) {
+      old.setAttribute("aria-hidden", "true");
+      setTimeout(() => old.remove(), 700);
+    }
+    frames.append(frame);
+    next.hidden = !story.action || i !== lines.length - 1;
+    skip.hidden = !next.hidden;
+    if (root.open) (next.hidden ? root : next).focus({ preventScroll:true });
+    remaining = duration;
+    pauseMovie();
   }
 
   // Keep the listener present between turns. A narrator clears the right side.
   const portrait = line => line.art || sprites.actors[line.sprite]?.src;
   const gulu = sprites.actors[0].src;
   let pair = { left: gulu, right: "", rightName: "" };
-  const cast = lines.map((line, i) => {
+  const cast = story ? null : lines.map((line, i) => {
     if (!line.name) {
       pair = { left: gulu, right: "", rightName: "" };
     } else if (line.side === "right") {
@@ -27707,26 +27896,26 @@ function openDialogue({ lines, finish, story }) {
     words.lastElementChild.textContent = "";
     delete root.dataset.typing;
     next.firstElementChild.textContent = index < lines.length - 1
-      ? tr("dialogue.next") : story?.action ?? tr("dialogue.finish");
+      ? tr("dialogue.next") : tr("dialogue.finish");
   }
   function showLine(i) {
     cancelAnimationFrame(animation);
     if (i !== index) soundscape.play("turn");
     index = i;
     const line = lines[i];
-    const name = line.name || tr("dialogue.narrator");
-    if (story) showShot(i);
     soundscape.story(line.voice, !!story);
     const upcoming = lines[i + 1]?.voice;
     if (upcoming) soundscape.preloadVoice(upcoming);
+    const still = motion.matches || videoPrefs.effects === "off";
+    root.classList.toggle("still", still);
+    if (story) return showShot(i);
     root.dataset.speaker = !line.name ? "narrator" : line.side === "right" ? "right" : "left";
     showPortrait(left, cast[i].left);
     showPortrait(right, cast[i].right);
+    const name = line.name || tr("dialogue.narrator");
     label.textContent = name;
     get(".dialogueRead").textContent = name + " · " + line.text;
     get(".dialogueCount").textContent = (i + 1) + " / " + lines.length;
-    const still = motion.matches || videoPrefs.effects === "off";
-    root.classList.toggle("still", still);
     words.scrollTop = 0;
     if (still || !line.text) return complete();
     // Reserve the unread text so English words do not jump to the next line.
@@ -27779,6 +27968,11 @@ function openDialogue({ lines, finish, story }) {
   function close() {
     if (closing) return;
     closing = true;
+    if (story) {
+      clearTimeout(shotTimer);
+      document.removeEventListener("visibilitychange", pauseMovie);
+      settingsDialog.removeEventListener("close", pauseMovie);
+    }
     soundscape.story(null);
     cancelAnimationFrame(animation);
     root.classList.add("leaving");
@@ -27787,7 +27981,7 @@ function openDialogue({ lines, finish, story }) {
   function advance() {
     if (animation) complete();
     else if (index < lines.length - 1) showLine(index + 1);
-    else close();
+    else if (!story?.action) close();
   }
   root.oncancel = e => {
     e.preventDefault();
@@ -27807,7 +28001,7 @@ function openDialogue({ lines, finish, story }) {
   root.onclick = e => {
     e.stopPropagation();
     if (closing) return settle();
-    if (skip.contains(e.target)) close();
+    if (skip.contains(e.target) || (story && next.contains(e.target))) close();
     else advance();
   };
   root.onkeyup = e => e.stopPropagation();
@@ -27830,7 +28024,7 @@ function openDialogue({ lines, finish, story }) {
   document.body.append(root);
   showLine(0);
   root.showModal();
-  next.focus({ preventScroll: true });
+  (story ? root : next).focus({ preventScroll: true });
 }
 
 </script>
